@@ -127,6 +127,28 @@ if [ -x "$QMLRUN" ]; then
     fi
 fi
 
+# 12.2.3 (honest encoder text): the share encoder words per hardware encoder key (ShareEncoderText.qml) and their wiring
+# in SettingsWindow.qml and Main.qml's share quality menu (scripts/share-encoder-text-test.qml).
+if [ -x "$QMLRUN" ]; then
+    et=$(QT_QPA_PLATFORM=offscreen QML_XHR_ALLOW_FILE_READ=1 QT_ASSUME_STDERR_HAS_CONSOLE=1 \
+        QT_LOGGING_RULES="qml.debug=true;js.debug=true" timeout 60 "$QMLRUN" "$HERE/share-encoder-text-test.qml" -- "$(cd "$HERE/.." && pwd)" 2>&1)
+    if [ $? -ne 0 ] || ! echo "$et" | grep -q "VERDICT: PASS"; then
+        echo "$et" | grep -E "FAIL|rror" | head -10 | sed "s/^/QMLLINT FAIL: share-encoder-text: /"
+        fatal=$((fatal + 1))
+    fi
+fi
+
+# 12.2.3 (item G): the Screen capture / Capture method words per platform (ShareCaptureText.qml) and their wiring in
+# SettingsWindow.qml (scripts/share-capture-text-test.qml).
+if [ -x "$QMLRUN" ]; then
+    ct=$(QT_QPA_PLATFORM=offscreen QML_XHR_ALLOW_FILE_READ=1 QT_ASSUME_STDERR_HAS_CONSOLE=1 \
+        QT_LOGGING_RULES="qml.debug=true;js.debug=true" timeout 60 "$QMLRUN" "$HERE/share-capture-text-test.qml" -- "$(cd "$HERE/.." && pwd)" 2>&1)
+    if [ $? -ne 0 ] || ! echo "$ct" | grep -q "VERDICT: PASS"; then
+        echo "$ct" | grep -E "FAIL|rror" | head -10 | sed "s/^/QMLLINT FAIL: share-capture-text: /"
+        fatal=$((fatal + 1))
+    fi
+fi
+
 # 12.1.16 (L2, P2 a): the "Jump to NEW" pill's "seen" rule on a real ListView (scripts/new-pill-test.qml).
 if [ -x "$QMLRUN" ]; then
     np=$(QT_QPA_PLATFORM=offscreen QML_XHR_ALLOW_FILE_READ=1 QT_ASSUME_STDERR_HAS_CONSOLE=1 \
@@ -270,7 +292,7 @@ if [ $? -ne 0 ] || ! echo "$bstt" | grep -q "VERDICT: PASS"; then
 fi
 
 if [ "$fatal" -eq 0 ]; then
-    echo "QMLLINT PASS: no syntax / not-a-type / FINAL-override / alias-target / reserved-name / textFormat / window-keys / identity-rule / share-custom-quick / share-popover / background-sheet / game-card-ended-call / tile-gestures / pad-words / screen-fit / a11y-tip / qol-parked / personal-row / clip-probe / text-scale / window-font-scope errors (${layout} layout-positioning warnings, non-fatal)"
+    echo "QMLLINT PASS: no syntax / not-a-type / FINAL-override / alias-target / reserved-name / textFormat / window-keys / identity-rule / share-custom-quick / share-encoder-text / share-capture-text / share-popover / background-sheet / game-card-ended-call / tile-gestures / pad-words / screen-fit / a11y-tip / qol-parked / personal-row / clip-probe / text-scale / window-font-scope errors (${layout} layout-positioning warnings, non-fatal)"
     exit 0
 fi
 echo "QMLLINT FAIL: $fatal file(s) would fail to load"

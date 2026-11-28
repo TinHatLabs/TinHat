@@ -226,6 +226,30 @@ pub struct ScreenCast {
     learned: std::sync::Arc<std::sync::Mutex<Option<(u32, u32)>>>,
 }
 
+/// 12.2.3 (win-share-1223): the monitor capture API, as a property of the source element ("" = DXGI Desktop
+/// Duplication). Next to a GPU-bound DX11 game (RTX PRO 6000, 5120x2160@60 capture, lab side-load, one 20 s pass each)
+/// WGC capture alone cost -1.8 % avg / -2.1 % 1 % low against -4.1 % / -3.7 % for DXGI; on the AMD Z13 with a
+/// composed (borderless) game, 60 fps DXGI capture halved the game's 1 % low while WGC cost nothing measurable.
+/// Item G: Settings → Calls → Capture method picks it; "Automatic" = share_choice::AUTO_MONITOR_CAPTURE_WGC (the one
+/// constant), Desktop Duplication under Screen capture → Compatible; a test build's TINHAT_CAPTURE_API still wins
+/// (share_choice::windows_share_path, unit-tested there). Read at every share start: a change applies to the next share.
+fn monitor_capture_api_prop() -> &'static str {
+    use std::sync::atomic::{AtomicU8, Ordering};
+    static LOGGED: AtomicU8 = AtomicU8::new(2);
+    let wgc = crate::share_choice::current_windows_share_path().monitor_wgc;
+    if LOGGED.swap(wgc as u8, Ordering::Relaxed) != wgc as u8 {
+        eprintln!(
+            "[capture] monitor capture API: {}",
+            if wgc { "Windows Graphics Capture" } else { "DXGI Desktop Duplication" }
+        );
+    }
+    if wgc {
+        "capture-api=wgc "
+    } else {
+        ""
+    }
+}
+
 impl ScreenCast {
     /// Build from a picker selection (`kind` = `"monitor"` / `"window"`, `handle`
     /// from [`list_share_sources`]). Re-validates the handle — the source can
@@ -283,7 +307,8 @@ impl ScreenCast {
     pub(crate) fn src_fragment(&self) -> String {
         match self.kind {
             SourceKind::Monitor => format!(
-                "d3d11screencapturesrc show-cursor=true monitor-handle={}",
+                "d3d11screencapturesrc {}show-cursor=true monitor-handle={}",
+                monitor_capture_api_prop(),
                 self.handle
             ),
             SourceKind::Window => format!(
@@ -343,3 +368,5 @@ pub async fn pick_screencast() -> Result<ScreenCast> {
         learned: Default::default(),
     })
 }
+
+

@@ -28,6 +28,8 @@ pub use capture::{pick_screencast, ScreenCast};
 pub use capture::{list_share_sources, ShareSource};
 
 pub mod lk_publish;
+// 12.2.3 (item G): Settings → Calls → Screen capture / Capture method on Windows (pure mapping, tested everywhere)
+pub mod share_choice;
 pub use lk_publish::{
     auto_rung, connection_probe, encoder_backends, nvenc_available, set_share_encoder,
     set_share_quality, share_quality_label, start_e2ee_screenshare, E2eePublish, ProbeReport,

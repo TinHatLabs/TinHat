@@ -855,6 +855,32 @@ pub(crate) fn flatpak_nvidia_settings_hint_at_start() -> String {
     .clone()
 }
 
+/// 12.2.3: this PC's graphics adapters as DXGI lists them (present adapters only; the registry also keeps cards that
+/// were removed long ago), e.g. "AMD Radeon(TM) 8060S Graphics [AMD]", for the share's encoder log
+/// (lk_publish::gpu_description). "" when DXGI can't be asked.
+#[cfg(windows)]
+pub(crate) fn windows_gpu_description() -> String {
+    use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory1, IDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE};
+    // SAFETY: plain DXGI calls on interfaces this function owns; the description is a fixed WCHAR array
+    let Ok(factory) = (unsafe { CreateDXGIFactory1::<IDXGIFactory1>() }) else { return String::new() };
+    let mut v: Vec<String> = Vec::new();
+    for i in 0..16u32 {
+        let Ok(adapter) = (unsafe { factory.EnumAdapters1(i) }) else { break };
+        let Ok(d) = (unsafe { adapter.GetDesc1() }) else { continue };
+        let n = d.Description.iter().position(|&c| c == 0).unwrap_or(d.Description.len());
+        let name = String::from_utf16_lossy(&d.Description[..n]);
+        let software = d.Flags & (DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32) != 0;
+        v.push(format!(
+            "{} [{}{}]",
+            name.trim(),
+            tinhat_streamer::lk_publish::gpu_vendor_name(d.VendorId),
+            if software { ", software" } else { "" }
+        ));
+    }
+    v.dedup();
+    v.join(", ")
+}
+
 /// Windows: NVIDIA's driver is the system's own there, no sandbox in between.
 #[cfg(windows)]
 pub(crate) fn flatpak_nvidia_settings_hint_at_start() -> String {

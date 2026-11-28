@@ -7074,6 +7074,7 @@ impl CallSession {
             std::env::remove_var("LK_BWE_START_KBPS");
         });
         eprintln!("[call] connecting… (BWE seeded at 10000 kbps)");
+        crate::lk_publish::apply_ab_switches(); // 12.2.3: test builds only (no-op in a release)
         let (room, mut events) = match Room::connect(ws_url, jwt, options).await {
             Ok(v) => v,
             Err(e) => {
@@ -7889,11 +7890,15 @@ impl CallSession {
         //   Windows — the capture textures are already on the D3D11 device; scaling
         //     there and downloading only the small finished frame is the "near-zero
         //     game impact" contract of the NVENC preset (the CPU path's full-res 5K
-        //     readback + lanczos is the frametime hazard). Windows tries, in order:
-        //     CUDA interop (cudaupload can import D3D11 textures on builds that
-        //     support it) -> d3d11convert to I420 -> d3d11convert to NV12 + small CPU
-        //     convert. First candidate that negotiates wins; the winner is remembered
-        //     so re-shares skip the losers' 5s negotiation waits.
+        //     readback + lanczos is the frametime hazard). Windows tries, in order
+        //     (12.2.3, lk_publish::windows_scaler_order): d3d11convert to I420 ->
+        //     d3d11convert to NV12 + small CPU convert -> CUDA interop (cudaupload
+        //     imports the D3D11 texture). Until 12.2.2 CUDA came first and won on
+        //     every NVIDIA card (the field logs): measured next to a GPU-bound game it
+        //     cost -6.3 % avg / -7.5 % 1 % low against -4.3 % / -4.1 % for the D3D11
+        //     scale, and its CUDA context drops the card from P0 to P1. First
+        //     candidate that negotiates wins; the winner is remembered so re-shares
+        //     skip the losers' 5s negotiation waits.
         //   The VP9 preset deliberately KEEPS the CPU lanczos path on Windows: it is
         //     the "sharpest static text" choice and bilinear GPU sampling would undo
         //     exactly that. TINHAT_CAPTURE_CPU forces CPU everywhere;
@@ -7973,31 +7978,55 @@ impl CallSession {
             };
             #[cfg(windows)]
             let zero_copy_wanted = false;
+            #[cfg(not(windows))]
             if crate::lk_publish::cuda_scale_available() {
-                #[cfg(windows)]
-                candidates.push(("GPU (CUDA) scale, source-paced", |sc, w, h, f| {
-                    crate::lk_publish::build_capture_pipeline_cuda(sc, w, h, f, true)
-                }));
                 candidates.push(("GPU (CUDA) scale", |sc, w, h, f| {
                     crate::lk_publish::build_capture_pipeline_cuda(sc, w, h, f, false)
                 }));
             }
+            // 12.2.3: D3D11 scale first, CUDA only when no D3D11 candidate negotiates (the policy comment above).
+            // Settings → Screen capture → Compatible (item G) or a test build's TINHAT_CAPTURE_CUDA_FIRST=1 restores the
+            // 12.2.2 order (lk_publish::windows_cuda_scale_first).
             #[cfg(windows)]
-            if crate::lk_publish::d3d11_scale_available() {
-                // Source-paced variants FIRST (the 165Hz-game judder fix); unpaced
-                // stay as automatic fallbacks for setups that can't negotiate them.
-                candidates.push(("GPU (D3D11) scale, I420, source-paced", |sc, w, h, f| {
-                    crate::lk_publish::build_capture_pipeline_d3d11(sc, w, h, f, false, true)
-                }));
-                candidates.push(("GPU (D3D11) scale, NV12+convert, source-paced", |sc, w, h, f| {
-                    crate::lk_publish::build_capture_pipeline_d3d11(sc, w, h, f, true, true)
-                }));
-                candidates.push(("GPU (D3D11) scale, I420", |sc, w, h, f| {
-                    crate::lk_publish::build_capture_pipeline_d3d11(sc, w, h, f, false, false)
-                }));
-                candidates.push(("GPU (D3D11) scale, NV12+convert", |sc, w, h, f| {
-                    crate::lk_publish::build_capture_pipeline_d3d11(sc, w, h, f, true, false)
-                }));
+            {
+                use crate::lk_publish::GpuScaler;
+                // item G: the saved Screen capture choice's NVENC session, before this share's encoder exists
+                let _ = crate::lk_publish::apply_windows_share_choice();
+                let cuda_first = crate::lk_publish::windows_cuda_scale_first();
+                let scalers = crate::lk_publish::windows_scaler_order(
+                    crate::lk_publish::cuda_scale_available(),
+                    crate::lk_publish::d3d11_scale_available(),
+                    cuda_first,
+                );
+                eprintln!("[call] screen-share: GPU scaler order {scalers:?}");
+                for scaler in scalers {
+                    match scaler {
+                        GpuScaler::D3D11 => {
+                            // Source-paced variants FIRST (the 165Hz-game judder fix); unpaced
+                            // stay as automatic fallbacks for setups that can't negotiate them.
+                            candidates.push(("GPU (D3D11) scale, I420, source-paced", |sc, w, h, f| {
+                                crate::lk_publish::build_capture_pipeline_d3d11(sc, w, h, f, false, true)
+                            }));
+                            candidates.push(("GPU (D3D11) scale, NV12+convert, source-paced", |sc, w, h, f| {
+                                crate::lk_publish::build_capture_pipeline_d3d11(sc, w, h, f, true, true)
+                            }));
+                            candidates.push(("GPU (D3D11) scale, I420", |sc, w, h, f| {
+                                crate::lk_publish::build_capture_pipeline_d3d11(sc, w, h, f, false, false)
+                            }));
+                            candidates.push(("GPU (D3D11) scale, NV12+convert", |sc, w, h, f| {
+                                crate::lk_publish::build_capture_pipeline_d3d11(sc, w, h, f, true, false)
+                            }));
+                        }
+                        GpuScaler::Cuda => {
+                            candidates.push(("GPU (CUDA) scale, source-paced", |sc, w, h, f| {
+                                crate::lk_publish::build_capture_pipeline_cuda(sc, w, h, f, true)
+                            }));
+                            candidates.push(("GPU (CUDA) scale", |sc, w, h, f| {
+                                crate::lk_publish::build_capture_pipeline_cuda(sc, w, h, f, false)
+                            }));
+                        }
+                    }
+                }
             }
             // Try last session's winner first so a re-share never re-pays the
             // failed candidates' negotiation timeouts.
@@ -8260,7 +8289,10 @@ impl CallSession {
         if !av1_ok {
             eprintln!("[call] browser viewer in the call -> share codec pinned to H.264 (AV1 is native-only)");
         }
-        crate::lk_publish::resolve_encoder_ladder(encoder, av1_ok)
+        let picked = crate::lk_publish::resolve_encoder_ladder(encoder, av1_ok);
+        // 12.2.3: the first share on the VP9 floor names this PC's graphics next to the ladder's fallback line
+        crate::lk_publish::log_gpu_on_vp9_fallback(picked.2);
+        picked
     }
 
     /// Is the live screen share (if any) published as AV1? Drives the "a browser just

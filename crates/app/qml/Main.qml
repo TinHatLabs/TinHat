@@ -3918,6 +3918,9 @@ Kirigami.ApplicationWindow {
             // the comment there); these aliases keep the menu internals terse.
             readonly property var resList: root.shareResList
             readonly property var bwList: root.shareBwList
+            // 12.2.3: the encoder words from this PC's real hardware encoder (probed on the first open)
+            readonly property ShareEncoderText enc: ShareEncoderText { hw: callctl.shareHwEncoder }
+            onAboutToShow: callctl.probeShareHwEncoder()
             function _curRes() { return root.shareCurRes() }
             function _curTier() { return root.shareCurTier() }
             MenuSectionLabel { app: root; text: "Resolution" }
@@ -3959,22 +3962,46 @@ Kirigami.ApplicationWindow {
             }
             Controls.MenuSeparator {}
             MenuSectionLabel { app: root; text: "Encoder (advanced)" }
-            Repeater {
-                model: [
-                    { label: "GPU · best (AV1 on RTX 40+, else H.264)", tag: "nvenc", code: 0 },
-                    { label: "Sharpest · VP9 (CPU) — best for text/docs",    tag: "vp9",   code: 1 },
-                    { label: "GPU · force H.264 (compat)",               tag: "h264",  code: 2 }
-                ]
-                delegate: CheckMenuItem {
-                    required property var modelData
-                    text: modelData.label
-                    isChecked: () => root._sqEnc() === modelData.tag
-                    onTriggered: callctl.applyShareEncoder(modelData.code)
+            // 12.2.3 (honest encoder text): the rows name the encoder this PC really has (ShareEncoderText.qml); without
+            // a hardware encoder a note says so and the rows are the two VP9 ways
+            Item {
+                // a Label's implicit size is read-only: the wrapper's zero implicitWidth lets the note wrap to the
+                // menu's width instead of widening the menu to one long line
+                objectName: "shareEncoderNote"
+                visible: sqMenu.enc.menuNote.length > 0
+                implicitWidth: 0
+                implicitHeight: visible ? encNote.implicitHeight : 0
+                width: sqMenu.availableWidth
+                height: implicitHeight
+                Controls.Label {
+                    id: encNote
+                    width: parent.width
+                    textFormat: Text.PlainText
+                    text: sqMenu.enc.menuNote
+                    wrapMode: Text.WordWrap
+                    leftPadding: Kirigami.Units.largeSpacing
+                    rightPadding: Kirigami.Units.largeSpacing
+                    bottomPadding: Kirigami.Units.smallSpacing
+                    color: Th.menuSectionFg
+                    font: sqMenu.font   // the rows' own size, not a heading's
                 }
             }
-            Controls.MenuSeparator {}
-            // 12.2.2: how hard the GPU encoder works (NVENC; VP9 on the CPU ignores it)
-            MenuSectionLabel { app: root; text: "GPU encoder effort" }
+            Repeater {
+                // fixed slots (ShareEncoderText.menuSlots): a changing model would put the rows at the menu's top
+                model: sqMenu.enc.menuSlots
+                delegate: CheckMenuItem {
+                    required property var modelData
+                    readonly property var row: sqMenu.enc.menuRow(modelData)
+                    visible: row !== null
+                    height: visible ? implicitHeight : 0
+                    text: row ? row.label : ""
+                    isChecked: () => row !== null && sqMenu.enc.rowTag(root._sqEnc()) === modelData
+                    onTriggered: if (row) callctl.applyShareEncoder(row.code)
+                }
+            }
+            Controls.MenuSeparator { visible: sqMenu.enc.effortApplies; height: visible ? implicitHeight : 0 }
+            // 12.2.2: how hard the GPU encoder works (NVENC; VP9 on the CPU ignores it); 12.2.3: shown only with NVENC
+            MenuSectionLabel { app: root; text: "GPU encoder effort"; visible: sqMenu.enc.effortApplies; height: visible ? implicitHeight : 0 }
             Repeater {
                 model: [
                     { label: "Quality · two passes (default)", tag: "quality" },
@@ -3982,6 +4009,8 @@ Kirigami.ApplicationWindow {
                 ]
                 delegate: CheckMenuItem {
                     required property var modelData
+                    visible: sqMenu.enc.effortApplies
+                    height: visible ? implicitHeight : 0
                     text: modelData.label
                     isChecked: () => callctl.shareEffort === modelData.tag
                     onTriggered: callctl.applyShareEffort(modelData.tag)

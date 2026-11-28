@@ -47,6 +47,7 @@ pub mod qobject {
         #[qproperty(QString, camera_name)] // QML: cameraName — selected camera device.path
         #[qproperty(QString, share_quality)] // QML: shareQuality — "maxW maxH fps kbps"
         #[qproperty(QString, share_effort)] // QML: shareEffort — GPU share encoder effort: "quality" | "light" (12.2.2)
+        #[qproperty(QString, share_hw_encoder)] // QML: shareHwEncoder — this PC's hardware share encoder (12.2.3): "nvenc-av1" | "nvenc-h264" | "vaapi-h264" | "none"; "" = not probed yet (probeShareHwEncoder)
         #[qproperty(QString, cam_encoder)] // QML: camEncoder — camera encoder choice "auto" | "gpu" | "cpu" (12.2.2)
         #[qproperty(QString, cam_quality)] // QML: camQuality — "W H FPS KBPS SIM01"
         #[qproperty(QString, recv_quality)] // QML: recvQuality — auto|high|medium|low
@@ -298,12 +299,26 @@ pub mod qobject {
         /// the Flatpak (GL.nvidia extension for the running driver missing, or no /dev/nvidia-uvm); "" = nothing to say.
         #[qinvokable]
         fn gpu_setup_hint(self: &CallController) -> QString;
-        /// QML: callctl.shareCaptureMode() — Settings → Calls → Screen capture (Linux): "auto" | "zerocopy" | "compatible".
+        /// QML: callctl.probeShareHwEncoder() — find this PC's hardware share encoder once (the share ladder's own
+        /// checks, off the UI thread) and set `shareHwEncoder`; Settings → Calls and the share menu call it on open.
+        #[qinvokable]
+        fn probe_share_hw_encoder(self: Pin<&mut CallController>);
+        /// QML: callctl.shareCaptureMode() — Settings → Calls → Screen capture: Linux "auto" | "zerocopy" | "compatible",
+        /// Windows (item G) "auto" | "compatible" (= the 12.2.2 path).
         #[qinvokable]
         fn share_capture_mode(self: &CallController) -> QString;
         /// QML: callctl.applyShareCaptureMode(tag) — save the screen-capture choice; a live share restarts on it.
         #[qinvokable]
         fn apply_share_capture_mode(self: Pin<&mut CallController>, tag: &QString);
+        /// QML: callctl.shareCaptureApi() — Settings → Calls → Capture method (Windows, item G): "auto" | "wgc" | "dxgi".
+        #[qinvokable]
+        fn share_capture_api(self: &CallController) -> QString;
+        /// QML: callctl.applyShareCaptureApi(tag) — save the capture method; a live share restarts on it.
+        #[qinvokable]
+        fn apply_share_capture_api(self: Pin<&mut CallController>, tag: &QString);
+        /// QML: callctl.shareCaptureApiAuto() — what "Automatic" capture method means in this build: "wgc" | "dxgi".
+        #[qinvokable]
+        fn share_capture_api_auto(self: &CallController) -> QString;
         /// QML: callctl.applyCamEncoder(tag) — camera encoder "auto" | "gpu" | "cpu" (12.2.2); a live camera is
         /// re-published on it.
         #[qinvokable]
@@ -636,6 +651,7 @@ pub struct CallControllerRust {
     camera_name: QString,
     share_quality: QString,
     share_effort: QString, // 12.2.2: GPU share encoder effort mirror ("quality" / "light")
+    share_hw_encoder: QString, // 12.2.3: this PC's hardware share encoder key ("" until probed)
     cam_encoder: QString,  // 12.2.2: camera encoder choice mirror ("auto" / "gpu" / "cpu")
     cam_quality: QString,  // "W H FPS KBPS SIM01" camera publish quality mirror
     recv_quality: QString, // "auto"|"high"|"medium"|"low" incoming-video cap mirror
@@ -4643,11 +4659,45 @@ impl qobject::CallController {
         QString::from(&crate::platform::flatpak_nvidia_settings_hint_at_start())
     }
 
-    /// 12.2.2: Settings → Calls → Screen capture (capture.rs share_dmabuf_policy). Windows has one capture: "auto".
+    /// 12.2.3 (honest encoder text): probe once per run, off the UI thread (an NVIDIA machine opens and closes a CUDA
+    /// context and an NVENC session for it), then mirror the key into `shareHwEncoder`. Nothing runs at startup:
+    /// the first open of Settings → Calls or the share menu asks.
+    /// TINHAT_TEST_SHARE_HW_ENCODER=nvenc-av1|nvenc-h264|vaapi-h264|none (lab builds only) changes ONLY these words
+    /// (screenshots of either case on any rig); every share still resolves its own ladder.
+    pub fn probe_share_hw_encoder(self: Pin<&mut Self>) {
+        static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+        if !self.share_hw_encoder().is_empty() || STARTED.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            return;
+        }
+        let qt = self.qt_thread();
+        crate::bridge::runtime().spawn_blocking(move || {
+            // compiled only outside a release (cfg tinhat_env_selftests, build.rs); scripts/release-binary-check.sh
+            // refuses a binary that names the variable
+            #[cfg(tinhat_env_selftests)]
+            let fake = std::env::var("TINHAT_TEST_SHARE_HW_ENCODER")
+                .ok()
+                .and_then(|t| tinhat_streamer::lk_publish::ShareHwEncoder::from_tag(&t));
+            #[cfg(not(tinhat_env_selftests))]
+            let fake: Option<tinhat_streamer::lk_publish::ShareHwEncoder> = None;
+            let hw = match fake {
+                Some(f) => {
+                    eprintln!("[encoder] TINHAT_TEST_SHARE_HW_ENCODER: Settings and the share menu show {} (test override; shares are unchanged)", f.tag());
+                    f
+                }
+                None => tinhat_streamer::lk_publish::share_hw_encoder(),
+            };
+            let _ = qt.queue(move |mut o| o.as_mut().set_share_hw_encoder(QString::from(hw.tag())));
+        });
+    }
+
+    /// 12.2.2: Settings → Calls → Screen capture (capture.rs share_dmabuf_policy). Windows (item G): Automatic or
+    /// Compatible (streamer share_choice.rs: the 12.2.2 path). Elsewhere: "auto".
     pub fn share_capture_mode(&self) -> QString {
         #[cfg(target_os = "linux")]
         return QString::from(tinhat_streamer::capture::share_capture_mode().tag());
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(windows)]
+        return QString::from(tinhat_streamer::share_choice::win_capture_mode().tag());
+        #[cfg(not(any(target_os = "linux", windows)))]
         QString::from("auto")
     }
 
@@ -4662,7 +4712,54 @@ impl qobject::CallController {
             eprintln!("[call] screen capture choice: {}", m.tag());
             self.as_mut().restart_share_if_live();
         }
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(windows)]
+        {
+            use tinhat_streamer::share_choice as sc;
+            let Some(m) = sc::WinCaptureMode::from_tag(&tag.to_string()) else { return };
+            if m == sc::win_capture_mode() {
+                return;
+            }
+            // astra round 1 (P2): a choice that did not save must not look applied (the restart would reread the old one)
+            if let Err(e) = sc::set_win_capture_mode(m) {
+                eprintln!("[call] screen capture choice {} NOT saved: {e}", m.tag());
+                return;
+            }
+            eprintln!("[call] screen capture choice: {}", m.tag());
+            self.as_mut().restart_share_if_live();
+        }
+        #[cfg(not(any(target_os = "linux", windows)))]
+        let _ = (&mut self, tag);
+    }
+
+    /// Item G: Settings → Calls → Capture method (Windows monitors; streamer share_choice.rs). Elsewhere: "auto".
+    pub fn share_capture_api(&self) -> QString {
+        #[cfg(windows)]
+        return QString::from(tinhat_streamer::share_choice::capture_api_choice().tag());
+        #[cfg(not(windows))]
+        QString::from("auto")
+    }
+
+    /// Item G: the Automatic capture method's meaning (share_choice::AUTO_MONITOR_CAPTURE_WGC), for the row's words.
+    pub fn share_capture_api_auto(&self) -> QString {
+        QString::from(if tinhat_streamer::share_choice::AUTO_MONITOR_CAPTURE_WGC { "wgc" } else { "dxgi" })
+    }
+
+    pub fn apply_share_capture_api(mut self: Pin<&mut Self>, tag: &QString) {
+        #[cfg(windows)]
+        {
+            use tinhat_streamer::share_choice as sc;
+            let Some(c) = sc::CaptureApiChoice::from_tag(&tag.to_string()) else { return };
+            if c == sc::capture_api_choice() {
+                return;
+            }
+            if let Err(e) = sc::set_capture_api_choice(c) {
+                eprintln!("[call] capture method choice {} NOT saved: {e}", c.tag());
+                return;
+            }
+            eprintln!("[call] capture method choice: {}", c.tag());
+            self.as_mut().restart_share_if_live();
+        }
+        #[cfg(not(windows))]
         let _ = (&mut self, tag);
     }
     /// Load the persisted screen-share quality into the `shareQuality` qproperty.

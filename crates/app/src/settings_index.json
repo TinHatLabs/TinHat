@@ -371,6 +371,22 @@
    "keywords": "codec av1 vp9 h264 encoder nvenc"
   },
   {
+   "id": "calls.share-capture",
+   "pane": "calls",
+   "section": "Screen share",
+   "label": "Screen capture",
+   "keywords": "zero copy zerocopy compatible dmabuf older way odd colours colors stripes",
+   "desktopOnly": true
+  },
+  {
+   "id": "calls.share-capture-api",
+   "pane": "calls",
+   "section": "Screen share",
+   "label": "Capture method",
+   "keywords": "windows graphics capture wgc desktop duplication dxgi borderless windowed game slow stutter lag",
+   "desktopOnly": true
+  },
+  {
    "id": "calls.incoming-quality",
    "pane": "calls",
    "section": "Incoming video",

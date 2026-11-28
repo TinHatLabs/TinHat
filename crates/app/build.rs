@@ -291,6 +291,8 @@ fn main() {
                 "qml/StreamPopover.qml",
                 "qml/ScreenFit.qml", // A33.3 / A33.4: remembered window spots stay on a connected screen
                 "qml/ShareQuick.qml", // 12.1.15: the share picker's "Custom…" panel (the rules; shared vectors with the web)
+                "qml/ShareEncoderText.qml", // 12.2.3: the share encoder words from this PC's real hardware encoder
+                "qml/ShareCaptureText.qml", // 12.2.3 (item G): Screen capture / Capture method words per platform
                 "qml/VolumePreview.qml", // 12.1.16 (D07.1): the Sound volume slider's preview (shared vectors with the web)
                 "qml/RoomMissing.qml", // 12.1.16: a link to a room this account isn't in (shared vectors with the web)
                 "qml/Lightbox.qml",

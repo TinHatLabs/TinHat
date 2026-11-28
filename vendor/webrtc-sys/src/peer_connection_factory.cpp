@@ -42,12 +42,62 @@
 #include "livekit/video_encoder_factory.h"
 #include "livekit/webrtc.h"
 #include "rtc_base/thread.h"
+#if defined(_WIN32)
+#include <atomic>
+#include <cstdio>
+#include <cstdlib>
+
+#include "p2p/base/basic_packet_socket_factory.h"
+#endif
 #include "webrtc-sys/src/peer_connection.rs.h"
 #include "webrtc-sys/src/peer_connection_factory.rs.h"
 
 namespace livekit_ffi {
 
 class PeerConnectionObserver;
+
+#if defined(_WIN32)
+// PATCH (Tin Hat 12.2.3, win-share-1223): no listening TCP sockets on Windows. libwebrtc's ICE gathers a PASSIVE TCP
+// host candidate on every local address, which means a TCP listen() per address, and Windows Firewall raises its
+// "allow access" prompt for an app that listens and has no rule. With continual gathering a NEW address (an adapter
+// coming up, WSL/Hyper-V, a VPN) gathers again later: on the 2026-11-26 Windows bench the prompt arrived about an
+// hour into a call, took focus and minimized a fullscreen game. Refusing the server socket is the path libwebrtc
+// already has for it (TCPPort: "TCP server socket creation failed; continuing anyway", then an ACTIVE candidate on
+// the discard port, RFC 6544 4.5), the way browsers run: we still connect OUT to the SFU's passive ICE-TCP candidate
+// and to TURN over TCP/TLS; nothing ever needs to connect in to us (the SFU never dials a client). UDP is unchanged.
+// A test build can restore the listening sockets (TINHAT_ICE_TCP_LISTEN=1, read by the streamer under cfg
+// tinhat_env_selftests and handed over as tinhat_set_ice_tcp_listen; an A/B aid and the gate's plant; gate: the
+// streamer's icelistenprobe bin). A release reads no environment for it.
+class NoListenPacketSocketFactory : public webrtc::BasicPacketSocketFactory {
+ public:
+  explicit NoListenPacketSocketFactory(webrtc::SocketFactory* socket_factory)
+      : webrtc::BasicPacketSocketFactory(socket_factory) {}
+
+  std::unique_ptr<webrtc::AsyncListenSocket> CreateServerTcpSocket(
+      const webrtc::Environment& env,
+      const webrtc::SocketAddress& local_address,
+      uint16_t min_port,
+      uint16_t max_port,
+      int opts) override {
+    static std::atomic<int> said{0};
+    if (said.fetch_add(1) == 0) {
+      fprintf(stderr,
+              "[ice] no listening TCP socket (Windows Firewall prompt): ICE-TCP candidates are active-only\n");
+    }
+    return nullptr;
+  }
+};
+
+// tinhat_knobs.cpp: 1 = listen as libwebrtc does by default (a test build's A/B switch; said once per factory)
+extern "C" int tinhat_ice_tcp_listen();
+static bool tinhat_ice_tcp_listen_on() {
+  const bool on = tinhat_ice_tcp_listen() == 1;
+  if (on) {
+    fprintf(stderr, "[ice] test-build A/B switch: ICE-TCP listens on every local address (may raise the Windows Firewall prompt)\n");
+  }
+  return on;
+}
+#endif
 
 PeerConnectionFactory::PeerConnectionFactory(
     std::shared_ptr<RtcRuntime> rtc_runtime)
@@ -58,6 +108,13 @@ PeerConnectionFactory::PeerConnectionFactory(
   dependencies.worker_thread = rtc_runtime_->worker_thread();
   dependencies.signaling_thread = rtc_runtime_->signaling_thread();
   dependencies.socket_factory = rtc_runtime_->network_thread()->socketserver();
+#if defined(_WIN32)
+  // PATCH (Tin Hat 12.2.3): see NoListenPacketSocketFactory above
+  if (!tinhat_ice_tcp_listen_on()) {
+    dependencies.packet_socket_factory = std::make_unique<NoListenPacketSocketFactory>(
+        rtc_runtime_->network_thread()->socketserver());
+  }
+#endif
   dependencies.event_log_factory = std::make_unique<webrtc::RtcEventLogFactory>();
 
   // Create AdmProxy - it creates and initializes Platform ADM internally

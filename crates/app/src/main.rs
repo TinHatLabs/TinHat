@@ -720,6 +720,12 @@ fn main() {
     // the same place ran in safe mode. Exports XDG_CONFIG_HOME/XDG_CACHE_HOME into the data
     // root on Windows; nothing on Linux/Flatpak.
     platform::init_dirs();
+    // 12.2.3: a test build's Windows share A/B switches go to webrtc-sys before anything can make a PeerConnectionFactory
+    // or an encoder (compiled only with cfg tinhat_env_selftests; a release has none and this does nothing)
+    tinhat_streamer::lk_publish::apply_ab_switches();
+    // 12.2.3: how a share's encoder log names this PC's graphics adapters on Windows (DXGI; Linux reads sysfs itself)
+    #[cfg(windows)]
+    tinhat_streamer::lk_publish::set_gpu_describer(platform::windows_gpu_description);
     // Windows "Apps & features" entry point for a zip-installed copy (0.8.16): the
     // uninstaller IS this exe. Handled before the single-instance lock — the running
     // app must not reject its own uninstaller, and nothing below should start.

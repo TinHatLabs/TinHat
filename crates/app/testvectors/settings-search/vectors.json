@@ -216,6 +216,8 @@
     "calls.share-fps",
     "calls.share-bandwidth",
     "calls.share-encoder",
+    "calls.share-capture",
+    "calls.share-capture-api",
     "overlay.overlay-hide-sharing"
    ]
   },
@@ -227,6 +229,8 @@
     "calls.share-fps",
     "calls.share-bandwidth",
     "calls.share-encoder",
+    "calls.share-capture",
+    "calls.share-capture-api",
     "overlay.overlay-hide-sharing"
    ]
   },
@@ -563,6 +567,108 @@
    "operator": false,
    "want": [
     "appearance.style"
+   ]
+  },
+  {
+   "q": "capture",
+   "operator": true,
+   "want": [
+    "calls.share-capture-api",
+    "calls.share-capture"
+   ]
+  },
+  {
+   "q": "capture",
+   "operator": false,
+   "want": [
+    "calls.share-capture-api",
+    "calls.share-capture"
+   ]
+  },
+  {
+   "q": "screen capture",
+   "operator": true,
+   "want": [
+    "calls.share-capture",
+    "calls.share-capture-api"
+   ]
+  },
+  {
+   "q": "screen capture",
+   "operator": false,
+   "want": [
+    "calls.share-capture",
+    "calls.share-capture-api"
+   ]
+  },
+  {
+   "q": "capture method",
+   "operator": true,
+   "want": [
+    "calls.share-capture-api"
+   ]
+  },
+  {
+   "q": "capture method",
+   "operator": false,
+   "want": [
+    "calls.share-capture-api"
+   ]
+  },
+  {
+   "q": "graphics capture",
+   "operator": true,
+   "want": [
+    "calls.share-capture-api"
+   ]
+  },
+  {
+   "q": "graphics capture",
+   "operator": false,
+   "want": [
+    "calls.share-capture-api"
+   ]
+  },
+  {
+   "q": "desktop dup",
+   "operator": true,
+   "want": [
+    "calls.share-capture-api"
+   ]
+  },
+  {
+   "q": "desktop dup",
+   "operator": false,
+   "want": [
+    "calls.share-capture-api"
+   ]
+  },
+  {
+   "q": "wgc",
+   "operator": true,
+   "want": [
+    "calls.share-capture-api"
+   ]
+  },
+  {
+   "q": "wgc",
+   "operator": false,
+   "want": [
+    "calls.share-capture-api"
+   ]
+  },
+  {
+   "q": "game slow",
+   "operator": true,
+   "want": [
+    "calls.share-capture-api"
+   ]
+  },
+  {
+   "q": "game slow",
+   "operator": false,
+   "want": [
+    "calls.share-capture-api"
    ]
   }
  ]

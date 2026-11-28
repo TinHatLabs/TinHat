@@ -7,6 +7,7 @@
 #include "h264_encoder_impl.h"
 #include "h265_encoder_impl.h"
 #include "nvEncodeAPI.h"
+#include "nvenc_d3d11_input.h"  // 12.2.3: tinhat_nvenc_input_mode
 #include "rtc_base/logging.h"
 
 // PATCH (Tin Hat, windows-port): the availability probe below dlopens the
@@ -271,11 +272,21 @@ std::unique_ptr<VideoEncoder> NvidiaVideoEncoderFactory::Create(
       if (!known) {
         continue;
       }
-      cu_context_ = livekit_ffi::CudaContext::GetInstance();
-      CUcontext ctx = cu_context_->Acquire();
-      if (!ctx) {
-        RTC_LOG(LS_ERROR) << "Failed to initialize CUDA context.";
-        return nullptr;
+      // PATCH (Tin Hat 12.2.3, win-share-1223): a Windows encoder opens a D3D11-mode session first
+      // (nvenc_d3d11_input.h) and takes a CUDA reference only if it falls back to the CUDA session.
+#if defined(_WIN32)
+      const bool d3d11_first = tinhat_nvenc_input_mode() == 1;
+#else
+      const bool d3d11_first = false;
+#endif
+      CUcontext ctx = nullptr;
+      if (!d3d11_first) {
+        cu_context_ = livekit_ffi::CudaContext::GetInstance();
+        ctx = cu_context_->Acquire();
+        if (!ctx) {
+          RTC_LOG(LS_ERROR) << "Failed to initialize CUDA context.";
+          return nullptr;
+        }
       }
 
       if (format.name == "H264") {

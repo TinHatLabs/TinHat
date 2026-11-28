@@ -206,6 +206,11 @@ fn main() {
                                 .file("src/nvidia/nvidia_decoder_factory.cpp")
                                 .file("src/nvidia/nvidia_encoder_factory.cpp")
                                 .file("src/nvidia/cuda_context.cpp")
+                                // PATCH (Tin Hat 12.2.3, win-share-1223): the D3D11-mode NVENC session
+                                .file("src/nvidia/NvCodec/NvCodec/NvEncoder/NvEncoderD3D11.cpp")
+                                .file("src/nvidia/nvenc_d3d11_input.cpp")
+                                // tinhat_knobs.cpp: the real D3D11 upload self-test is in this build
+                                .define("TINHAT_NVENC_D3D11", "1")
                                 // NvCodec sources test `defined(WIN32)`; MSVC
                                 // only predefines _WIN32.
                                 .define("WIN32", None)
@@ -220,6 +225,8 @@ fn main() {
                             println!("cargo:rustc-link-lib=cuda"); // nvcuda.dll import lib (toolkit)
                             println!("cargo:rustc-link-lib=nvcuvid"); // synthesized import lib
                             println!("cargo:rustc-link-lib=delayimp"); // /DELAYLOAD helper
+                            println!("cargo:rustc-link-lib=d3d11"); // 12.2.3: the D3D11-mode NVENC session
+                            println!("cargo:rustc-link-lib=dxgi");
                         }
                         None => {
                             println!("cargo:warning=nvcuvid.dll not found (NVIDIA driver absent?); building without hardware accelerated video codecs");
@@ -456,6 +463,13 @@ fn main() {
     }
 
     for entry in glob::glob("./include/**/*.h").unwrap() {
+        println!("cargo:rerun-if-changed={}", entry.unwrap().display());
+    }
+
+    // PATCH (Tin Hat 12.2.3): the headers next to the sources too (src/nvidia/*.h, NvCodec/**/*.h, ...). Without them a
+    // header-only edit left the compiled objects stale in a kept target: an incremental build (a test build, a lab
+    // rebuild) linked the OLD code, and a planted header edit passed its gate unseen (found 2026-11-27).
+    for entry in glob::glob("./src/**/*.h").unwrap() {
         println!("cargo:rerun-if-changed={}", entry.unwrap().display());
     }
 

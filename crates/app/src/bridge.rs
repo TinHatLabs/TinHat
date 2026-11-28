@@ -432,7 +432,8 @@ impl Default for LoginControllerRust {
         Self {
             // selfhost: no server of the app's own — the one this device signed in to last (the field says
             // "yourname.tinhat.me" until then)
-            homeserver: QString::from(&crate::settings::overlay_pref_read(LAST_SERVER_PREF).unwrap_or_default()),
+            // 12.2.3: a first run with the self-test sign-in starts at TINHAT_HS (initial_server_field; test builds only)
+            homeserver: QString::from(initial_server_field_now().as_str()),
             status: QString::default(),
             user_id: QString::default(),
             busy: false,
@@ -690,6 +691,41 @@ pub fn sign_in_server(field: &str, username: &str) -> Result<(String, bool), &'s
         }
     }
     Err(SERVER_FIELD_HINT)
+}
+
+/// The Server field's start value for this process. The TINHAT_HS seeding is a test-build aid (cfg
+/// tinhat_env_selftests, house rule "fence every gate/env hook"): a release starts at the last server or empty, as
+/// in 12.2.2.
+fn initial_server_field_now() -> String {
+    let last = crate::settings::overlay_pref_read(LAST_SERVER_PREF);
+    #[cfg(tinhat_env_selftests)]
+    return initial_server_field(last, &std::env::var("TINHAT_GUI_LOGIN").unwrap_or_default(), env_homeserver().ok());
+    #[cfg(not(tinhat_env_selftests))]
+    return initial_server_field(last, "", None);
+}
+
+/// Where the sign-in card's Server field starts (12.2.3, win-share-1223): this device's last server (`last` =
+/// ui-last-server); on a device that has none, and only with the self-test sign-in (TINHAT_GUI_LOGIN="user:password")
+/// set, the harness's server (`env_hs` = TINHAT_HS / TINHAT_SERVER, [`env_homeserver`]). Until 12.2.2 the self-test
+/// sign-in on a fresh install always went to an empty Server field and stopped on SERVER_FIELD_HINT (its user part
+/// cannot carry the server: "@name:server:password" splits at the first colon), so the 2026-11-26 Windows bench had to
+/// write ui-last-server by hand. A person's first run (no TINHAT_GUI_LOGIN) still starts empty.
+pub fn initial_server_field(last: Option<String>, auto_login: &str, env_hs: Option<String>) -> String {
+    if let Some(l) = last.map(|l| l.trim().to_string()).filter(|l| !l.is_empty()) {
+        return l;
+    }
+    if auto_login.find(':').is_some_and(|i| i > 0) {
+        match env_hs.map(|h| h.trim().to_string()).filter(|h| !h.is_empty()) {
+            Some(h) => {
+                eprintln!("[login] self-test sign-in on a device with no last server: the Server field starts at TINHAT_HS");
+                return h;
+            }
+            None => eprintln!(
+                "[login] self-test sign-in on a device with no last server and no TINHAT_HS: it will stop on the empty Server field"
+            ),
+        }
+    }
+    String::new()
 }
 
 /// The homeserver a headless harness signs in to: `TINHAT_HS` (a URL or a server name; `TINHAT_SERVER` too). No
@@ -3358,6 +3394,26 @@ mod sign_in_server_tests {
         assert_eq!(s("", "@ana:exa mple.org"), Err(SERVER_FIELD_HINT));
         assert_eq!(s("", "@ana:example.org/x"), Err(SERVER_FIELD_HINT));
         assert_eq!(s("", ""), Err(SERVER_FIELD_HINT));
+    }
+}
+
+#[cfg(test)]
+mod initial_server_field_tests {
+    use super::initial_server_field as f;
+
+    /// 12.2.3: the self-test sign-in on a fresh install starts at TINHAT_HS; a person's first run stays empty.
+    #[test]
+    fn last_server_else_tinhat_hs_for_the_self_test_only() {
+        let s = |v: &str| Some(v.to_string());
+        assert_eq!(f(s("a.example"), "u:p", s("b.example")), "a.example", "the device's last server wins");
+        assert_eq!(f(s(" a.example\n"), "", None), "a.example");
+        assert_eq!(f(None, "u:p", s("b.example")), "b.example", "fresh install + self-test: TINHAT_HS");
+        assert_eq!(f(s("  "), "u:p", s(" https://b.example ")), "https://b.example", "an empty saved file counts as none");
+        assert_eq!(f(None, "", s("b.example")), "", "no self-test sign-in: a person's first run starts empty");
+        assert_eq!(f(None, "nocolon", s("b.example")), "", "not a self-test value (QML needs user:password)");
+        assert_eq!(f(None, ":p", s("b.example")), "", "no user part");
+        assert_eq!(f(None, "u:p", None), "", "self-test but no TINHAT_HS: still empty (logged)");
+        assert_eq!(f(None, "u:p", s("   ")), "");
     }
 }
 

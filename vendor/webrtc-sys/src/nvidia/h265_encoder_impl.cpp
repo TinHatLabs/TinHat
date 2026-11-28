@@ -46,12 +46,18 @@ NvidiaH265EncoderImpl::NvidiaH265EncoderImpl(
       nv_format_(nv_format),
       format_(format) {
   RTC_CHECK_NE(cu_memory_type_, CU_MEMORYTYPE_HOST);
+  // PATCH (Tin Hat 12.2.3): a null context = the factory took no reference (Windows D3D11 input preferred)
+  cuda_ref_ = cu_context_ != nullptr;
+  in_format_ = nv_format_;
 }
 
 NvidiaH265EncoderImpl::~NvidiaH265EncoderImpl() {
   Release();
-  // PATCH (Tin Hat 12.2.2): the factory took a context reference for this encoder (cuda_context.h Acquire)
-  livekit_ffi::CudaContext::GetInstance()->ReleaseRef();
+  // PATCH (Tin Hat 12.2.2): the context reference this encoder holds (cuda_context.h Acquire); 12.2.3: only when
+  // it holds one (a Windows encoder on D3D11 input never took one)
+  if (cuda_ref_) {
+    livekit_ffi::CudaContext::GetInstance()->ReleaseRef();
+  }
 }
 
 void NvidiaH265EncoderImpl::ReportInit() {
@@ -68,6 +74,21 @@ void NvidiaH265EncoderImpl::ReportError() {
   RTC_HISTOGRAM_ENUMERATION("WebRTC.Video.H265EncoderImpl.Event",
                             kH265EncoderEventError, kH265EncoderEventMax);
   has_reported_error_ = true;
+}
+
+// PATCH (Tin Hat 12.2.3): a CUDA context for the CUDA session. The factory already took one unless this is a Windows
+// encoder that preferred D3D11 input; then the reference is taken here, once, and dropped in the destructor.
+bool NvidiaH265EncoderImpl::EnsureCudaContext() {
+  if (cu_context_) {
+    return true;
+  }
+  cu_context_ = livekit_ffi::CudaContext::GetInstance()->Acquire();
+  if (!cu_context_) {
+    fprintf(stderr, "[nvenc-hevc] no CUDA context for the CUDA session\n");
+    return false;
+  }
+  cuda_ref_ = true;
+  return true;
 }
 
 int32_t NvidiaH265EncoderImpl::InitEncode(
@@ -117,21 +138,52 @@ int32_t NvidiaH265EncoderImpl::InitEncode(
   configuration_.target_bps = codec_.startBitrate * 1000;
   configuration_.max_bps = codec_.maxBitrate * 1000;
 
-  const CUresult result = cuCtxSetCurrent(cu_context_);
-  if (result != CUDA_SUCCESS) {
-    return WEBRTC_VIDEO_CODEC_ENCODER_FAILURE;
-  }
-
-  try {
-    if (cu_memory_type_ == CU_MEMORYTYPE_DEVICE) {
-      encoder_ = std::make_unique<NvEncoderCuda>(cu_context_, codec_.width,
-                                                 codec_.height, nv_format_, 0);
-    } else {
-      RTC_DCHECK_NOTREACHED();
+  // PATCH (Tin Hat 12.2.3, win-share-1223): Windows opens a D3D11-mode session first (nvenc_d3d11_input.h); the CUDA
+  // session below is the fallback there and the only path elsewhere.
+  // 12.2.3 (review round 2): opening the session is a step of its own, so the P4/ULL retry below can take a fresh one.
+  const auto open_session = [&]() -> int32_t {
+    in_format_ = nv_format_;
+#if defined(_WIN32)
+    if (tinhat_nvenc_input_mode() == 1 && !d3d11_failed_) {
+      std::string why;
+      std::unique_ptr<NvEncoder> d3d_encoder;
+      d3d11_input_ = NvencD3D11Input::Create(codec_.width, codec_.height, /*use_ivf_container=*/false, &d3d_encoder, &why);
+      if (d3d11_input_) {
+        encoder_ = std::move(d3d_encoder);
+        in_format_ = NV_ENC_BUFFER_FORMAT_NV12;
+        fprintf(stderr, "[nvenc-hevc] input: D3D11 session on %s (NV12 upload, no CUDA context) %ux%u\n",
+                d3d11_input_->adapter().c_str(), codec_.width, codec_.height);
+      } else {
+        d3d11_failed_ = true;
+        fprintf(stderr, "[nvenc-hevc] input: D3D11 session unavailable (%s) - CUDA session instead\n", why.c_str());
+      }
     }
-  } catch (const NVENCException& e) {
-    RTC_LOG(LS_ERROR) << "Failed Initialize NvEncoder " << e.what();
-    return WEBRTC_VIDEO_CODEC_ERROR;
+#endif
+    if (!encoder_) {
+      if (!EnsureCudaContext()) {
+        return WEBRTC_VIDEO_CODEC_ENCODER_FAILURE;
+      }
+      const CUresult result = cuCtxSetCurrent(cu_context_);
+      if (result != CUDA_SUCCESS) {
+        return WEBRTC_VIDEO_CODEC_ENCODER_FAILURE;
+      }
+
+      try {
+        if (cu_memory_type_ == CU_MEMORYTYPE_DEVICE) {
+          encoder_ = std::make_unique<NvEncoderCuda>(cu_context_, codec_.width,
+                                                     codec_.height, nv_format_, 0);
+        } else {
+          RTC_DCHECK_NOTREACHED();
+        }
+      } catch (const NVENCException& e) {
+        RTC_LOG(LS_ERROR) << "Failed Initialize NvEncoder " << e.what();
+        return WEBRTC_VIDEO_CODEC_ERROR;
+      }
+    }
+    return WEBRTC_VIDEO_CODEC_OK;
+  };
+  if (const int32_t rc = open_session(); rc != WEBRTC_VIDEO_CODEC_OK) {
+    return rc;
   }
 
   nv_initialize_params_.version = NV_ENC_INITIALIZE_PARAMS_VER;
@@ -147,7 +199,7 @@ int32_t NvidiaH265EncoderImpl::InitEncode(
     nv_initialize_params_.frameRateNum =
         static_cast<uint32_t>(configuration_.max_frame_rate);
     nv_initialize_params_.frameRateDen = 1;
-    nv_initialize_params_.bufferFormat = nv_format_;
+    nv_initialize_params_.bufferFormat = in_format_;  // 12.2.3: NV12 on a D3D11 session
 
     nv_encode_config_.profileGUID = NV_ENC_HEVC_PROFILE_MAIN_GUID;
     nv_encode_config_.gopLength = NVENC_INFINITE_GOPLENGTH;
@@ -185,6 +237,18 @@ int32_t NvidiaH265EncoderImpl::InitEncode(
     fprintf(stderr,
             "[nvenc] hevc quality config rejected (%s) — retrying baseline P4/ULL\n",
             e.what());
+    // 12.2.3 (review round 2): the retry runs on a FRESH session. A rejected nvEncInitializeEncoder has already
+    // destroyed this one (the base class nulls m_hEncoder, so a CreateEncoder on it could only throw: the P4 retry
+    // never ran after such a rejection), and a failure later in CreateEncoder leaves completion events, bitstream
+    // buffers and input frames that a second CreateEncoder on the same object would add to.
+    encoder_->DestroyEncoder();
+    encoder_.reset();
+#if defined(_WIN32)
+    d3d11_input_.reset();  // after the encoder: its session lived on this device
+#endif
+    if (const int32_t rc = open_session(); rc != WEBRTC_VIDEO_CODEC_OK) {
+      return rc;
+    }
     try {
       encoder_->CreateDefaultEncoderParams(&nv_initialize_params_, encodeGuid,
                                            NV_ENC_PRESET_P4_GUID,
@@ -193,6 +257,16 @@ int32_t NvidiaH265EncoderImpl::InitEncode(
       encoder_->CreateEncoder(&nv_initialize_params_);
     } catch (const NVENCException& e2) {
       RTC_LOG(LS_ERROR) << "Failed Initialize NvEncoder " << e2.what();
+#if defined(_WIN32)
+      // 12.2.3 (review): the D3D11 session opened but did not start (its textures are allocated and registered in
+      // CreateEncoder): drop it and start this encoder on the CUDA session instead, once.
+      if (d3d11_input_) {
+        fprintf(stderr, "[nvenc-hevc] input: the D3D11 session failed to start (%s) - retrying on the CUDA session\n", e2.what());
+        Release();
+        d3d11_failed_ = true;
+        return InitEncode(inst, settings);
+      }
+#endif
       return WEBRTC_VIDEO_CODEC_ERROR;
     }
   }
@@ -221,6 +295,9 @@ int32_t NvidiaH265EncoderImpl::Release() {
     encoder_->DestroyEncoder();
     encoder_ = nullptr;
   }
+#if defined(_WIN32)
+  d3d11_input_.reset();  // after the encoder: its session lives on this device
+#endif
   if (cu_scaled_array_) {
     cuArrayDestroy(cu_scaled_array_);
     cu_scaled_array_ = nullptr;
@@ -283,6 +360,11 @@ int32_t NvidiaH265EncoderImpl::Encode(
   try {
     const NvEncInputFrame* nv_enc_input_frame = encoder_->GetNextInputFrame();
 
+#if defined(_WIN32)
+    if (d3d11_input_) {
+      d3d11_input_->Upload(*frame_buffer, *nv_enc_input_frame);  // 12.2.3: D3D11 session
+    } else
+#endif
     if (cu_memory_type_ == CU_MEMORYTYPE_DEVICE) {
       CopyI420BufferToDeviceFrame(cu_context_, *frame_buffer,
                                   *nv_enc_input_frame);

@@ -224,8 +224,10 @@ pub fn set_share_encoder(code: i32) {
 }
 // ── Share encoder effort (12.2.2) ────────────────────────────────────────────
 // The GPU (NVENC) share encoders run a quality config (P5, two passes, spatial + temporal AQ) that costs a GPU-bound
-// game more than a light one (P1, one pass, no AQ): -3.5 % vs -2.0 % next to a GPU-bound benchmark (RTX PRO 6000,
-// AV1 2560x1072@60, 2026-11-25). The light one gives up some picture quality at the same bitrate, so it is the user's
+// game more than a light one (12.2.2: P1, one pass, no AQ): -3.5 % vs -2.0 % next to a GPU-bound benchmark (RTX PRO 6000,
+// AV1 2560x1072@60, 2026-11-25). 12.2.3: light = P5, one pass, no AQ (the same game cost as P1 in the lab, and on a
+// moving game clip VMAF within 0.2 of the quality config at 6/12 Mbit/s where P1 lost 0.75-1.1; lane win-share-1223
+// VMAF.md). The light one gives up a little picture quality at the same bitrate, so it is the user's
 // choice (Settings -> Calls -> GPU encoder effort, and the share quality menu), never a silent change. Quality stays
 // the default. Screen shares only: the encoders apply it to kScreensharing streams (vendor/webrtc-sys
 // src/tinhat_knobs.cpp), a camera never gets it. VP9 (software) ignores it.
@@ -234,6 +236,107 @@ extern "C" {
     // vendor/webrtc-sys/src/tinhat_knobs.cpp (always compiled into webrtc-sys)
     fn tinhat_set_share_encoder_effort(effort: i32);
     fn tinhat_share_encoder_effort() -> i32;
+    // 12.2.3: the NVENC preset / two-pass / AQ per effort (the table the AV1 and H.264 share encoders read)
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn tinhat_share_effort_config(effort: i32, preset: *mut i32, two_pass: *mut i32, aq: *mut i32);
+    // 12.2.3 (win-share-1223): the NVENC input mode policy (0 = CUDA session, 1 = D3D11 session on Windows; pin -1 =
+    // the default) and the pin a test build's A/B switch sets (apply_ab_switches)
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn tinhat_nvenc_input_mode_for(windows: i32, pin: i32) -> i32;
+    #[cfg_attr(not(tinhat_env_selftests), allow(dead_code))]
+    fn tinhat_pin_nvenc_input_mode(mode: i32);
+    // 12.2.3 (item G): the NVENC session the saved Settings choice asks for (-1 = the default, 0 = CUDA session for
+    // Screen capture → Compatible on Windows); a test build's pin wins over it
+    #[cfg_attr(not(any(windows, test)), allow(dead_code))]
+    fn tinhat_set_nvenc_input_choice(mode: i32);
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn tinhat_nvenc_input_choice() -> i32;
+    // 12.2.3: Windows ICE-TCP listens (1) or not (0, the default); set only by a test build's A/B switch
+    #[cfg_attr(not(tinhat_env_selftests), allow(dead_code))]
+    fn tinhat_set_ice_tcp_listen(on: i32);
+    // the knobs as set, for the handoff test (ab_switches_reach_webrtc_sys)
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn tinhat_nvenc_input_pin() -> i32;
+    #[cfg_attr(not(all(test, windows)), allow(dead_code))]
+    fn tinhat_nvenc_input_mode() -> i32;
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn tinhat_ice_tcp_listen() -> i32;
+    // 12.2.3: the D3D11 upload self-test (vendor/webrtc-sys src/nvidia/nvenc_d3d11_input.cpp; 3 = not built here);
+    // plant = 1 reads the UV plane one row off (must fail)
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn tinhat_nvenc_d3d11_upload_selftest(w: i32, h: i32, plant: i32) -> i32;
+    // 12.2.3 (review round 2): the D3D11 input-texture ownership self-test (same file; 3 = not built here)
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn tinhat_nvenc_d3d11_texture_owner_selftest() -> i32;
+}
+
+// ── A/B switches of the 12.2.3 Windows share work (test builds only) ───────────────────────────────────────────
+// TINHAT_NVENC_MODE=cuda|d3d11 (pin the NVENC session), TINHAT_ICE_TCP_LISTEN=1 (libwebrtc's listening ICE-TCP sockets
+// on Windows), TINHAT_CAPTURE_CUDA_FIRST=1 (the 12.2.2 scaler order, windows_cuda_scale_first) and
+// TINHAT_CAPTURE_API=wgc (capture_windows.rs) exist only with cfg tinhat_env_selftests (build.rs: any build without
+// TINHAT_RELEASE_BUILD=1, i.e. the test builds the PCs measure with). A release names none of them
+// (scripts/release-binary-check.sh refuses a binary that does) and runs the defaults, each one constant: D3D11 NVENC
+// (tinhat_knobs.cpp kWindowsNvencInputDefault), no listening socket, D3D11 scale first (WINDOWS_CUDA_SCALE_FIRST),
+// DXGI monitor capture (share_choice.rs AUTO_MONITOR_CAPTURE_WGC). Item G: Settings → Calls → Screen capture →
+// Compatible (12.2.2's CUDA scale first + CUDA NVENC session) and Capture method are the release's user choices for the
+// same paths (share_choice.rs); a test build's switch wins over the saved choice. The webrtc-sys side reads no environment for these:
+// the switches reach it through knobs set here, before the first PeerConnectionFactory or encoder.
+
+/// Hands a test build's NVENC / ICE switches to webrtc-sys, once per process. Called before anything can make a
+/// PeerConnectionFactory (the app's main, the call connect, the probes); later calls do nothing. A release: nothing.
+pub fn apply_ab_switches() {
+    #[cfg(tinhat_env_selftests)]
+    {
+        static ONCE: std::sync::Once = std::sync::Once::new();
+        ONCE.call_once(|| {
+            let pin = nvenc_mode_pin(std::env::var("TINHAT_NVENC_MODE").ok().as_deref());
+            if pin >= 0 {
+                eprintln!("[nvenc] test-build switch TINHAT_NVENC_MODE pins the {} session", if pin == 0 { "CUDA" } else { "D3D11" });
+                unsafe { tinhat_pin_nvenc_input_mode(pin) };
+            }
+            if std::env::var("TINHAT_ICE_TCP_LISTEN").is_ok_and(|v| v.starts_with('1')) {
+                eprintln!("[ice] test-build switch TINHAT_ICE_TCP_LISTEN=1: libwebrtc's listening ICE-TCP sockets (Windows)");
+                unsafe { tinhat_set_ice_tcp_listen(1) };
+            }
+        });
+    }
+}
+
+/// TINHAT_NVENC_MODE's value -> the pin: "cuda" = 0, "d3d11" = 1, anything else (or unset) = -1 (the default).
+#[cfg(tinhat_env_selftests)]
+fn nvenc_mode_pin(env: Option<&str>) -> i32 {
+    match env {
+        Some("cuda") => 0,
+        Some("d3d11") => 1,
+        _ => -1,
+    }
+}
+
+/// The Windows share's scaler order default (12.2.3: D3D11 first). The one constant the lead flips if the PCs'
+/// numbers say otherwise.
+pub(crate) const WINDOWS_CUDA_SCALE_FIRST: bool = false;
+
+/// CUDA scale first on Windows? The default, Settings → Calls → Screen capture → Compatible (item G: the 12.2.2 path),
+/// or a test build's TINHAT_CAPTURE_CUDA_FIRST (the 12.2.2 order, an A/B aid).
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn windows_cuda_scale_first() -> bool {
+    #[cfg(tinhat_env_selftests)]
+    if std::env::var_os("TINHAT_CAPTURE_CUDA_FIRST").is_some() {
+        eprintln!("[call] screen-share: test-build switch TINHAT_CAPTURE_CUDA_FIRST (the 12.2.2 scaler order)");
+    }
+    crate::share_choice::current_windows_share_path().cuda_scale_first
+}
+
+/// Item G: hands the saved Screen capture choice's NVENC session to webrtc-sys at each Windows share start, before the
+/// share's encoder exists (Compatible = the CUDA session of 12.2.2; Automatic = the default). Returns the path used.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn apply_windows_share_choice() -> crate::share_choice::WinSharePath {
+    let p = crate::share_choice::current_windows_share_path();
+    if p.nvenc_choice == 0 {
+        eprintln!("[call] screen-share: Settings → Screen capture → Compatible (the 12.2.2 path: CUDA scale first, CUDA NVENC session)");
+    }
+    unsafe { tinhat_set_nvenc_input_choice(p.nvenc_choice) };
+    p
 }
 
 /// The share encoder effort choice.
@@ -241,7 +344,7 @@ extern "C" {
 pub enum ShareEffort {
     /// P5, LOW_LATENCY, two-pass quarter resolution, spatial + temporal AQ (12.2.1's only config).
     Quality,
-    /// P1, LOW_LATENCY, one pass, no AQ.
+    /// P5, LOW_LATENCY, one pass, no AQ (12.2.3; 12.2.2 ran P1).
     Light,
 }
 
@@ -396,66 +499,249 @@ pub fn publish_target(src: Option<(u32, u32)>, q: ShareQuality) -> (u32, u32, u3
 }
 
 /// Resolve an encoder preference against the backends libwebrtc actually offers —
-/// the NVENC → VAAPI → software-VP9 ladder. ONE implementation, used by BOTH the real
-/// share publish (call.rs) and the connection probe below.
-///
-/// The ladder exists because pinning H.264 on a machine without a hardware encoder is
-/// not a graceful degrade: libwebrtc falls back to software OpenH264, which is
-/// frequently not compiled in → the track negotiates H.264 but emits no frames.
-/// On a share that is a black tile; on the probe it was worse — the grant crawled and
-/// the tiny number was blamed on "this computer's encoding" (the 0.8.x bandwidth misverdict).
+/// the NVENC → VAAPI → software-VP9 ladder ([`ladder_pick`]). ONE implementation, used by BOTH the real
+/// share publish (call.rs) and the connection probe below; [`share_hw_encoder`] asks the same ladder for the words
+/// in Settings.
 pub fn resolve_encoder_ladder(
     pref: ShareEncoder,
     allow_av1: bool,
 ) -> (livekit::options::VideoCodec, livekit::options::VideoEncoderBackend, &'static str) {
-    use livekit::options::{VideoCodec, VideoEncoderBackend};
-    let h264_ladder = || {
-        let backends: Vec<_> = VideoEncoderBackend::list_available().into_iter().collect();
-        if backends.iter().any(|b| matches!(b, VideoEncoderBackend::Nvenc)) {
-            (VideoCodec::H264, VideoEncoderBackend::Nvenc, "H.264/NVENC (GPU)")
-        } else if backends.iter().any(|b| matches!(b, VideoEncoderBackend::Vaapi)) {
-            eprintln!("[encoder] NVENC unavailable -> falling back to VAAPI");
-            (VideoCodec::H264, VideoEncoderBackend::Vaapi, "H.264/VAAPI (GPU)")
-        } else {
-            eprintln!("[encoder] no hardware H.264 available -> falling back to software VP9");
-            (VideoCodec::VP9, VideoEncoderBackend::Software, "VP9 (software fallback)")
-        }
+    use livekit::options::VideoEncoderBackend;
+    // a chosen VP9 asks no backend (the probes open a CUDA context and an NVENC session on an NVIDIA machine)
+    if matches!(pref, ShareEncoder::SoftwareVp9) {
+        return LadderPick::Vp9Chosen.publish();
+    }
+    // asked only for GPU best, as before
+    let nvenc_av1 = matches!(pref, ShareEncoder::NvencH264) && VideoEncoderBackend::nvenc_av1_available();
+    let backends: Vec<_> = if nvenc_av1 && allow_av1 { Vec::new() } else { VideoEncoderBackend::list_available().into_iter().collect() };
+    let avail = HwAvail {
+        nvenc: backends.iter().any(|b| matches!(b, VideoEncoderBackend::Nvenc)),
+        nvenc_av1,
+        vaapi: backends.iter().any(|b| matches!(b, VideoEncoderBackend::Vaapi)),
     };
-    match pref {
-        ShareEncoder::SoftwareVp9 => (VideoCodec::VP9, VideoEncoderBackend::Software, "VP9 (software)"),
-        ShareEncoder::ForceH264 => h264_ladder(),
-        ShareEncoder::NvencH264 => {
-            // A deliberate choice: AV1 is the standard where the GPU encodes
-            // it — ~2x quality per megabit and no 4096-wide H.264 wall. Verified
-            // available BEFORE pinning; a wrong pin is a black tile (the OpenH264
-            // lesson). Everything decodes AV1: hardware on ~2021+ devices, dav1d
-            // software as the floor in every client we ship.
-            // AV1 + E2EE (the black tile) — SOLVED 2026-08-12. Three stacked bugs:
-            // (1) the frame cryptor encrypted the WHOLE AV1 payload and the
-            // packetizer rewrote "OBU headers" inside the ciphertext (fixed in
-            // our patched libwebrtc, tinhat-av1-e2ee-v2: ciphertext rides inside
-            // one synthetic OBU_FRAME, keyframes lead with an empty synthetic
-            // sequence header so the packetizer sets the N bit); (2) NvEncoder
-            // IVF-wrapped every AV1 frame, so NVENC-AV1 over RTP had never
-            // delivered a decodable frame even unencrypted (bUseIVFContainer
-            // now false); (3) `allow_av1` here blocked E2EE sessions — that
-            // gate is gone, the caller passes true. `allow_av1` remains as an
-            // emergency escape hatch only. Gate before any webrtc-sys bump:
-            // TINHAT_E2EE_CODEC=av1 loopback PASS + negative control MissingKey.
-            // 0.8.20: say WHY when AV1 is not taken — a share that silently came out
-            // H.264 on the same machine that did AV1 two days earlier had no
-            // line in the log to explain it.
-            let av1_hw = VideoEncoderBackend::nvenc_av1_available();
-            if allow_av1 && av1_hw {
-                (VideoCodec::AV1, VideoEncoderBackend::Nvenc, "AV1/NVENC (GPU)")
-            } else {
-                eprintln!(
-                    "[encoder] AV1 preferred but not taken: allow_av1={allow_av1} nvenc_av1_available={av1_hw} -> H.264 ladder"
-                );
-                h264_ladder()
-            }
+    let pick = ladder_pick(pref, allow_av1, avail);
+    // 0.8.20: say WHY when AV1 is not taken — a share that silently came out H.264 on the same machine that did AV1
+    // two days earlier had no line in the log to explain it.
+    if matches!(pref, ShareEncoder::NvencH264) && !matches!(pick, LadderPick::Av1Nvenc) {
+        eprintln!(
+            "[encoder] AV1 preferred but not taken: allow_av1={allow_av1} nvenc_av1_available={} -> H.264 ladder",
+            avail.nvenc_av1
+        );
+    }
+    match pick {
+        LadderPick::H264Vaapi => eprintln!("[encoder] NVENC unavailable -> falling back to VAAPI"),
+        LadderPick::Vp9Fallback => eprintln!("[encoder] no hardware H.264 available -> falling back to software VP9"),
+        _ => {}
+    }
+    pick.publish()
+}
+
+/// What the encoder backends on this machine offer (the inputs of [`ladder_pick`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct HwAvail {
+    pub nvenc: bool,
+    pub nvenc_av1: bool,
+    pub vaapi: bool,
+}
+
+/// One rung of the NVENC → VAAPI → software-VP9 ladder.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LadderPick {
+    Av1Nvenc,
+    H264Nvenc,
+    H264Vaapi,
+    /// No hardware H.264: libvpx VP9 on the CPU (the ladder's floor).
+    Vp9Fallback,
+    /// VP9 on the CPU because the user chose it.
+    Vp9Chosen,
+}
+
+impl LadderPick {
+    /// The codec, backend and log label the share publishes with.
+    pub fn publish(self) -> (livekit::options::VideoCodec, livekit::options::VideoEncoderBackend, &'static str) {
+        use livekit::options::{VideoCodec, VideoEncoderBackend};
+        match self {
+            Self::Av1Nvenc => (VideoCodec::AV1, VideoEncoderBackend::Nvenc, "AV1/NVENC (GPU)"),
+            Self::H264Nvenc => (VideoCodec::H264, VideoEncoderBackend::Nvenc, "H.264/NVENC (GPU)"),
+            Self::H264Vaapi => (VideoCodec::H264, VideoEncoderBackend::Vaapi, "H.264/VAAPI (GPU)"),
+            Self::Vp9Fallback => (VideoCodec::VP9, VideoEncoderBackend::Software, "VP9 (software fallback)"),
+            Self::Vp9Chosen => (VideoCodec::VP9, VideoEncoderBackend::Software, "VP9 (software)"),
         }
     }
+}
+
+/// The ladder itself, pure (unit-tested; [`resolve_encoder_ladder`] = this + the machine's backends + the log lines).
+///
+/// The ladder exists because pinning H.264 on a machine without a hardware encoder is not a graceful degrade:
+/// libwebrtc falls back to software OpenH264, which is frequently not compiled in → the track negotiates H.264 but
+/// emits no frames. On a share that is a black tile; on the probe it was worse — the grant crawled and the tiny
+/// number was blamed on "this computer's encoding" (the 0.8.x bandwidth misverdict).
+///
+/// GPU best prefers AV1: ~2x quality per megabit and no 4096-wide H.264 wall, verified available BEFORE pinning (a
+/// wrong pin is a black tile, the OpenH264 lesson). Everything decodes AV1: hardware on ~2021+ devices, dav1d
+/// software as the floor in every client we ship. AV1 + E2EE (the black tile) — SOLVED 2026-08-12, three stacked
+/// bugs: (1) the frame cryptor encrypted the WHOLE AV1 payload and the packetizer rewrote "OBU headers" inside the
+/// ciphertext (fixed in our patched libwebrtc, tinhat-av1-e2ee-v2: ciphertext rides inside one synthetic OBU_FRAME,
+/// keyframes lead with an empty synthetic sequence header so the packetizer sets the N bit); (2) NvEncoder
+/// IVF-wrapped every AV1 frame, so NVENC-AV1 over RTP had never delivered a decodable frame even unencrypted
+/// (bUseIVFContainer now false); (3) `allow_av1` blocked E2EE sessions — that gate is gone, the caller passes true
+/// unless a browser watches. `allow_av1` remains as an escape hatch. Gate before any webrtc-sys bump:
+/// TINHAT_E2EE_CODEC=av1 loopback PASS + negative control MissingKey.
+pub fn ladder_pick(pref: ShareEncoder, allow_av1: bool, a: HwAvail) -> LadderPick {
+    let h264 = if a.nvenc {
+        LadderPick::H264Nvenc
+    } else if a.vaapi {
+        LadderPick::H264Vaapi
+    } else {
+        LadderPick::Vp9Fallback
+    };
+    match pref {
+        ShareEncoder::SoftwareVp9 => LadderPick::Vp9Chosen,
+        ShareEncoder::ForceH264 => h264,
+        ShareEncoder::NvencH264 if allow_av1 && a.nvenc_av1 => LadderPick::Av1Nvenc,
+        ShareEncoder::NvencH264 => h264,
+    }
+}
+
+/// 12.2.3 (honest encoder text): the hardware share encoder this PC has, as the ladder answers for the default
+/// choice (GPU best, no browser in the call). What Settings → Calls → Encoder and the share menu name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShareHwEncoder {
+    NvencAv1,
+    NvencH264,
+    VaapiH264,
+    /// No hardware encoder Tin Hat can use: shares encode with VP9 on the CPU.
+    None,
+}
+
+impl ShareHwEncoder {
+    /// The QML key (ShareEncoderText.qml maps it to words).
+    pub fn tag(self) -> &'static str {
+        match self {
+            Self::NvencAv1 => "nvenc-av1",
+            Self::NvencH264 => "nvenc-h264",
+            Self::VaapiH264 => "vaapi-h264",
+            Self::None => "none",
+        }
+    }
+    pub fn from_tag(t: &str) -> Option<Self> {
+        match t.trim() {
+            "nvenc-av1" => Some(Self::NvencAv1),
+            "nvenc-h264" => Some(Self::NvencH264),
+            "vaapi-h264" => Some(Self::VaapiH264),
+            "none" => Some(Self::None),
+            _ => None,
+        }
+    }
+    /// The ladder's answer for GPU best on a machine with these backends.
+    pub fn from_avail(a: HwAvail) -> Self {
+        match ladder_pick(ShareEncoder::NvencH264, true, a) {
+            LadderPick::Av1Nvenc => Self::NvencAv1,
+            LadderPick::H264Nvenc => Self::NvencH264,
+            LadderPick::H264Vaapi => Self::VaapiH264,
+            LadderPick::Vp9Fallback | LadderPick::Vp9Chosen => Self::None,
+        }
+    }
+}
+
+/// The hardware share encoder of this PC, probed once per run (the same backend checks a share runs: a CUDA context
+/// and an NVENC session are opened and closed on an NVIDIA machine, so call it off the UI thread). Cached: the
+/// answer is for the words in Settings and the share menu; every share still resolves its own ladder.
+pub fn share_hw_encoder() -> ShareHwEncoder {
+    static HW: std::sync::OnceLock<ShareHwEncoder> = std::sync::OnceLock::new();
+    *HW.get_or_init(|| {
+        use livekit::options::VideoEncoderBackend;
+        let backends: Vec<_> = VideoEncoderBackend::list_available().into_iter().collect();
+        let nvenc = backends.iter().any(|b| matches!(b, VideoEncoderBackend::Nvenc));
+        let a = HwAvail {
+            nvenc,
+            nvenc_av1: nvenc && VideoEncoderBackend::nvenc_av1_available(),
+            vaapi: backends.iter().any(|b| matches!(b, VideoEncoderBackend::Vaapi)),
+        };
+        let hw = ShareHwEncoder::from_avail(a);
+        eprintln!("[encoder] this PC's hardware share encoder: {} (backends={backends:?})", hw.tag());
+        hw
+    })
+}
+
+/// How the app names this PC's graphics adapters for the log (Windows: DXGI, set by the app; see
+/// [`gpu_description`]).
+static GPU_DESCRIBER: std::sync::OnceLock<fn() -> String> = std::sync::OnceLock::new();
+
+/// The app hands in its adapter lister (Windows; Linux reads sysfs here).
+pub fn set_gpu_describer(f: fn() -> String) {
+    let _ = GPU_DESCRIBER.set(f);
+}
+
+/// The graphics adapters of this PC, e.g. "AMD (amdgpu)" or "AMD Radeon(TM) 8060S Graphics [VEN_1002]", for the
+/// share's encoder log. "unknown" when nothing can be read.
+pub fn gpu_description() -> String {
+    if let Some(f) = GPU_DESCRIBER.get() {
+        let s = f();
+        if !s.trim().is_empty() {
+            return s;
+        }
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let s = linux_gpu_description(std::path::Path::new("/sys/class/drm"));
+        if !s.is_empty() {
+            return s;
+        }
+    }
+    "unknown".to_string()
+}
+
+/// A PCI vendor id as a name (the three that make PC graphics), else the id itself.
+pub fn gpu_vendor_name(id: u32) -> String {
+    match id {
+        0x10de => "NVIDIA".to_string(),
+        0x1002 | 0x1022 => "AMD".to_string(),
+        0x8086 => "Intel".to_string(),
+        0x1414 => "Microsoft".to_string(), // Basic Render / Basic Display (no GPU driver)
+        _ => format!("vendor 0x{id:04x}"),
+    }
+}
+
+/// Linux: every DRM card (`<drm>/cardN`, not its connectors) as "Vendor (driver)", sorted, joined with ", ".
+#[cfg(target_os = "linux")]
+fn linux_gpu_description(drm: &std::path::Path) -> String {
+    let Ok(dir) = std::fs::read_dir(drm) else { return String::new() };
+    let mut v: Vec<String> = dir
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let n = name.strip_prefix("card")?;
+            if n.is_empty() || !n.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+            let dev = e.path().join("device");
+            let vendor = std::fs::read_to_string(dev.join("vendor")).ok()?;
+            let id = u32::from_str_radix(vendor.trim().trim_start_matches("0x"), 16).ok()?;
+            let driver = std::fs::read_link(dev.join("driver"))
+                .ok()
+                .and_then(|l| l.file_name().map(|n| n.to_string_lossy().into_owned()))
+                .unwrap_or_else(|| "no driver".to_string());
+            Some(format!("{} ({driver})", gpu_vendor_name(id)))
+        })
+        .collect();
+    v.sort();
+    v.dedup();
+    v.join(", ")
+}
+
+/// The first share that lands on the VP9 floor says which graphics card this PC has, next to the ladder's
+/// "no hardware H.264" line (once per run).
+pub fn log_gpu_on_vp9_fallback(label: &str) -> bool {
+    static SAID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if label != LadderPick::Vp9Fallback.publish().2 || SAID.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        return false;
+    }
+    eprintln!(
+        "[encoder] graphics on this PC: {} -> no hardware share encoder Tin Hat can use: VP9 on the CPU",
+        gpu_description()
+    );
+    true
 }
 
 // ── Throttle opener ─────────────────────────────────────────────────────────
@@ -1478,6 +1764,36 @@ pub(crate) fn build_capture_pipeline_d3d11(
     gst::parse::launch(&desc)?
         .downcast::<gst::Pipeline>()
         .map_err(|_| anyhow::anyhow!("d3d11 capture: parsed element is not a Pipeline"))
+}
+
+/// A GPU scaler family of the Windows share capture (call.rs start_share_capture's candidates).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) enum GpuScaler {
+    D3D11,
+    Cuda,
+}
+
+/// 12.2.3 (win-share-1223): the order a Windows share tries the GPU scalers in. D3D11 first: the capture textures are
+/// already on the D3D11 device, and next to a GPU-bound DX11 game (RTX PRO 6000, 5120x2160, share 2560x1080@60, lab
+/// side-load, one 20 s pass each) capture + D3D11 scale + download cost -4.3 % avg / -4.1 % 1 % low where capture +
+/// CUDA scale + download cost -6.3 % / -7.5 %, and any CUDA context moves the card from P0 to P1. Until 12.2.2 CUDA was
+/// tried first and won on every NVIDIA card. `cuda_first` (windows_cuda_scale_first: the default constant, or a test
+/// build's TINHAT_CAPTURE_CUDA_FIRST) restores that order.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn windows_scaler_order(cuda: bool, d3d11: bool, cuda_first: bool) -> Vec<GpuScaler> {
+    let mut v = Vec::with_capacity(2);
+    if d3d11 {
+        v.push(GpuScaler::D3D11);
+    }
+    if cuda {
+        if cuda_first {
+            v.insert(0, GpuScaler::Cuda);
+        } else {
+            v.push(GpuScaler::Cuda);
+        }
+    }
+    v
 }
 
 /// Are the gstd3d11 convert/download elements present? (Cached.)
@@ -2948,6 +3264,205 @@ mod share_capture_tests {
         assert_eq!(share_capture_plan(true, true, false, true, false, true), (true, false));
         assert_eq!(share_capture_plan(true, true, false, true, false, false), (false, false));
         assert_eq!(share_capture_plan(true, false, true, true, false, true), (false, false));
+    }
+
+    /// 12.2.3: a Windows share scales on D3D11 first; CUDA only when there is no D3D11 scaler or the A/B switch asks.
+    #[test]
+    fn windows_share_scales_on_d3d11_before_cuda() {
+        use GpuScaler::{Cuda, D3D11};
+        assert_eq!(windows_scaler_order(true, true, false), [D3D11, Cuda], "an NVIDIA card: D3D11 scale first");
+        assert_eq!(windows_scaler_order(false, true, false), [D3D11], "AMD / Intel: D3D11 only");
+        assert_eq!(windows_scaler_order(true, false, false), [Cuda], "no d3d11convert: CUDA is still a GPU path");
+        assert_eq!(windows_scaler_order(false, false, false), Vec::<GpuScaler>::new());
+        assert_eq!(windows_scaler_order(true, true, true), [Cuda, D3D11], "TINHAT_CAPTURE_CUDA_FIRST: the 12.2.2 order");
+        assert_eq!(windows_scaler_order(false, true, true), [D3D11], "the switch cannot invent a CUDA scaler");
+    }
+
+    /// 12.2.3 (win-share-1223): the D3D11 session's upload (I420 -> NV12 staging texture -> input texture), checked byte
+    /// for byte after a read-back on whatever D3D11 device the machine has (WARP on the GPU-less build VM: it proves the
+    /// NV12 layout and the copy, not NVENC). Windows builds with the NVIDIA sources only (else the stub says 3 and the
+    /// test says so). Plant: TINHAT_NVENC_UPLOAD_PLANT=1 reads the UV plane one row off and must fail it.
+    #[cfg(windows)]
+    #[test]
+    fn nvenc_d3d11_upload_round_trips_nv12() {
+        for (w, h) in [(64, 32), (1920, 1080), (2560, 1072), (1730, 966), (3936, 1648)] {
+            // the plant comes from the test's own environment (no switch name in the library), test builds only
+            #[cfg(tinhat_env_selftests)]
+            let plant = std::env::var("TINHAT_NVENC_UPLOAD_PLANT").is_ok_and(|v| v == "1") as i32;
+            #[cfg(not(tinhat_env_selftests))]
+            let plant = 0;
+            let rc = unsafe { super::tinhat_nvenc_d3d11_upload_selftest(w, h, plant) };
+            // review: a planted run that could not run must not be green
+            assert!(!(rc == 3 && plant == 1), "the plant was asked for but this build has no NVIDIA sources");
+            if rc == 3 {
+                eprintln!("skipping: this Windows build has no NVIDIA sources (no CUDA headers at build time)");
+                return;
+            }
+            assert_eq!(rc, 0, "{w}x{h}: 0 = pass, 1 = a byte differs, 2 = could not run on this machine");
+        }
+    }
+
+    /// 12.2.3: Light = P5 single pass without AQ (VMAF-backed, lane win-share-1223 VMAF.md; 12.2.2 ran P1), Quality =
+    /// P5 two-pass with AQ, on the AV1 and H.264 NVENC share encoders (they read this very table).
+    #[test]
+    fn share_effort_light_is_p5_single_pass_without_aq() {
+        let cfg = |e: ShareEffort| {
+            let (mut p, mut t, mut a) = (-1, -1, -1);
+            unsafe { super::tinhat_share_effort_config(e.knob(), &mut p, &mut t, &mut a) };
+            (p, t, a)
+        };
+        assert_eq!(cfg(ShareEffort::Light), (5, 0, 0), "light: P5, one pass, no AQ");
+        assert_eq!(cfg(ShareEffort::Quality), (5, 1, 1), "quality: P5, two-pass quarter resolution, AQ");
+    }
+
+    /// 12.2.3 (review round 2): the D3D11 session's input textures are released on every way an encoder ends, also
+    /// when the base class already destroyed the session (a failed nvEncInitializeEncoder on the P4 retry): real
+    /// textures on the machine's D3D11 device (WARP on the build VM) through D3D11TextureOwner, the class
+    /// NvEncoderD3D11 keeps them in; a leaked reference fails it. Windows builds with the NVIDIA sources only.
+    #[cfg(windows)]
+    #[test]
+    fn nvenc_d3d11_input_textures_never_leak() {
+        let rc = unsafe { super::tinhat_nvenc_d3d11_texture_owner_selftest() };
+        if rc == 3 {
+            eprintln!("skipping: this Windows build has no NVIDIA sources (no CUDA headers at build time)");
+            return;
+        }
+        assert_eq!(rc, 0, "0 = pass, 1 = a texture leaked or unregister ran wrong, 2 = could not run on this machine");
+    }
+
+    /// 12.2.3 (win-share-1223): Windows NVENC runs a D3D11-mode session unless a test build pins it to CUDA; elsewhere
+    /// CUDA. The pin comes from TINHAT_NVENC_MODE only in a test build (nvenc_mode_pin, cfg tinhat_env_selftests).
+    #[test]
+    fn nvenc_input_mode_is_d3d11_on_windows_unless_pinned_to_cuda() {
+        let mode = |windows: bool, pin: i32| unsafe { super::tinhat_nvenc_input_mode_for(windows as i32, pin) };
+        assert_eq!(mode(true, -1), 1, "Windows default: the D3D11 session");
+        assert_eq!(mode(true, 1), 1);
+        assert_eq!(mode(true, 0), 0, "pinned to the CUDA session");
+        assert_eq!(mode(true, 7), 1, "a bad pin is no pin");
+        assert_eq!(mode(false, -1), 0, "Linux: CUDA, as before");
+        assert_eq!(mode(false, 1), 0, "the pin means nothing off Windows");
+    }
+
+    /// 12.2.3: the test-build switches still work (they exist only with cfg tinhat_env_selftests: a release has none).
+    #[cfg(tinhat_env_selftests)]
+    #[test]
+    fn ab_switches_parse_in_test_builds() {
+        assert_eq!(super::nvenc_mode_pin(Some("cuda")), 0, "TINHAT_NVENC_MODE=cuda pins the CUDA session");
+        assert_eq!(super::nvenc_mode_pin(Some("d3d11")), 1);
+        assert_eq!(super::nvenc_mode_pin(Some("CUDA ")), -1, "only the exact word pins it");
+        assert_eq!(super::nvenc_mode_pin(Some("")), -1);
+        assert_eq!(super::nvenc_mode_pin(None), -1);
+        assert!(!super::WINDOWS_CUDA_SCALE_FIRST, "12.2.3 default: D3D11 scale first");
+    }
+
+    /// 12.2.3 (review): the switches really reach webrtc-sys through apply_ab_switches (its Once and the C++ cache are
+    /// per process, so each case runs in a child process of this test binary: the hidden test below).
+    #[cfg(tinhat_env_selftests)]
+    #[test]
+    fn ab_switches_reach_webrtc_sys() {
+        let exe = std::env::current_exe().unwrap();
+        for (nvenc, ice, want_pin, want_listen) in
+            [(None, None, -1, 0), (Some("cuda"), None, 0, 0), (Some("d3d11"), Some("1"), 1, 1), (Some("x"), Some("0"), -1, 0)]
+        {
+            let mut c = std::process::Command::new(&exe);
+            c.args(["--exact", "lk_publish::share_capture_tests::ab_switch_child", "--ignored", "--nocapture", "--test-threads=1"]);
+            c.env_remove("TINHAT_NVENC_MODE").env_remove("TINHAT_ICE_TCP_LISTEN");
+            if let Some(v) = nvenc {
+                c.env("TINHAT_NVENC_MODE", v);
+            }
+            if let Some(v) = ice {
+                c.env("TINHAT_ICE_TCP_LISTEN", v);
+            }
+            c.env("WS_AB_CHILD_WANT", format!("{want_pin} {want_listen}"));
+            let o = c.output().unwrap();
+            let out = String::from_utf8_lossy(&o.stdout);
+            assert!(o.status.success() && out.contains("AB_CHILD_OK"), "{nvenc:?}/{ice:?}: {out}\n{}", String::from_utf8_lossy(&o.stderr));
+        }
+    }
+
+    /// Item G: the Settings choice's NVENC session reaches webrtc-sys (child process: the knob is process-wide); on
+    /// Windows the mode the encoders read follows it at the next ask (no per-process cache), and off Windows it stays
+    /// the CUDA session.
+    #[test]
+    fn settings_nvenc_choice_reaches_webrtc_sys() {
+        let exe = std::env::current_exe().unwrap();
+        let o = std::process::Command::new(&exe)
+            .args(["--exact", "lk_publish::share_capture_tests::nvenc_choice_child", "--ignored", "--nocapture", "--test-threads=1"])
+            .env("WS_NVENC_CHOICE_CHILD", "1")
+            .env_remove("TINHAT_NVENC_MODE")
+            .output()
+            .unwrap();
+        let out = String::from_utf8_lossy(&o.stdout);
+        assert!(o.status.success() && out.contains("NVENC_CHOICE_OK"), "{out}\n{}", String::from_utf8_lossy(&o.stderr));
+    }
+
+    #[test]
+    #[ignore = "child of settings_nvenc_choice_reaches_webrtc_sys"]
+    fn nvenc_choice_child() {
+        if std::env::var_os("WS_NVENC_CHOICE_CHILD").is_none() {
+            return;
+        }
+        let mode = || unsafe { super::tinhat_nvenc_input_mode() };
+        let windows = cfg!(windows);
+        assert_eq!(unsafe { super::tinhat_nvenc_input_choice() }, -1, "no choice before Settings sets one");
+        assert_eq!(mode(), if windows { 1 } else { 0 }, "default");
+        for (set, want_choice) in [(0, 0), (-1, -1), (7, -1), (1, 1), (-1, -1)] {
+            unsafe { super::tinhat_set_nvenc_input_choice(set) };
+            assert_eq!(unsafe { super::tinhat_nvenc_input_choice() }, want_choice, "choice after set({set})");
+            let want_mode = if !windows { 0 } else if want_choice == 0 { 0 } else { 1 };
+            assert_eq!(mode(), want_mode, "mode after set({set})");
+        }
+        println!("NVENC_CHOICE_OK");
+    }
+
+    #[cfg(tinhat_env_selftests)]
+    #[test]
+    #[ignore = "child of ab_switches_reach_webrtc_sys"]
+    fn ab_switch_child() {
+        let Ok(want) = std::env::var("WS_AB_CHILD_WANT") else { return };
+        super::apply_ab_switches();
+        let got = unsafe { format!("{} {}", super::tinhat_nvenc_input_pin(), super::tinhat_ice_tcp_listen()) };
+        assert_eq!(got, want, "pin / listen knobs after apply_ab_switches");
+        // Windows: the mode the encoders and the factory really read (at each ask; item G: also with the Settings
+        // choice set to the CUDA session, the test build's pin wins)
+        #[cfg(windows)]
+        {
+            let pin: i32 = want.split(' ').next().unwrap().parse().unwrap();
+            let mode = unsafe { super::tinhat_nvenc_input_mode() };
+            assert_eq!(mode, if pin == 0 { 0 } else { 1 }, "the NVENC input mode");
+            unsafe { super::tinhat_set_nvenc_input_choice(0) };
+            let mode = unsafe { super::tinhat_nvenc_input_mode() };
+            assert_eq!(mode, if pin == 1 { 1 } else { 0 }, "the NVENC input mode with Compatible saved");
+            unsafe { super::tinhat_set_nvenc_input_choice(-1) };
+        }
+        println!("AB_CHILD_OK");
+    }
+
+    /// 12.2.3 (review round 2, structure gate): no NVIDIA GPU runs on the build machines, so the production wiring of
+    /// the two leak fixes is checked in the source: each NVENC encoder destroys the failed encoder and opens a fresh
+    /// session before its P4/ULL retry, and NvEncoderD3D11 adopts every texture straight after creating it and
+    /// releases through the owner. Deleting any of those steps fails this test (the owner itself: the WARP test).
+    #[test]
+    fn nvenc_retry_and_texture_ownership_are_wired() {
+        let nv = concat!(env!("CARGO_MANIFEST_DIR"), "/../../vendor/webrtc-sys/src/nvidia/");
+        for f in ["av1_encoder_impl.cpp", "h264_encoder_impl.cpp", "h265_encoder_impl.cpp"] {
+            let s = std::fs::read_to_string(format!("{nv}{f}")).unwrap();
+            let retry = s.find("NV_ENC_PRESET_P4_GUID").unwrap_or_else(|| panic!("{f}: no P4 retry"));
+            let before = &s[..retry];
+            let catch = before.rfind("catch (const NVENCException& e)").unwrap_or_else(|| panic!("{f}: no outer catch"));
+            let window = &before[catch..];
+            let d = window.find("encoder_->DestroyEncoder();").unwrap_or_else(|| panic!("{f}: the retry keeps the failed encoder"));
+            let r = window.find("encoder_.reset();").unwrap_or_else(|| panic!("{f}: the failed encoder is not dropped"));
+            let o = window.find("open_session()").unwrap_or_else(|| panic!("{f}: no fresh session before the retry"));
+            assert!(d < r && r < o, "{f}: destroy, drop, then open a fresh session");
+            assert!(s.contains("const auto open_session = [&]() -> int32_t {"), "{f}: the session opener");
+        }
+        let s = std::fs::read_to_string(format!("{nv}NvCodec/NvCodec/NvEncoder/NvEncoderD3D11.cpp")).unwrap();
+        let c = s.find("CreateTexture2D(&desc, nullptr, &tex)").expect("texture creation");
+        let a = s.find("m_textures.Adopt(tex);").expect("every texture adopted");
+        let reg = s.find("RegisterInputResources(").expect("registration");
+        assert!(c < a && a < reg, "adopted after creation and before registration");
+        assert!(s.contains("m_textures.ReleaseAll(m_hEncoder != nullptr"), "released through the owner, session or not");
     }
 
     /// RC2: a first start that learned the size builds its pipeline with fit_even(learned, box) — the very dims a
@@ -5055,5 +5570,92 @@ mod share_effort_tests {
         }
         assert_eq!(ShareEffort::from_tag("light\n"), Some(ShareEffort::Light));
         assert_eq!(ShareEffort::from_tag("p1"), None);
+    }
+}
+
+#[cfg(test)]
+mod honest_encoder_text_tests {
+    //! 12.2.3 (honest encoder text): the ladder → the key Settings and the share menu show (ShareEncoderText.qml).
+    use super::*;
+
+    fn a(nvenc: bool, nvenc_av1: bool, vaapi: bool) -> HwAvail {
+        HwAvail { nvenc, nvenc_av1, vaapi }
+    }
+
+    #[test]
+    fn the_ladder_picks_as_before() {
+        use ShareEncoder::*;
+        // GPU best
+        assert_eq!(ladder_pick(NvencH264, true, a(true, true, false)), LadderPick::Av1Nvenc, "RTX 40+");
+        assert_eq!(ladder_pick(NvencH264, false, a(true, true, false)), LadderPick::H264Nvenc, "a browser watches");
+        assert_eq!(ladder_pick(NvencH264, true, a(true, false, false)), LadderPick::H264Nvenc, "older NVIDIA");
+        assert_eq!(ladder_pick(NvencH264, true, a(false, false, true)), LadderPick::H264Vaapi, "Linux iGPU");
+        assert_eq!(ladder_pick(NvencH264, true, a(false, false, false)), LadderPick::Vp9Fallback, "AMD/Intel Windows");
+        // Force H.264: never AV1; without a hardware encoder the VP9 floor too (never OpenH264)
+        assert_eq!(ladder_pick(ForceH264, true, a(true, true, false)), LadderPick::H264Nvenc);
+        assert_eq!(ladder_pick(ForceH264, true, a(false, false, true)), LadderPick::H264Vaapi);
+        assert_eq!(ladder_pick(ForceH264, true, a(false, false, false)), LadderPick::Vp9Fallback);
+        // VP9 chosen
+        assert_eq!(ladder_pick(SoftwareVp9, true, a(true, true, true)), LadderPick::Vp9Chosen);
+        assert_eq!(LadderPick::Vp9Fallback.publish().2, "VP9 (software fallback)", "call.rs encoder_mismatch reads this label");
+        assert_eq!(LadderPick::Av1Nvenc.publish().2, "AV1/NVENC (GPU)");
+    }
+
+    #[test]
+    fn the_hardware_encoder_key_is_the_ladders_answer() {
+        let cases = [
+            (a(true, true, false), "nvenc-av1"),
+            (a(true, true, true), "nvenc-av1"),
+            (a(true, false, false), "nvenc-h264"),
+            (a(true, false, true), "nvenc-h264"),
+            (a(false, false, true), "vaapi-h264"),
+            (a(false, false, false), "none"),
+        ];
+        for (avail, key) in cases {
+            let hw = ShareHwEncoder::from_avail(avail);
+            assert_eq!(hw.tag(), key, "{avail:?}");
+            assert_eq!(ShareHwEncoder::from_tag(key), Some(hw), "round trip {key}");
+        }
+        assert_eq!(ShareHwEncoder::from_tag("rtx"), None);
+    }
+
+    #[test]
+    fn gpu_vendor_names() {
+        assert_eq!(gpu_vendor_name(0x10de), "NVIDIA");
+        assert_eq!(gpu_vendor_name(0x1002), "AMD");
+        assert_eq!(gpu_vendor_name(0x8086), "Intel");
+        assert_eq!(gpu_vendor_name(0x1af4), "vendor 0x1af4");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_gpu_description_reads_cards_not_connectors() {
+        let base = std::env::temp_dir().join(format!("tinhat-gpudesc-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let card = |n: &str, vendor: &str, driver: Option<&str>| {
+            let dev = base.join(n).join("device");
+            std::fs::create_dir_all(&dev).unwrap();
+            std::fs::write(dev.join("vendor"), vendor).unwrap();
+            if let Some(d) = driver {
+                let target = base.join("drivers").join(d);
+                std::fs::create_dir_all(&target).unwrap();
+                std::os::unix::fs::symlink(&target, dev.join("driver")).unwrap();
+            }
+        };
+        card("card1", "0x1002\n", Some("amdgpu"));
+        card("card0", "0x8086\n", Some("i915"));
+        card("card0-eDP-1", "0x8086\n", Some("i915")); // a connector: not a card
+        card("card2", "0x10de\n", None);
+        assert_eq!(linux_gpu_description(&base), "AMD (amdgpu), Intel (i915), NVIDIA (no driver)");
+        assert_eq!(linux_gpu_description(&base.join("missing")), "");
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn the_gpu_line_is_said_once_and_only_on_the_floor() {
+        assert!(!log_gpu_on_vp9_fallback("VP9 (software)"), "a chosen VP9 is not a fallback");
+        assert!(!log_gpu_on_vp9_fallback("AV1/NVENC (GPU)"));
+        assert!(log_gpu_on_vp9_fallback("VP9 (software fallback)"), "the first fallback share says it");
+        assert!(!log_gpu_on_vp9_fallback("VP9 (software fallback)"), "once per run");
     }
 }

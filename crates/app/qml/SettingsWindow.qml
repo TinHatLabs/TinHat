@@ -223,7 +223,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         var c = win.app.callctl
         if (win.activePane === "overlay") win.app.ensureOverlay()   // 10.1 (TH-SET-20): "unavailable" before a tick
         if (win.activePane === "guests") win.app.guestsCtl.refresh()   // selfhost: the guest room's doc, read when the pane shows
-        if (win.activePane === "calls") { c.refreshCameras(); c.refreshShareQuality(); c.refreshCamQuality(); c.refreshRecvQuality() }
+        if (win.activePane === "calls") { c.refreshCameras(); c.refreshShareQuality(); c.probeShareHwEncoder(); c.refreshCamQuality(); c.refreshRecvQuality() }
         win.audioSettled = false
         if (win.activePane === "audio") {
             c.refreshInputs(); c.refreshOutputs(); c.refreshAudioSources()
@@ -290,8 +290,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         // only rows of the panes this window shows (Settings → Guests: where the server offers it, never for a guest);
         // "Change size instantly" only where Appearance → Size shows that switch (AppearancePane liveOffered)
         var liveOffered = win.app.settings.uiScaleLiveOptInOffered()
+        // 12.2.3 (item G): Screen capture on Linux + Windows, Capture method on Windows only (ShareCaptureText.qml)
+        var os = Qt.platform.os
         return all.filter(function (r) {
-            return win.paneKeys.indexOf(String(r.pane)) >= 0 && (String(r.id) !== "appearance.app-size-live" || liveOffered)
+            var id = String(r.id)
+            return win.paneKeys.indexOf(String(r.pane)) >= 0 && (id !== "appearance.app-size-live" || liveOffered)
+                && (id !== "calls.share-capture" || os === "linux" || os === "windows")
+                && (id !== "calls.share-capture-api" || os === "windows")
         })
     }
     property int selIndex: 0
@@ -2183,50 +2188,81 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             }
                         }
                         SettingsRow {
+                            // 12.2.3 (honest encoder text): the words come from the encoder this PC really has
+                            // (ShareEncoderText.qml, callctl.shareHwEncoder); without one, shares are VP9 on the CPU
+                            id: encoderRow
+                            readonly property ShareEncoderText enc: ShareEncoderText { hw: win.app.callctl.shareHwEncoder }
                             app: win.app
                             anchorId: "calls.share-encoder"
                             label: "Encoder"
-                            description: "GPU uses AV1 on RTX 40 and newer, else H.264. VP9 runs on the CPU and keeps text sharpest."
+                            description: enc.settingsDescription
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
                                 Accessible.name: "Encoder"
-                                model: [
-                                    { label: "GPU (best)", tag: "nvenc", code: 0 },
-                                    { label: "VP9 (CPU)",  tag: "vp9",   code: 1 }
-                                ]
-                                currentIndex: win.app._sqEnc() === "vp9" ? 1 : 0
+                                model: encoderRow.enc.settingsModel
+                                currentIndex: encoderRow.enc.settingsIndex(win.app._sqEnc())
                                 onActivated: (i) => win.app.callctl.applyShareEncoder(model[i].code)
                             }
                         }
                         SettingsRow {
-                            // 12.2.2 (share-dmabuf): Linux only. Automatic = zero-copy (DMA-BUF) first on KDE Plasma with an
+                            // 12.2.2 (share-dmabuf): Linux. Automatic = zero-copy (DMA-BUF) first on KDE Plasma with an
                             // NVIDIA GPU, the standard capture elsewhere; a zero-copy start that fails falls back by itself.
-                            visible: Qt.platform.os === "linux"
+                            // 12.2.3 (item G): also Windows, Automatic / Compatible (= the 12.2.2 share path: CUDA scale
+                            // first + CUDA NVENC session; streamer share_choice.rs). Words: ShareCaptureText.qml.
+                            id: captureRow
+                            property string mode: win.app.callctl.shareCaptureMode()
+                            readonly property ShareCaptureText cap: ShareCaptureText {
+                                os: Qt.platform.os
+                                mode: captureRow.mode
+                                autoApi: win.app.callctl.shareCaptureApiAuto()
+                            }
+                            visible: cap.captureShown
                             height: visible ? implicitHeight : 0
                             app: win.app
                             anchorId: "calls.share-capture"
                             label: "Screen capture"
-                            description: "Zero-copy hands the picture over on the GPU, so the desktop does less work next to a game (KDE Plasma, measured with NVIDIA). If it cannot start, the share uses the standard capture and says so. Automatic uses it on KDE Plasma when every screen is connected to an NVIDIA graphics card."
+                            description: cap.captureDescription
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
                                 Accessible.name: "Screen capture"
-                                model: [
-                                    { label: "Automatic",  tag: "auto" },
-                                    { label: "Zero-copy",  tag: "zerocopy" },
-                                    { label: "Compatible", tag: "compatible" }
-                                ]
-                                currentIndex: Math.max(0, ["auto", "zerocopy", "compatible"].indexOf(win.app.callctl.shareCaptureMode()))
-                                onActivated: (i) => win.app.callctl.applyShareCaptureMode(model[i].tag)
+                                model: captureRow.cap.captureModel
+                                currentIndex: captureRow.cap.captureIndex(captureRow.mode)
+                                // shows what was really saved (a pick that could not be saved snaps back)
+                                onActivated: (i) => { win.app.callctl.applyShareCaptureMode(model[i].tag); captureRow.mode = win.app.callctl.shareCaptureMode(); currentIndex = captureRow.cap.captureIndex(captureRow.mode) }
                             }
                         }
                         SettingsRow {
-                            // 12.2.2 (share encoder effort): NVENC share encoders only (lk_publish ShareEffort)
+                            // 12.2.3 (item G): Windows only. How a whole screen is copied: Automatic (the one constant
+                            // share_choice::AUTO_MONITOR_CAPTURE_WGC; Desktop Duplication under Compatible) / Windows
+                            // Graphics Capture / Desktop Duplication. A window share always uses WGC.
+                            id: captureApiRow
+                            property string api: win.app.callctl.shareCaptureApi()
+                            visible: captureRow.cap.apiShown
+                            height: visible ? implicitHeight : 0
+                            app: win.app
+                            anchorId: "calls.share-capture-api"
+                            label: "Capture method"
+                            description: captureRow.cap.apiDescription
+                            trailing: ThComboBox {
+                                Layout.preferredWidth: 280
+                                textRole: "label"
+                                Accessible.name: "Capture method"
+                                model: captureRow.cap.apiModel
+                                currentIndex: captureRow.cap.apiIndex(captureApiRow.api)
+                                onActivated: (i) => { win.app.callctl.applyShareCaptureApi(model[i].tag); captureApiRow.api = win.app.callctl.shareCaptureApi(); currentIndex = captureRow.cap.apiIndex(captureApiRow.api) }
+                            }
+                        }
+                        SettingsRow {
+                            // 12.2.2 (share encoder effort): NVENC share encoders only (lk_publish ShareEffort); 12.2.3:
+                            // so the row shows only where NVENC encodes the share
+                            visible: encoderRow.enc.effortApplies
+                            height: visible ? implicitHeight : 0
                             app: win.app
                             anchorId: "calls.share-effort"
                             label: "GPU encoder effort"
-                            description: "Light takes less of the graphics card from a game (about 1.5 points of frame rate next to a GPU-bound game) and gives up some picture quality at the same bandwidth. Screen shares on the GPU encoder only."
+                            description: "Light takes less of the graphics card from a game (about 1.5 points of frame rate next to a GPU-bound game) and gives up a little picture quality at the same bandwidth. Screen shares on the GPU encoder only."
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"

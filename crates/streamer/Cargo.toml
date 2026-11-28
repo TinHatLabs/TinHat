@@ -48,6 +48,11 @@ path = "src/bin/codecprobe.rs"
 name = "captest"
 path = "src/bin/captest.rs"
 
+# 12.2.3 (win-share-1223): does ICE gathering open a listening TCP socket (the Windows Firewall prompt)? Not shipped.
+[[bin]]
+name = "icelistenprobe"
+path = "src/bin/icelistenprobe.rs"
+
 [features]
 # aec-first-join (2026-10-29): the echo-cancellation BENCH hooks (TINHAT_BENCH_EC_RESTART_DELAY_MS here; the app's
 # bench-aec adds TINHAT_BENCH_AEC_TOGGLE_FILE). Lab rigs only: build.rs refuses it with TINHAT_RELEASE_BUILD=1, and

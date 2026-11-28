@@ -6,6 +6,7 @@
 
 #include "i420_buffer_cuda.h"
 #include "cuda_context.h"
+#include "tinhat_share_effort.h"
 #include "absl/strings/match.h"
 #include "absl/types/optional.h"
 #include "api/video/video_codec_constants.h"
@@ -108,12 +109,18 @@ NvidiaH264EncoderImpl::NvidiaH264EncoderImpl(
   }
 
   RTC_CHECK_NE(cu_memory_type_, CU_MEMORYTYPE_HOST);
+  // PATCH (Tin Hat 12.2.3): a null context = the factory took no reference (Windows D3D11 input preferred)
+  cuda_ref_ = cu_context_ != nullptr;
+  in_format_ = nv_format_;
 }
 
 NvidiaH264EncoderImpl::~NvidiaH264EncoderImpl() {
   Release();
-  // PATCH (Tin Hat 12.2.2): the factory took a context reference for this encoder (cuda_context.h Acquire)
-  livekit_ffi::CudaContext::GetInstance()->ReleaseRef();
+  // PATCH (Tin Hat 12.2.2): the context reference this encoder holds (cuda_context.h Acquire); 12.2.3: only when
+  // it holds one (a Windows encoder on D3D11 input never took one)
+  if (cuda_ref_) {
+    livekit_ffi::CudaContext::GetInstance()->ReleaseRef();
+  }
 }
 
 void NvidiaH264EncoderImpl::ReportInit() {
@@ -130,6 +137,21 @@ void NvidiaH264EncoderImpl::ReportError() {
   RTC_HISTOGRAM_ENUMERATION("WebRTC.Video.H264EncoderImpl.Event",
                             kH264EncoderEventError, kH264EncoderEventMax);
   has_reported_error_ = true;
+}
+
+// PATCH (Tin Hat 12.2.3): a CUDA context for the CUDA session. The factory already took one unless this is a Windows
+// encoder that preferred D3D11 input; then the reference is taken here, once, and dropped in the destructor.
+bool NvidiaH264EncoderImpl::EnsureCudaContext() {
+  if (cu_context_) {
+    return true;
+  }
+  cu_context_ = livekit_ffi::CudaContext::GetInstance()->Acquire();
+  if (!cu_context_) {
+    fprintf(stderr, "[nvenc] no CUDA context for the CUDA session\n");
+    return false;
+  }
+  cuda_ref_ = true;
+  return true;
 }
 
 int32_t NvidiaH264EncoderImpl::InitEncode(
@@ -188,30 +210,61 @@ int32_t NvidiaH264EncoderImpl::InitEncode(
   configuration_.target_bps = codec_.startBitrate * 1000;
   configuration_.max_bps = codec_.maxBitrate * 1000;
 
-  const CUresult result = cuCtxSetCurrent(cu_context_);
-  if (result != CUDA_SUCCESS) {
-    return WEBRTC_VIDEO_CODEC_ENCODER_FAILURE;
-  }
-
-  // Some NVIDIA GPUs have a limited Encode Session count.
-  // We can't get the Session count, so catching NvEncThrow to avoid the crash.
-  // refer:
-  // https://developer.nvidia.com/video-encode-and-decode-gpu-support-matrix-new
-  try {
-    if (cu_memory_type_ == CU_MEMORYTYPE_DEVICE) {
-      encoder_ = std::make_unique<NvEncoderCuda>(cu_context_, codec_.width,
-                                                 codec_.height, nv_format_, 0);
-    } else {
-      RTC_DCHECK_NOTREACHED();
+  // PATCH (Tin Hat 12.2.3, win-share-1223): Windows opens a D3D11-mode session first (nvenc_d3d11_input.h); the CUDA
+  // session below is the fallback there and the only path elsewhere.
+  // 12.2.3 (review round 2): opening the session is a step of its own, so the P4/ULL retry below can take a fresh one.
+  const auto open_session = [&]() -> int32_t {
+    in_format_ = nv_format_;
+#if defined(_WIN32)
+    if (tinhat_nvenc_input_mode() == 1 && !d3d11_failed_) {
+      std::string why;
+      std::unique_ptr<NvEncoder> d3d_encoder;
+      d3d11_input_ = NvencD3D11Input::Create(codec_.width, codec_.height, /*use_ivf_container=*/false, &d3d_encoder, &why);
+      if (d3d11_input_) {
+        encoder_ = std::move(d3d_encoder);
+        in_format_ = NV_ENC_BUFFER_FORMAT_NV12;
+        fprintf(stderr, "[nvenc] input: D3D11 session on %s (NV12 upload, no CUDA context) %ux%u\n",
+                d3d11_input_->adapter().c_str(), codec_.width, codec_.height);
+      } else {
+        d3d11_failed_ = true;
+        fprintf(stderr, "[nvenc] input: D3D11 session unavailable (%s) - CUDA session instead\n", why.c_str());
+      }
     }
-  } catch (const NVENCException& e) {
-    // todo: If Encoder initialization fails, need to notify for Managed side.
-    RTC_LOG(LS_ERROR) << "Failed Initialize NvEncoder " << e.what();
-    // PATCH (Tin Hat): RTC logs aren't forwarded in this app — surface encoder-init
-    // failures on stderr (the diagnostics log) so a silent OpenH264 fallback is findable.
-    fprintf(stderr, "[nvenc] NvEncoderCuda ctor FAILED %ux%u: %s\n", codec_.width,
-            codec_.height, e.what());
-    return WEBRTC_VIDEO_CODEC_ERROR;
+#endif
+    if (!encoder_) {
+      if (!EnsureCudaContext()) {
+        return WEBRTC_VIDEO_CODEC_ENCODER_FAILURE;
+      }
+      const CUresult result = cuCtxSetCurrent(cu_context_);
+      if (result != CUDA_SUCCESS) {
+        return WEBRTC_VIDEO_CODEC_ENCODER_FAILURE;
+      }
+
+      // Some NVIDIA GPUs have a limited Encode Session count.
+      // We can't get the Session count, so catching NvEncThrow to avoid the crash.
+      // refer:
+      // https://developer.nvidia.com/video-encode-and-decode-gpu-support-matrix-new
+      try {
+        if (cu_memory_type_ == CU_MEMORYTYPE_DEVICE) {
+          encoder_ = std::make_unique<NvEncoderCuda>(cu_context_, codec_.width,
+                                                     codec_.height, nv_format_, 0);
+        } else {
+          RTC_DCHECK_NOTREACHED();
+        }
+      } catch (const NVENCException& e) {
+        // todo: If Encoder initialization fails, need to notify for Managed side.
+        RTC_LOG(LS_ERROR) << "Failed Initialize NvEncoder " << e.what();
+        // PATCH (Tin Hat): RTC logs aren't forwarded in this app — surface encoder-init
+        // failures on stderr (the diagnostics log) so a silent OpenH264 fallback is findable.
+        fprintf(stderr, "[nvenc] NvEncoderCuda ctor FAILED %ux%u: %s\n", codec_.width,
+                codec_.height, e.what());
+        return WEBRTC_VIDEO_CODEC_ERROR;
+      }
+    }
+    return WEBRTC_VIDEO_CODEC_OK;
+  };
+  if (const int32_t rc = open_session(); rc != WEBRTC_VIDEO_CODEC_OK) {
+    return rc;
   }
 
   nv_initialize_params_.version = NV_ENC_INITIALIZE_PARAMS_VER;
@@ -237,7 +290,7 @@ int32_t NvidiaH264EncoderImpl::InitEncode(
     nv_initialize_params_.frameRateNum =
         static_cast<uint32_t>(configuration_.max_frame_rate);
     nv_initialize_params_.frameRateDen = 1;
-    nv_initialize_params_.bufferFormat = nv_format_;
+    nv_initialize_params_.bufferFormat = in_format_;  // 12.2.3: NV12 on a D3D11 session
 
     nv_encode_config_.profileGUID = nv_profile_guid_;
     nv_encode_config_.gopLength = NVENC_INFINITE_GOPLENGTH;
@@ -265,34 +318,40 @@ int32_t NvidiaH264EncoderImpl::InitEncode(
   // two-pass quarter-resolution rate control (the OBS "Two Passes" setting). If a
   // driver/GPU combination rejects any of it, retry once with the proven old baseline
   // rather than falling through to blocky software OpenH264.
-  // 12.2.2 (share encoder effort): a SCREEN SHARE with the user's "light" choice takes P1 + LOW_LATENCY, one pass,
-  // no AQ (av1_encoder_impl.cpp has the measurement). A camera always keeps the motion-quality config.
+  // 12.2.2 (share encoder effort): a SCREEN SHARE with the user's "light" choice takes a lighter config (12.2.3: P5 +
+  // LOW_LATENCY, one pass, no AQ; 12.2.2 shipped P1). Measured next to a GPU-bound load (RTX PRO 6000, 2560x1072@60):
+  // -3.5 % for the quality config, -2.0 % for P1 one pass, P5 one pass at P1's level (two-pass is what costs); on a
+  // moving game clip P5 one pass kept the quality config's VMAF within 0.2 at 6/12 Mbit/s where P1 lost 0.75-1.1.
+  // A camera always keeps the motion-quality config.
   const bool light = codec_.mode == VideoCodecMode::kScreensharing &&
                      tinhat_share_encoder_effort() == 1;
+  // 12.2.3: the preset / passes / AQ per effort come from one table (tinhat_knobs.cpp tinhat_share_effort_config)
+  int eff_preset = 5, eff_two_pass = 1, eff_aq = 1;
+  tinhat_share_effort_config(light ? 1 : 0, &eff_preset, &eff_two_pass, &eff_aq);
   try {
     encoder_->CreateDefaultEncoderParams(&nv_initialize_params_, encodeGuid,
-                                         light ? NV_ENC_PRESET_P1_GUID
-                                               : NV_ENC_PRESET_P5_GUID,
+                                         TinhatNvencPresetGuid(eff_preset),
                                          NV_ENC_TUNING_INFO_LOW_LATENCY);
     apply_baseline();
-    if (light) {
-      nv_encode_config_.rcParams.multiPass = NV_ENC_MULTI_PASS_DISABLED;
-      nv_encode_config_.rcParams.enableAQ = 0;
-      nv_encode_config_.rcParams.enableTemporalAQ = 0;
-    } else {
-      nv_encode_config_.rcParams.multiPass = NV_ENC_TWO_PASS_QUARTER_RESOLUTION;
+    nv_encode_config_.rcParams.multiPass =
+        eff_two_pass ? NV_ENC_TWO_PASS_QUARTER_RESOLUTION : NV_ENC_MULTI_PASS_DISABLED;
+    if (eff_aq) {
       nv_encode_config_.rcParams.enableAQ = 1;  // spatial; 0 strength = driver auto
       nv_encode_config_.rcParams.aqStrength = 0;
       if (encoder_->GetCapabilityValue(encodeGuid,
                                        NV_ENC_CAPS_SUPPORT_TEMPORAL_AQ)) {
         nv_encode_config_.rcParams.enableTemporalAQ = 1;
       }
+    } else {
+      nv_encode_config_.rcParams.enableAQ = 0;
+      nv_encode_config_.rcParams.enableTemporalAQ = 0;
     }
     encoder_->CreateEncoder(&nv_initialize_params_);
     if (light) {
       fprintf(stderr,
-              "[nvenc] init %ux%u@%.0f: P1/LL single pass, no AQ (share encoder effort: light)\n",
-              codec_.width, codec_.height, configuration_.max_frame_rate);
+              "[nvenc] init %ux%u@%.0f: P%d/LL %s, %s (share encoder effort: light)\n",
+              codec_.width, codec_.height, configuration_.max_frame_rate, eff_preset,
+              eff_two_pass ? "two-pass" : "single pass", eff_aq ? "AQ" : "no AQ");
     } else {
       fprintf(stderr,
               "[nvenc] init %ux%u@%.0f: P5/LL two-pass spatialAQ%s (motion-quality config)\n",
@@ -303,6 +362,18 @@ int32_t NvidiaH264EncoderImpl::InitEncode(
     fprintf(stderr,
             "[nvenc] quality config rejected (%s) — retrying proven baseline P4/ULL\n",
             e.what());
+    // 12.2.3 (review round 2): the retry runs on a FRESH session. A rejected nvEncInitializeEncoder has already
+    // destroyed this one (the base class nulls m_hEncoder, so a CreateEncoder on it could only throw: the P4 retry
+    // never ran after such a rejection), and a failure later in CreateEncoder leaves completion events, bitstream
+    // buffers and input frames that a second CreateEncoder on the same object would add to.
+    encoder_->DestroyEncoder();
+    encoder_.reset();
+#if defined(_WIN32)
+    d3d11_input_.reset();  // after the encoder: its session lived on this device
+#endif
+    if (const int32_t rc = open_session(); rc != WEBRTC_VIDEO_CODEC_OK) {
+      return rc;
+    }
     try {
       encoder_->CreateDefaultEncoderParams(&nv_initialize_params_, encodeGuid,
                                            NV_ENC_PRESET_P4_GUID,
@@ -315,6 +386,16 @@ int32_t NvidiaH264EncoderImpl::InitEncode(
       fprintf(stderr, "[nvenc] CreateEncoder FAILED %ux%u@%.0f level=%d: %s\n",
               codec_.width, codec_.height, configuration_.max_frame_rate,
               static_cast<int>(nv_level), e2.what());
+#if defined(_WIN32)
+      // 12.2.3 (review): the D3D11 session opened but did not start (its textures are allocated and registered in
+      // CreateEncoder): drop it and start this encoder on the CUDA session instead, once.
+      if (d3d11_input_) {
+        fprintf(stderr, "[nvenc] input: the D3D11 session failed to start (%s) - retrying on the CUDA session\n", e2.what());
+        Release();
+        d3d11_failed_ = true;
+        return InitEncode(inst, settings);
+      }
+#endif
       return WEBRTC_VIDEO_CODEC_ERROR;
     }
   }
@@ -343,6 +424,9 @@ int32_t NvidiaH264EncoderImpl::Release() {
     encoder_->DestroyEncoder();
     encoder_ = nullptr;
   }
+#if defined(_WIN32)
+  d3d11_input_.reset();  // after the encoder: its session lives on this device
+#endif
   if (cu_scaled_array_) {
     cuArrayDestroy(cu_scaled_array_);
     cu_scaled_array_ = nullptr;
@@ -406,6 +490,11 @@ int32_t NvidiaH264EncoderImpl::Encode(
   try {
     const NvEncInputFrame* nv_enc_input_frame = encoder_->GetNextInputFrame();
 
+#if defined(_WIN32)
+    if (d3d11_input_) {
+      d3d11_input_->Upload(*frame_buffer, *nv_enc_input_frame);  // 12.2.3: D3D11 session
+    } else
+#endif
     if (cu_memory_type_ == CU_MEMORYTYPE_DEVICE) {
       CopyI420BufferToDeviceFrame(cu_context_, *frame_buffer,
                                   *nv_enc_input_frame);

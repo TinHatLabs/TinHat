@@ -106,6 +106,7 @@ async fn run() -> Result<()> {
         eprintln!("[codecprobe] GPU share encoder effort for this run: {}", e.tag());
     }
 
+    tinhat_streamer::lk_publish::apply_ab_switches(); // 12.2.3: a test build's NVENC pin, before any native probing
     println!("[probe] encoder backends available: {:?}", VideoEncoderBackend::list_available().into_iter().collect::<Vec<_>>());
     let caps = PeerConnectionFactory::default().get_rtp_sender_capabilities(MediaType::Video);
     for c in &caps.codecs {
