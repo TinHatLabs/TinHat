@@ -31,6 +31,7 @@
 #include "media/engine/simulcast_encoder_adapter.h"
 #include "rtc_base/logging.h"
 #include "rust/cxx.h"
+#include "tinhat_h264_norm_wrap.h"
 #if defined(RTC_USE_LIBAOM_AV1_ENCODER)
 #include "api/video_codecs/video_encoder_factory_template_libaom_av1_adapter.h"
 #endif
@@ -527,6 +528,9 @@ std::unique_ptr<webrtc::VideoEncoder> VideoEncoderFactory::Create(
     encoder = std::make_unique<webrtc::SimulcastEncoderAdapter>(
         env, internal_factory_.get(), nullptr, format);
   }
+  // Tin Hat (12.2.4): every H.264 encoder of this process, whatever its backend, hands its pictures
+  // through the IDR slice-type normaliser before the frame cryptor (tinhat_h264_norm.h says why). The one hook.
+  encoder = WrapH264Normalizer(std::move(encoder), format);
 
   return encoder;
 }

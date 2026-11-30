@@ -1,4 +1,5 @@
 #include "vaapi_h264_encoder_wrapper.h"
+#include "../tinhat_h264_norm.h"  // Tin Hat: VaNextIdrPicId
 
 #include <assert.h>
 #include <stdio.h>
@@ -1611,8 +1612,18 @@ static int render_slice(VA264Context* context) {
                                         ? 2
                                         : context->current_frame_type;
   if (context->current_frame_type == FRAME_IDR) {
-    if (context->current_frame_encoding != 0)
-      ++context->slice_param.idr_pic_id;
+    // Tin Hat (12.2.4): idr_pic_id ALTERNATES 0, 1, 0, 1 (as x264 does). 7.4.3 only asks that
+    // two consecutive IDR pictures differ, and every produced IDR toggles it, a forced one too (before, forceIDR reset
+    // current_frame_encoding and skipped the increment, so two back-to-back key pictures on request could share an id).
+    // Why so small: Mesa radeonsi writes our id with slice_type 7, and the slice-type normaliser must move that id to a
+    // code 4 bits longer while every NAL keeps its escaped length. With our SPS (log2_max_frame_num 16, frame_num 0 on
+    // an IDR) any id >= 127 makes the zero run of frame_num + the longer code reach 00 00 0x: an emulation-prevention
+    // byte, so the picture went out unrewritten (a 26-minute test call: ids 127..255 passed through). Ids 0 and 1 are
+    // rewritable for every header shape the normaliser accepts (tools/h264norm/h264norm_walk --gate).
+    // the id follows the last IDR actually PRODUCED: an IDR whose encode fails (vaEndPicture / vaSyncSurface /
+    // vaMapBuffer, or no data) does not advance it, so a retry never repeats the last emitted id (review r2)
+    context->slice_param.idr_pic_id =
+        tinhat_h264::VaNextIdrPicId(context->tinhat_have_out_idr, context->tinhat_last_out_idr);
   } else if (context->current_frame_type == FRAME_P) {
     int refpiclist0_max = context->h264_maxref & 0xffff;
     memcpy(context->slice_param.RefPicList0, context->ref_pic_list0_p,
@@ -1713,6 +1724,7 @@ void VaapiH264EncoderWrapper::Destroy() {
 
   context_->va_dpy = nullptr;
   context_->context_id = VA_INVALID_ID;
+  if (context_->tinhat_have_out_idr) tinhat_last_idr_pic_id_ = static_cast<int>(context_->tinhat_last_out_idr);
   memset((void*)context_.get(), 0, sizeof(VA264Context));
   initialized_ = false;
 }
@@ -1804,9 +1816,17 @@ bool VaapiH264EncoderWrapper::Initialize(int width,
   memset(&context_->seq_param, 0, sizeof(context_->seq_param));
   memset(&context_->pic_param, 0, sizeof(context_->pic_param));
   memset(&context_->slice_param, 0, sizeof(context_->slice_param));
+  if (tinhat_last_idr_pic_id_ >= 0 && !context_->tinhat_have_out_idr) {  // Tin Hat: continue the 0/1 alternation
+    context_->tinhat_last_out_idr = static_cast<unsigned>(tinhat_last_idr_pic_id_) & 1u;  // across a re-init
+    context_->tinhat_have_out_idr = true;
+  }
 
   initialized_ = true;
   return true;
+}
+
+bool VaapiH264EncoderWrapper::LastFrameWasIdr() const {
+  return context_ && context_->current_frame_type == FRAME_IDR;
 }
 
 bool VaapiH264EncoderWrapper::Encode(int fourcc,
@@ -1907,6 +1927,10 @@ bool VaapiH264EncoderWrapper::Encode(int fourcc,
 
   update_ReferenceFrames(context_.get());
 
+  if (context_->current_frame_type == FRAME_IDR && coded_size > 0) {  // Tin Hat: commit the id of a produced IDR
+    context_->tinhat_last_out_idr = context_->slice_param.idr_pic_id;
+    context_->tinhat_have_out_idr = true;
+  }
   context_->current_frame_encoding++;
 
   encoded = std::vector<uint8_t>(output, output + coded_size);

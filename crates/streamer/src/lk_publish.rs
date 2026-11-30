@@ -254,6 +254,19 @@ extern "C" {
     // 12.2.3: Windows ICE-TCP listens (1) or not (0, the default); set only by a test build's A/B switch
     #[cfg_attr(not(tinhat_env_selftests), allow(dead_code))]
     fn tinhat_set_ice_tcp_listen(on: i32);
+    // 12.2.4: the H.264 IDR slice-type normaliser (on by default; off only by a test build's switch,
+    // the lab's planted regression) and its picture-level entry for the unit tests
+    #[cfg_attr(not(tinhat_env_selftests), allow(dead_code))]
+    fn tinhat_set_h264_norm(on: i32);
+    // 12.2.4 commit 2: the key-picture flag of IDRs (on by default; off only by a test build's switch = the plant)
+    #[cfg_attr(not(tinhat_env_selftests), allow(dead_code))]
+    fn tinhat_set_h264_keyflag(on: i32);
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn tinhat_h264_keyflag_enabled() -> i32;
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn tinhat_h264_norm_enabled() -> i32;
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn tinhat_h264_norm_frame(input: *const u8, n: usize, out: *mut u8, cap: usize, out_len: *mut usize) -> i32;
     // the knobs as set, for the handoff test (ab_switches_reach_webrtc_sys)
     #[cfg_attr(not(test), allow(dead_code))]
     fn tinhat_nvenc_input_pin() -> i32;
@@ -297,6 +310,14 @@ pub fn apply_ab_switches() {
             if std::env::var("TINHAT_ICE_TCP_LISTEN").is_ok_and(|v| v.starts_with('1')) {
                 eprintln!("[ice] test-build switch TINHAT_ICE_TCP_LISTEN=1: libwebrtc's listening ICE-TCP sockets (Windows)");
                 unsafe { tinhat_set_ice_tcp_listen(1) };
+            }
+            if std::env::var("TINHAT_TEST_H264_KEYFLAG").is_ok_and(|v| v == "0") {
+                eprintln!("[h264-norm] test-build switch TINHAT_TEST_H264_KEYFLAG=0: IDRs keep the encoder's own key flag (plant)");
+                unsafe { tinhat_set_h264_keyflag(0) };
+            }
+            if std::env::var("TINHAT_TEST_H264_NORM").is_ok_and(|v| v == "0") {
+                eprintln!("[h264-norm] test-build switch TINHAT_TEST_H264_NORM=0: the H.264 key picture normaliser is OFF (plant)");
+                unsafe { tinhat_set_h264_norm(0) };
             }
         });
     }
@@ -5657,5 +5678,141 @@ mod honest_encoder_text_tests {
         assert!(!log_gpu_on_vp9_fallback("AV1/NVENC (GPU)"));
         assert!(log_gpu_on_vp9_fallback("VP9 (software fallback)"), "the first fallback share says it");
         assert!(!log_gpu_on_vp9_fallback("VP9 (software fallback)"), "once per run");
+    }
+}
+
+/// 12.2.4: the IDR slice-type normaliser (vendor/webrtc-sys/src/tinhat_h264_norm.h) on a real AMD
+/// AMF key picture's header (SPS + PPS + the IDR slice's first 40 bytes + a stop bit, from a recorded
+/// 1366x768 sample of an AMD laptop on Windows). The expected bytes come from an independent Python reference.
+#[cfg(test)]
+mod h264_norm_tests {
+    const SC: &str = "00000001";
+    const SPS: &str = "6742402ad94056061e6fff000100014202020280000003008000003c47844232c0";
+    const PPS: &str = "68ce3c80";
+    const IDR_ST7: &str = "6588842ffe9f255cd1400040b7c001090e326f714b4fa179de64432b8552b12f184f4e780803822b80";
+    const IDR_ST2: &str = "65b8102ffe9f255cd1400040b7c001090e326f714b4fa179de64432b8552b12f184f4e780803822b80"; // idr_pic_id 0 -> 3
+    const P_ST5: &str = "419a20197e10ffffffe15c15d2c5215e2a4701c055422b28c5403418035a6efb8100c0b85718352c80";
+    // CABAC (High profile, Mesa radeonsi VA-API via gst vah264enc on a Linux handheld with AMD graphics): SPS, PPS, the IDR's first 48 bytes
+    const VA_SPS: &str = "2764001facd3014016effc0004000440000003004000000f27c2211920";
+    const VA_PPS: &str = "28ee3c30";
+    const VA_IDR_ST7: &str = "258882005909ea0867dcff03c3ddf6a9015a03807dd7b7e265531ca6906dfa85ffb6352e6f89371e329ff228ec625638";
+    const VA_IDR_ST2: &str = "25b808005909ea0867dcff03c3ddf6a9015a03807dd7b7e265531ca6906dfa85ffb6352e6f89371e329ff228ec625638"; // idr_pic_id 1 -> 7
+
+    fn hex(s: &str) -> Vec<u8> {
+        (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
+    }
+    fn frame(parts: &[&str]) -> Vec<u8> {
+        parts.iter().flat_map(|p| [hex(SC), hex(p)].concat()).collect()
+    }
+    /// (rewritten?, bytes out)
+    fn norm(input: &[u8]) -> (bool, Vec<u8>) {
+        let mut out = vec![0u8; input.len() + 64];
+        let mut len = 0usize;
+        let r = unsafe { super::tinhat_h264_norm_frame(input.as_ptr(), input.len(), out.as_mut_ptr(), out.len(), &mut len) };
+        assert!(r >= 0, "output buffer too small");
+        out.truncate(len);
+        (r == 1, out)
+    }
+    /// first_mb_in_slice, slice_type, pic_parameter_set_id of the IDR slice and the bit where pps_id ends
+    fn slice_head(nal: &[u8]) -> (u32, u32, u32, usize) {
+        let bits: Vec<u8> = nal[1..].iter().flat_map(|b| (0..8).rev().map(move |i| (b >> i) & 1)).collect();
+        let mut p = 0usize;
+        let mut ue = || {
+            let mut z = 0;
+            while bits[p] == 0 {
+                z += 1;
+                p += 1;
+            }
+            p += 1;
+            let mut v = 0u32;
+            for _ in 0..z {
+                v = (v << 1) | bits[p] as u32;
+                p += 1;
+            }
+            ((1u32 << z) - 1 + v, p)
+        };
+        let (a, _) = ue();
+        let (b, _) = ue();
+        let (c, end) = ue();
+        (a, b, c, end)
+    }
+
+    #[test]
+    fn amf_key_picture_gets_the_safe_slice_type_and_keeps_every_other_bit() {
+        let input = frame(&[SPS, PPS, IDR_ST7]);
+        assert_eq!(slice_head(&hex(IDR_ST7)), (0, 7, 0, 9), "the AMF shape: pps_id ends at bit 9 (encrypted)");
+        let (changed, out) = norm(&input);
+        assert!(changed, "the AMF key picture must be rewritten");
+        assert_eq!(out, frame(&[SPS, PPS, IDR_ST2]), "byte-exact against the reference");
+        let idr_at = out.len() - hex(IDR_ST2).len();
+        assert_eq!(slice_head(&out[idr_at..]), (0, 2, 0, 5), "pps_id now ends at bit 5: in the clear (2 bytes)");
+        assert_eq!(&hex(IDR_ST2)[3..], &hex(IDR_ST7)[3..], "same header length: the slice data is untouched");
+    }
+
+    #[test]
+    fn cabac_key_picture_is_rewritten_and_its_slice_data_copied_unchanged() {
+        assert_eq!(slice_head(&hex(VA_IDR_ST7)).1, 7);
+        let (changed, out) = norm(&frame(&[VA_SPS, VA_PPS, VA_IDR_ST7]));
+        assert!(changed, "the CABAC key picture must be rewritten too");
+        assert_eq!(out, frame(&[VA_SPS, VA_PPS, VA_IDR_ST2]), "byte-exact against the reference");
+        // same header length: every byte after idr_pic_id (here from byte 3 on) is the original
+        assert_eq!(&hex(VA_IDR_ST2)[3..], &hex(VA_IDR_ST7)[3..]);
+        assert_eq!(slice_head(&hex(VA_IDR_ST2)).1, 2);
+    }
+
+    #[test]
+    fn safe_shapes_and_other_pictures_are_left_alone() {
+        // already safe (what OpenH264 / our VA-API packed headers write), a P picture, a CABAC PPS, an IDR before its PPS
+        for (what, f) in [
+            ("already slice_type 2", frame(&[SPS, PPS, IDR_ST2])),
+            ("P picture (type 5 keeps pps_id at bit 7)", frame(&[P_ST5])),
+            ("CABAC IDR without its SPS", frame(&[VA_PPS, VA_IDR_ST7])),
+            ("IDR whose PPS came broken (truncated)", frame(&[SPS, "68c0", IDR_ST7])),
+            ("IDR before any PPS", frame(&[IDR_ST7])),
+        ] {
+            assert!(!norm(&f).0, "{what}: must pass through unchanged");
+        }
+    }
+
+    #[test]
+    fn malformed_input_passes_through_and_never_crashes() {
+        let good = frame(&[SPS, PPS, IDR_ST7]);
+        // each of these must come out UNCHANGED (pass-through), never a rewrite
+        let mut cases: Vec<(String, Vec<u8>)> = vec![
+            ("empty".into(), vec![]),
+            ("start code only".into(), vec![0, 0, 1]),
+            ("no start code".into(), hex("6588842ffe")),
+            ("junk".into(), hex("deadbeef")),
+            ("IDR slice of type 5 (not allowed in an IDR NAL)".into(), {
+                let mut f = frame(&[SPS, PPS]);
+                f.extend(hex("00000001659a20197e10ff80"));
+                f
+            }),
+            ("forbidden 00 00 03 04 inside the IDR".into(), {
+                let mut f = frame(&[SPS, PPS]);
+                f.extend(hex("000000016588842f00000304ff80"));
+                f
+            }),
+            ("SPS with log2_max_frame_num_minus4 = 13 (max 12)".into(), frame(&["6742402a8e80", PPS, IDR_ST7])),
+            ("SPS with a broken seq_parameter_set_id".into(), frame(&["6742402a0000ff80", PPS, IDR_ST7])),
+            ("truncated SPS".into(), frame(&["6742402ad940", PPS, IDR_ST7])),
+            ("all-zero IDR payload".into(), {
+                let mut f = frame(&[SPS, PPS]);
+                f.extend(hex("00000001650000000000"));
+                f
+            }),
+        ];
+        for cut in [5usize, 10, 39, 42] {
+            cases.push((format!("cut at {cut}"), good[..cut].to_vec()));
+        }
+        for (what, c) in &cases {
+            assert!(!norm(c).0, "{what}: must pass through unchanged");
+        }
+    }
+
+    #[test]
+    fn the_normaliser_is_on_by_default() {
+        assert_eq!(unsafe { super::tinhat_h264_norm_enabled() }, 1, "a release has it ON (only a test switch turns it off)");
+        assert_eq!(unsafe { super::tinhat_h264_keyflag_enabled() }, 1, "commit 2: IDRs flagged as key pictures in a release");
     }
 }

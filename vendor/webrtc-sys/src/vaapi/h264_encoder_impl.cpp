@@ -1,3 +1,5 @@
+#include <atomic>
+#include <cstdio>
 #include "h264_encoder_impl.h"
 
 #include <algorithm>
@@ -22,6 +24,8 @@
 #include "third_party/libyuv/include/libyuv/scale.h"
 
 #define VA_FOURCC_I420 0x30323449  // I420
+
+extern "C" int tinhat_h264_keyflag_enabled();  // Tin Hat: tinhat_h264_norm.cpp (a test build may turn it off)
 
 namespace webrtc {
 
@@ -248,14 +252,23 @@ int32_t VAAPIH264EncoderWrapper::Encode(
   encoded_image_._encodedHeight = configuration_.height;
   encoded_image_.SetRtpTimestamp(input_frame.rtp_timestamp());
   encoded_image_.SetColorSpace(input_frame.color_space());
-  encoded_image_._frameType = send_key_frame ? VideoFrameType::kVideoFrameKey
-                                             : VideoFrameType::kVideoFrameDelta;
+  // Tin Hat (12.2.4, key-picture flag): the encoder's own periodic IDRs (intra_idr_period) are key pictures too; they
+  // were flagged as delta frames, which stalled every receiver until a requested key picture (~3 s, every ~5 s).
+  const bool idr = send_key_frame || (tinhat_h264_keyflag_enabled() && encoder_->LastFrameWasIdr());
+  if (idr && !send_key_frame) {  // the encoder's own (periodic) IDR: say so on the first one and every 30th
+    static std::atomic<uint64_t> periodic{0};
+    const uint64_t n = periodic.fetch_add(1, std::memory_order_relaxed) + 1;
+    if (n == 1 || n % 30 == 0) {
+      fprintf(stderr, "[vaapi] periodic IDR #%llu flagged as a key picture\n", static_cast<unsigned long long>(n));
+    }
+  }
+  encoded_image_._frameType = idr ? VideoFrameType::kVideoFrameKey : VideoFrameType::kVideoFrameDelta;
   CodecSpecificInfo codec_specific;
   codec_specific.codecType = kVideoCodecH264;
   codec_specific.codecSpecific.H264.packetization_mode = packetization_mode_;
   codec_specific.codecSpecific.H264.temporal_idx = kNoTemporalIdx;
   codec_specific.codecSpecific.H264.base_layer_sync = false;
-  codec_specific.codecSpecific.H264.idr_frame = send_key_frame;
+  codec_specific.codecSpecific.H264.idr_frame = idr;
   encoded_image_callback_->OnEncodedImage(encoded_image_, &codec_specific);
 
   return WEBRTC_VIDEO_CODEC_OK;

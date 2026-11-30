@@ -96,6 +96,7 @@ fn main() {
         "src/audio_mixer.cpp",
         "src/packet_trailer.cpp",
         "src/tinhat_knobs.cpp",
+        "src/tinhat_h264_norm.cpp",
     ]);
 
     if is_desktop {

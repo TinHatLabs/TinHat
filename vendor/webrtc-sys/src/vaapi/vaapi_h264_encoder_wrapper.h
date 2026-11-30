@@ -46,6 +46,10 @@ typedef struct {
   VAConfigAttrib config_attrib[VAConfigAttribTypeMax];
   int config_attrib_num;
   int enc_packed_header_idx;
+  // Tin Hat (idr_pic_id numbering): the id of the last IDR this context PRODUCED (non-empty output), and whether
+  // there was one. Zeroed by the memsets of the constructor and Destroy(); Initialize() restores it (re-init).
+  bool tinhat_have_out_idr;
+  unsigned tinhat_last_out_idr;
   VASurfaceID src_surface[SURFACE_NUM];
   VABufferID coded_buf[SURFACE_NUM];
   // Parameter buffers created for the picture being encoded.
@@ -118,6 +122,10 @@ class VaapiH264EncoderWrapper {
     }
   }
 
+  // Tin Hat (12.2.4, key-picture flag): was the picture the last Encode() produced an IDR (requested OR the encoder's
+  // own periodic one, intra_idr_period)?
+  bool LastFrameWasIdr() const;
+
   bool IsInitialized() const {
     return initialized_;
   }
@@ -129,6 +137,10 @@ class VaapiH264EncoderWrapper {
   std::unique_ptr<VA264Context> context_;
   std::unique_ptr<VaapiDisplay> va_display_;
   bool initialized_ = false;
+  // Tin Hat (12.2.4): the idr_pic_id of the last IDR this object PRODUCED (-1 = none yet). A
+  // re-init (InitEncode -> Destroy + Initialize, the RTP stream goes on) clears the context; the next IDR must still
+  // differ from the last one (7.4.3), so the 0/1 alternation continues from here instead of restarting at 0.
+  int tinhat_last_idr_pic_id_ = -1;
 };
 
 }  // namespace livekit_ffi
