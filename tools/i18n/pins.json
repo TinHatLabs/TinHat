@@ -1,0 +1,205 @@
+{
+ "about": "Literals the sweep must leave bare until their test reads qsTr() (qml_i18n.py bisect). Wrap each together with its test, then delete its entry.",
+ "pins": [
+  {
+   "file": "AppCore.qml",
+   "text": "2160p (4K)",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "AppCore.qml",
+   "text": "Auto — fit my connection",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "AppCore.qml",
+   "text": "Best — most bandwidth",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "AppCore.qml",
+   "text": "Good — lightest",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "AppCore.qml",
+   "text": "Great — balanced",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "AppCore.qml",
+   "text": "Source (native)",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "AppCore.qml",
+   "text": "Unleashed — LAN-grade",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "CallIsland.qml",
+   "text": "Games often lower their frame rate when they're not the focused window.",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "ChatBubble.qml",
+   "text": "Delete",
+   "test": "tools/failed-row-test.mjs"
+  },
+  {
+   "file": "ChatBubble.qml",
+   "text": "Retry",
+   "test": "tools/failed-row-test.mjs"
+  },
+  {
+   "file": "ConversationView.qml",
+   "text": "An edit can't be empty. To remove the message, use Delete in its menu.",
+   "test": "tools/composer-draft-test.mjs"
+  },
+  {
+   "file": "ConversationView.qml",
+   "text": "it's too large for the server",
+   "test": "tools/composer-draft-test.mjs"
+  },
+  {
+   "file": "ConversationView.qml",
+   "text": "no connection",
+   "test": "tools/composer-draft-test.mjs"
+  },
+  {
+   "file": "ConversationView.qml",
+   "text": "the server is busy, try again in a moment",
+   "test": "tools/composer-draft-test.mjs"
+  },
+  {
+   "file": "ConversationView.qml",
+   "text": "you don't have permission here",
+   "test": "tools/composer-draft-test.mjs"
+  },
+  {
+   "file": "GameReelPanel.qml",
+   "text": "No re-spins left tonight",
+   "test": "tools/reel-qol-test.mjs"
+  },
+  {
+   "file": "GameReelPanel.qml",
+   "text": "No re-spins left tonight — a veto needs one",
+   "test": "tools/reel-qol-test.mjs"
+  },
+  {
+   "file": "GameReelPanel.qml",
+   "text": "You've used your veto for tonight",
+   "test": "tools/reel-qol-test.mjs"
+  },
+  {
+   "file": "LoginView.qml",
+   "text": "That username won't work: use lowercase letters, numbers, dots, dashes and underscores — no spaces.",
+   "test": "tools/login-view-test.mjs"
+  },
+  {
+   "file": "LoginView.qml",
+   "text": "The password needs at least 8 characters.",
+   "test": "tools/login-view-test.mjs"
+  },
+  {
+   "file": "LoginView.qml",
+   "text": "The passwords don't match.",
+   "test": "tools/login-view-test.mjs"
+  },
+  {
+   "file": "LoginView.qml",
+   "text": "Usernames are lowercase letters, numbers, dots, dashes and underscores. Passwords are at least 8 characters.",
+   "test": "tools/login-view-test.mjs"
+  },
+  {
+   "file": "LoginView.qml",
+   "text": "Your server is where your account lives. Its address is in your invite, like yourname.tinhat.me.",
+   "test": "tools/login-view-test.mjs"
+  },
+  {
+   "file": "Main.qml",
+   "text": "Fix NVIDIA GPU access…",
+   "test": "crates/app/src/platform.rs"
+  },
+  {
+   "file": "Main.qml",
+   "text": "GPU encoder effort",
+   "test": "scripts/share-encoder-text-test.qml"
+  },
+  {
+   "file": "PadWindow.qml",
+   "text": "Joins on this computer to watch — muted, sound off. Everyone sees you joined.",
+   "test": "scripts/pad-words-test.qml"
+  },
+  {
+   "file": "PadWindow.qml",
+   "text": "Leave that call",
+   "test": "scripts/pad-words-test.qml"
+  },
+  {
+   "file": "PadWindow.qml",
+   "text": "Leave your call on this computer first.",
+   "test": "scripts/pad-words-test.qml"
+  },
+  {
+   "file": "PadWindow.qml",
+   "text": "This computer",
+   "test": "scripts/pad-words-test.qml"
+  },
+  {
+   "file": "PadWindow.qml",
+   "text": "Watch on this computer",
+   "test": "scripts/pad-words-test.qml"
+  },
+  {
+   "file": "SettingsWindow.qml",
+   "text": "Let my other verified devices control my calls here",
+   "test": "scripts/pad-words-test.qml"
+  },
+  {
+   "file": "SettingsWindow.qml",
+   "text": "Pad lets you use your phone as a remote, a mic or a camera for the call on your computer. This switch is for the remote: while this device is in a call, your phone (or another device of yours) can play sounds, mute you and set people's volumes here. Only your own verified devices can; the call bar shows a chip while one does.",
+   "test": "scripts/pad-words-test.qml"
+  },
+  {
+   "file": "StreamPopover.qml",
+   "text": "Bandwidth",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "StreamPopover.qml",
+   "text": "Custom…",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "StreamPopover.qml",
+   "text": "Frame rate",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "StreamPopover.qml",
+   "text": "More settings…",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "StreamPopover.qml",
+   "text": "Resolution",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "StreamPopover.qml",
+   "text": "res · fps · bandwidth",
+   "test": "scripts/share-custom-quick-test.qml"
+  },
+  {
+   "file": "Tour.qml",
+   "text": "Got here from an invite? The room or DM you were invited to is in your room list — open it and say hi. To start your own, use the + above your rooms for a new DM or a new room.",
+   "test": "crates/app/src/main.rs"
+  },
+  {
+   "file": "Tour.qml",
+   "text": "Say hi",
+   "test": "crates/app/src/main.rs"
+  }
+ ]
+}

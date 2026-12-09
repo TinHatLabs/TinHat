@@ -97,7 +97,7 @@ Item {
     Rectangle {
         id: island
         anchors.fill: parent
-        radius: 12
+        radius: Tokens.radiusLg
         color: Th.widgetBg
         border.width: 1
         border.color: Th.widgetBorder
@@ -171,7 +171,7 @@ Item {
             // [9 | icon 16 | 6 | title | 5 | dot 6 | 6 | extra (fills, right-aligned) | 6 | ⋯ 24 | 2]
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 9; anchors.rightMargin: 2
+                anchors.leftMargin: 9; anchors.rightMargin: Tokens.space1
                 spacing: 0
                 ThIcon {
                     Layout.preferredWidth: 16; Layout.preferredHeight: 16
@@ -181,11 +181,11 @@ Item {
                     color: Th.widgetHeaderIcon
                 }
                 WidgetText {
-                    Layout.leftMargin: 6
+                    Layout.leftMargin: Tokens.space3
                     Layout.alignment: Qt.AlignVCenter
                     role: "title"
                     elide: Text.ElideNone
-                    text: frame.known ? frame.title : "Widget"
+                    text: frame.known ? frame.title : qsTr("Widget")
                     color: Th.widgetHeaderFg
                 }
                 Rectangle {   // the live dot: static, never pulses
@@ -199,7 +199,7 @@ Item {
                 Item {
                     id: extraSlot
                     Layout.fillWidth: true
-                    Layout.leftMargin: 6
+                    Layout.leftMargin: Tokens.space3
                     Layout.fillHeight: true
                     clip: true
                     Loader {
@@ -216,18 +216,18 @@ Item {
                 }
                 Controls.AbstractButton {
                     id: menuBtn
-                    Layout.leftMargin: 6
+                    Layout.leftMargin: Tokens.space3
                     Layout.alignment: Qt.AlignVCenter
                     visible: !frame.preview
                     implicitWidth: 24; implicitHeight: 24
                     hoverEnabled: true
                     focusPolicy: Qt.TabFocus
                     Accessible.name: (frame.known ? frame.title : "Widget") + " options"
-                    Controls.ToolTip.text: "Widget options"
+                    Controls.ToolTip.text: qsTr("Widget options")
                     Controls.ToolTip.visible: hovered && !menu.opened
-                    Controls.ToolTip.delay: 500
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     background: Rectangle {
-                        radius: 6
+                        radius: Tokens.radiusSm
                         color: (menuBtn.hovered || menuBtn.pressed || menu.opened) ? Th.widgetMenuBgHover : "transparent"
                         border.width: menuBtn.visualFocus ? 1 : 0
                         border.color: Th.widgetRingFocus
@@ -279,6 +279,7 @@ Item {
             }
             // `expand`: the body fades in (dur 120, OutCubic) when the widget opens; collapse snaps
             NumberAnimation { id: expandAnim; target: bodyFlick; property: "opacity"; from: 0; to: 1; easing.type: Easing.OutCubic }
+            FoxWheel {}
         }
         WidgetText {
             id: unknownText
@@ -286,7 +287,7 @@ Item {
             x: 6; y: 1 + frame.headerHeight + 8
             width: parent.width - 12
             role: "meta"
-            text: "Needs a newer Tin Hat"
+            text: qsTr("Needs a newer Tin Hat")
             color: Th.widgetUnknownFg
             wrapMode: Text.Wrap
         }
@@ -322,7 +323,7 @@ Item {
         modal: false
         readonly property bool manySizes: frame.known && frame.sizes.length > 1
         MenuSectionLabel {
-            text: "Size"
+            text: qsTr("Size")
             visible: menu.manySizes
             height: visible ? implicitHeight : 0
         }
@@ -337,31 +338,31 @@ Item {
         }
         Controls.MenuSeparator { visible: menu.manySizes; height: visible ? implicitHeight : 0 }
         Controls.MenuItem {
-            text: frame.headerOnly ? "Expand" : "Collapse"
+            text: frame.headerOnly ? qsTr("Expand") : qsTr("Collapse")
             icon.name: frame.headerOnly ? "go-down-symbolic" : "go-up-symbolic"
             visible: frame.known && frame.size !== "S"
             height: visible ? implicitHeight : 0
             onTriggered: frame.headerClicked()
         }
         Controls.MenuItem {
-            text: "Settings…"
+            text: qsTr("Settings…")
             icon.name: "configure-symbolic"
             visible: frame.known && frame.hasSettings
             height: visible ? implicitHeight : 0
             onTriggered: frame.settingsRequested()
         }
-        Controls.MenuItem { text: "Move up"; icon.name: "go-up-symbolic"; enabled: frame.canMoveUp; onTriggered: frame.moveRequested(-1) }
-        Controls.MenuItem { text: "Move down"; icon.name: "go-down-symbolic"; enabled: frame.canMoveDown; onTriggered: frame.moveRequested(1) }
+        Controls.MenuItem { text: qsTr("Move up"); icon.name: "go-up-symbolic"; enabled: frame.canMoveUp; onTriggered: frame.moveRequested(-1) }
+        Controls.MenuItem { text: qsTr("Move down"); icon.name: "go-down-symbolic"; enabled: frame.canMoveDown; onTriggered: frame.moveRequested(1) }
         Controls.MenuSeparator {}
         Controls.MenuItem {
-            text: "Add widget…"
+            text: qsTr("Add widget…")
             icon.name: "list-add-symbolic"
             visible: frame.known
             height: visible ? implicitHeight : 0
             onTriggered: frame.addRequested()
         }
         Controls.MenuItem {
-            text: "Remove"
+            text: qsTr("Remove")
             icon.name: "list-remove-symbolic"
             icon.color: Th.menuItemDangerFg
             palette.windowText: Th.menuItemDangerFg

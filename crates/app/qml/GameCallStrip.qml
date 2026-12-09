@@ -48,7 +48,7 @@ Item {
     Row {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 8
+        spacing: Tokens.space4
         Repeater {
             model: cs.people
             Rectangle {
@@ -61,7 +61,7 @@ Item {
                 objectName: "gameStripTile"
                 width: cs.compact ? 36 : 88
                 height: cs.compact ? 36 : 56
-                radius: 8
+                radius: Tokens.radius
                 color: cs.compact ? "transparent" : Th.surfaceOverlay
                 border.width: cs.compact ? 0 : 1
                 border.color: Th.borderSubtle
@@ -104,8 +104,8 @@ Item {
                 }
                 Rectangle {   // a sharer: "sharing" + Watch (the stage goes to Call with the share; we never jump on our own)
                     visible: st.modelData.sharing && !cs.compact && !st.modelData.self
-                    anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 2
-                    radius: 4
+                    anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Tokens.space1
+                    radius: Tokens.radiusXs
                     color: Th.accentBase
                     implicitWidth: watchLbl.implicitWidth + 8
                     implicitHeight: watchLbl.implicitHeight + 2

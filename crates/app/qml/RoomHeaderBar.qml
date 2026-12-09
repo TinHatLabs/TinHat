@@ -56,6 +56,9 @@ Item {
     signal threadsRequested()
     property bool threadsOpen: false
     property bool threadsUnread: false
+    // message search (docs/SEARCH.md): the Search button (after Threads): the right panel's Search tab
+    signal searchRequested()
+    property bool searchOpen: false
     property bool infoOpen: false   // 10.1 (TH-RP-13): the panel is showing → the button reads pressed
     property real bgRadius: 0      // 11.0 (islands C6/C7): the header island's radius — the gradient rounds itself
     property int leftInset: 0       // 10.1 (TH-SHELL-21): corner mode parks its handle over the avatar's spot
@@ -166,7 +169,7 @@ Item {
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     Layout.fillWidth: true
-                    text: headerBar.roomName.length > 0 ? headerBar.roomName : "Room"
+                    text: headerBar.roomName.length > 0 ? headerBar.roomName : qsTr("Room")
                     color: Th.headerTitleFg
                     font.bold: true
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.08 * Th.textScale
@@ -204,7 +207,7 @@ Item {
                 Row {
                     id: nextRow
                     anchors.centerIn: parent
-                    spacing: 6
+                    spacing: Tokens.space3
                     ThIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         app: headerBar.app
@@ -232,7 +235,7 @@ Item {
                 }
                 Controls.ToolTip.text: nextUpChip.ev ? (nextUpChip.ev.title + "\n" + headerBar.nextUpLong(nextUpChip.ev)) : ""
                 Controls.ToolTip.visible: nextMa.containsMouse && nextUpChip.ev !== null
-                Controls.ToolTip.delay: 400
+                Controls.ToolTip.delay: Tokens.tipDelay
             }
 
             // ---- Action icon buttons -------------------------------------
@@ -244,7 +247,7 @@ Item {
                 app: headerBar.app
                 iconName: "applications-games-symbolic"
                 accent: headerBar.reelOpen
-                tip: "What do we play tonight? — the game reel"
+                tip: qsTr("What do we play tonight? — the game reel")
                 onClicked: headerBar.gameReelRequested()
             }
             // 0.8.26 — the space calendar (game nights, boss runs, free play, who's in).
@@ -255,7 +258,7 @@ Item {
                 app: headerBar.app
                 iconName: "view-calendar-symbolic"
                 accent: headerBar.calendarOpen
-                tip: "Calendar — what we're playing and when, who's in"
+                tip: qsTr("Calendar — what we're playing and when, who's in")
                 onClicked: headerBar.calendarRequested()
             }
             // Memories 📼 — the room's recorded calls, one click, left of the call button
@@ -267,7 +270,7 @@ Item {
                 app: headerBar.app
                 iconName: "camera-video-symbolic"
                 // Memories opens on every server; without a recorder it is the room's photos (memphotos::window_mode)
-                tip: headerBar.app && headerBar.app.serverMemories === false ? "Memories — this room's photos" : "Memories — relive this room's recorded calls"
+                tip: headerBar.app && headerBar.app.serverMemories === false ? qsTr("Memories — this room's photos") : qsTr("Memories — relive this room's recorded calls")
                 onClicked: headerBar.memoriesRequested()
             }
             // Start / join a call — only when NOT already in one. In a call, all controls
@@ -280,8 +283,8 @@ Item {
                 iconName: "call-start-symbolic"
                 accent: headerBar.callActive
                 enabled: !headerBar.connecting
-                tip: headerBar.connecting ? "Connecting…"
-                    : (headerBar.callActive ? "Join the active call" : "Start a call")
+                tip: headerBar.connecting ? qsTr("Connecting…")
+                    : (headerBar.callActive ? qsTr("Join the active call") : qsTr("Start a call"))
                 onClicked: headerBar.callToggled()
             }
             // Gear ▾ — the call & device menu. Distinct from the room-list footer's gear
@@ -292,7 +295,7 @@ Item {
                 enabled: !hrow.dimmed("call.devices.open")
                 app: headerBar.app
                 iconName: "configure-symbolic"
-                tip: "Call & device settings"
+                tip: qsTr("Call & device settings")
                 onClicked: headerBar.settingsRequested()
             }
             HeaderIconButton {
@@ -302,7 +305,7 @@ Item {
                 app: headerBar.app
                 iconName:"documentinfo-symbolic"
                 accent: headerBar.infoOpen
-                tip: headerBar.infoOpen ? "Close room info" : "Room info & members"
+                tip: headerBar.infoOpen ? qsTr("Close room info") : qsTr("Room info & members")
                 onClicked: headerBar.infoRequested()
             }
             // the Guests room only: "Copy guest link" after the row (the web's CopyLink.tsx header button; guests_ctl.rs
@@ -323,7 +326,7 @@ Item {
                 app: headerBar.app
                 iconName: "dialog-messages-symbolic"
                 accent: headerBar.threadsOpen
-                tip: headerBar.threadsOpen ? "Close threads" : (headerBar.threadsUnread ? "Threads (unread replies)" : "Threads")
+                tip: headerBar.threadsOpen ? qsTr("Close threads") : (headerBar.threadsUnread ? qsTr("Threads (unread replies)") : qsTr("Threads"))
                 onClicked: headerBar.threadsRequested()
                 Rectangle {
                     visible: headerBar.threadsUnread
@@ -331,6 +334,16 @@ Item {
                     width: 8; height: 8; radius: 4
                     color: Th.bubbleReactionOwnBorder
                 }
+            }
+            HeaderIconButton {
+                id: searchBtn
+                Layout.row: 0; Layout.column: hrow.lastColumn + 3
+                visible: headerBar.roomId.length > 0
+                app: headerBar.app
+                iconName: "search"
+                accent: headerBar.searchOpen
+                tip: headerBar.searchOpen ? qsTr("Close search") : qsTr("Search messages")
+                onClicked: headerBar.searchRequested()
             }
             // the row's other buttons (added from the editor, or all of them in another look / size) and its dividers
             Repeater {
@@ -369,7 +382,7 @@ Item {
         KeyMenu {
             id: headerMenu
             Controls.MenuItem {
-                text: "Edit buttons…"
+                text: qsTr("Edit buttons…")
                 icon.name: "document-edit-symbolic"
                 onTriggered: hrow.edit("Room header")
             }

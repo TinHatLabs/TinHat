@@ -125,7 +125,7 @@ Item {
             "prefs.desktopNotifications": !!(app.settings && app.settings.desktopNotifications),
             "prefs.diagnostics": true,   // P18: no switch any more: a report can always be made (the web feeds the same)
             "prefs.recordOptOut": !!(app.settings && app.settings.recordOptout),
-            "prefs.reduceMotion": app.mReducedMotion === true,
+            "prefs.reduceMotion": Motion.reducedMotion === true,   // 12.3: what is in effect (the setting or the OS)
             "prefs.gifAutoplay": Motion.gifAutoplay === true,
             "prefs.logship": app.mLogship === 1,
             "prefs.overlay": app.mOverlayEnabled === true,
@@ -328,7 +328,7 @@ Item {
     readonly property var ownShortcutActions: ["app.settings.open", "call.fill.toggle", "nav.quickSwitcher.open", "call.mic.toggle",
         "call.deafen.toggle", "soundboard.open", "calendar.open", "space.settings.open", "nav.room.previous", "nav.room.next",
         "nav.unread.previous", "nav.unread.next", "layout.edit", "app.zoom.in", "app.zoom.out", "app.zoom.reset",
-        "app.shortcuts.open", "nav.roomList.filter"]
+        "app.shortcuts.open", "nav.roomList.filter", "room.search"]
     /** A person's keys for every other action (they get a Shortcut below). */
     readonly property var userShortcuts: {
         var out = [], bs = host.effectiveKeys.bindings || []
@@ -420,7 +420,7 @@ Item {
                 var spec = isl + "." + row
                 var titles = { "header.main": "Room header", "composer.start": "Message box — left", "composer.end": "Message box — right",
                                "account.main": "Your account card", "call.bar": "Call controls" }
-                var title = titles[isl + "." + row] || (app.layoutStore ? app.layoutStore.islandName(isl) : "Buttons")
+                var title = titles[isl + "." + row] || (app.layoutStore ? app.layoutStore.islandName(isl) : qsTr("Buttons"))
                 rowEditor.openFor({ island: isl, row: row, form: "desktop", title: title })
                 if (pick.length > 0) {
                     var acts = app.actionsTable ? app.actionsTable.actions : [], plabel = pick
@@ -516,7 +516,7 @@ Item {
             return true
         case "app.notifications.toggle": app.settings.applyDesktopNotifications(!app.settings.desktopNotifications); return true
         case "app.recordOptOut.toggle": app.settings.applyRecordOptout(!app.settings.recordOptout); return true
-        case "app.reduceMotion.toggle": app.mReducedMotion = !app.mReducedMotion; app.settings.applyUiPref("reduce-motion", app.mReducedMotion ? "1" : "0"); return true
+        case "app.reduceMotion.toggle": app.toggleReduceMotion(); return true
         // 10.8: Settings → Appearance → Motion → Play GIFs automatically (pref gif-autoplay, default on)
         case "app.gifAutoplay.toggle": Motion.gifAutoplay = !Motion.gifAutoplay; app.settings.applyUiPref("gif-autoplay", Motion.gifAutoplay ? "1" : "0"); return true
         case "app.rooms.refresh": app.login.refreshRooms(); return true
@@ -566,7 +566,7 @@ Item {
             var cr = host.recClipRoomId
             if (cr.length === 0) return true
             if (cr === String(app.room.roomId || "")) app.room.clipMoment(); else app.room.clipMomentIn(cr)
-            app.showPassiveNotification("Clipped — bookmarked on the Memories timeline", "short")
+            app.showPassiveNotification(qsTr("Clipped — bookmarked on the Memories timeline"), "short")
             return true
         }
         case "call.collapse.toggle": app.setCallCollapsed(!app.callCollapsed); return true
@@ -660,6 +660,7 @@ Item {
         case "room.guestLink.disable": return false
         case "room.info.edit": if (ui.rightPanel) { ui.rightPanel.tab = 0; ui.rightPanel.editingInfo = true; ui.rightPanel.open() } return true
         case "room.info.toggle": if (ui.rightPanel) { if (ui.rightPanel.opened) ui.rightPanel.close(); else ui.rightPanel.open() } return true
+        case "room.search": if (ui.rightPanel && ui.rightPanel.openSearch) ui.rightPanel.openSearch(); return true   // docs/SEARCH.md
         case "room.invite":
             r = host._room(ctx)
             app.ctxRoomId = r; app.ctxRoomName = host._nameOf("room", r); ui.inviteDialog.open()
@@ -667,7 +668,7 @@ Item {
         case "room.inviteLink.copy": {
             r = host._room(ctx); var lr = host._roomRow(r)
             app.copyToClipboard(app.roomInviteLink(r, lr ? lr.alias : ""))
-            app.showPassiveNotification(lr && lr.publicJoin ? "Invite link copied — anyone with it can join" : "Link copied — they will still need an invite to this private room", "short")
+            app.showPassiveNotification(lr && lr.publicJoin ? qsTr("Invite link copied — anyone with it can join") : qsTr("Link copied — they will still need an invite to this private room"), "short")
             return true
         }
         // the table asked "Leave room?" for a joined room (an invite is declined without asking)
@@ -722,7 +723,7 @@ Item {
             if (!ctx.subject) return true
             var srow = host._roomRow(ctx.subject)
             app.copyToClipboard(app.roomInviteLink(ctx.subject, srow ? srow.alias : ""))
-            app.showPassiveNotification(srow && srow.publicJoin ? "Space link copied — anyone with it can join" : "Space link copied — they will still need an invite", 2500)
+            app.showPassiveNotification(srow && srow.publicJoin ? qsTr("Space link copied — anyone with it can join") : qsTr("Space link copied — they will still need an invite"), 2500)
             return true
         }
         case "space.markAllRead":

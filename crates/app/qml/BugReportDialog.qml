@@ -9,7 +9,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the bugReport.* tokens
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app: null
     FallbackTheme { id: fallbackTheme }
@@ -31,7 +31,7 @@ Controls.Dialog {
     // 10.1 (TH-PKG-06) + L1 A34.0: the note stays until a report is SENT (Main.qml clears it on "Report sent"): a failed
     // send, Cancel, Escape or a click outside all keep it, and the next open shows it again (Tin Hat Web: the same).
 
-    title: "Report a problem"
+    title: qsTr("Report a problem")
     modal: true
     parent: Controls.Overlay.overlay
     anchors.centerIn: parent
@@ -65,7 +65,7 @@ Controls.Dialog {
     function _applyStyle() {
         var ok = dlg.standardButton(Controls.Dialog.Ok)
         if (!ok) return
-        ok.text = "Send report"
+        ok.text = qsTr("Send report")
         ok.enabled = Qt.binding(function() { return noteArea.text.trim().length > 0 })
     }
     Component.onCompleted: _applyStyle()
@@ -82,16 +82,18 @@ Controls.Dialog {
                   + "no restart needed."
         }
         Controls.ScrollView {
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             width: parent.width
             height: Kirigami.Units.gridUnit * 6
             Controls.TextArea {
                 id: noteArea
-                placeholderText: "What were you doing? What did you expect? What happened instead?"
+                placeholderText: qsTr("What were you doing? What did you expect? What happened instead?")
                 wrapMode: TextEdit.Wrap
                 color: Th.bugReportNoteFg
                 placeholderTextColor: Th.bugReportNotePlaceholder
                 background: Rectangle { color: Th.bugReportNoteBg; radius: dlg.theme.radiusSm; border.width: 1; border.color: noteArea.activeFocus ? Th.bugReportNoteBorderFocus : Th.bugReportNoteBorder }
             }
+            FoxWheel {}
         }
     }
 }

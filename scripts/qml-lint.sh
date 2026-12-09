@@ -159,6 +159,25 @@ if [ -x "$QMLRUN" ]; then
     fi
 fi
 
+# 12.2.5 (UI audit ws04): every scrollable view has the house wheel (FoxWheel) and bar (FoxScrollBar), or an allow-list
+# reason (tools/scroll/allow.json); FoxWheel's behaviour on real views and its rule = the timeline's (scripts/foxwheel-test.qml).
+sl=$(python3 "$HERE/../tools/scroll/foxscroll.py" lint 2>&1)
+if [ $? -ne 0 ]; then
+    echo "$sl" | grep "FAIL" | head -10 | sed "s/^SCROLL-LINT FAIL: /QMLLINT FAIL: scroll: /"
+    fatal=$((fatal + 1))
+fi
+QTR=${QMLTESTRUNNER:-$(command -v qmltestrunner6 || command -v qmltestrunner || echo /usr/lib/qt6/bin/qmltestrunner)}
+if [ -x "$QTR" ]; then
+    fwt=$(QT_QPA_PLATFORM=offscreen QML_XHR_ALLOW_FILE_READ=1 timeout 120 "$QTR" -input "$HERE/foxwheel-test.qml" 2>&1)
+    if [ $? -ne 0 ] || ! echo "$fwt" | grep -qE "^Totals: [0-9]+ passed, 0 failed"; then
+        echo "$fwt" | grep -E -A2 "FAIL|rror" | head -12 | sed "s/^/QMLLINT FAIL: foxwheel: /"
+        fatal=$((fatal + 1))
+    fi
+else
+    echo "QMLLINT FAIL: no qmltestrunner for foxwheel-test.qml (set QMLTESTRUNNER)"
+    fatal=$((fatal + 1))
+fi
+
 # 12.1.15 (review A3-5): a restart that waits for the call treats a reconnecting or still-hanging-up call as a call
 # (Main.qml's uiScaleCallUp, the after-call Timer, the updater's callUp, read from the file and evaluated).
 if [ -x "$QMLRUN" ]; then
@@ -181,7 +200,7 @@ if [ -x "$QMLRUN" ]; then
     fi
 fi
 
-# 12.1.16 (lane sun-qol-parked): the QOL sweep leftovers' rules against the vectors Tin Hat Web runs too, and their wiring
+# 12.1.16: the QOL sweep leftovers' rules against the vectors Tin Hat Web runs too, and their wiring
 if [ -x "$QMLRUN" ]; then
     qp=$(QT_QPA_PLATFORM=offscreen QML_XHR_ALLOW_FILE_READ=1 QT_ASSUME_STDERR_HAS_CONSOLE=1 \
         QT_LOGGING_RULES="qml.debug=true;js.debug=true" timeout 60 "$QMLRUN" "$HERE/qol-parked-test.qml" -- "$(cd "$HERE/.." && pwd)" 2>&1)
@@ -233,11 +252,40 @@ if [ $? -ne 0 ] || ! echo "$spt" | grep -q "VERDICT: PASS"; then
     fatal=$((fatal + 1))
 fi
 
+# ui/ws07-controls (2026-12-06): every push button, tool button and single-line field is a house control (a stock one
+# only by scripts/house-controls-allow.json, with its reason), and the house controls work from the keyboard, ring on
+# visualFocus only, draw their states with the theme tokens and carry accessible names (qmltestrunner, offscreen).
+hcl=$(python3 "$HERE/house-controls-lint.py" "$(pwd)" 2>&1)
+if [ $? -ne 0 ]; then
+    echo "$hcl" | grep -E "FAIL" | head -10 | sed "s/^/QMLLINT FAIL: house-controls: /"
+    fatal=$((fatal + 1))
+fi
+hct=$(bash "$HERE/house-controls-test.sh" "$(pwd)" 2>&1)
+if [ $? -ne 0 ] || ! echo "$hct" | grep -q "VERDICT: PASS"; then
+    echo "$hct" | grep -E "FAIL|rror" | head -10 | sed "s/^/QMLLINT FAIL: house-controls-test: /"
+    fatal=$((fatal + 1))
+fi
+# UI audit integration (ws06 question 1): the house veil behind every modal ThPopup / ThDialog — the running Quick style's
+# dim colour, fading with its popup (Basic, the Windows style, snapped the whole window dark in one frame)
+vst=$(bash "$HERE/veil-style-test.sh" "$(pwd)" 2>&1)
+if [ $? -ne 0 ] || ! echo "$vst" | grep -q "VERDICT: PASS"; then
+    echo "$vst" | grep -E "FAIL|rror" | head -10 | sed "s/^/QMLLINT FAIL: veil-style: /"
+    fatal=$((fatal + 1))
+fi
+
 # 12.1.17: the Chat background sheet loaded for real (qmltestrunner, offscreen, stand-in app + room): people who can't
 # change the background see the other tiles greyed and their clicks change nothing; people who can see them clear.
 bgs=$(bash "$HERE/background-sheet-test.sh" "$(pwd)" 2>&1)
 if [ $? -ne 0 ] || ! echo "$bgs" | grep -q "VERDICT: PASS"; then
     echo "$bgs" | grep -E "FAIL|rror" | head -10 | sed "s/^/QMLLINT FAIL: background-sheet: /"
+    fatal=$((fatal + 1))
+fi
+# ws10b: the composer's spell check loaded for real (qmltestrunner, offscreen, the real Sonnet checker; docs/SPELLCHECK.md):
+# found + underlined under the word, the typed word waits, replace, add to dictionary, the switch; and a build without the
+# Sonnet module keeps a working composer. Dictionary checks SKIP on a machine without an English dictionary.
+csp=$(bash "$HERE/composer-spell-test.sh" "$(pwd)" 2>&1)
+if [ $? -ne 0 ] || ! echo "$csp" | grep -q "VERDICT: PASS"; then
+    echo "$csp" | grep -E "FAIL|rror" | head -10 | sed "s/^/QMLLINT FAIL: composer-spell: /"
     fatal=$((fatal + 1))
 fi
 
@@ -276,6 +324,12 @@ if ! tsl=$(python3 "$HERE/text-scale-lint.py" "$(cd "$HERE/.." && pwd)" 2>&1); t
     fatal=$((fatal + 1))
 fi
 
+# UI audit ws08: design tokens (radius, spacing, tooltip delay, disabled opacity) + focus rings on visualFocus
+if ! utl=$(python3 "$HERE/ui-tokens-lint.py" "$(cd "$HERE/.." && pwd)" 2>&1); then
+    echo "$utl" | grep -E "UI-TOKENS-LINT FAIL" | head -10 | sed "s/^/QMLLINT FAIL: ui-tokens: /"
+    fatal=$((fatal + 1))
+fi
+
 # 12.1.17 (P22): the per-window font scope (ThWindow.qml) loaded for real: a secondary window's unsized controls take the
 # person's text size, that window only, never app-wide (a plain Window, the control, keeps the platform size).
 wfs=$(bash "$HERE/window-font-scope-test.sh" "$(cd "$HERE/.." && pwd)/crates/app/qml" 2>&1)
@@ -291,8 +345,30 @@ if [ $? -ne 0 ] || ! echo "$bstt" | grep -q "VERDICT: PASS"; then
     fatal=$((fatal + 1))
 fi
 
+# UI audit ws02: the timeline's place keeper (TimelineAnchor.qml) on a real ListView: rows landing above the reader one by
+# one, batched and by a reset leave the top row where it was (< 0.5 px); a glide and a flick run on through the landing
+tat=$(bash "$HERE/timeline-anchor-test.sh" "$(cd "$HERE/.." && pwd)/crates/app/qml" 2>&1)
+if [ $? -ne 0 ] || ! echo "$tat" | grep -q "VERDICT: PASS"; then
+    echo "$tat" | grep -E "FAIL|rror" | head -10 | sed "s/^/QMLLINT FAIL: timeline-anchor: /"
+    fatal=$((fatal + 1))
+fi
+
+# ui-audit ws06: every menu / popup / dialog is on the house base types (ThMenuBase, ThPopup, ThDialog, ThPromptDialog)
+# and every themed modal veil is a ThVeil, so they all share one enter / exit (Motion.qml popup*); a bare
+# Controls.Menu / Popup / Dialog would pop in and out again. Fix: tools/ws06-popup-base-sweep.py (or `// ws06-bare: why`).
+pb=$(python3 "$HERE/../tools/ws06-popup-base-sweep.py" --selftest 2>&1 && python3 "$HERE/../tools/ws06-popup-base-sweep.py" --check "$QML_DIR" 2>&1)
+if [ $? -ne 0 ]; then
+    echo "$pb" | grep -E "BARE|FAIL|ws06-popup-base:" | head -20 | sed "s/^/QMLLINT FAIL: popup-base: /"
+    fatal=$((fatal + 1))
+fi
+
+# UI audit ws10c (docs/I18N.md): bare user-visible strings that are NEW against tools/i18n/baseline.json, and the
+# English plural file's freshness. REPORT-ONLY in this round: printed, never counted in $fatal.
+python3 "$HERE/../tools/i18n/qml_i18n.py" lint --baseline "$HERE/../tools/i18n/baseline.json" "$PWD" 2>&1 | tail -n 25 | sed "s/^/QMLLINT REPORT: /"
+python3 "$HERE/../tools/i18n/ts_tool.py" plurals "$HERE/../crates/app/i18n/tinhat_en.ts" "$PWD" 2>&1 | tail -n 10 | sed "s/^/QMLLINT REPORT: /"
+
 if [ "$fatal" -eq 0 ]; then
-    echo "QMLLINT PASS: no syntax / not-a-type / FINAL-override / alias-target / reserved-name / textFormat / window-keys / identity-rule / share-custom-quick / share-encoder-text / share-capture-text / share-popover / background-sheet / game-card-ended-call / tile-gestures / pad-words / screen-fit / a11y-tip / qol-parked / personal-row / clip-probe / text-scale / window-font-scope errors (${layout} layout-positioning warnings, non-fatal)"
+    echo "QMLLINT PASS: no syntax / not-a-type / FINAL-override / alias-target / reserved-name / textFormat / window-keys / identity-rule / share-custom-quick / share-encoder-text / share-capture-text / share-popover / house-controls / veil-style / background-sheet / composer-spell / game-card-ended-call / tile-gestures / pad-words / screen-fit / a11y-tip / qol-parked / personal-row / clip-probe / text-scale / ui-tokens / window-font-scope / popup-base / timeline-anchor errors (${layout} layout-positioning warnings, non-fatal)"
     exit 0
 fi
 echo "QMLLINT FAIL: $fatal file(s) would fail to load"

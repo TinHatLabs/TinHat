@@ -272,7 +272,7 @@ std::unique_ptr<VideoEncoder> NvidiaVideoEncoderFactory::Create(
       if (!known) {
         continue;
       }
-      // PATCH (Tin Hat 12.2.3, win-share-1223): a Windows encoder opens a D3D11-mode session first
+      // PATCH (Tin Hat 12.2.3): a Windows encoder opens a D3D11-mode session first
       // (nvenc_d3d11_input.h) and takes a CUDA reference only if it falls back to the CUDA session.
 #if defined(_WIN32)
       const bool d3d11_first = tinhat_nvenc_input_mode() == 1;

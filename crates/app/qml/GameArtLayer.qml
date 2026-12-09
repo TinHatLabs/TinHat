@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import dev.tinhat.app
 
-// GameArtLayer.qml — "Match the game" chat backgrounds (lane sun-gamebg): the desktop twin of Tin Hat Web's
+// GameArtLayer.qml — "Match the game" chat backgrounds: the desktop twin of Tin Hat Web's
 // GameArtView (src/features/chat/gamebg/GameArtLayer.tsx). Goes in the chat background layer's art slot
 // (AmbienceLayer.qml, sun-ambience): above its scene, below its scrim + particles.
 //   • the full-size art from the person's own server (GameArtController: downloaded once, measured at full size);

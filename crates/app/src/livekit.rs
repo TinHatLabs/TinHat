@@ -74,7 +74,7 @@ pub async fn request_sfu_config_with_device(
     Ok(cfg)
 }
 
-/// Pad Watch (share claude/tinhat-pad/WATCH-LEASE/DESIGN.md §1.5): a subscribe-only token from the own server's Watch
+/// Pad Watch (Watch lease design §1.5): a subscribe-only token from the own server's Watch
 /// route (`{service}/watch`, the same body and once-only / no-redirect rules as `/sfu/get`). The answer must be the
 /// exact Watch profile (`callrules::watch_token_problem`) or the watch join fails — never a normal token instead.
 /// Mirrors the web's rtc.ts mintWatchToken.

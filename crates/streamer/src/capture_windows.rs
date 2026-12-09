@@ -226,9 +226,9 @@ pub struct ScreenCast {
     learned: std::sync::Arc<std::sync::Mutex<Option<(u32, u32)>>>,
 }
 
-/// 12.2.3 (win-share-1223): the monitor capture API, as a property of the source element ("" = DXGI Desktop
+/// 12.2.3: the monitor capture API, as a property of the source element ("" = DXGI Desktop
 /// Duplication). Next to a GPU-bound DX11 game (RTX PRO 6000, 5120x2160@60 capture, lab side-load, one 20 s pass each)
-/// WGC capture alone cost -1.8 % avg / -2.1 % 1 % low against -4.1 % / -3.7 % for DXGI; on the AMD Z13 with a
+/// WGC capture alone cost -1.8 % avg / -2.1 % 1 % low against -4.1 % / -3.7 % for DXGI; on an AMD laptop with a
 /// composed (borderless) game, 60 fps DXGI capture halved the game's 1 % low while WGC cost nothing measurable.
 /// Item G: Settings → Calls → Capture method picks it; "Automatic" = share_choice::AUTO_MONITOR_CAPTURE_WGC (the one
 /// constant), Desktop Duplication under Screen capture → Compatible; a test build's TINHAT_CAPTURE_API still wins

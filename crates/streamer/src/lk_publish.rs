@@ -226,7 +226,7 @@ pub fn set_share_encoder(code: i32) {
 // The GPU (NVENC) share encoders run a quality config (P5, two passes, spatial + temporal AQ) that costs a GPU-bound
 // game more than a light one (12.2.2: P1, one pass, no AQ): -3.5 % vs -2.0 % next to a GPU-bound benchmark (RTX PRO 6000,
 // AV1 2560x1072@60, 2026-11-25). 12.2.3: light = P5, one pass, no AQ (the same game cost as P1 in the lab, and on a
-// moving game clip VMAF within 0.2 of the quality config at 6/12 Mbit/s where P1 lost 0.75-1.1; lane win-share-1223
+// moving game clip VMAF within 0.2 of the quality config at 6/12 Mbit/s where P1 lost 0.75-1.1; 12.2.3 measurements
 // VMAF.md). The light one gives up a little picture quality at the same bitrate, so it is the user's
 // choice (Settings -> Calls -> GPU encoder effort, and the share quality menu), never a silent change. Quality stays
 // the default. Screen shares only: the encoders apply it to kScreensharing streams (vendor/webrtc-sys
@@ -239,7 +239,7 @@ extern "C" {
     // 12.2.3: the NVENC preset / two-pass / AQ per effort (the table the AV1 and H.264 share encoders read)
     #[cfg_attr(not(test), allow(dead_code))]
     fn tinhat_share_effort_config(effort: i32, preset: *mut i32, two_pass: *mut i32, aq: *mut i32);
-    // 12.2.3 (win-share-1223): the NVENC input mode policy (0 = CUDA session, 1 = D3D11 session on Windows; pin -1 =
+    // 12.2.3: the NVENC input mode policy (0 = CUDA session, 1 = D3D11 session on Windows; pin -1 =
     // the default) and the pin a test build's A/B switch sets (apply_ab_switches)
     #[cfg_attr(not(test), allow(dead_code))]
     fn tinhat_nvenc_input_mode_for(windows: i32, pin: i32) -> i32;
@@ -1795,7 +1795,7 @@ pub(crate) enum GpuScaler {
     Cuda,
 }
 
-/// 12.2.3 (win-share-1223): the order a Windows share tries the GPU scalers in. D3D11 first: the capture textures are
+/// 12.2.3: the order a Windows share tries the GPU scalers in. D3D11 first: the capture textures are
 /// already on the D3D11 device, and next to a GPU-bound DX11 game (RTX PRO 6000, 5120x2160, share 2560x1080@60, lab
 /// side-load, one 20 s pass each) capture + D3D11 scale + download cost -4.3 % avg / -4.1 % 1 % low where capture +
 /// CUDA scale + download cost -6.3 % / -7.5 %, and any CUDA context moves the card from P0 to P1. Until 12.2.2 CUDA was
@@ -3299,7 +3299,7 @@ mod share_capture_tests {
         assert_eq!(windows_scaler_order(false, true, true), [D3D11], "the switch cannot invent a CUDA scaler");
     }
 
-    /// 12.2.3 (win-share-1223): the D3D11 session's upload (I420 -> NV12 staging texture -> input texture), checked byte
+    /// 12.2.3: the D3D11 session's upload (I420 -> NV12 staging texture -> input texture), checked byte
     /// for byte after a read-back on whatever D3D11 device the machine has (WARP on the GPU-less build VM: it proves the
     /// NV12 layout and the copy, not NVENC). Windows builds with the NVIDIA sources only (else the stub says 3 and the
     /// test says so). Plant: TINHAT_NVENC_UPLOAD_PLANT=1 reads the UV plane one row off and must fail it.
@@ -3323,7 +3323,7 @@ mod share_capture_tests {
         }
     }
 
-    /// 12.2.3: Light = P5 single pass without AQ (VMAF-backed, lane win-share-1223 VMAF.md; 12.2.2 ran P1), Quality =
+    /// 12.2.3: Light = P5 single pass without AQ (VMAF-backed, 12.2.3 measurements; 12.2.2 ran P1), Quality =
     /// P5 two-pass with AQ, on the AV1 and H.264 NVENC share encoders (they read this very table).
     #[test]
     fn share_effort_light_is_p5_single_pass_without_aq() {
@@ -3351,7 +3351,7 @@ mod share_capture_tests {
         assert_eq!(rc, 0, "0 = pass, 1 = a texture leaked or unregister ran wrong, 2 = could not run on this machine");
     }
 
-    /// 12.2.3 (win-share-1223): Windows NVENC runs a D3D11-mode session unless a test build pins it to CUDA; elsewhere
+    /// 12.2.3: Windows NVENC runs a D3D11-mode session unless a test build pins it to CUDA; elsewhere
     /// CUDA. The pin comes from TINHAT_NVENC_MODE only in a test build (nvenc_mode_pin, cfg tinhat_env_selftests).
     #[test]
     fn nvenc_input_mode_is_d3d11_on_windows_unless_pinned_to_cuda() {
@@ -4868,7 +4868,7 @@ mod share_capture_tests {
     }
 
     /// SHARE-GAME-LAG zero-copy gate (12.1.9), opt-in: TINHAT_DMABUF_GATE=/path/to/kwingpu-src (stream-perf tool,
-    /// share claude/tinhat-desktop/SHARE-GAME-LAG/stream-perf-20261103/) on a machine with an NVIDIA EGL + PipeWire
+    /// stream-perf measurements 2026-11-03) on a machine with an NVIDIA EGL + PipeWire
     /// (the laptop GPU rig). The producer negotiates like KWin's screencast: DMA-BUF (the modifier NVIDIA's EGL exports)
     /// offered FIRST, shm second, max-framerate [0..165]. Runs, each through the app's own launch lines at a 60 fps share:
     ///   zero-copy head + GL tail vs the DMA-BUF producer: it must pick DMA-BUF and the share must get >= 54 fps;

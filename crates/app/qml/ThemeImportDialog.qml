@@ -12,13 +12,13 @@ import QtQuick.Dialogs as Dialogs
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the active theme (docs/MIGRATING-THEME.md)
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app: null
     property var ctl: null
     signal saved(string id, string name, bool used)
 
-    title: "Import a theme"
+    title: qsTr("Import a theme")
     modal: true
     closePolicy: Controls.Popup.CloseOnEscape
     parent: Controls.Overlay.overlay
@@ -83,7 +83,7 @@ Controls.Dialog {
 
     Dialogs.FileDialog {
         id: fileDialog
-        title: "Choose a theme file"
+        title: qsTr("Choose a theme file")
         onAccepted: dlg.loadFile(String(selectedFile))
     }
 
@@ -93,7 +93,7 @@ Controls.Dialog {
         ColumnLayout {
             id: col
             anchors.fill: parent
-            spacing: 8
+            spacing: Tokens.space4
             HintLabel {
                 app: dlg.app
                 Layout.fillWidth: true
@@ -107,7 +107,7 @@ Controls.Dialog {
                 Controls.ScrollBar.vertical: FoxScrollBar { app: dlg.app }
                 ThTextArea {
                     id: area
-                    placeholderText: "Paste the theme here…"
+                    placeholderText: qsTr("Paste the theme here…")
                     font.family: Th.fontMono
                     wrapMode: TextEdit.NoWrap
                     Accessible.name: "Theme text"
@@ -119,12 +119,13 @@ Controls.Dialog {
                     }
                     FontMetrics { id: fontMetrics; font: area.font }
                 }
+                FoxWheel {}
             }
             RowLayout {
-                spacing: 8
+                spacing: Tokens.space4
                 ThButton {
                     app: dlg.app
-                    text: "Choose file…"
+                    text: qsTr("Choose file…")
                     icon.name: "document-open-symbolic"
                     onClicked: fileDialog.open()
                 }
@@ -151,7 +152,7 @@ Controls.Dialog {
             }
             RowLayout {
                 visible: dlg.readOk
-                spacing: 12
+                spacing: Tokens.space6
                 // the card at 1.5×: a 160 × 108 card scaled into 240 × 162
                 Item {
                     Layout.alignment: Qt.AlignTop
@@ -171,8 +172,8 @@ Controls.Dialog {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
-                    spacing: 6
-                    Controls.Label { text: "Name"; color: Th.settingsLabelFg }
+                    spacing: Tokens.space3
+                    Controls.Label { text: qsTr("Name"); color: Th.settingsLabelFg }
                     ThTextField {
                         id: nameField
                         Layout.fillWidth: true
@@ -213,19 +214,19 @@ Controls.Dialog {
     // one role for all three: the box keeps them in this order under every style's button layout (Cancel · Save to My
     // themes · Save and use, like the web); a refused save keeps the dialog open, so none of them is an Accept button
     footer: Controls.DialogButtonBox {
-        Controls.Button {
-            text: "Cancel"
+        ThButton {
+            text: qsTr("Cancel")
             Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.ActionRole
             onClicked: dlg.close()
         }
-        Controls.Button {
-            text: "Save to My themes"
+        ThButton {
+            text: qsTr("Save to My themes")
             enabled: dlg.canSave
             Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.ActionRole
             onClicked: dlg.save(false)
         }
-        Controls.Button {
-            text: "Save and use"
+        ThButton {
+            text: qsTr("Save and use")
             highlighted: true
             enabled: dlg.canSave
             Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.ActionRole

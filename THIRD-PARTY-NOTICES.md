@@ -20,7 +20,7 @@ own licences. Nothing here is incompatible with the AGPL.
 | Component | Licence |
 |---|---|
 | Qt 6 (Core, Gui, Qml, Quick, Quick Shapes, Multimedia, WebEngine, Svg, 5Compat) | LGPL-3.0 (WebEngine also BSD-3-Clause, Chromium) |
-| KDE Frameworks: Kirigami, KConfig, KColorScheme, QQC2 Desktop Style, Breeze icons, Layer Shell Qt | LGPL-2.1-or-later (icons: LGPL-3.0) |
+| KDE Frameworks: Kirigami, KConfig, KColorScheme, QQC2 Desktop Style, Sonnet (spell check; the system's or the Flatpak runtime's, with their dictionaries), Breeze icons, Layer Shell Qt | LGPL-2.1-or-later (icons: LGPL-3.0) |
 | GStreamer + plugins (base, good, bad, libav, pipewire, qml6, rs/audiofx) | LGPL-2.1-or-later; libav plugin GPL-2.0-or-later when built with GPL FFmpeg — the Flatpak uses the runtime's LGPL FFmpeg |
 | FFmpeg (through Qt Multimedia and gst-libav) | LGPL-2.1-or-later |
 | PipeWire, libpulse | MIT / LGPL-2.1 |

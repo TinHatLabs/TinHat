@@ -15,7 +15,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the settings.* tokens (docs/MIGRATING-THEME.md)
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app: null
     // success: the words for the window's toast ("Password changed. Your other devices stay signed in.")
@@ -29,7 +29,7 @@ Controls.Dialog {
     readonly property bool ready: !dlg.busy && currentField.text.length > 0 && newField.text.length >= 8
                                   && newField.text === againField.text
 
-    title: "Change password"
+    title: qsTr("Change password")
     modal: true
     parent: Controls.Overlay.overlay
     anchors.centerIn: parent
@@ -84,12 +84,12 @@ Controls.Dialog {
 
     ColumnLayout {
         width: dlg.boxWidth - dlg.leftPadding - dlg.rightPadding
-        spacing: 8
+        spacing: Tokens.space4
         Controls.Label {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
             Layout.fillWidth: true
-            Layout.bottomMargin: 4
-            text: dlg.error.length > 0 ? dlg.error : "Your other devices stay signed in."
+            Layout.bottomMargin: Tokens.space2
+            text: dlg.error.length > 0 ? dlg.error : qsTr("Your other devices stay signed in.")
             color: dlg.error.length > 0 ? Th.settingsErrorFg : Th.settingsHintFg
             font.pixelSize: Math.round(13 * Th.textScale)
             wrapMode: Text.Wrap
@@ -99,7 +99,7 @@ Controls.Dialog {
             id: currentField
             Layout.fillWidth: true
             enabled: !dlg.busy
-            placeholderText: "Current password"
+            placeholderText: qsTr("Current password")
             echoMode: TextInput.Password
             Accessible.name: "Current password"
             onAccepted: newField.forceActiveFocus()
@@ -108,7 +108,7 @@ Controls.Dialog {
             id: newField
             Layout.fillWidth: true
             enabled: !dlg.busy
-            placeholderText: "New password"
+            placeholderText: qsTr("New password")
             echoMode: TextInput.Password
             Accessible.name: "New password"
             onAccepted: againField.forceActiveFocus()
@@ -117,14 +117,14 @@ Controls.Dialog {
             id: againField
             Layout.fillWidth: true
             enabled: !dlg.busy
-            placeholderText: "New password again"
+            placeholderText: qsTr("New password again")
             echoMode: TextInput.Password
             Accessible.name: "New password again"
             onAccepted: dlg.submit()
         }
         Controls.Label {
             Layout.fillWidth: true
-            text: dlg.mismatch ? "Those two don't match." : "At least 8 characters"
+            text: dlg.mismatch ? qsTr("Those two don't match.") : qsTr("At least 8 characters")
             color: dlg.mismatch ? Th.settingsErrorFg : Th.settingsHintFg
             font.pixelSize: Math.round(12 * Th.textScale)
             wrapMode: Text.Wrap
@@ -138,20 +138,20 @@ Controls.Dialog {
         RowLayout {
             id: footRow
             anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 8
+            anchors.leftMargin: Tokens.space6
+            anchors.rightMargin: Tokens.space6
+            spacing: Tokens.space4
             Item { Layout.fillWidth: true }
             ThButton {
                 app: dlg.app
                 highlighted: true
-                text: "Change password"
+                text: qsTr("Change password")
                 enabled: dlg.ready
                 onClicked: dlg.submit()
             }
             ThButton {
                 app: dlg.app
-                text: "Cancel"
+                text: qsTr("Cancel")
                 enabled: !dlg.busy
                 onClicked: dlg.close()
             }

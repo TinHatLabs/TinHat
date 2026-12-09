@@ -21,7 +21,7 @@ Item {
     ThHeading {
         anchors.centerIn: parent
         level: 4
-        text: "Drop the theme file to import it"
+        text: qsTr("Drop the theme file to import it")
         color: Th.settingsThemeNameFg
     }
 }

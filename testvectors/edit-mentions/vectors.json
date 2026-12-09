@@ -1,0 +1,149 @@
+{
+  "about": "L1 A09.3: the @-mentions of an edit. An edit used to drop every mention link of the message, and mentions picked while editing were ignored. editMentions(formatted, text, picks): the picks made while editing whose \"@name\" is in the new text, then the people the ORIGINAL message linked (its formatted body's matrix.to/#/@user anchors, percent-decoded, the name HTML-unescaped, without its \"@\") whose \"@name\" is still in the new text; one entry per user id, first wins. editNotifyIds(formatted, mentions) = notify: the sorted user ids among them the original did not link — the edit's top-level m.mentions (the Matrix spec: an edit pings only the newly mentioned; m.new_content carries them all). Shared by Tin Hat desktop (crates/app/src/room.rs edit_mentions) and Tin Hat Web (src/features/chat/lib/editMentions.ts); keep this file byte-identical in both repos.",
+  "cases": [
+    {
+      "name": "a mention still in the text keeps its link",
+      "formatted": "hi <a href=\"https://matrix.to/#/@bo:x.org\">@Bo</a> there",
+      "text": "hi @Bo, again",
+      "picks": [],
+      "mentions": [
+        {
+          "name": "Bo",
+          "userId": "@bo:x.org"
+        }
+      ],
+      "notify": []
+    },
+    {
+      "name": "a mention taken out of the text goes",
+      "formatted": "hi <a href=\"https://matrix.to/#/@bo:x.org\">@Bo</a>",
+      "text": "hi there",
+      "picks": [],
+      "mentions": [],
+      "notify": []
+    },
+    {
+      "name": "a percent-encoded link",
+      "formatted": "yo <a href=\"https://matrix.to/#/%40cy%3Ax.org\">@Cy</a>",
+      "text": "yo @Cy",
+      "picks": [],
+      "mentions": [
+        {
+          "name": "Cy",
+          "userId": "@cy:x.org"
+        }
+      ],
+      "notify": []
+    },
+    {
+      "name": "an escaped name",
+      "formatted": "<a href=\"https://matrix.to/#/@tj:x.org\">@Tom &amp; Jerry</a> ok",
+      "text": "@Tom & Jerry ok!",
+      "picks": [],
+      "mentions": [
+        {
+          "name": "Tom & Jerry",
+          "userId": "@tj:x.org"
+        }
+      ],
+      "notify": []
+    },
+    {
+      "name": "other links are not mentions",
+      "formatted": "<a href=\"https://example.org/\">@Bo</a> <a href=\"https://matrix.to/#/@room:x.org\">@Ann</a>",
+      "text": "@Bo @Ann",
+      "picks": [],
+      "mentions": [
+        {
+          "name": "Ann",
+          "userId": "@room:x.org"
+        }
+      ],
+      "notify": []
+    },
+    {
+      "name": "a room alias link is not a person",
+      "formatted": "<a href=\"https://matrix.to/#/#games:x.org\">#games</a>",
+      "text": "#games",
+      "picks": [],
+      "mentions": [],
+      "notify": []
+    },
+    {
+      "name": "the same person twice counts once",
+      "formatted": "<a href=\"https://matrix.to/#/@bo:x.org\">@Bo</a> and <a href=\"https://matrix.to/#/@bo:x.org\">@Bo</a>",
+      "text": "@Bo and @Bo",
+      "picks": [],
+      "mentions": [
+        {
+          "name": "Bo",
+          "userId": "@bo:x.org"
+        }
+      ],
+      "notify": []
+    },
+    {
+      "name": "no html, no kept mentions",
+      "formatted": "",
+      "text": "@Bo hi",
+      "picks": [],
+      "mentions": [],
+      "notify": []
+    },
+    {
+      "name": "a pick made while editing comes first",
+      "formatted": "<a href=\"https://matrix.to/#/@bo:x.org\">@Bo</a> hi",
+      "text": "@Bo hi @Di",
+      "picks": [
+        {
+          "name": "Di",
+          "userId": "@di:x.org"
+        }
+      ],
+      "mentions": [
+        {
+          "name": "Di",
+          "userId": "@di:x.org"
+        },
+        {
+          "name": "Bo",
+          "userId": "@bo:x.org"
+        }
+      ],
+      "notify": [
+        "@di:x.org"
+      ]
+    },
+    {
+      "name": "a pick no longer in the text is dropped",
+      "formatted": "",
+      "text": "hi",
+      "picks": [
+        {
+          "name": "Di",
+          "userId": "@di:x.org"
+        }
+      ],
+      "mentions": [],
+      "notify": []
+    },
+    {
+      "name": "a pick of someone already linked is not doubled",
+      "formatted": "<a href=\"https://matrix.to/#/@bo:x.org\">@Bo</a>",
+      "text": "@Bo",
+      "picks": [
+        {
+          "name": "Bo",
+          "userId": "@bo:x.org"
+        }
+      ],
+      "mentions": [
+        {
+          "name": "Bo",
+          "userId": "@bo:x.org"
+        }
+      ],
+      "notify": []
+    }
+  ]
+}

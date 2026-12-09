@@ -14,7 +14,7 @@ RowLayout {
     property color textColor: Th.widgetMetaFg
     property color strongColor: Th.widgetFg
     readonly property string tone: ln.sv && ln.sv.chip ? String(ln.sv.chip.tone) : "offline"
-    spacing: 4
+    spacing: Tokens.space2
     implicitHeight: 22
     Rectangle {   // the state dot (widget.servers.state.*)
         Layout.alignment: Qt.AlignVCenter
@@ -38,19 +38,19 @@ RowLayout {
         side: 20
         app: ln.app
         iconName: "edit-copy-symbolic"
-        label: "Copy address"
+        label: qsTr("Copy address")
         glyph: ln.textColor
         enabled: !ln.preview
-        onClicked: if (ln.app && ln.sv) { ln.app.copyToClipboard(String(ln.sv.join.address)); ln.app.showPassiveNotification("Copied", 2000) }
+        onClicked: if (ln.app && ln.sv) { ln.app.copyToClipboard(String(ln.sv.join.address)); ln.app.showPassiveNotification(qsTr("Copied"), 2000) }
     }
     GameServerIconButton {
         visible: !!ln.sv && !!ln.sv.join && ln.sv.join.password !== null && ln.sv.join.password !== undefined
         side: 20
         app: ln.app
         iconName: "lock-symbolic"
-        label: "Copy password"
+        label: qsTr("Copy password")
         glyph: ln.textColor
         enabled: !ln.preview
-        onClicked: if (ln.app && ln.sv && ln.sv.join.password) { ln.app.copyToClipboard(String(ln.sv.join.password)); ln.app.showPassiveNotification("Copied", 2000) }
+        onClicked: if (ln.app && ln.sv && ln.sv.join.password) { ln.app.copyToClipboard(String(ln.sv.join.password)); ln.app.showPassiveNotification(qsTr("Copied"), 2000) }
     }
 }

@@ -18,7 +18,7 @@ ColumnLayout {
     signal presetTaken()
     onPresetChanged: if (pane.preset.length > 0) { shortcutsSearch.text = pane.preset; pane.presetTaken() }
     property var app: null
-    spacing: 24
+    spacing: Tokens.space12
     readonly property var host: pane.app && pane.app.actions ? pane.app.actions : null
     // the list (re-read when this device's keys change)
     readonly property var view: {
@@ -61,15 +61,15 @@ ColumnLayout {
     SettingsSection {
         anchorId: "shortcuts.shortcuts"
         plain: true
-        hint: "Change or remove the keys Tin Hat comes with, or give any action one of your own. Your keys stay on this device."
+        hint: qsTr("Change or remove the keys Tin Hat comes with, or give any action one of your own. Your keys stay on this device.")
         RowLayout {
             Layout.fillWidth: true
-            Layout.topMargin: 4
-            spacing: 8
+            Layout.topMargin: Tokens.space2
+            spacing: Tokens.space4
             ThTextField {
                 id: shortcutsSearch
                 Layout.fillWidth: true
-                placeholderText: "Search actions…"
+                placeholderText: qsTr("Search actions…")
                 Accessible.name: "Search actions"
                 onTextChanged: pane.query = text
             }
@@ -77,7 +77,7 @@ ColumnLayout {
                 visible: pane.anyChanged
                 app: pane.app
                 flat: true
-                text: "Reset all"
+                text: qsTr("Reset all")
                 icon.name: "edit-undo-symbolic"
                 onClicked: if (pane.host) pane.host.resetAllShortcuts()
             }
@@ -86,7 +86,7 @@ ColumnLayout {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
             visible: (pane.view.conflicts || 0) > 0
             Layout.fillWidth: true
-            Layout.topMargin: 6
+            Layout.topMargin: Tokens.space3
             wrapMode: Text.Wrap
             color: Th.stateWarning
             font.pixelSize: Math.round(12 * Th.textScale)
@@ -117,7 +117,7 @@ ColumnLayout {
                     trailing: [
                         Controls.Label {
                             visible: (row.modelData.keys || []).length === 0
-                            text: "No key"
+                            text: qsTr("No key")
                             color: Th.settingsRowDescriptionFg
                             font.pixelSize: Math.round(12 * Th.textScale)
                         },
@@ -128,7 +128,7 @@ ColumnLayout {
                                 readonly property bool clash: (row.modelData.clashes || []).some(function (c) { return c.key === modelData })
                                 implicitWidth: chipText.implicitWidth + 14
                                 implicitHeight: 24
-                                radius: 6
+                                radius: Tokens.radiusSm
                                 color: Th.surfaceSunken
                                 border.width: 1
                                 border.color: clash ? Th.stateWarning : Th.settingsCardBorder
@@ -147,14 +147,14 @@ ColumnLayout {
                             visible: row.modelData.changed === true
                             app: pane.app
                             iconName: "edit-undo-symbolic"
-                            tip: "Back to Tin Hat's key"
+                            tip: qsTr("Back to Tin Hat's key")
                             onClicked: if (pane.host) pane.host.setActionKeys(row.modelData.a, null)
                         },
                         Item { visible: row.modelData.changed !== true; implicitWidth: 32; implicitHeight: 1 },
                         ThButton {
                             app: pane.app
                             flat: true
-                            text: "Change…"
+                            text: qsTr("Change…")
                             onClicked: recorder.openFor(row.modelData)
                         }
                     ]
@@ -164,7 +164,7 @@ ColumnLayout {
     }
 
     // ---- the key recorder: press the keys (a modifier held alone for push to talk), see what it means, Save ----
-    Controls.Dialog {
+    ThDialog {
         id: recorder
         property var item: null
         property string recKey: ""
@@ -217,7 +217,7 @@ ColumnLayout {
         onReset: { if (pane.host && recorder.item) pane.host.setActionKeys(recorder.item.a, []); recorder.close() }
         function _labelButtons() {
             var rs = recorder.standardButton(Controls.Dialog.Reset)
-            if (rs) rs.text = "No key"
+            if (rs) rs.text = qsTr("No key")
             var sv = recorder.standardButton(Controls.Dialog.Save)
             if (sv) sv.enabled = Qt.binding(function () { return !!recorder.check && recorder.check.ok === true })
         }
@@ -225,10 +225,10 @@ ColumnLayout {
         onAboutToShow: recorder._labelButtons()
 
         function modName(k) {
-            if (k === Qt.Key_Control) return "Ctrl"
-            if (k === Qt.Key_Alt) return "Alt"
-            if (k === Qt.Key_Shift) return "Shift"
-            if (k === Qt.Key_Meta) return "Meta"
+            if (k === Qt.Key_Control) return qsTr("Ctrl")
+            if (k === Qt.Key_Alt) return qsTr("Alt")
+            if (k === Qt.Key_Shift) return qsTr("Shift")
+            if (k === Qt.Key_Meta) return qsTr("Meta")
             return ""
         }
         // a Qt key → the actions table's key name (letters, digits and punctuation as on a US layout)
@@ -259,18 +259,18 @@ ColumnLayout {
         ColumnLayout {
             id: recBody
             width: recorder.availableWidth
-            spacing: 8
+            spacing: Tokens.space4
             HintLabel {
                 app: pane.app
                 Layout.fillWidth: true
-                text: recorder.item && recorder.item.hold ? "Hold a modifier (Ctrl, Alt, Shift or Meta) and let go, or press an F-key."
-                                                         : "Press the keys you want — Ctrl, Alt or Meta with a key, or an F-key."
+                text: recorder.item && recorder.item.hold ? qsTr("Hold a modifier (Ctrl, Alt, Shift or Meta) and let go, or press an F-key.")
+                                                         : qsTr("Press the keys you want — Ctrl, Alt or Meta with a key, or an F-key.")
             }
             Rectangle {
                 id: recBox
                 Layout.fillWidth: true
                 implicitHeight: 64
-                radius: 8
+                radius: Tokens.radius
                 color: Th.surfaceSunken
                 border.width: 1
                 border.color: recBox.activeFocus ? Th.borderFocus : Th.dialogBorder
@@ -305,7 +305,7 @@ ColumnLayout {
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     anchors.centerIn: parent
-                    text: recorder.recKey.length > 0 ? recorder.recKey : "Press the keys…"
+                    text: recorder.recKey.length > 0 ? recorder.recKey : qsTr("Press the keys…")
                     color: recorder.recKey.length === 0 ? Th.dialogHintFg : (recorder.errorText.length > 0 ? Th.dialogErrorFg : Th.dialogFg)
                     font.family: recorder.recKey.length > 0 ? "monospace" : Kirigami.Theme.defaultFont.family
                     font.pointSize: (recorder.recKey.length > 0 ? Kirigami.Theme.defaultFont.pointSize * 1.1 : Kirigami.Theme.defaultFont.pointSize) * Th.textScale

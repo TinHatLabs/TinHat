@@ -22,7 +22,7 @@ import QtMultimedia
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the soundboard.* tokens
 
-Controls.Popup {
+ThPopup {
     id: sheet
     required property var app
     property string roomId: ""
@@ -94,8 +94,8 @@ Controls.Popup {
 
     function _localFailed() {
         var inCall = !!(sheet.app && sheet.app.mInCall)
-        sheet.localNote = inCall ? "Couldn't play that on your speakers — the call still hears it."
-                                 : "Couldn't play that sound."
+        sheet.localNote = inCall ? qsTr("Couldn't play that on your speakers — the call still hears it.")
+                                 : qsTr("Couldn't play that sound.")
         if (!inCall) { sheet.playingUrl = ""; sheet.playingName = "" }
     }
     Timer {
@@ -133,7 +133,7 @@ Controls.Popup {
         var playUrl = sheet.app ? String(sheet.app.soundboardClipUrl(url)) : ""
         // M9: a sound that isn't on the server or myinstants never plays (soundboard.rs clip_url_for)
         if (playUrl.length === 0) {
-            sheet.localNote = "This sound isn't on your server or myinstants, so Tin Hat won't play it."
+            sheet.localNote = qsTr("This sound isn't on your server or myinstants, so Tin Hat won't play it.")
             sheet.noteIsError = true
             return
         }
@@ -238,7 +238,7 @@ Controls.Popup {
     // ---- upload ----
     FileDialog {
         id: uploadDialog
-        title: "Add a sound"
+        title: qsTr("Add a sound")
         nameFilters: ["Audio (*.mp3 *.ogg *.opus *.wav *.m4a *.webm)", "All files (*)"]
         onAccepted: sheet._uploadUrl(selectedFile)
     }
@@ -251,7 +251,7 @@ Controls.Popup {
 
     background: Rectangle {
         color: Th.soundboardBg
-        radius: 16
+        radius: Tokens.radiusXl
         border.width: 1
         border.color: Th.soundboardBorder
         // Drop an audio file anywhere on the board to add it.
@@ -262,10 +262,10 @@ Controls.Popup {
             Rectangle {
                 anchors.fill: parent
                 visible: parent.containsDrag
-                radius: 16
+                radius: Tokens.radiusXl
                 color: Th.soundboardDropBg
                 border.width: 2; border.color: Th.soundboardDropBorder
-                Controls.Label { anchors.centerIn: parent; text: "Drop to add this sound"; color: Th.soundboardDropFg; font.bold: true; font.pointSize: 14 * Th.textScale }
+                Controls.Label { anchors.centerIn: parent; text: qsTr("Drop to add this sound"); color: Th.soundboardDropFg; font.bold: true; font.pointSize: 14 * Th.textScale }
             }
         }
     }
@@ -283,7 +283,7 @@ Controls.Popup {
         readonly property bool isPlaying: soundUrl.length > 0 && soundUrl === sheet.playingUrl
         implicitWidth: 108
         implicitHeight: 92
-        radius: 12
+        radius: Tokens.radiusLg
         color: isPlaying ? Th.soundboardCardBgActive
              : (cardHover.hovered ? Th.soundboardCardBgHover : Th.soundboardCardBg)
         border.width: isPlaying ? 2 : 1
@@ -304,7 +304,7 @@ Controls.Popup {
         // Emoji + progress ring.
         Item {
             anchors.top: parent.top
-            anchors.topMargin: 8
+            anchors.topMargin: Tokens.space4
             anchors.horizontalCenter: parent.horizontalCenter
             width: 40; height: 40
             Shape {
@@ -336,7 +336,7 @@ Controls.Popup {
             }
         }
         Controls.Label {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 6 }
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Tokens.space3 }
             textFormat: Text.PlainText
             text: card.soundName
             color: Th.soundboardCardFg
@@ -350,33 +350,34 @@ Controls.Popup {
         Rectangle {
             visible: card.hotkey > 0
             anchors { top: parent.top; left: parent.left; margins: 5 }
-            width: 18; height: 18; radius: 5
+            width: 18; height: 18; radius: Tokens.radiusSm
             color: Th.soundboardHotkeyBg
             border.width: 1; border.color: Th.soundboardHotkeyBorder
             Controls.Label { anchors.centerIn: parent; textFormat: Text.PlainText; text: card.hotkey; color: Th.soundboardHotkeyFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
         }
         // Remove ✕ on hover (own sounds only).
-        Controls.ToolButton {
+        ThToolButton {
             z: 1
             visible: card.removable && cardHover.hovered
-            anchors { top: parent.top; right: parent.right; margins: 2 }
+            anchors { top: parent.top; right: parent.right; margins: Tokens.space1 }
             icon.name: "edit-delete-remove"
             implicitWidth: 22; implicitHeight: 22
-            Controls.ToolTip.text: "Remove"
+            Controls.ToolTip.text: qsTr("Remove")
+            Controls.ToolTip.delay: Tokens.tipDelay
             Controls.ToolTip.visible: hovered
             onClicked: card.remove()
         }
         KeyMenu {
             id: cardMenu
-            margins: 6
+            margins: Tokens.space3
             Controls.MenuItem {
-                text: card.isPlaying ? "Stop" : "Play"
+                text: card.isPlaying ? qsTr("Stop") : qsTr("Play")
                 icon.name: card.isPlaying ? "media-playback-stop" : "media-playback-start"
                 onTriggered: sheet.toggleSound(card.soundUrl, card.soundName, card.soundEmoji)
             }
             Controls.MenuSeparator {}
             Controls.MenuItem {
-                text: sheet.isFavourite(card.soundUrl) ? "Remove from favourites" : "Add to favourites"
+                text: sheet.isFavourite(card.soundUrl) ? qsTr("Remove from favourites") : qsTr("Add to favourites")
                 icon.name: sheet.isFavourite(card.soundUrl) ? "starred-symbolic" : "non-starred-symbolic"
                 onTriggered: {
                     var i = sheet.favouriteIndex(card.soundUrl)
@@ -387,13 +388,13 @@ Controls.Popup {
             Controls.MenuItem {
                 readonly property var re: sheet.roomEntry(card.soundUrl)
                 enabled: sheet.roomId.length > 0 && (!re || (sheet.myId.length > 0 && re.setBy === sheet.myId))
-                text: re ? "Remove from room sounds" : "Add to room sounds"
+                text: re ? qsTr("Remove from room sounds") : qsTr("Add to room sounds")
                 icon.name: re ? "list-remove-symbolic" : "list-add-symbolic"
                 onTriggered: { if (re) sheet.removeRoomSound(re.stateKey || ""); else sheet.addRoomSound(card.soundName || "Sound", card.soundUrl, card.soundEmoji, 0) }
             }
             Controls.MenuSeparator {}
             Controls.MenuItem {
-                text: "Copy link"
+                text: qsTr("Copy link")
                 icon.name: "edit-copy-symbolic"
                 onTriggered: sheet.app.copyText(card.soundUrl)
             }
@@ -408,7 +409,7 @@ Controls.Popup {
         property string kind: "fav"
         signal removeItem(var d, int i)
         Layout.fillWidth: true
-        spacing: 8
+        spacing: Tokens.space4
         Repeater {
             model: grid.sounds
             delegate: SoundCard {
@@ -428,7 +429,7 @@ Controls.Popup {
         property string title: ""
         property string hint: ""
         Layout.fillWidth: true
-        Layout.topMargin: 6
+        Layout.topMargin: Tokens.space3
         Controls.Label { textFormat: Text.PlainText; text: title; color: Th.soundboardSectionFg; font.bold: true }
         Controls.Label { textFormat: Text.PlainText; text: hint; color: Th.soundboardSectionHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; Layout.fillWidth: true; elide: Text.ElideRight }
     }
@@ -443,39 +444,40 @@ Controls.Popup {
         // ---- header ----
         RowLayout {
             Layout.fillWidth: true
-            Layout.margins: 14
-            Layout.bottomMargin: 8
-            spacing: 10
+            Layout.margins: Tokens.space7
+            Layout.bottomMargin: Tokens.space4
+            spacing: Tokens.space5
             Kirigami.Icon { source: "emblem-music-symbolic"; color: Th.soundboardTitleIcon; implicitWidth: 22; implicitHeight: 22 }
             Controls.Label {
-                text: "Soundboard"
+                text: qsTr("Soundboard")
                 color: Th.soundboardTitleFg; font.bold: true
                 font.pointSize: (Kirigami.Theme.defaultFont.pointSize + 2) * Th.textScale
             }
             Kirigami.SearchField {
                 id: searchField
                 Layout.fillWidth: true
-                placeholderText: "Search your sounds and the web…"
+                placeholderText: qsTr("Search your sounds and the web…")
                 onTextChanged: { sheet.query = text; sheet.searchSounds(text.trim().length >= 2 ? text.trim() : "") }
                 Keys.onPressed: (ev) => {
                     // QOL A16.0 / A16.1: digits are hotkeys while the box is empty; Enter plays the first match
                     if (sheet.runKey(ev, true)) ev.accepted = true
                 }
             }
-            Controls.ToolButton {
+            ThToolButton {
                 icon.name: "list-add-symbolic"
-                text: sheet.uploading ? "Uploading…" : "Add"
+                text: sheet.uploading ? qsTr("Uploading…") : "Add"
                 enabled: !sheet.uploading
-                Controls.ToolTip.text: "Upload your own clip (mp3/ogg/wav, 3 MB) — or drop a file on the board"
+                Controls.ToolTip.text: qsTr("Upload your own clip (mp3/ogg/wav, 3 MB) — or drop a file on the board")
+                Controls.ToolTip.delay: Tokens.tipDelay
                 Controls.ToolTip.visible: hovered
                 onClicked: uploadDialog.open()
             }
-            Controls.ToolButton { icon.name: "window-close-symbolic"; onClicked: sheet.close(); Controls.ToolTip.text: "Close"; Controls.ToolTip.visible: hovered; Accessible.name: "Close" }
+            ThToolButton { icon.name: "window-close-symbolic"; onClicked: sheet.close(); Controls.ToolTip.text: qsTr("Close"); Controls.ToolTip.delay: Tokens.tipDelay; Controls.ToolTip.visible: hovered; Accessible.name: "Close" }
         }
         Controls.Label {
             visible: sheet.errorText.length > 0 || sheet.localNote.length > 0
             Layout.fillWidth: true
-            Layout.leftMargin: 14; Layout.rightMargin: 14; Layout.bottomMargin: 6
+            Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7; Layout.bottomMargin: Tokens.space3
             textFormat: Text.PlainText
             text: sheet.errorText.length > 0 ? sheet.errorText : sheet.localNote
             color: (sheet.errorText.length > 0 || sheet.noteIsError) ? Th.soundboardStatusFgError : Th.soundboardStatusFg
@@ -483,22 +485,23 @@ Controls.Popup {
         }
         // ---- body ----
         Controls.ScrollView {
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: availableWidth
             Controls.ScrollBar.horizontal.policy: Controls.ScrollBar.AlwaysOff
             ColumnLayout {
                 width: parent.width
-                spacing: 6
+                spacing: Tokens.space3
                 Item { Layout.preferredHeight: 2 }
                 // Favourites (personal) — hotkeys 1-9
                 SectionHead {
-                    Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     title: "Favourites" + (sheet.favShown.length > 0 ? " · " + sheet.favShown.length : "")
-                    hint: sheet.favShown.length > 0 ? "press 1-9 to play" : ""
+                    hint: sheet.favShown.length > 0 ? qsTr("press 1-9 to play") : ""
                 }
                 CardGrid {
-                    Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     visible: sheet.favShown.length > 0
                     sounds: sheet.favShown
                     hotkeys: true
@@ -508,21 +511,21 @@ Controls.Popup {
                 }
                 Controls.Label {
                     visible: sheet.favShown.length === 0
-                    Layout.fillWidth: true; Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.fillWidth: true; Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     textFormat: Text.PlainText
                     text: sheet.personalSounds.length === 0
-                        ? "Nothing here yet — add a clip with + Add, or search below. Right-click any sound to favourite it."
+                        ? qsTr("Nothing here yet — add a clip with + Add, or search below. Right-click any sound to favourite it.")
                         : "No favourites match “" + sheet.query.trim() + "”."
                     color: Th.soundboardEmptyFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; wrapMode: Text.WordWrap
                 }
                 // Room sounds
                 SectionHead {
-                    Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     title: "Room sounds" + (sheet.roomShown.length > 0 ? " · " + sheet.roomShown.length : "")
-                    hint: "shared with everyone in this room"
+                    hint: qsTr("shared with everyone in this room")
                 }
                 CardGrid {
-                    Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     visible: sheet.roomShown.length > 0
                     sounds: sheet.roomShown
                     kind: "room"
@@ -530,51 +533,52 @@ Controls.Popup {
                 }
                 Controls.Label {
                     visible: sheet.roomShown.length === 0
-                    Layout.fillWidth: true; Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.fillWidth: true; Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     textFormat: Text.PlainText
-                    text: sheet.roomSounds.length === 0 ? "Nothing shared yet — right-click a sound → Add to room sounds."
+                    text: sheet.roomSounds.length === 0 ? qsTr("Nothing shared yet — right-click a sound → Add to room sounds.")
                                                         : "No room sounds match “" + sheet.query.trim() + "”."
                     color: Th.soundboardEmptyFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; wrapMode: Text.WordWrap
                 }
                 // Recent
                 SectionHead {
                     visible: sheet.recentShown.length > 0
-                    Layout.leftMargin: 14; Layout.rightMargin: 14
-                    title: "Recent"
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
+                    title: qsTr("Recent")
                 }
                 CardGrid {
-                    Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     visible: sheet.recentShown.length > 0
                     sounds: sheet.recentShown
                     kind: "recent"
                 }
                 // From the web
                 SectionHead {
-                    Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     title: "From the web" + (sheet.searchResults.length > 0 ? " · " + sheet.searchResults.length : "")
-                    hint: sheet.searching ? "searching…" : (sheet.webSearchable ? "" : "type two letters to search myinstants")
+                    hint: sheet.searching ? qsTr("searching…") : (sheet.webSearchable ? "" : qsTr("type two letters to search myinstants"))
                 }
                 CardGrid {
-                    Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     visible: sheet.searchResults.length > 0
                     sounds: sheet.searchResults
                     kind: "web"
                 }
                 Controls.Label {
                     visible: sheet.webSearchable && !sheet.searching && sheet.searchResults.length === 0
-                    Layout.fillWidth: true; Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.fillWidth: true; Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     textFormat: Text.PlainText
                     text: "No results on the web for “" + sheet.query.trim() + "”."
                     color: Th.soundboardEmptyFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 }
                 Controls.Label {
-                    Layout.fillWidth: true; Layout.leftMargin: 14; Layout.rightMargin: 14; Layout.bottomMargin: 12
+                    Layout.fillWidth: true; Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7; Layout.bottomMargin: Tokens.space6
                     horizontalAlignment: Text.AlignRight
-                    text: "Right-click a sound for more · web results by myinstants"
+                    text: qsTr("Right-click a sound for more · web results by myinstants")
                     color: Th.soundboardFooterFg; opacity: 0.7
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.9 * Th.textScale
                 }
             }
+            FoxWheel {}
         }
     }
 }

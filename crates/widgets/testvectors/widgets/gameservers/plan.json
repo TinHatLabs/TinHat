@@ -11766,6 +11766,5250 @@
         "v": 1
       },
       "target": "5b2d7e40"
+    },
+    {
+      "expect": {
+        "kind": "ok"
+      },
+      "first": null,
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 3,
+              "names": [
+                "Darrow",
+                "Sable",
+                "Wren"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 2028
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 0
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "3a5e0c11",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2466",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim (old modded world)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "ec0ffee1",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16271",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 12288,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid (old modded 42.18)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "ok"
+      },
+      "first": null,
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 3,
+              "names": [
+                "Darrow",
+                "Sable",
+                "Wren"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 2028
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 0
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 30720,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "3a5e0c11",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2466",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim (old modded world)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "ec0ffee1",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16271",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 12288,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid (old modded 42.18)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "ok"
+      },
+      "first": null,
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 3,
+              "names": [
+                "Darrow",
+                "Sable",
+                "Wren"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 0
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 2028
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "3a5e0c11",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2466",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim (old modded world)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "ec0ffee1",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16271",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 12288,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid (old modded 42.18)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      },
+      "target": "7d4a1b93"
+    },
+    {
+      "expect": {
+        "kind": "ok"
+      },
+      "first": null,
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 20000,
+              "usedMB": 0
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 3,
+              "names": [
+                "Darrow",
+                "Sable",
+                "Wren"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 0
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 20000,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "3a5e0c11",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2466",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim (old modded world)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "ec0ffee1",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16271",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 12288,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid (old modded 42.18)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      },
+      "target": "5b2d7e40"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "Abiotic Factor is already running"
+      },
+      "first": null,
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 0
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 2028
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "3a5e0c11",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2466",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim (old modded world)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "ec0ffee1",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16271",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 12288,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid (old modded 42.18)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "Abiotic Factor is busy — try again in a moment"
+      },
+      "first": null,
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 0
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": {
+              "action": "start",
+              "by": "",
+              "queued": false,
+              "since": 0
+            },
+            "players": null,
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "3a5e0c11",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2466",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim (old modded world)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "ec0ffee1",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16271",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 12288,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid (old modded 42.18)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "Abiotic Factor can't start right now (installing)"
+      },
+      "first": null,
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 0
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": "installing",
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "3a5e0c11",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2466",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim (old modded world)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "ec0ffee1",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16271",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 12288,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid (old modded 42.18)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "Only a shared game can be switched"
+      },
+      "first": "8e6c2f05",
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 2028
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 0
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "3a5e0c11",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2466",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim (old modded world)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "ec0ffee1",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16271",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 12288,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid (old modded 42.18)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": "a1c0de77",
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 2028
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 0
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 2028
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "3a5e0c11",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2466",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim (old modded world)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "ec0ffee1",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16271",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 12288,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid (old modded 42.18)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      },
+      "target": "5b2d7e40"
+    },
+    {
+      "expect": {
+        "kind": "ok"
+      },
+      "first": null,
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 0
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "x",
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "3a5e0c11",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2466",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim (old modded world)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "ec0ffee1",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16271",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 12288,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid (old modded 42.18)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S2 is busy — try again in a moment"
+      },
+      "first": null,
+      "status": {
+        "cap": 1,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S0",
+            "pending": {
+              "action": "stop",
+              "queued": false
+            },
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S2",
+            "pending": {
+              "action": "start",
+              "queued": true
+            },
+            "state": "offline"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S3",
+            "pending": {
+              "action": "start",
+              "queued": false
+            },
+            "state": "running"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S4",
+            "state": "running"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S5",
+            "state": "stopping"
+          },
+          {
+            "id": "3a5e0c11",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S6",
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "7d4a1b93"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": "8e6c2f05",
+      "status": {
+        "cap": 1,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S0",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S1",
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S2",
+            "pending": {
+              "action": "start",
+              "queued": true
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "deadbeef"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S0 is already running"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S0",
+            "state": "starting"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S3",
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "8e6c2f05"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S1 is busy — try again in a moment"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 30720,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S0",
+            "state": "stopping"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S1",
+            "pending": {
+              "action": "stop",
+              "queued": false
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S2",
+            "pending": {
+              "action": "stop",
+              "queued": false
+            },
+            "state": "starting"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S3",
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "6c3f9a02"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S2 is still stopping — try again in a moment"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S0",
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S2",
+            "state": "stopping"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "starting"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S4",
+            "state": "offline"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S5",
+            "state": "running"
+          },
+          {
+            "id": "3a5e0c11",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S6",
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "7d4a1b93"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S4 is already running"
+      },
+      "first": null,
+      "status": {
+        "cap": 3,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S0",
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S1",
+            "state": "starting"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S2",
+            "state": "offline"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S3",
+            "state": "running"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S4",
+            "state": "running"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S5",
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S0 is already running"
+      },
+      "first": "7d4a1b93",
+      "status": {
+        "cap": 1,
+        "memoryBudgetMB": 30720,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S0",
+            "state": "running"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "8e6c2f05"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S1 is already running"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S0",
+            "pending": {
+              "action": "restart",
+              "queued": false
+            },
+            "state": "running"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S1",
+            "state": "running"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S2",
+            "pending": {
+              "action": "stop",
+              "queued": false
+            },
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S3",
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "6c3f9a02"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "Only a shared game can be switched"
+      },
+      "first": "6c3f9a02",
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S0",
+            "state": "starting"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S1",
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S2",
+            "state": "running"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S4",
+            "state": "starting"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S5",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "starting"
+          }
+        ],
+        "v": 1
+      },
+      "target": "e2b4c6d8"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 30720,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S0",
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S1",
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "deadbeef"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": null,
+      "status": {
+        "cap": 1,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S0",
+            "state": "starting"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S1",
+            "state": "starting"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S2",
+            "state": "starting"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "deadbeef"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S0 is already running"
+      },
+      "first": "6c3f9a02",
+      "status": {
+        "cap": 1,
+        "memoryBudgetMB": 30720,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S0",
+            "state": "running"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "starting"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "8e6c2f05"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S3 is already running"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S0",
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S1",
+            "pending": {
+              "action": "stop",
+              "queued": false
+            },
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S2",
+            "state": "running"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "starting"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S4",
+            "state": "running"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S5",
+            "state": "running"
+          },
+          {
+            "id": "3a5e0c11",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S6",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "starting"
+          }
+        ],
+        "v": 1
+      },
+      "target": "5b2d7e40"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": "6c3f9a02",
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S0",
+            "pending": {
+              "action": "restart",
+              "queued": false
+            },
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S2",
+            "state": "running"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S3",
+            "pending": {
+              "action": "restart",
+              "queued": true
+            },
+            "state": "starting"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S4",
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "deadbeef"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S1 is still stopping — try again in a moment"
+      },
+      "first": null,
+      "status": {
+        "cap": 1,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S0",
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S2",
+            "state": "offline"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S3",
+            "state": "offline"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S4",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S5",
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "6c3f9a02"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S1 is still stopping — try again in a moment"
+      },
+      "first": "8e6c2f05",
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S0",
+            "state": "running"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S1",
+            "state": "stopping"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S2",
+            "state": "offline"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S3",
+            "state": "running"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S4",
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "6c3f9a02"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S3 is still stopping — try again in a moment"
+      },
+      "first": "5b2d7e40",
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S0",
+            "state": "starting"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S2",
+            "state": "running"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S3",
+            "state": "stopping"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S4",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S5",
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "5b2d7e40"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S0 is busy — try again in a moment"
+      },
+      "first": null,
+      "status": {
+        "cap": 1,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S0",
+            "pending": {
+              "action": "stop",
+              "queued": false
+            },
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S1",
+            "state": "stopping"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S2",
+            "state": "starting"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S4",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "stopping"
+          }
+        ],
+        "v": 1
+      },
+      "target": "8e6c2f05"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S3 is already running"
+      },
+      "first": "5b2d7e40",
+      "status": {
+        "cap": 3,
+        "memoryBudgetMB": 30720,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S0",
+            "state": "starting"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S1",
+            "pending": {
+              "action": "start",
+              "queued": false
+            },
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S3",
+            "state": "starting"
+          }
+        ],
+        "v": 1
+      },
+      "target": "5b2d7e40"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": null,
+      "status": {
+        "cap": 3,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S0",
+            "state": "starting"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S1",
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S2",
+            "state": "starting"
+          }
+        ],
+        "v": 1
+      },
+      "target": "deadbeef"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S4 is already running"
+      },
+      "first": null,
+      "status": {
+        "cap": 3,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S0",
+            "state": "starting"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S1",
+            "state": "stopping"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S3",
+            "state": "running"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S4",
+            "state": "starting"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S5",
+            "pending": {
+              "action": "start",
+              "queued": false
+            },
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "3a5e0c11",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S6",
+            "pending": {
+              "action": "start",
+              "queued": false
+            },
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": "deadbeef",
+      "status": {
+        "cap": 1,
+        "memoryBudgetMB": 30720,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S0",
+            "state": "stopping"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S1",
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "starting"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "starting"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S4",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S5",
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "6c3f9a02"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S6 is still stopping — try again in a moment"
+      },
+      "first": "6c3f9a02",
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S0",
+            "state": "running"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S1",
+            "pending": {
+              "action": "restart",
+              "queued": true
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S2",
+            "state": "running"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S3",
+            "state": "offline"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S4",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S5",
+            "state": "stopping"
+          },
+          {
+            "id": "3a5e0c11",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S6",
+            "state": "stopping"
+          }
+        ],
+        "v": 1
+      },
+      "target": "3a5e0c11"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S4 is already running"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S0",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S1",
+            "state": "running"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S4",
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S0 is already running"
+      },
+      "first": "deadbeef",
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S0",
+            "state": "running"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S2",
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "8e6c2f05"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": "deadbeef",
+      "status": {
+        "cap": 3,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S0",
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S1",
+            "state": "running"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S4",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S5",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "3a5e0c11",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S6",
+            "state": "running"
+          },
+          {
+            "id": "ec0ffee1",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S7",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "8e6c2f05"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S4 is busy — try again in a moment"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S0",
+            "state": "starting"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S1",
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S3",
+            "state": "stopping"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S4",
+            "pending": {
+              "action": "stop",
+              "queued": true
+            },
+            "state": "running"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S5",
+            "state": "running"
+          },
+          {
+            "id": "3a5e0c11",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S6",
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S3 is still stopping — try again in a moment"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S0",
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S1",
+            "state": "running"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S2",
+            "state": "stopping"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S3",
+            "state": "stopping"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S4",
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "5b2d7e40"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S1 is busy — try again in a moment"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S0",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S1",
+            "pending": {
+              "action": "stop",
+              "queued": true
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "6c3f9a02"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S2 is already running"
+      },
+      "first": null,
+      "status": {
+        "cap": 3,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S0",
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S4",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "stopping"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S5",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "starting"
+          }
+        ],
+        "v": 1
+      },
+      "target": "7d4a1b93"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "Only a shared game can be switched"
+      },
+      "first": "7d4a1b93",
+      "status": {
+        "cap": 1,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S0",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S1",
+            "state": "running"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S2",
+            "state": "starting"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "8e6c2f05"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S4 is already running"
+      },
+      "first": "8e6c2f05",
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 30720,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S0",
+            "state": "running"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S2",
+            "state": "starting"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "starting"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S4",
+            "state": "starting"
+          }
+        ],
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": "deadbeef",
+      "status": {
+        "cap": 3,
+        "memoryBudgetMB": 30720,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S0",
+            "state": "starting"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S1",
+            "state": "starting"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S2",
+            "state": "running"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S4",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "starting"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S5",
+            "state": "running"
+          },
+          {
+            "id": "3a5e0c11",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S6",
+            "state": "starting"
+          },
+          {
+            "id": "ec0ffee1",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S7",
+            "pending": {
+              "action": "start",
+              "queued": false
+            },
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "deadbeef"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": "7d4a1b93",
+      "status": {
+        "cap": 3,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S0",
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S2",
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "deadbeef"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S4 is already running"
+      },
+      "first": null,
+      "status": {
+        "cap": 3,
+        "memoryBudgetMB": 30720,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S0",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S1",
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S2",
+            "state": "starting"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S4",
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "cap",
+        "running": [
+          "6c3f9a02",
+          "7d4a1b93",
+          "5b2d7e40"
+        ]
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 20000,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S0",
+            "state": "offline"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S1",
+            "state": "starting"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S2",
+            "state": "stopping"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S3",
+            "state": "starting"
+          }
+        ],
+        "v": 1
+      },
+      "target": "8e6c2f05"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": "6c3f9a02",
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S0",
+            "state": "running"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S2",
+            "state": "starting"
+          }
+        ],
+        "v": 1
+      },
+      "target": "deadbeef"
+    },
+    {
+      "expect": {
+        "kind": "refused",
+        "text": "S4 is already running"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S0",
+            "pending": {
+              "action": "start",
+              "queued": false
+            },
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "starting"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S2",
+            "state": "running"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S3",
+            "state": "offline"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S4",
+            "state": "running"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 8192
+            },
+            "name": "S5",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "3a5e0c11",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S6",
+            "state": "stopping"
+          }
+        ],
+        "v": 1
+      },
+      "target": "a1c0de77"
+    },
+    {
+      "expect": {
+        "kind": "ok"
+      },
+      "first": null,
+      "status": {
+        "cap": 2,
+        "memoryBudgetMB": 30720,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 12288
+            },
+            "name": "S0",
+            "state": "starting"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S2",
+            "state": "starting"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 30720
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          }
+        ],
+        "v": 1
+      },
+      "target": "6c3f9a02"
+    },
+    {
+      "expect": {
+        "kind": "unknown"
+      },
+      "first": null,
+      "status": {
+        "cap": 1,
+        "memoryBudgetMB": 16384,
+        "servers": [
+          {
+            "id": "8e6c2f05",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S0",
+            "state": "running"
+          },
+          {
+            "id": "6c3f9a02",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S1",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "7d4a1b93",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S2",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "5b2d7e40",
+            "memory": {
+              "limitMB": 6144
+            },
+            "name": "S3",
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "running"
+          },
+          {
+            "id": "a1c0de77",
+            "memory": {
+              "limitMB": 16384
+            },
+            "name": "S4",
+            "pending": {
+              "action": "start",
+              "queued": true
+            },
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline"
+          },
+          {
+            "id": "e2b4c6d8",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S5",
+            "state": "running"
+          },
+          {
+            "id": "3a5e0c11",
+            "memory": {
+              "limitMB": 0
+            },
+            "name": "S6",
+            "state": "running"
+          }
+        ],
+        "v": 1
+      },
+      "target": "deadbeef"
     }
   ]
 }

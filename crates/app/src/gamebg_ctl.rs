@@ -1,4 +1,4 @@
-//! gamebg_ctl.rs — "Match the game" chat backgrounds (lane sun-gamebg, 2026-11-14), the desktop's runtime: the twin of
+//! gamebg_ctl.rs — "Match the game" chat backgrounds (2026-11-14), the desktop's runtime: the twin of
 //! Tin Hat Web's `src/features/chat/gamebg/{runtime.ts,GameArtLayer.tsx}`; the rules are the shared pure model
 //! (`tinhat_widgets::gamebg`, vectors `testvectors/gamebg/vectors.json`).
 //!
@@ -775,7 +775,7 @@ async fn fetch(url: &str) -> Option<Vec<u8>> {
 }
 
 /// The image's size from its header, before anything is decoded (JPEG SOFn, PNG IHDR, WebP VP8/VP8L/VP8X).
-fn image_dims(b: &[u8]) -> Option<(u32, u32)> {
+pub(crate) fn image_dims(b: &[u8]) -> Option<(u32, u32)> {
     if b.len() >= 24 && b[..8] == [0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a] {
         return Some((u32::from_be_bytes(b[16..20].try_into().ok()?), u32::from_be_bytes(b[20..24].try_into().ok()?)));
     }

@@ -70,27 +70,27 @@ Rectangle {
         id: col
         x: 14; y: 14
         width: parent.width - 28
-        spacing: 10
+        spacing: Tokens.space5
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "Tune game night"; color: Th.reelFg; font.pixelSize: Th.px(16); font.weight: Font.DemiBold; Layout.fillWidth: true }
+            Text { text: qsTr("Tune game night"); color: Th.reelFg; font.pixelSize: Th.px(16); font.weight: Font.DemiBold; Layout.fillWidth: true }
             Text { textFormat: Text.PlainText; text: "rev " + (adm.settings.rev || 0) + (adm.dirty ? " · unsaved" : ""); color: adm.dirty ? Th.reelWarningFg : Th.reelMetaFg; font.pixelSize: Th.px(11) }
-            ReelButton { text: "Reset all to defaults"; quiet: true; radius: app.radius; onClicked: { var s = Object.assign({}, adm.defaults); s.rev = adm.settings.rev; adm.settings = s; adm.dirty = true; simTimer.restart() } }
-            ReelButton { text: "Save"; primary: true; enabled: adm.dirty && !ctl.busy && adm.badRows.length === 0; hint: adm.badRows.length > 0 ? adm.floatRefusal : ""; radius: app.radius; onClicked: { adm.ctl.saveSettings(JSON.stringify(adm.settings)); adm.dirty = false } }
+            ReelButton { text: qsTr("Reset all to defaults"); quiet: true; radius: app.radius; onClicked: { var s = Object.assign({}, adm.defaults); s.rev = adm.settings.rev; adm.settings = s; adm.dirty = true; simTimer.restart() } }
+            ReelButton { text: qsTr("Save"); primary: true; enabled: adm.dirty && !ctl.busy && adm.badRows.length === 0; hint: adm.badRows.length > 0 ? adm.floatRefusal : ""; radius: app.radius; onClicked: { adm.ctl.saveSettings(JSON.stringify(adm.settings)); adm.dirty = false } }
         }
-        Text { text: "Nothing here lets anyone choose a winner. Every change is logged with who and when (it is a state event)."; color: Th.reelMetaFg; font.pixelSize: Th.px(11); wrapMode: Text.WordWrap; Layout.fillWidth: true }
+        Text { text: qsTr("Nothing here lets anyone choose a winner. Every change is logged with who and when (it is a state event)."); color: Th.reelMetaFg; font.pixelSize: Th.px(11); wrapMode: Text.WordWrap; Layout.fillWidth: true }
         Text { textFormat: Text.PlainText; visible: adm.badRows.length > 0; text: adm.floatRefusal + ": " + adm.badRows.map(function (r) { return r.t }).join(", ") + "."; color: Th.reelWarningFg; font.pixelSize: Th.px(11); wrapMode: Text.WordWrap; Layout.fillWidth: true }
         GridLayout {
             Layout.fillWidth: true
             columns: 2
-            columnSpacing: 16
-            rowSpacing: 6
+            columnSpacing: Tokens.space8
+            rowSpacing: Tokens.space3
             Repeater {
                 model: adm.rows
                 delegate: RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: Tokens.space4
                     Text { textFormat: Text.PlainText; text: modelData.t; color: Th.reelFg; font.pixelSize: Th.px(12); Layout.fillWidth: true; elide: Text.ElideRight }
                     T.SpinBox {
                         id: sb
@@ -100,7 +100,7 @@ Rectangle {
                         onValueModified: adm.set(modelData.k, value / mult)
                         implicitWidth: 110; implicitHeight: 28
                         textFromValue: function (v) { return sb.mult === 1 ? String(v) : (v / sb.mult).toFixed(2) }
-                        background: Rectangle { radius: app.radiusSm; color: Th.reelSpinboxBg; border.color: Th.reelSpinboxBorder }
+                        background: Rectangle { radius: app.radiusSm; color: Th.reelSpinboxBg; border.width: sb.visualFocus ? Tokens.focusRingWidth : 1; border.color: sb.visualFocus ? Th.borderFocus : Th.reelSpinboxBorder }
                         contentItem: Text { textFormat: Text.PlainText; text: sb.textFromValue(sb.value); color: Th.reelFg; font.pixelSize: Th.px(12); horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                         up.indicator: Rectangle { x: sb.width - width; width: 22; height: sb.height; color: "transparent"; Text { anchors.centerIn: parent; text: "+"; color: Th.reelSpinboxButtonFg } }
                         down.indicator: Rectangle { width: 22; height: sb.height; color: "transparent"; Text { anchors.centerIn: parent; text: "–"; color: Th.reelSpinboxButtonFg } }
@@ -111,7 +111,7 @@ Rectangle {
         }
         Flow {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Tokens.space4
             Repeater {
                 model: adm.toggles
                 delegate: ReelButton {
@@ -128,8 +128,8 @@ Rectangle {
         // simulator
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 4
-            Text { text: "Tonight under these values"; color: Th.reelSectionFg; font.pixelSize: Th.px(11); font.letterSpacing: 1; font.capitalization: Font.AllUppercase }
+            spacing: Tokens.space2
+            Text { text: qsTr("Tonight under these values"); color: Th.reelSectionFg; font.pixelSize: Th.px(11); font.letterSpacing: 1; font.capitalization: Font.AllUppercase }
             Repeater {
                 model: (adm.sim.tiers && adm.sim.tiers.main) ? adm.sim.tiers.main : []
                 delegate: RowLayout {
@@ -140,56 +140,56 @@ Rectangle {
                     Text { textFormat: Text.PlainText; text: Math.round((modelData.odds || 0) * 100) + "%"; color: Th.reelMetaFg; font.pixelSize: Th.px(11); Layout.preferredWidth: 40 }
                 }
             }
-            Text { visible: !(adm.sim.tiers && adm.sim.tiers.main && adm.sim.tiers.main.length); text: "Change a value to preview the odds."; color: Th.reelMetaFg; font.pixelSize: Th.px(11) }
+            Text { visible: !(adm.sim.tiers && adm.sim.tiers.main && adm.sim.tiers.main.length); text: qsTr("Change a value to preview the odds."); color: Th.reelMetaFg; font.pixelSize: Th.px(11) }
         }
         // 10.5.2 credit
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: Tokens.space3
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
-                Text { text: "Credit"; color: Th.reelSectionFg; font.pixelSize: Th.px(11); font.letterSpacing: 1; font.capitalization: Font.AllUppercase; Layout.fillWidth: true }
-                ReelButton { text: "Reset all credits"; quiet: true; enabled: !adm.ctl.busy; onClicked: adm.ctl.resetCredits(); radius: app.radius; hint: "Writes a logged adjustment that zeroes everyone as of now" }
+                spacing: Tokens.space4
+                Text { text: qsTr("Credit"); color: Th.reelSectionFg; font.pixelSize: Th.px(11); font.letterSpacing: 1; font.capitalization: Font.AllUppercase; Layout.fillWidth: true }
+                ReelButton { text: qsTr("Reset all credits"); quiet: true; enabled: !adm.ctl.busy; onClicked: adm.ctl.resetCredits(); radius: app.radius; hint: qsTr("Writes a logged adjustment that zeroes everyone as of now") }
             }
             Flow {
                 Layout.fillWidth: true
-                spacing: 10
+                spacing: Tokens.space5
                 ReelButton {
                     text: (adm.creditsEarn ? "☑ " : "☐ ") + "Spins affect credits"
                     checked: adm.creditsEarn
                     implicitHeight: 28
-                    hint: "Saved with Save. Every spin records the mode it was spun in, so switching never changes past nights."
+                    hint: qsTr("Saved with Save. Every spin records the mode it was spun in, so switching never changes past nights.")
                     onClicked: adm.set("credits.mode", adm.creditsEarn ? "free" : "earn")
                     radius: app.radiusSm
                 }
                 Text {
                     height: 28
                     verticalAlignment: Text.AlignVCenter
-                    text: adm.creditsEarn ? "A lost favourite earns credit; when it wins, the credit is spent." : "Free spins: nobody earns or spends credit, and credit doesn’t weight the reel."
+                    text: adm.creditsEarn ? qsTr("A lost favourite earns credit; when it wins, the credit is spent.") : qsTr("Free spins: nobody earns or spends credit, and credit doesn’t weight the reel.")
                     color: Th.reelMetaFg; font.pixelSize: Th.px(11)
                 }
             }
-            Text { visible: adm.people.length === 0; text: "Nobody has credit yet — it builds up as favourites lose."; color: Th.reelMetaFg; font.pixelSize: Th.px(11) }
+            Text { visible: adm.people.length === 0; text: qsTr("Nobody has credit yet — it builds up as favourites lose."); color: Th.reelMetaFg; font.pixelSize: Th.px(11) }
             GridLayout {
                 Layout.fillWidth: true
                 columns: 2
-                columnSpacing: 16
-                rowSpacing: 6
+                columnSpacing: Tokens.space8
+                rowSpacing: Tokens.space3
                 Repeater {
                     model: adm.people
                     delegate: RowLayout {
                         required property var modelData
                         Layout.fillWidth: true
                         Layout.preferredHeight: 28
-                        spacing: 6
+                        spacing: Tokens.space3
                         PrestigeToken { mxid: String(modelData.mxid || ""); roomId: adm.ctl ? String(adm.ctl.containerId || "") : ""; gap: false; Layout.rightMargin: -2 }   // mini games v1: 4 px before the name
                         Text { textFormat: Text.PlainText; text: modelData.name; color: Th.reelFg; font.pixelSize: Th.px(12); Layout.fillWidth: true; elide: Text.ElideRight }
                         Text { textFormat: Text.PlainText; text: String(modelData.credit); color: modelData.hasFavorite ? Th.reelFg : Th.reelMetaFg; font.pixelSize: Th.px(13); font.weight: modelData.hasFavorite ? Font.DemiBold : Font.Normal; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: 22 }
                         Text { textFormat: Text.PlainText; text: modelData.offset ? (modelData.offset > 0 ? "+" : "") + modelData.offset + " adj." : ""; color: Th.reelMetaFg; font.pixelSize: Th.px(10); Layout.preferredWidth: 44 }
-                        ReelButton { text: "–"; quiet: true; implicitWidth: 26; implicitHeight: 24; enabled: !adm.ctl.busy && modelData.credit > 0; hint: "−1 credit (logged)"; onClicked: adm.ctl.adjustCredit(modelData.mxid, -1, "Adjusted in Tune"); radius: app.radiusSm }
-                        ReelButton { text: "+"; quiet: true; implicitWidth: 26; implicitHeight: 24; enabled: !adm.ctl.busy; hint: "+1 credit (logged) — spent when their favourite wins"; onClicked: adm.ctl.adjustCredit(modelData.mxid, 1, "Adjusted in Tune"); radius: app.radiusSm }
-                        ReelButton { text: "Zero"; quiet: true; implicitHeight: 24; enabled: !adm.ctl.busy && !(modelData.credit === 0 && modelData.offset === 0); hint: "Back to 0 as of now (logged)"; onClicked: adm.ctl.zeroCredit(modelData.mxid); radius: app.radiusSm }
+                        ReelButton { text: "–"; quiet: true; implicitWidth: 26; implicitHeight: 24; enabled: !adm.ctl.busy && modelData.credit > 0; hint: qsTr("−1 credit (logged)"); onClicked: adm.ctl.adjustCredit(modelData.mxid, -1, "Adjusted in Tune"); radius: app.radiusSm }
+                        ReelButton { text: "+"; quiet: true; implicitWidth: 26; implicitHeight: 24; enabled: !adm.ctl.busy; hint: qsTr("+1 credit (logged) — spent when their favourite wins"); onClicked: adm.ctl.adjustCredit(modelData.mxid, 1, "Adjusted in Tune"); radius: app.radiusSm }
+                        ReelButton { text: qsTr("Zero"); quiet: true; implicitHeight: 24; enabled: !adm.ctl.busy && !(modelData.credit === 0 && modelData.offset === 0); hint: qsTr("Back to 0 as of now (logged)"); onClicked: adm.ctl.zeroCredit(modelData.mxid); radius: app.radiusSm }
                     }
                 }
             }
@@ -197,9 +197,9 @@ Rectangle {
         // actions
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Tokens.space4
             visible: adm.hasSpin
-            ReelButton { visible: adm.hasSpin; text: "Void tonight’s spin"; quiet: true; radius: app.radius; onClicked: { try { var s = JSON.parse(adm.ctl.snapshotJson).spin; if (s && s.id) adm.ctl.voidSpin(s.id, "voided by admin") } catch (e) {} } }
+            ReelButton { visible: adm.hasSpin; text: qsTr("Void tonight’s spin"); quiet: true; radius: app.radius; onClicked: { try { var s = JSON.parse(adm.ctl.snapshotJson).spin; if (s && s.id) adm.ctl.voidSpin(s.id, "voided by admin") } catch (e) {} } }
         }
     }
 }

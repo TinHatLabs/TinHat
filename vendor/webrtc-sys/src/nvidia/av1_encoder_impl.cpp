@@ -94,7 +94,7 @@ int32_t NvidiaAv1EncoderImpl::InitEncode(const VideoCodec* inst,
 
   svc_controller_ = std::make_unique<ScalableVideoControllerNoLayering>();
 
-  // PATCH (Tin Hat 12.2.3, win-share-1223): Windows opens a D3D11-mode session first (nvenc_d3d11_input.h); the CUDA
+  // PATCH (Tin Hat 12.2.3): Windows opens a D3D11-mode session first (nvenc_d3d11_input.h); the CUDA
   // session below is the fallback there and the only path elsewhere.
   // 12.2.3 (review round 2): opening the session is a step of its own, so the P4/ULL retry below can take a fresh one.
   const auto open_session = [&]() -> int32_t {

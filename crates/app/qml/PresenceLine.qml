@@ -25,7 +25,7 @@ RowLayout {
         return parts.join(" · ")
     }
     visible: !!pres
-    spacing: 6
+    spacing: Tokens.space3
     property real maxTailWidth: 260
     // a layout fills its parent's width by default — this line is only as wide as what it says,
     // so a centred card (the profile flyout) centres it

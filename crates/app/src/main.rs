@@ -11,9 +11,11 @@ pub mod ptt_rules; // push to talk key rules (shared vectors with the web)
 #[cfg(test)]
 mod ptt_popup_hold; // 12.1.16 review round on 4-1/4-2: AltGr + a popup ends a key hold (tests only)
 pub mod activity; // "What we're playing" per-room activity (dev.tinhat.activity)
-pub mod gamebg_ctl; // sun-gamebg: GameArtController — "Match the game" chat backgrounds (testvectors/gamebg)
+pub mod gamebg_ctl; // GameArtController — "Match the game" chat backgrounds (testvectors/gamebg)
 pub mod app_badge; // REACH A5.10: the taskbar / dock unread count (Unity LauncherEntry on Linux, overlay icon on Windows)
 pub mod afk_ctl; // AfkController — #7 BRB/AFK presence in a call (Matrix reactions/state)
+pub mod tray_ctl; // UI audit ws05: TrayController — tray icon + close-to-tray rules, the second launch's show request
+pub mod tray_sni; // SniTray — the Linux tray icon (our own StatusNotifierItem + dbusmenu, no Qt platform theme)
 pub mod assets; // bundled app assets (icon layers + chimes) -> runtime dir
 pub mod notif_actions; // Reply / Mark as read on message notifications (docs/NOTIF-ACTIONS.md)
 pub mod receipts; // every read receipt / read marker the app sends: public m.read only in a room of my own server
@@ -24,6 +26,7 @@ pub mod tilecarry; // D02.3: pin + full screen follow a blip (shared vectors tes
 pub mod rejoin_rule; // P14: auto-rejoin after a terminal drop (shared vectors testvectors/rejoin.json)
 pub mod ringglue; // DM ringing glue: dev.tinhat.call.decline → "<name> declined" / the card goes (RINGING.md §5)
 pub mod quietrules; // 10.3: account push rules that keep call joins / room housekeeping out of the unread counts
+pub mod inline_image; // ui-audit ws09: timeline pictures at the bubble's size (server thumbnails, encrypted thumbnails; testvectors/inline-image)
 pub mod memories_photos; // Memories photos: the dev.tinhat.memories lists, fetch + decrypt on this device (docs/MEMORIES-PHOTOS.md)
 pub mod gameservers_ctl; // 11.1: GameServersController — the Game servers widget's data (docs/GAMESERVERS.md)
 pub mod play_wire; // mini games v1 (GAMES-V1-SPEC.md): the play client's pure rules — views, vseq, op ids, gameVisible (shared vectors testvectors/games)
@@ -51,6 +54,7 @@ pub mod theme_ctl; // themes (C1): ThemeController — the engine → the Th sin
 pub mod theme_editor; // 11.0 step 5: ThemeEditorController — the theme editor, share cards, the Pick tool
 pub mod theme_lib; // themes (1b): the built-in theme library (contract themes-library.json, embedded)
 pub mod theme_store; // themes (1b): your own + kept themes, the account theme, this device's choice (THEMES-SYNC.md)
+mod i18n; // UI audit ws10c: translator loading at start-up (docs/I18N.md; i18n_bridge.cpp)
 pub mod ui_scale; // 2026-10-31 App size: Ctrl+= / Ctrl+- / Ctrl+0 + Settings → Appearance → Size (docs/UI-ZOOM.md; ui_scale_bridge.cpp)
 pub mod callstats_ctl; // widgets (step 2): CallStatsController — the Call stats widget's live data (streamer callstats.rs)
 pub mod widgets_ctl; // widgets (step 2): WidgetsController — call history, Up next's events, the shared formatters
@@ -61,6 +65,7 @@ pub mod dice_ctl; // widgets W3: DiceController — rolling (OS CSPRNG), the pri
 pub mod polls_ctl; // widgets W3: PollsController + the poll card's JSON (the shared polls logic for QML)
 pub mod ambience_ctl; // AmbienceController — chat backgrounds + particle effects' rules for QML (docs/AMBIENCE.md)
 pub mod ambience_item; // AmbienceItem — the particle layer behind the message list (one scene-graph node)
+pub mod os_a11y; // 12.3 (UI audit ws11): the OS's reduce motion + high contrast, followed live (portal / Windows)
 pub mod lowgpu_ctl; // step 3 (GPU.md): LowGpuController — the low-GPU contract's rules for QML (tinhat_widgets::lowgpu)
 pub mod layout_ctl; // islands (C1): LayoutController — the layout engine (crates/layout) as JSON in / JSON out; 11.0 edit mode: the session + the synced layouts' QML face
 pub mod layout_store; // 11.0 edit mode: your layouts across your devices (dev.tinhat.layouts, EDITMODE-UI §16)
@@ -70,6 +75,8 @@ pub mod first_run; // Sunday QoL L4: the DM "Waiting for … to join" line + the
 pub mod dm_target; // 2026-09-29: the New DM field — a plain username → @name:<our server> (shared vectors with the web)
 pub mod people; // 2026-11-12 feat/people-search: the add-people picker's rules (shared vectors with the web's people.ts)
 pub mod people_ctl; // PeopleController — the add-people picker's data (room Invite, New DM, space Invite)
+pub mod search; // message search (docs/SEARCH.md): the shared rules (Tin Hat Web's search/core.ts, shared vectors)
+pub mod search_ctl; // SearchController — message search in the open room: the server (unencrypted) or this device (encrypted)
 pub mod new_room; // 2026-10-23: what New room starts with — encrypted rooms, unencrypted spaces (shared vectors with the web)
 pub mod diagnostics; // opt-in, redacted, user-inspectable bug report (never auto-sent)
 pub mod memlog; // 12.1.12: the [mem] line every 60 s (rss/pss/anon/heap, growth per minute and per fed video frame)
@@ -129,6 +136,7 @@ pub mod password; // selfhost: a forgotten password (the server's owner resets i
 #[cfg(windows)]
 pub mod qvideo; // FFI to the QVideoSink prototype shim + TINHAT_QVS_TEST (Windows video tail)
 pub mod room; // RoomController — timeline + send (M3 chat)
+mod timeline_delta; // ws01: the timeline's rows reach QML as deltas (older pages = inserted rows only)
 pub mod threads_rows; // threads (docs/THREADS.md): the rows side of m.thread (the web's threads/rows.ts)
 pub mod rtc; // MatrixRTC: detect active call + resolve the real LiveKit focus
 pub mod session; // process-global logged-in Client, shared between controllers
@@ -269,6 +277,25 @@ fn print_loopback(label: &str, r: &tinhat_streamer::call::LoopbackReport) {
     eprintln!("=================================");
 }
 
+/// UI audit ws05: how long a second launch waits for the running instance to take its show request (it looks once a
+/// second; a busy start can be slower) before it says "already running" instead.
+const SHOW_REQUEST_WAIT: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// UI audit ws05: a second launch lets the running instance take the foreground (Windows gives it only to the
+/// foreground process or one it allowed; without this the shown window would only flash in the taskbar).
+#[cfg(windows)]
+fn allow_any_foreground() {
+    #[link(name = "user32")]
+    extern "system" {
+        fn AllowSetForegroundWindow(dw_process_id: u32) -> i32;
+    }
+    const ASFW_ANY: u32 = u32::MAX;
+    // SAFETY: a plain Win32 call with a constant argument; the result only says whether the grant was made.
+    unsafe {
+        AllowSetForegroundWindow(ASFW_ANY);
+    }
+}
+
 /// The single-instance lock for the process lifetime (see acquire_single_instance_lock). It is
 /// never released early: the kernel drops the flock when this process is gone, and a relaunched
 /// successor (Flatpak restart after an update, TINHAT_RELAUNCH set) waits for exactly that, so
@@ -349,6 +376,13 @@ fn acquire_single_instance_lock() -> Option<std::fs::File> {
     let file = match file {
         Ok(Some(f)) => f,
         Ok(None) => {
+            // UI audit ws05: ask the running instance to show its window (it may be hidden in the tray); only when it
+            // doesn't take the request (an older build, a hung instance) do we say "already running" as before
+            // (not for a relaunch that gave up: the instance it replaced stays up as it was)
+            if std::env::var_os("TINHAT_RELAUNCH").is_none() && tray_ctl::request_show(&dir, SHOW_REQUEST_WAIT) {
+                eprintln!("[main] another Tin Hat instance is already running — it shows its window; exiting this one.");
+                std::process::exit(0);
+            }
             eprintln!("[main] another Tin Hat instance is already running — exiting this one.");
             eprintln!("[main] (set TINHAT_NO_SINGLE_INSTANCE=1 to force a second instance.)");
             println!("Tin Hat is already running.");
@@ -366,6 +400,7 @@ fn acquire_single_instance_lock() -> Option<std::fs::File> {
     };
     let scope = if shared { " (shared by every instance of this Flatpak app)" } else { "" };
     eprintln!("[main] single-instance lock acquired{scope}");
+    tray_ctl::set_instance_dir(&dir); // UI audit ws05: a later launch's show request lands here
     Some(file)
 }
 
@@ -653,6 +688,7 @@ fn acquire_single_instance_lock() -> Option<std::fs::File> {
             Ok(file) => {
                 eprintln!("[main] single-instance lock acquired");
                 relaunch::settled();
+                tray_ctl::set_instance_dir(&dir); // UI audit ws05: a later launch's show request lands here
                 return Some(file);
             }
             Err(e) if e.raw_os_error() == Some(ERROR_SHARING_VIOLATION) && attempt < tries => {
@@ -670,6 +706,15 @@ fn acquire_single_instance_lock() -> Option<std::fs::File> {
                 // 12.1.14: a relaunch that gave up withdraws its hand-over, so the previous instance stays up
                 if relaunch {
                     relaunch::withdraw();
+                }
+                // UI audit ws05: the running instance (maybe hidden in the tray) shows its window. This launch was
+                // started by the person, so it may hand the foreground on (Windows only lets the foreground app do so).
+                if !relaunch {
+                    allow_any_foreground();
+                    if tray_ctl::request_show(&dir, SHOW_REQUEST_WAIT) {
+                        eprintln!("[main] another Tin Hat instance is already running — it shows its window; exiting this one.");
+                        std::process::exit(0);
+                    }
                 }
                 eprintln!("[main] another Tin Hat instance is already running — exiting this one.");
                 eprintln!("[main] (set TINHAT_NO_SINGLE_INSTANCE=1 to force a second instance.)");
@@ -1905,6 +1950,8 @@ fn main() {
         app.as_mut().set_application_name(&QString::from("tinhat"));
     }
     QGuiApplication::set_desktop_file_name(&QString::from("dev.tinhat.TinHat"));
+    // Translators (docs/I18N.md): after the application object, before the first engine loads any QML.
+    i18n::install();
 
     // TINHAT_QVS_TEST=1 (Windows): prototype 2 of HANDOFF §6 — prove the
     // appsink → QVideoFrame → QVideoSink → QML VideoOutput display tail under the

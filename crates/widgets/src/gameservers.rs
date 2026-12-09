@@ -1,7 +1,7 @@
 //! gameservers — the Game servers widget's shared logic (contract docs/GAMESERVERS.md §3; vectors
 //! testvectors/widgets/gameservers/*.json): reading the Tin Hat server's /api/gameservers/status answer, the state chip,
 //! the one-line texts, the CPU / RAM bars, which confirmation a power action needs (the server's own rules, previewed),
-//! the announcement text and the calendar link. A line-for-line port of the web's `src/widgets/gameservers.ts`
+//! the announcement text, the calendar link and (§9) where a scoped server shows. A line-for-line port of the web's `src/widgets/gameservers.ts`
 //! (11.1, 2026-09-28): numbers are doubles evaluated in the order written, `r(x)` = floor(x + 0.5), strings compare in
 //! code-point order, trims and case changes are ASCII-only. Pure: no Qt, no I/O, no clock.
 
@@ -83,6 +83,17 @@ pub struct GameServer {
     pub pending: Option<Pending>,
     /// (what: "backup" | "restart", at)
     pub next: Option<(String, f64)>,
+    /// §9: may this account start / stop it (a scoped server's own rule; else the top-level canManage)
+    pub can_manage: bool,
+    /// §9: None = a shared server (shown everywhere); else only in the context of these rooms
+    pub scope: Option<Scope>,
+}
+
+/// §9: the scope's rooms / spaces this account is joined to, and where the power notices go.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Scope {
+    pub rooms: Vec<String>,
+    pub announce_room: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -99,6 +110,8 @@ pub struct SwitchJob {
 #[derive(Clone, Debug, PartialEq)]
 pub struct GameStatus {
     pub at: f64,
+    /// §9: a member of the governing space (false = only scoped servers are in the answer)
+    pub member: bool,
     pub space: String,
     pub announce_room: Option<String>,
     pub can_manage: bool,
@@ -113,7 +126,35 @@ pub struct GameStatus {
 
 // ---- 3.1 reading the answer -----------------------------------------------------------------------------------------
 
-fn read_server(v: &Map<String, Value>, id: &str) -> GameServer {
+/// "!" + printable ASCII, 2..255 bytes (a room or space id).
+fn is_room_id(s: &str) -> bool {
+    s.starts_with('!') && (2..=255).contains(&s.len()) && s.bytes().all(|b| (0x21..=0x7e).contains(&b))
+}
+
+/// §9: absent / null = a shared server; anything else is scoped (a malformed scope reads as one with no rooms: it then
+/// shows nowhere, never everywhere).
+fn read_scope(v: Option<&Value>) -> Option<Scope> {
+    let v = match v {
+        None | Some(Value::Null) => return None,
+        Some(x) => x,
+    };
+    let empty = Map::new();
+    let o = v.as_object().unwrap_or(&empty);
+    let mut rooms: Vec<String> = Vec::new();
+    if let Some(a) = o.get("rooms").and_then(Value::as_array) {
+        for x in a {
+            if let Some(r) = x.as_str() {
+                if is_room_id(r) && !rooms.iter().any(|y| y == r) && rooms.len() < 8 {
+                    rooms.push(r.to_string());
+                }
+            }
+        }
+    }
+    let announce_room = o.get("announceRoom").and_then(Value::as_str).filter(|a| rooms.iter().any(|y| y == a)).map(str::to_string);
+    Some(Scope { rooms, announce_room })
+}
+
+fn read_server(v: &Map<String, Value>, id: &str, top_can_manage: bool) -> GameServer {
     let name_t = v.get("name").and_then(Value::as_str).map(ascii_trim).unwrap_or("");
     let name = if (1..=64).contains(&cps(name_t)) { name_t.to_string() } else { id.to_string() };
     let app = int_of(v.get("steamAppId")).filter(|x| *x > 0.0 && *x < 1e9);
@@ -186,6 +227,11 @@ fn read_server(v: &Map<String, Value>, id: &str) -> GameServer {
         calendar: v.get("calendar") != Some(&Value::Bool(false)),
         pending,
         next,
+        can_manage: match v.get("canManage") {
+            Some(Value::Bool(b)) => *b,
+            _ => top_can_manage,
+        },
+        scope: read_scope(v.get("scope")),
     }
 }
 
@@ -198,6 +244,7 @@ pub fn read_status(value: &Value) -> Option<GameStatus> {
     let list = o.get("servers")?.as_array()?;
     let mut servers: Vec<GameServer> = Vec::new();
     let mut seen = std::collections::HashSet::new();
+    let can_manage = o.get("canManage") == Some(&Value::Bool(true));
     for item in list {
         if servers.len() >= 32 {
             break;
@@ -207,7 +254,7 @@ pub fn read_status(value: &Value) -> Option<GameStatus> {
         if !is_id(id) || !seen.insert(id.to_string()) {
             continue;
         }
-        servers.push(read_server(obj, id));
+        servers.push(read_server(obj, id, can_manage));
     }
     let cap = int_of(o.get("cap")).filter(|c| (1.0..=8.0).contains(c)).unwrap_or(2.0);
     let job = o.get("job").and_then(Value::as_object).and_then(|j| {
@@ -229,9 +276,10 @@ pub fn read_status(value: &Value) -> Option<GameStatus> {
     });
     Some(GameStatus {
         at: fin(o.get("at")).unwrap_or(0.0),
+        member: o.get("member") != Some(&Value::Bool(false)),
         space: o.get("space").and_then(Value::as_str).unwrap_or("").to_string(),
         announce_room: o.get("announceRoom").and_then(Value::as_str).map(str::to_string),
-        can_manage: o.get("canManage") == Some(&Value::Bool(true)),
+        can_manage,
         cap,
         running: non_neg(o.get("running")),
         memory_budget_mb: non_neg(o.get("memoryBudgetMB")),
@@ -267,6 +315,8 @@ impl GameServer {
             "calendar": self.calendar,
             "pending": self.pending.as_ref().map(|p| json!({"action": p.action, "by": p.by, "since": num(p.since), "queued": p.queued})).unwrap_or(Value::Null),
             "next": self.next.as_ref().map(|(w, at)| json!({"what": w, "at": num(*at)})).unwrap_or(Value::Null),
+            "canManage": self.can_manage,
+            "scope": self.scope.as_ref().map(|sc| json!({"rooms": sc.rooms, "announceRoom": opt_str(&sc.announce_room)})).unwrap_or(Value::Null),
         })
     }
 }
@@ -275,6 +325,7 @@ impl GameStatus {
     pub fn to_json(&self) -> Value {
         json!({
             "at": num(self.at),
+            "member": self.member,
             "space": self.space,
             "announceRoom": opt_str(&self.announce_room),
             "canManage": self.can_manage,
@@ -474,6 +525,9 @@ impl StartPlan {
 
 fn plan_with(st: &GameStatus, target: &str, first_id: Option<&str>) -> StartPlan {
     let Some(t) = st.server(target) else { return StartPlan::Unknown };
+    if first_id.is_some() && !in_pool(t) {
+        return StartPlan::Refused("Only a shared game can be switched".into());
+    }
     if t.pending.is_some() {
         return StartPlan::Refused(format!("{} is busy — try again in a moment", t.name));
     }
@@ -487,9 +541,12 @@ fn plan_with(st: &GameStatus, target: &str, first_id: Option<&str>) -> StartPlan
             format!("{} is already running", t.name)
         });
     }
+    if !in_pool(t) {
+        return StartPlan::Ok; // §9: outside the cap and the budget
+    }
     let mut first: Option<&GameServer> = None;
     if let Some(fid) = first_id {
-        let Some(f) = st.server(fid) else { return StartPlan::Unknown };
+        let Some(f) = st.servers.iter().find(|s| s.id == fid && in_pool(s)) else { return StartPlan::Unknown };
         if f.id == t.id {
             return StartPlan::Refused("stopFirst must be another server".into());
         }
@@ -502,7 +559,7 @@ fn plan_with(st: &GameStatus, target: &str, first_id: Option<&str>) -> StartPlan
         first = Some(f);
     }
     let active: Vec<&GameServer> =
-        st.servers.iter().filter(|s| s.id != t.id && first.map_or(true, |f| s.id != f.id) && is_up(s)).collect();
+        st.servers.iter().filter(|s| in_pool(s) && s.id != t.id && first.map_or(true, |f| s.id != f.id) && is_up(s)).collect();
     if active.len() as f64 >= st.cap {
         return StartPlan::Cap(active.iter().map(|s| s.id.clone()).collect());
     }
@@ -625,9 +682,11 @@ fn steam_app(game_id: &str) -> Option<f64> {
     d.parse::<f64>().ok()
 }
 
-/// The server a calendar event (`{game?, gameId?}`) is for, or None (§3.7).
+/// The server a calendar event (`{game?, gameId?, container?}`) is for, or None (§3.7; §9: a scoped server links only
+/// to events in its scope).
 pub fn link_server<'a>(ev: &Value, st: &'a GameStatus) -> Option<&'a GameServer> {
     let app = ev.get("gameId").and_then(Value::as_str).and_then(steam_app);
+    let container = ev.get("container").and_then(Value::as_str);
     let g = ev.get("game").and_then(Value::as_str).map(|s| ascii_lower(ascii_trim(s))).unwrap_or_default();
     let cands: Vec<&GameServer> = st
         .servers
@@ -635,6 +694,11 @@ pub fn link_server<'a>(ev: &Value, st: &'a GameStatus) -> Option<&'a GameServer>
         .filter(|s| {
             if !s.calendar {
                 return false;
+            }
+            if let Some(sc) = &s.scope {
+                if !container.is_some_and(|c| sc.rooms.iter().any(|r| r == c)) {
+                    return false;
+                }
             }
             if app.is_some() && s.steam_app_id == app {
                 return true;
@@ -675,6 +739,66 @@ pub fn next_event_for(server_id: &str, events: &[Value], now: f64, st: &GameStat
             .then_with(|| s(x, "id").cmp(&s(y, "id")))
     });
     idx.first().copied()
+}
+
+// ---- 9. scopes: where a scoped server shows ------------------------------------------------------------------------
+
+/// In the shared pool (the cap, the memory budget, "Start a game…", Other games): a server without a scope.
+pub fn in_pool(s: &GameServer) -> bool {
+    s.scope.is_none()
+}
+
+/// Where the widget is: the selected space (or "home" / another meta key), the open room ("" = none), the selected
+/// space's child rooms and the open room's parent spaces.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ScopeCtx {
+    pub space: String,
+    pub room: String,
+    pub space_rooms: Vec<String>,
+    pub room_spaces: Vec<String>,
+}
+
+impl ScopeCtx {
+    /// `{space, room, spaceRooms, roomSpaces}` (the vectors' and QML's form); missing parts are empty.
+    pub fn from_json(v: &Value) -> ScopeCtx {
+        let s = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_string();
+        let l = |k: &str| {
+            v.get(k).and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect()).unwrap_or_default()
+        };
+        ScopeCtx { space: s("space"), room: s("room"), space_rooms: l("spaceRooms"), room_spaces: l("roomSpaces") }
+    }
+}
+
+/// Does scoped server `s` show here? Its rooms meet the selected space, the open room, the space's children or the
+/// room's parents. A shared server: always.
+pub fn in_context(s: &GameServer, ctx: &ScopeCtx) -> bool {
+    let Some(sc) = &s.scope else { return true };
+    let here: Vec<&str> = [ctx.space.as_str(), ctx.room.as_str()]
+        .into_iter()
+        .chain(ctx.space_rooms.iter().map(String::as_str))
+        .chain(ctx.room_spaces.iter().map(String::as_str))
+        .filter(|x| !x.is_empty())
+        .collect();
+    sc.rooms.iter().any(|r| here.contains(&r.as_str()))
+}
+
+/// The status as the widget shows it here: the scoped servers of this context first (answer order), then the shared
+/// ones (answer order); other scoped servers are left out.
+pub fn context_status(st: &GameStatus, ctx: &ScopeCtx) -> GameStatus {
+    let mut out = st.clone();
+    out.servers = st
+        .servers
+        .iter()
+        .filter(|s| s.scope.is_some() && in_context(s, ctx))
+        .chain(st.servers.iter().filter(|s| in_pool(s)))
+        .cloned()
+        .collect();
+    out
+}
+
+/// The header's "n of cap running": the shared pool only.
+pub fn pool_running(st: &GameStatus) -> usize {
+    st.servers.iter().filter(|s| in_pool(s) && is_up(s)).count()
 }
 
 #[cfg(test)]

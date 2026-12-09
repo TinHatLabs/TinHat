@@ -65,7 +65,7 @@ ColumnLayout {
             anchors.rightMargin: Kirigami.Units.largeSpacing + 32 + (headerGear.visible ? 28 : 0)   // room for the + (and the gear)
             level: 4
             elide: Text.ElideRight
-            text: island.panelRef.app ? island.panelRef.app.mNavActiveLabel : "Rooms"
+            text: island.panelRef.app ? island.panelRef.app.mNavActiveLabel : qsTr("Rooms")
             color: Th.roomsHeaderFg
         }
         // 2026-09-29: the + opens its own small menu — New DM, and New room while a space is selected
@@ -79,7 +79,7 @@ ColumnLayout {
             app: island.panelRef._a
             iconName: "list-add-symbolic"
             iconSize: 16
-            tip: island.panelRef.activeIsRealSpace ? "New DM or room" : "New DM"
+            tip: island.panelRef.activeIsRealSpace ? qsTr("New DM or room") : qsTr("New DM")
             onPressed: island.disarm()
             onClicked: island.panelRef.newMenuRequested(headerAdd)
         }
@@ -87,11 +87,11 @@ ColumnLayout {
         ThToolButton {
             id: headerGear
             anchors.right: headerAdd.left
-            anchors.rightMargin: 2
+            anchors.rightMargin: Tokens.space1
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: 28; implicitHeight: 28
             visible: island.panelRef.activeIsRealSpace && !island.panelRef.activeInvited
-            opacity: (headerHover.hovered || hovered || activeFocus) ? 1 : 0
+            opacity: (headerHover.hovered || hovered || visualFocus) ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: island.panelRef._a.dur } }
             app: island.panelRef._a
             iconName: "configure-symbolic"
@@ -128,7 +128,7 @@ ColumnLayout {
         }
         Controls.ToolTip.text: keyHint
         Controls.ToolTip.visible: hovered && text.length === 0 && keyHint.length > 0
-        Controls.ToolTip.delay: 700
+        Controls.ToolTip.delay: Tokens.tipDelay
         onTextChanged: { island.panelRef.query = text; roomView.positionViewAtBeginning() }   // 10.1 (TH-NAV-12): the match is never off-screen
         Keys.onEscapePressed: text = ""
         // P1 (2026-11-14): typing never opens a room (Kirigami's auto-accept opened — and marked read — every room typed
@@ -192,7 +192,7 @@ ColumnLayout {
         visible: !island.panelRef.activeInvited
         clip: true
         spacing: 1
-        bottomMargin: 8   // 11.0: the account card is its own island now (no floating card to clear)
+        bottomMargin: Tokens.space4   // 11.0: the account card is its own island now (no floating card to clear)
         model: island.roomModelRef
         // a11y round 2 (M2; the web's room list does the same, src/features/nav/RoomList.tsx): the list is ONE Tab stop
         // ("Rooms"); Tab lands on the room on screen (else the first that matches the filter), Down in the filter on the
@@ -411,7 +411,7 @@ ColumnLayout {
             Controls.ToolTip.text: row.pres ? island.panelRef._tipSafe(String(row.room.name || "") + " · " + String(row.pres.label || "")
                                               + (row.presRoom.length > 0 ? " · " + row.presRoom : "")) : ""
             Controls.ToolTip.visible: !!row.pres && rowMa.containsMouse
-            Controls.ToolTip.delay: 600
+            Controls.ToolTip.delay: Tokens.tipDelay
 
             // main room row
             RowLayout {
@@ -506,7 +506,7 @@ ColumnLayout {
                     Controls.Label {
                         id: badgeText
                         anchors.centerIn: parent
-                        text: row.isInvite ? "Invited" : "Not joined"
+                        text: row.isInvite ? qsTr("Invited") : qsTr("Not joined")
                         color: row.isInvite ? Th.roomsPillInviteFg : Th.roomsPillNotJoinedFg
                         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     }
@@ -516,7 +516,7 @@ ColumnLayout {
                 ThButton {
                     visible: row.isInvite
                     app: island.panelRef._a
-                    text: "Accept"
+                    text: qsTr("Accept")
                     implicitHeight: 26
                     onPressed: island.disarm()
                     onClicked: island.panelRef.acceptInvite(row.room.id)
@@ -525,7 +525,7 @@ ColumnLayout {
                     visible: row.isInvite
                     app: island.panelRef._a
                     iconName: "dialog-close-symbolic"
-                    tip: "Decline invite"
+                    tip: qsTr("Decline invite")
                     onPressed: island.disarm()
                     onClicked: island.panelRef.declineInvite(row.room.id)
                 }
@@ -576,6 +576,7 @@ ColumnLayout {
                 Kirigami.Icon {
                     visible: row.activityEmoji.length === 0
                     source: "applications-games-symbolic"
+                    isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                     Layout.preferredWidth: 14; Layout.preferredHeight: 14
                     color: row.showActivity ? Th.roomsActivityIcon : Th.roomsActivityIconOff
                 }
@@ -593,14 +594,14 @@ ColumnLayout {
                     font.italic: !row.showActivity
                 }
                 // Pencil — open the inline editor (open non-DM row only).
-                Controls.ToolButton {
+                ThToolButton {
                     visible: row.isOpenRow
                     icon.name: "document-edit-symbolic"
                     Layout.preferredHeight: 22
                     Accessible.name: "Edit now playing"   // a11y pass: icon-only (the tooltip is its name)
-                    Controls.ToolTip.text: "Edit now playing"
+                    Controls.ToolTip.text: qsTr("Edit now playing")
                     Controls.ToolTip.visible: hovered
-                    Controls.ToolTip.delay: 400
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     onPressed: island.disarm()
                     onClicked: { island.panelRef.editingRoomId = row.room.id; activityField.forceActiveFocus() }
                 }
@@ -618,21 +619,21 @@ ColumnLayout {
                 anchors.rightMargin: Kirigami.Units.smallSpacing
                 height: visible ? implicitHeight : 0
                 spacing: Kirigami.Units.smallSpacing
-                Controls.TextField {
+                ThTextField {
                     id: activityField
                     Layout.fillWidth: true
                     text: row.activityGame
-                    placeholderText: "What are you playing?"
+                    placeholderText: qsTr("What are you playing?")
                     onPressed: island.disarm()
                     font.pixelSize: Math.round(Kirigami.Theme.smallFont.pixelSize * Th.textScale)
                     onAccepted: { island.panelRef.setActivity(text.trim()); island.panelRef.editingRoomId = ""; focus = false }
                 }
-                Controls.ToolButton {
+                ThToolButton {
                     icon.name: "edit-clear-symbolic"
                     Accessible.name: "Clear now playing"   // a11y pass: icon-only (the tooltip is its name)
-                    Controls.ToolTip.text: "Clear now playing"
+                    Controls.ToolTip.text: qsTr("Clear now playing")
                     Controls.ToolTip.visible: hovered
-                    Controls.ToolTip.delay: 400
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     onPressed: island.disarm()
                     onClicked: { activityField.text = ""; island.panelRef.setActivity(""); island.panelRef.editingRoomId = "" }
                 }
@@ -721,6 +722,7 @@ ColumnLayout {
                             Kirigami.Icon {
                                 visible: partRow.partMuted
                                 source: "audio-volume-muted-symbolic"
+                                isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                                 Layout.preferredWidth: 14; Layout.preferredHeight: 14
                                 color: Th.roomsCallerMutedIcon
                             }
@@ -733,6 +735,7 @@ ColumnLayout {
                                 Kirigami.Icon {
                                     anchors.fill: parent
                                     source: "microphone-sensitivity-muted-symbolic"
+                                    isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                                     color: Th.roomsCallerServerMutedIcon
                                 }
                                 ThIcon {
@@ -746,17 +749,19 @@ ColumnLayout {
                                 HoverHandler { id: srvHover }
                                 Controls.ToolTip.text: "Muted by " + srvGlyph.by
                                 Controls.ToolTip.visible: srvHover.hovered
-                                Controls.ToolTip.delay: 300
+                                Controls.ToolTip.delay: Tokens.tipDelay
                             }
                             // Blue mic = in the game's voice chat (muted here if we are too).
                             Kirigami.Icon {
                                 visible: !!island.panelRef.app && island.panelRef.app.isGameChatMxid(partRow.partMxid)
                                 source: "audio-input-microphone-symbolic"
+                                isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                                 Layout.preferredWidth: 14; Layout.preferredHeight: 14
                                 color: Th.roomsCallerGameChatIcon
                                 Controls.ToolTip.text: (island.panelRef.app && island.panelRef.app.mGameChat)
-                                    ? "In game chat with you — you hear each other in-game, so their mic is muted here"
-                                    : "In the game's voice chat"
+                                    ? qsTr("In game chat with you — you hear each other in-game, so their mic is muted here")
+                                    : qsTr("In the game's voice chat")
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.visible: gcHover.hovered
                                 HoverHandler { id: gcHover }
                             }
@@ -769,8 +774,9 @@ ColumnLayout {
                                 width: 14; height: 14
                                 color: Th.roomsCallerAsideIcon
                                 Controls.ToolTip.text: (island.panelRef.app && island.panelRef.app.mCorner.active && island.panelRef.app.cornerOfMxid(partRow.partMxid) === island.panelRef.app.mCorner.mine)
-                                    ? "Aside with you"
-                                    : "Pulled aside — you don't hear their mic. Right-click to join them"
+                                    ? qsTr("Aside with you")
+                                    : qsTr("Pulled aside — you don't hear their mic. Right-click to join them")
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.visible: asideHover.hovered
                                 HoverHandler { id: asideHover }
                             }
@@ -841,6 +847,7 @@ ColumnLayout {
                 }
             }
         }
+        FoxWheel {}
     }
 
     // RBAC §7.3: an invited space has no rooms for you yet — the card stands in for the list.
@@ -865,16 +872,16 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: !island.panelRef.activeInvited && island.panelRef._matchCount === 0
-        spacing: 10
+        spacing: Tokens.space5
         Item { Layout.fillHeight: true }
         Controls.Label {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             color: Th.roomsEmptyFg
-            text: island.panelRef.query.length > 0 ? "No matching rooms"
-                : ((island.panelRef.app && island.panelRef.app.login && island.panelRef.app.login.syncDown) ? "Can't reach the server — your rooms will show up when it's back"
-                : ((island.panelRef.app && island.panelRef.app.mBusy) ? "Catching up…" : "No rooms here yet"))   // 10.1 (TH-STATE-05)
+            text: island.panelRef.query.length > 0 ? qsTr("No matching rooms")
+                : ((island.panelRef.app && island.panelRef.app.login && island.panelRef.app.login.syncDown) ? qsTr("Can't reach the server — your rooms will show up when it's back")
+                : ((island.panelRef.app && island.panelRef.app.mBusy) ? qsTr("Catching up…") : qsTr("No rooms here yet")))   // 10.1 (TH-STATE-05)
         }
         // A10.3: no room matches — the same text in Ctrl+K, which also finds people and actions (the web's empty state)
         ThButton {

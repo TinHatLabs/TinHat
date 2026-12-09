@@ -10,10 +10,11 @@
 // backend. `color` must be what surrounds the container (pal.bg / pal.panel).
 import QtQuick
 import QtQuick.Shapes
+import dev.tinhat.app   // Tokens (UI audit ws08)
 
 Shape {
     id: mask
-    property real radius: 8
+    property real radius: Tokens.radius
     property color color   // every instance passes the surface behind the container (the dead #000000 default is gone)
     // 11.0: a surface whose backdrop changes top to bottom (my own chat bubble's gradient) passes the colour at the top
     // and at the bottom edge; each pair of bites takes its own (default: `color`)

@@ -20,11 +20,11 @@ ThMenu {
 
     modal: true
     dim: false   // like the web's popover: the window behind stays as it is (a modal Popup dims by default)
-    margins: 6
+    margins: Tokens.space3
     readonly property var dials: [
-        { label: "Their mic",          cat: "mic" },
-        { label: "Their screen share", cat: "screenshare" },
-        { label: "Their soundboard",   cat: "music" }
+        { label: qsTr("Their mic"),          cat: "mic" },
+        { label: qsTr("Their screen share"), cat: "screenshare" },
+        { label: qsTr("Their soundboard"),   cat: "music" }
     ]
     property var vals: ({ mic: 1, screenshare: 1, music: 1 })
     property var muted: ({ mic: false, screenshare: false, music: false })
@@ -106,11 +106,11 @@ ThMenu {
                 horizontalAlignment: Text.AlignRight
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
             }
-            Controls.ToolButton {
+            ThToolButton {
                 icon.name: menu.muted[dialRow.cat] ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
                 Controls.ToolTip.text: menu.muted[dialRow.cat] ? ("Unmute " + modelData.label) : ("Mute " + modelData.label)
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.delay: 400
+                Controls.ToolTip.delay: Tokens.tipDelay
                 onClicked: {
                     var nm = !menu.muted[dialRow.cat]
                     var m = {}; for (var k in menu.muted) m[k] = menu.muted[k]
@@ -124,7 +124,7 @@ ThMenu {
     }
     Controls.MenuSeparator {}
     Controls.MenuItem {
-        text: "Reset all to 100%"
+        text: qsTr("Reset all to 100%")
         enabled: Math.abs(menu.vals.mic - 1) > 0.001 || Math.abs(menu.vals.screenshare - 1) > 0.001 || Math.abs(menu.vals.music - 1) > 0.001
             || menu.muted.mic || menu.muted.screenshare || menu.muted.music
         onTriggered: {

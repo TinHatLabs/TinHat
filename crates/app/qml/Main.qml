@@ -86,8 +86,8 @@ Kirigami.ApplicationWindow {
             visible: bootctl.safeMode && !dismissed
             color: Th.bannerSafeModeBg
             RowLayout {
-                anchors { fill: parent; leftMargin: 12; rightMargin: 8 }
-                spacing: 10
+                anchors { fill: parent; leftMargin: Tokens.space6; rightMargin: Tokens.space4 }
+                spacing: Tokens.space5
                 Kirigami.Icon {
                     source: "dialog-warning"
                     Layout.preferredWidth: 16; Layout.preferredHeight: 16
@@ -104,7 +104,7 @@ Kirigami.ApplicationWindow {
                 }
                 ThButton {
                     app: root
-                    text: "OK"
+                    text: qsTr("OK")
                     onClicked: { bootctl.clearSafeMode(); safeModeBanner.dismissed = true }
                 }
             }
@@ -124,11 +124,11 @@ Kirigami.ApplicationWindow {
             type: Kirigami.MessageType.Warning
             // keyFirst (moved.rs): no identity to verify against (a moved server): the Security Key is the way in
             text: login.keyFirst
-                  ? "Encrypted messages can't be read on this device yet. Unlock them with your Security Key."
-                  : "This device isn't verified, so encrypted messages can't be read. Verify it from a device you're already signed in to."
+                  ? qsTr("Encrypted messages can't be read on this device yet. Unlock them with your Security Key.")
+                  : qsTr("This device isn't verified, so encrypted messages can't be read. Verify it from a device you're already signed in to.")
             actions: [
                 Kirigami.Action {
-                    text: login.keyFirst ? "Unlock…" : "Verify…"
+                    text: login.keyFirst ? qsTr("Unlock…") : qsTr("Verify…")
                     onTriggered: verifySheet.open()
                 }
             ]
@@ -146,7 +146,7 @@ Kirigami.ApplicationWindow {
             Layout.bottomMargin: root.flatLayout ? Kirigami.Units.smallSpacing : 0
             visible: root.mLoggedIn && login.syncDown
             type: Kirigami.MessageType.Warning
-            text: "Can't reach the server — reconnecting… New messages will catch up when it's back."
+            text: qsTr("Can't reach the server — reconnecting… New messages will catch up when it's back.")
         }
 
         // 11.0 edit mode (EDITMODE-UI §9): the device-local reset — Keep for all devices / Restore
@@ -159,16 +159,16 @@ Kirigami.ApplicationWindow {
             Layout.bottomMargin: root.flatLayout ? Kirigami.Units.smallSpacing : 0
             visible: root.mLoggedIn && layoutStoreObj.overrideOn && !editModeObj.open
             type: Kirigami.MessageType.Information
-            text: "Layout reset on this device."
+            text: qsTr("Layout reset on this device.")
             actions: [
                 Kirigami.Action {
-                    text: "Keep for all devices"
+                    text: qsTr("Keep for all devices")
                     onTriggered: {
                         var r = layoutStoreObj.keepOverride()
                         if (r !== "saved" && r !== "noop") root.showPassiveNotification(LinkGate.plain("That didn't work (" + r + ")."), 5000)
                     }
                 },
-                Kirigami.Action { text: "Restore"; onTriggered: layoutStoreObj.clearOverride() }
+                Kirigami.Action { text: qsTr("Restore"); onTriggered: layoutStoreObj.clearOverride() }
             ]
         }
         // 11.0 (EDITMODE-UI §13): this device's layout save was replaced by a newer one from another device
@@ -181,10 +181,10 @@ Kirigami.ApplicationWindow {
             Layout.bottomMargin: root.flatLayout ? Kirigami.Units.smallSpacing : 0
             visible: root.mLoggedIn && layoutStoreObj.view.conflict === true && !layoutStoreObj.overrideOn && !editModeObj.open
             type: Kirigami.MessageType.Warning
-            text: "Your layout change was replaced by a newer one from another device."
+            text: qsTr("Your layout change was replaced by a newer one from another device.")
             actions: [
-                Kirigami.Action { text: "Restore mine"; onTriggered: layoutStoreObj.resolveConflict(true) },
-                Kirigami.Action { text: "Dismiss"; onTriggered: layoutStoreObj.resolveConflict(false) }
+                Kirigami.Action { text: qsTr("Restore mine"); onTriggered: layoutStoreObj.resolveConflict(true) },
+                Kirigami.Action { text: qsTr("Dismiss"); onTriggered: layoutStoreObj.resolveConflict(false) }
             ]
         }
 
@@ -207,19 +207,19 @@ Kirigami.ApplicationWindow {
                    + (root.uiScaleCallUp ? " Restarting now would end your call." : "")))
             actions: [
                 Kirigami.Action {
-                    text: "Restart now"
+                    text: qsTr("Restart now")
                     visible: !root.uiScaleCallUp
                     enabled: !updater.restarting
                     // disarm first: a manual restart replaces the after-call one (a failure must not bring a second, automatic one)
                     onTriggered: { root.uiScaleRestartAfterCall = false; console.log("[ui-scale] restart now for " + root.uiScale + "%"); updater.restart() }
                 },
                 Kirigami.Action {
-                    text: "Restart after the call"
+                    text: qsTr("Restart after the call")
                     visible: root.uiScaleCallUp && !root.uiScaleRestartAfterCall
                     onTriggered: { root.uiScaleRestartAfterCall = true; console.log("[ui-scale] restart after the call") }
                 },
                 Kirigami.Action {
-                    text: "Don't restart"
+                    text: qsTr("Don't restart")
                     visible: root.uiScaleRestartAfterCall
                     onTriggered: root.uiScaleRestartAfterCall = false
                 }
@@ -236,9 +236,9 @@ Kirigami.ApplicationWindow {
             Layout.bottomMargin: root.flatLayout ? Kirigami.Units.smallSpacing : 0
             visible: root.restartAfterCall
             type: Kirigami.MessageType.Information
-            text: LinkGate.plain("Tin Hat restarts to finish the update when this call ends.")
+            text: LinkGate.plain(qsTr("Tin Hat restarts to finish the update when this call ends."))
             actions: [
-                Kirigami.Action { text: "Don't restart"; onTriggered: root.restartAfterCall = false }
+                Kirigami.Action { text: qsTr("Don't restart"); onTriggered: root.restartAfterCall = false }
             ]
         }
 
@@ -255,7 +255,7 @@ Kirigami.ApplicationWindow {
             type: Kirigami.MessageType.Warning
             text: LinkGate.plain(updater.restartFailed)
             actions: [
-                Kirigami.Action { text: "Dismiss"; onTriggered: updater.restartFailed = "" }
+                Kirigami.Action { text: qsTr("Dismiss"); onTriggered: updater.restartFailed = "" }
             ]
         }
 
@@ -273,30 +273,30 @@ Kirigami.ApplicationWindow {
             text: LinkGate.plain(root.mUpdateReady
                 ? ((Qt.platform.os === "windows" ? "Update downloaded and checked (v" : "Update installed (v") + root.mLatestVersion + ") — restart to apply.")
                 : (root.mUpdateDownloading
-                   ? (updater.channel === "flatpak" ? root.mUpdateStatus : "Downloading update…")   // 10.0.2: the portal path narrates itself
+                   ? (updater.channel === "flatpak" ? root.mUpdateStatus : qsTr("Downloading update…"))   // 10.0.2: the portal path narrates itself
                    : ("Update available: v" + root.mAppVersion + " → v" + root.mLatestVersion
                       + (root.mCanSelfUpdate ? "" : " — " + root.manualUpdateHint))))
             actions: [
                 Kirigami.Action {
-                    text: "What's new"
+                    text: qsTr("What's new")
                     // P17: still offered once the update is downloaded (the Restart-now strip)
                     visible: (root.mUpdateAvailable || root.mUpdateReady) && root.mReleaseNotes.length > 0
                     onTriggered: updateNotesSheet.open()
                 },
                 // Self-update path (AppImage / user-writable install).
                 Kirigami.Action {
-                    text: "Update now"
+                    text: qsTr("Update now")
                     visible: root.mUpdateAvailable && !root.mUpdateDownloading && (root.mCanSelfUpdate || updater.channel === "flatpak")
                     onTriggered: updater.downloadAndApply()
                 },
                 // A zip run can't swap itself — install once, then it can.
                 Kirigami.Action {
-                    text: "Install to your apps…"
+                    text: qsTr("Install to your apps…")
                     visible: root.mUpdateAvailable && !root.mCanSelfUpdate && root.mPortableRun && !root.mInstalling
                     onTriggered: installDialog.open()
                 },
                 Kirigami.Action {
-                    text: "Restart now"
+                    text: qsTr("Restart now")
                     visible: root.mUpdateReady
                     enabled: !updater.restarting
                     onTriggered: updater.restart()
@@ -436,7 +436,7 @@ Kirigami.ApplicationWindow {
     // the window's onLinkInfoChanged shows the toast).
     function mediaPartyAdd(roomId, url, playNow) {
         if (!watchCtl.inParty) watchCtl.joinParty(roomId)
-        else if (String(watchCtl.roomId) !== String(roomId)) { root.showPassiveNotification("You're in another room's Media Party — leave it first.", 3000); return }
+        else if (String(watchCtl.roomId) !== String(roomId)) { root.showPassiveNotification(qsTr("You're in another room's Media Party — leave it first."), 3000); return }
         watchCtl.addLink(url, playNow)
     }
     function tryTheme(key, docJson, name) { return core.tryTheme(key, docJson, name) }
@@ -543,7 +543,7 @@ Kirigami.ApplicationWindow {
     property alias mChatBackgrounds: core.mChatBackgrounds     // docs/AMBIENCE.md (AppearancePane)
     property alias mChatEffects: core.mChatEffects
     property alias mChatEffectsPause: core.mChatEffectsPause
-    // sun-gamebg: the "Game art backgrounds" switch + the feature's words, read as app.* by AppearancePane, BackgroundSheet
+    // the "Game art backgrounds" switch + the feature's words, read as app.* by AppearancePane, BackgroundSheet
     // and ConversationView (they lived on AppCore only: undefined here, so the switch showed off, did nothing, and the
     // row + the sheet's tile had no words; r6)
     property alias mChatGameArt: core.mChatGameArt
@@ -894,6 +894,17 @@ Kirigami.ApplicationWindow {
     property alias _calAutoOpened: core._calAutoOpened
     property alias mIconPack: core.mIconPack
     property alias mReducedMotion: core.mReducedMotion
+    // 12.3 (UI audit ws11): Settings → Appearance → Reduce motion / High contrast (0 Follow the system · 1 On · 2 Off)
+    readonly property alias mReduceMotionPref: core.mReduceMotionPref
+    readonly property alias mHighContrastPref: core.mHighContrastPref
+    readonly property alias highContrast: core.highContrast
+    readonly property alias platformReducedMotion: core.platformReducedMotion
+    function setReduceMotionPref(i) { core.setReduceMotionPref(i) }
+    function setHighContrastPref(i) { core.setHighContrastPref(i) }
+    function toggleReduceMotion() { core.toggleReduceMotion() }
+    property alias mSpellCheck: core.mSpellCheck   // ws10b spell check (AppCore; docs/SPELLCHECK.md)
+    property alias mSpellLang: core.mSpellLang
+    property alias mSpellWords: core.mSpellWords
     // 2026-10-31 App size (docs/UI-ZOOM.md; ui_scale.rs): this device's size in percent, 70–200 in steps of 10, on top
     // of the OS scaling. settings.applyUiScale stores it and changes Qt's scale factor for every window at once (crisp:
     // everything is drawn again at the new resolution). Ctrl+= / Ctrl++ / Ctrl+- / Ctrl+0 (the Shortcuts below, the
@@ -1103,7 +1114,7 @@ Kirigami.ApplicationWindow {
         z: 900
         size: 36
         color: Th.loaderSpinnerFg
-        label: "Loading…"
+        label: qsTr("Loading…")
     }
     Timer {
         interval: Math.max(1, root._ringProbe) * 1000
@@ -1293,7 +1304,7 @@ Kirigami.ApplicationWindow {
         // Pad QOL: the OS took the window out of full screen (its own key / gesture): a share's full screen is over too
         if (core.shareFullscreen.length > 0 && root.visibility !== Window.FullScreen) root.leaveShareFullscreen(true)
     }
-    title: "Tin Hat"
+    title: qsTr("Tin Hat")
     // 0.8.24: hidden until the session is restored and the rooms are in (or there is no
     // session) — the StartupWindow narrates the wait; _bootReveal() shows us + closes it.
     visible: false
@@ -1305,19 +1316,32 @@ Kirigami.ApplicationWindow {
     // you left it, maximised if it was maximised. Every launch used to be 980×720.
     WindowMemory { id: mainMemo; target: root; key: "main"; store: settings }
 
-    // Closing the main window must QUIT the process — not just hide it. cxx-qt-lib 0.8 can't
-    // set quitOnLastWindowClosed from Rust, and secondary top-level windows (PiP / floating
-    // chats / WebEngine surfaces) keep the auto-quit from firing, so the event loop would run
-    // forever with the call still publishing (the zombie-camera-broadcast bug). Qt.quit()
-    // makes app.exec() return regardless; main.rs then runs the (bounded) leave_on_exit()
-    // teardown which releases the camera + disconnects the SFU.
+    // Closing the main window must QUIT the process — not just hide it — unless the tray keeps Tin Hat (below). cxx-qt-lib
+    // 0.8 can't set quitOnLastWindowClosed from Rust, and secondary top-level windows (PiP / floating chats / WebEngine
+    // surfaces) keep the auto-quit from firing, so the event loop would run forever with the call still publishing (the
+    // zombie-camera-broadcast bug). Qt.quit() makes app.exec() return regardless; main.rs then runs the (bounded)
+    // leave_on_exit() teardown which releases the camera + disconnects the SFU.
+    // UI audit ws05: with a tray icon shown (Windows, Linux with a StatusNotifier host) and "Keep running in the tray when
+    // I close the window" on (the default), the ✕ hides the window and everything goes on — a call too (never a silent
+    // hang-up). Quit Tin Hat in the tray's menu always quits. With no tray, or the setting off, the ✕ is what it was:
+    // quit, asking first in a call (10.1 TH-SHELL-04). The rules: tray_ctl.rs close_action.
     onClosing: (close) => {
+        // the tray is asked again now (Qt answers live: a StatusNotifier watcher on Linux); the call state is read live too
+        var act = trayCtl.closeAction(root._trayShownNow(), root.trayKeep, root._trayQuitting, root._callUpNow(), root._quitConfirmed)
+        if (act === "hide") {
+            close.accepted = false
+            root._hideToTray()
+            return
+        }
         // 10.1 (TH-SHELL-04): mid-call, the ✕ asks first; quitConfirm re-enters with the flag set.
-        if (root.mInCall && !root._quitConfirmed) {
+        if (act === "confirm") {
             close.accepted = false
             quitConfirm.open()
             return
         }
+        root._quitNow()
+    }
+    function _quitNow() {
         // Close secondary top-level Windows FIRST. cxx-qt-lib 0.8 can't set
         // quitOnLastWindowClosed from Rust, so a lingering secondary window (soundboard /
         // watch-party) can keep the event loop alive even after Qt.quit() — leaving a zombie
@@ -1329,7 +1353,111 @@ Kirigami.ApplicationWindow {
         if (calendarWindow.close) calendarWindow.close(); gameReelWindow.close()   // 0.8.26
         if (iconGallery.close) iconGallery.close()
         if (_overlayWin) _overlayWin.close()
+        if (root.trayIcon) root.trayIcon.visible = false   // ws05: the icon goes with us, not a moment later
         Qt.quit()
+    }
+
+    // ---- UI audit ws05: the tray icon (TrayIcon.qml) and close-to-tray (tray_ctl.rs) ----
+    TrayController { id: trayCtl }
+    readonly property bool traySupported: trayCtl.supported(Qt.platform.os)
+    // the setting "Keep running in the tray when I close the window" (ui-close-to-tray: "0" = off; never set = on)
+    property bool trayKeep: trayCtl.keepInTray(settings ? settings.uiPref("close-to-tray") : "")
+    function setTrayKeep(on) {
+        root.trayKeep = on; settings.applyUiPref("close-to-tray", on ? "1" : "0")
+        if (!on && !root.visible && core._bootShown) root.bringToFront()   // the icon goes: a hidden window comes back
+    }
+    property var trayIcon: null
+    // a tray host is there (Windows always; Linux: a StatusNotifier watcher — not plain GNOME). Windows (Qt's
+    // `available`) is a CONSTANT property: this binding is the answer at start, _trayShownNow() asks again; Linux
+    // (SniTray, tray_sni.rs) is live
+    readonly property bool trayAvailable: root.trayIcon !== null && root.trayIcon.available === true
+    // Linux tray: why there is no tray, for Settings: "guard" (the start guard turned it off for this build), "error"
+    // (it failed to start), or the Linux host's answer (SniTray.reason: "no-watcher", "no-host", "error: …")
+    property string _trayOff: ""
+    readonly property string trayWhy: root._trayOff !== "" ? root._trayOff
+        : (root.trayIcon !== null && root.trayIcon.reason !== undefined ? root.trayIcon.reason : "")
+    // Linux also needs `shown` (SniTray: registered with a watcher right now — not pending, failed or lost); Windows'
+    // icon has no such property (undefined), so its rule is unchanged
+    function _trayShownNow() { return root.trayIcon !== null && root.trayIcon.available === true && root.trayIcon.visible === true
+        && root.trayIcon.shown !== false }
+    // a LIVE call state (joining, in it, reconnecting, hanging up): the quit question's rule. Not the restart guard's
+    // uiScaleCallUp, which also counts a failed join (mCallFailed: only the "Couldn't join the call" banner is left,
+    // nothing to hang up) — that made a Quit after a failed join ask "Leave the call and quit?" and the Windows
+    // installer's quit request wait out its 12 s and force-close (12.3, found on Windows). The m* mirrors lag up
+    // to a second while hidden, so the controller's own flags count too.
+    function _callUpNow() {
+        return root.mInCall || root.mConnecting || core.mReconnecting || core.mHangingUp
+            || (callctl ? (callctl.inCall === true || callctl.connecting === true || callctl.reconnecting === true
+                           || callctl.hangingUp === true) : false)
+    }
+    readonly property string trayState: trayCtl.iconState(root.mNavBadge, root.mInCall, root.mMicMuted)
+    readonly property string trayTooltip: trayCtl.tooltip(root.mNavBadge, root.mInCall, root.mMicMuted)
+    function trayIconUrl(state) {
+        var f = state === "unread" ? "tinhat-tray-unread.png" : state === "call" ? "tinhat-tray-call.png"
+              : state === "call-muted" ? "tinhat-tray-muted.png" : "tinhat-tray.png"
+        return "file://" + login.assetsPath + "/appicon/" + f
+    }
+    property bool _trayQuitting: false
+    // Linux tray (2026-12-06): the tray is made once the main window is on screen (the 1 s timer below), never while the
+    // QML loads, and under the start guard (tray_ctl.rs guardBegin/guardDone): if creating it ever takes the process
+    // down, the next start of that build has no tray and the X quits as in 12.2.4. Linux: SniTrayIcon.qml (our own
+    // StatusNotifierItem, no Qt platform theme involved); Windows: TrayIcon.qml (Qt.labs.platform).
+    property bool _trayTried: false
+    function _makeTray() {
+        if (!root.traySupported || root._trayTried) return
+        root._trayTried = true
+        var why = trayCtl.guardBegin()
+        if (why !== "") { root._trayOff = why; console.warn("[tray] no tray icon: the start guard (" + why + ")"); return }
+        var c = Qt.createComponent(Qt.platform.os === "linux" ? "SniTrayIcon.qml" : "TrayIcon.qml")
+        if (c.status !== Component.Ready) {
+            trayCtl.guardDone()
+            root._trayOff = "error"
+            console.warn("[tray] no tray icon: " + c.errorString())
+            return
+        }
+        var t = c.createObject(root, { app: root })
+        trayCtl.guardDone()
+        if (t === null) { root._trayOff = "error"; console.warn("[tray] no tray icon: it could not be created"); return }
+        root.trayIcon = t
+        console.log("[tray] icon created; available=" + root.trayAvailable + " shown=" + root._trayShownNow())
+    }
+    function showFromTray() { root.bringToFront() }
+    function _hideToTray() {
+        console.log("[tray] window hidden to the tray (inCall=" + root.mInCall + ")")
+        root.hide()
+        // the first time only: say where Tin Hat went and how to quit (an OS notification; the window is gone)
+        if (settings.uiPref("close-to-tray-told") !== "1") {
+            settings.applyUiPref("close-to-tray-told", "1")
+            if (root.trayIcon) root.trayIcon.showMessage(qsTr("Tin Hat is still running"),
+                "It's in the tray, so calls and messages keep coming. To quit, use Quit Tin Hat in the tray icon's menu. "
+                + "You can change this in Settings → Notifications.")
+        }
+    }
+    // Quit Tin Hat — the tray's Quit, the sign-in screen's Quit, the installer's quit request: never hides to the tray
+    function quitTinHat() {
+        root._trayQuitting = true
+        // in a call the question comes first (never a silent hang-up); it needs the window
+        if (root._callUpNow() && !root._quitConfirmed) {
+            root.bringToFront()
+            quitConfirm.open()
+            return
+        }
+        root._quitNow()
+    }
+    function trayToggleMic() {
+        if (!root.mInCall) return
+        if (root.mServerMuted) return   // RBAC §7.4: locked (the menu item says so and is disabled)
+        callctl.toggleMic()
+    }
+    // a second launch asked for the window (tray_ctl.rs request_show): it comes back, wherever it was; the Windows
+    // installer's helper asked Tin Hat to quit (Repair / Uninstall, tinhat-maint.ps1): it quits
+    Timer {
+        interval: 1000; repeat: true; running: true
+        onTriggered: {
+            if (core._bootShown && !root._trayTried) root._makeTray()   // Linux tray: after the window is on screen
+            if (trayCtl.takeQuitRequest()) { root.quitTinHat(); return }
+            if (core._bootShown && trayCtl.takeShowRequest()) root.bringToFront()
+        }
     }
 
     // ---- Theming (desktop C1, docs/MIGRATING-THEME.md): every colour comes from the Th singleton — the ACTIVE theme,
@@ -1342,10 +1470,10 @@ Kirigami.ApplicationWindow {
 
     // ---- Global polish design tokens (shared with the component .qml files,
     // which receive `root` as their `app` property). Radii grow a touch for furry.
-    readonly property real radiusSm: 5
-    readonly property real radius: 8
-    readonly property real radiusLg: 12
-    readonly property real radiusXl: 16
+    readonly property real radiusSm: Tokens.radiusSm
+    readonly property real radius: Tokens.radius
+    readonly property real radiusLg: Tokens.radiusLg
+    readonly property real radiusXl: Tokens.radiusXl
     readonly property real pad: Kirigami.Units.largeSpacing
     readonly property real padLg: Kirigami.Units.largeSpacing * 1.5
     // 11.0 (GPU.md §1, R3): THE duration token and its steps come from the Motion singleton — 0 while the motion
@@ -1476,6 +1604,7 @@ Kirigami.ApplicationWindow {
     // 10.1 (TH-FLOAT-08, interim): a photo tapped in a floating chat-head opens HERE, so bring
     // this window forward instead of opening the lightbox behind the game.
     function openLightbox(url, w, h, alt) { root.raise(); root.requestActivate(); lightbox.show(url, w, h, alt) }
+    function upgradeLightbox(fromUrl, toUrl) { lightbox.upgrade(fromUrl, toUrl) }   // ui-audit ws09
     // ctx = the surface it was opened from (a room, or a space's own id); none = no prestige token (rev 2 §3.3)
     property string profileCtx: ""
     function openProfileFlyout(mxid, ctx) { root.profileMxid = mxid; root.profileCtx = ctx ? String(ctx) : ""; root.raise(); root.requestActivate(); profileFlyout.open() }
@@ -1571,7 +1700,7 @@ Kirigami.ApplicationWindow {
     KeyMenu {
         id: metaMenu
         Controls.MenuItem {
-            text: "Mark all as read"
+            text: qsTr("Mark all as read")
             icon.name: "checkmark-symbolic"
             onTriggered: { nav.markSpaceRead(root.ctxMetaKey, root.ctxMetaLabel); root.showPassiveNotification(LinkGate.plain("Marking everything in " + root.ctxMetaLabel + " as read…"), "short") }
         }
@@ -1582,7 +1711,7 @@ Kirigami.ApplicationWindow {
         id: spaceMenu
         // RBAC §7.1: first, when a member.
         Controls.MenuItem {
-            text: "Space settings…"
+            text: qsTr("Space settings…")
             icon.name: "configure-symbolic"
             visible: !root.ctxSpaceInvited
             height: visible ? implicitHeight : 0
@@ -1603,21 +1732,21 @@ Kirigami.ApplicationWindow {
             onTriggered: inviteDialog.open()
         }
         Controls.MenuItem {
-            text: "Copy space link"
+            text: qsTr("Copy space link")
             icon.name: "link-symbolic"
             onTriggered: {
                 root.copyToClipboard(root.roomInviteLink(root.ctxRoomId, root.ctxRoomAlias))
-                showPassiveNotification(root.ctxRoomPublic ? "Space link copied — anyone with it can join" : "Space link copied — they will still need an invite", 2500)
+                showPassiveNotification(root.ctxRoomPublic ? qsTr("Space link copied — anyone with it can join") : qsTr("Space link copied — they will still need an invite"), 2500)
             }
         }
         Controls.MenuItem {
-            text: "Open the space calendar"
+            text: qsTr("Open the space calendar")
             icon.name: "view-calendar-symbolic"
             onTriggered: { calCtl.openContainer(root.ctxRoomId); calendarWindow.openOrRaise() }
         }
         Controls.MenuSeparator {}
         Controls.MenuItem {
-            text: "Leave space"
+            text: qsTr("Leave space")
             icon.name: "go-previous-symbolic"
             onTriggered: leaveSpaceConfirm.open()
         }
@@ -1625,8 +1754,8 @@ Kirigami.ApplicationWindow {
     ConfirmDialog {
         id: leaveSpaceConfirm
         app: root
-        dialogTitle: "Leave space?"
-        confirmText: "Leave"
+        dialogTitle: qsTr("Leave space?")
+        confirmText: qsTr("Leave")
         destructive: true
         message: "Leave \"" + root.ctxRoomName + "\"? Its rooms stay joined; you'll need a new invite to get the space (and its calendar) back."
         onConfirmed: login.leaveRoom(root.ctxRoomId)
@@ -1719,16 +1848,16 @@ Kirigami.ApplicationWindow {
         running: root.mLoggedIn && root.mInstallPromptDue && !done
         onTriggered: { done = true; if (root.mInstallPromptDue) installDialog.open() }
     }
-    Kirigami.PromptDialog {
+    ThPromptDialog {
         id: installDialog
-        title: root.mInstalledVersion.length > 0 ? "Tin Hat is already installed" : "Install Tin Hat?"
+        title: root.mInstalledVersion.length > 0 ? qsTr("Tin Hat is already installed") : qsTr("Install Tin Hat?")
         standardButtons: Kirigami.Dialog.NoButton
         readonly property bool installedIsNewer: root.mInstalledVersion.length > 0 && root.verNewerOrSame(root.mInstalledVersion, root.mAppVersion)
         customFooterActions: [
             Kirigami.Action {
                 text: root.mInstalledVersion.length > 0
-                      ? (installDialog.installedIsNewer ? "Open the installed app" : "Update the installed app to this version")
-                      : "Install"
+                      ? (installDialog.installedIsNewer ? qsTr("Open the installed app") : qsTr("Update the installed app to this version"))
+                      : qsTr("Install")
                 icon.name: "system-software-install"
                 enabled: !root.mInstalling
                 onTriggered: {
@@ -1737,13 +1866,13 @@ Kirigami.ApplicationWindow {
                 }
             },
             Kirigami.Action {
-                text: "Not now"
+                text: qsTr("Not now")
                 enabled: !root.mInstalling
                 onTriggered: { updater.dismissInstallPrompt(); installDialog.close() }
             }
         ]
         ColumnLayout {
-            spacing: 8
+            spacing: Tokens.space4
             Controls.Label {
                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                 Layout.fillWidth: true
@@ -1763,8 +1892,8 @@ Kirigami.ApplicationWindow {
                 wrapMode: Text.WordWrap
                 color: Th.dialogHintFg
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
-                text: root.mInstalling ? "Copying… the installed app opens by itself when it's done."
-                    : "No administrator needed. You can always do this later from Settings → About."
+                text: root.mInstalling ? qsTr("Copying… the installed app opens by itself when it's done.")
+                    : qsTr("No administrator needed. You can always do this later from Settings → About.")
             }
             ThBusyIndicator { Layout.alignment: Qt.AlignHCenter; size: 36; color: Th.loaderSpinnerFg; visible: root.mInstalling; running: root.mInstalling }   // 11.0: still
         }
@@ -1786,13 +1915,13 @@ Kirigami.ApplicationWindow {
     }
     FileDialog {
         id: roomPhotoDialog
-        title: "Choose a room photo"
+        title: qsTr("Choose a room photo")
         nameFilters: ["Images (*.png *.jpg *.jpeg *.gif *.webp)"]
         onAccepted: room.applyRoomPhoto(String(selectedFile))
     }
     FileDialog {
         id: saveMediaDialog
-        title: "Save attachment"
+        title: qsTr("Save attachment")
         fileMode: FileDialog.SaveFile
         onAccepted: if (root.saveMediaId.length > 0) room.saveMediaAs(root.saveMediaId, String(selectedFile))
     }
@@ -1847,7 +1976,7 @@ Kirigami.ApplicationWindow {
     function _agoText(ts) {
         if (!ts) return ""
         var m = Math.floor((Date.now() - ts) / 60000)
-        if (m < 2) return "just now"
+        if (m < 2) return qsTr("just now")
         if (m < 60) return m + " min ago"
         var h = Math.floor(m / 60)
         if (h < 48) return h + (h === 1 ? " hour ago" : " hours ago")
@@ -1896,12 +2025,12 @@ Kirigami.ApplicationWindow {
             icon.name: root.ctxRoomFav ? "starred-symbolic" : "non-starred-symbolic"
             onTriggered: {
                 login.setFavourite(root.ctxRoomId, !root.ctxRoomFav)
-                root.showPassiveNotification(root.ctxRoomFav ? "Removed from Favourites" : "Added to Favourites — it moves up the list and into the ★ rail", "short")
+                root.showPassiveNotification(root.ctxRoomFav ? qsTr("Removed from Favourites") : qsTr("Added to Favourites — it moves up the list and into the ★ rail"), "short")
             }
         }
         // 10.1 (TH-NAV-03): clear a room's badge without opening it.
         Controls.MenuItem {
-            text: "Mark as read"
+            text: qsTr("Mark as read")
             icon.name: "checkmark-symbolic"
             visible: root.ctxRoomUnread > 0
             height: visible ? implicitHeight : 0
@@ -1929,30 +2058,30 @@ Kirigami.ApplicationWindow {
         }
         // Per-room notification level. Writes a SERVER push rule, so the choice follows
         // the account everywhere (web included) instead of being a per-install setting.
-        Controls.Menu {
+        ThMenuBase {
             id: roomNotifyMenu
-            title: "Notifications"
+            title: qsTr("Notifications")
             Controls.MenuItem {
-                text: "All messages"
+                text: qsTr("All messages")
                 checkable: true
                 checked: root.ctxRoomNotify === "all"
                 onTriggered: login.setRoomNotifyMode(root.ctxRoomId, "all")
             }
             Controls.MenuItem {
-                text: "Mentions only"
+                text: qsTr("Mentions only")
                 checkable: true
                 checked: root.ctxRoomNotify === "mentions"
                 onTriggered: login.setRoomNotifyMode(root.ctxRoomId, "mentions")
             }
             Controls.MenuItem {
-                text: "Mute"
+                text: qsTr("Mute")
                 checkable: true
                 checked: root.ctxRoomNotify === "mute"
                 onTriggered: login.setRoomNotifyMode(root.ctxRoomId, "mute")
             }
         }
         Controls.MenuItem {
-            text: room.recordOn ? "Stop recording calls" : "Record calls here (Memories)…"
+            text: room.recordOn ? qsTr("Stop recording calls") : qsTr("Record calls here (Memories)…")
             icon.name: room.recordOn ? "media-playback-stop-symbolic" : "media-record-symbolic"
             visible: root.ctxRoomId === room.roomId && root.serverMemories   // selfhost: only where the server records
             height: visible ? implicitHeight : 0
@@ -1967,7 +2096,7 @@ Kirigami.ApplicationWindow {
             onTriggered: backgroundSheet.open()
         }
         Controls.MenuItem {
-            text: "Change photo…"
+            text: qsTr("Change photo…")
             icon.name: "insert-image-symbolic"
             // Only for the open room: the picker acts on room.roomId, and offering it on
             // a room you are not in would silently target the wrong one.
@@ -1976,7 +2105,7 @@ Kirigami.ApplicationWindow {
             onTriggered: roomPhotoDialog.open()
         }
         Controls.MenuItem {
-            text: "Remove photo"
+            text: qsTr("Remove photo")
             icon.name: "edit-delete-symbolic"
             visible: root.ctxRoomId === room.roomId && room.canChangePhoto
             height: visible ? implicitHeight : 0
@@ -1992,7 +2121,7 @@ Kirigami.ApplicationWindow {
             onTriggered: guestsCtl.copyLink()
         }
         Controls.MenuItem {
-            text: "Copy invite link"
+            text: qsTr("Copy invite link")
             icon.name: "edit-copy-symbolic"
             onTriggered: {
                 root.copyToClipboard(root.roomInviteLink(root.ctxRoomId, root.ctxRoomAlias))
@@ -2001,8 +2130,8 @@ Kirigami.ApplicationWindow {
                 // than being told now.
                 root.showPassiveNotification(
                     root.ctxRoomPublic
-                        ? "Invite link copied — anyone with it can join"
-                        : "Link copied — they will still need an invite to this private room",
+                        ? qsTr("Invite link copied — anyone with it can join")
+                        : qsTr("Link copied — they will still need an invite to this private room"),
                     "short")
             }
         }
@@ -2034,10 +2163,10 @@ Kirigami.ApplicationWindow {
         // 11.0: the room it records ("" = the open room): the call status line's Rec asks for the CALL's room
         property string forRoom: ""
         app: root
-        dialogTitle: "Record calls in this room?"
-        confirmText: "Start recording"
+        dialogTitle: qsTr("Record calls in this room?")
+        confirmText: qsTr("Start recording")
         destructive: false   // A18.2 (2026-11-13): starting a recording destroys nothing — the normal button, not the red one
-        message: "Calls in this room get recorded for the Memories tab — every stream and voice separately, so replays can switch points of view.\n\nNo extra participant appears: everyone in the call sees a 🔴 REC cue in their call header instead (and anyone who turned on \"Never record me\" in Settings → Privacy is left out of the recording entirely — their cue says so). Stop any time with the ⏹ Rec button."
+        message: qsTr("Calls in this room get recorded for the Memories tab — every stream and voice separately, so replays can switch points of view.\n\nNo extra participant appears: everyone in the call sees a 🔴 REC cue in their call header instead (and anyone who turned on \"Never record me\" in Settings → Privacy is left out of the recording entirely — their cue says so). Stop any time with the ⏹ Rec button.")
         onConfirmed: {
             var fr = recordConfirm.forRoom
             recordConfirm.forRoom = ""
@@ -2049,8 +2178,8 @@ Kirigami.ApplicationWindow {
     ConfirmDialog {
         id: leaveConfirm
         app: root
-        dialogTitle: "Leave room?"
-        confirmText: "Leave"
+        dialogTitle: qsTr("Leave room?")
+        confirmText: qsTr("Leave")
         destructive: true
         message: "Leave \"" + root.ctxRoomName + "\"? You'll need a new invite to rejoin if it's private."
         onConfirmed: {
@@ -2143,9 +2272,9 @@ Kirigami.ApplicationWindow {
     // Kirigami.PromptDialog, NOT Kirigami.Dialog: this stack has a documented history of
     // Kirigami.Dialog collapsing empty (see the share-picker comment), and PromptDialog is
     // the pattern already proven to render here (musicUrlDialog).
-    Kirigami.PromptDialog {
+    ThPromptDialog {
         id: newDmDialog
-        title: "New DM"
+        title: qsTr("New DM")
         standardButtons: Kirigami.Dialog.NoButton
         preferredWidth: Kirigami.Units.gridUnit * 26   // the Invite dialog's size, centred (not window-wide)
         // 2026-11-12 (feat/people-search): the add-people picker (PeoplePicker.qml; the web's PeoplePicker.tsx). A plain
@@ -2155,30 +2284,30 @@ Kirigami.ApplicationWindow {
         onOpened: { newDmPicker.reset(newDmDialog.prefill); newDmDialog.prefill = "" }   // type right away (the web's autoFocus)
         customFooterActions: [
             Kirigami.Action {
-                text: "Message"
+                text: qsTr("Message")
                 icon.name: "document-edit-symbolic"
                 enabled: newDmDialog.target.length > 0
                 onTriggered: newDmPicker.pickSelected()
             }
         ]
         ColumnLayout {
-            spacing: 8
+            spacing: Tokens.space4
             Controls.Label {
-                text: "Who do you want to message?"
+                text: qsTr("Who do you want to message?")
                 Layout.fillWidth: true
             }
             PeoplePicker {
                 id: newDmPicker
                 app: root
-                verb: "Message"
+                verb: qsTr("Message")
                 keepPicking: false
-                placeholder: "Name or username, e.g. alex"
+                placeholder: qsTr("Name or username, e.g. alex")
                 implicitWidth: Kirigami.Units.gridUnit * 22
                 Layout.fillWidth: true
                 onPicked: (mxid) => login.createDm(mxid)
             }
             Controls.Label {
-                text: "Just their username is enough on your server. Someone on another server: their full address, like @name:their.server. If you already have a DM with them, it opens that one instead of starting a second."
+                text: qsTr("Just their username is enough on your server. Someone on another server: their full address, like @name:their.server. If you already have a DM with them, it opens that one instead of starting a second.")
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 22   // wraps at the picker's width (doesn't widen the dialog)
@@ -2201,8 +2330,8 @@ Kirigami.ApplicationWindow {
         id: joinConfirm
         app: root
         dialogTitle: "Join " + root.joinRoomName + "?"
-        confirmText: "Join"
-        message: "You'll show up in the member list, and everyone already in there will see you join."
+        confirmText: qsTr("Join")
+        message: qsTr("You'll show up in the member list, and everyone already in there will see you join.")
         onConfirmed: {
             login.joinRoom(root.joinRoomId)
             root.openRoomId(root.joinRoomId)
@@ -2211,7 +2340,7 @@ Kirigami.ApplicationWindow {
 
     // Invite to whichever room was right-clicked (ctxRoomId), which may be a space. 2026-11-12 (feat/people-search): the
     // add-people picker; invite several people, then Done.
-    Kirigami.PromptDialog {
+    ThPromptDialog {
         id: inviteDialog
         title: LinkGate.plain("Invite to " + root.ctxRoomName)
         standardButtons: Kirigami.Dialog.NoButton
@@ -2219,29 +2348,29 @@ Kirigami.ApplicationWindow {
         onOpened: invitePicker.reset("")
         customFooterActions: [
             Kirigami.Action {
-                text: "Invite"
+                text: qsTr("Invite")
                 icon.name: "list-add-user"
                 enabled: invitePicker.selectedMxid.length > 0
                 onTriggered: invitePicker.pickSelected()
             },
             Kirigami.Action {
-                text: "Done"
+                text: qsTr("Done")
                 onTriggered: inviteDialog.close()
             }
         ]
         ColumnLayout {
-            spacing: 8
+            spacing: Tokens.space4
             PeoplePicker {
                 id: invitePicker
                 app: root
-                verb: "Invite"
+                verb: qsTr("Invite")
                 roomId: root.ctxRoomId
                 implicitWidth: Kirigami.Units.gridUnit * 22
                 Layout.fillWidth: true
                 // the picker sends the invite itself and shows how it went (2026-11-13, A02.0)
             }
             Controls.Label {
-                text: "They'll get an invite they can accept or decline. Remove someone again from the member list on the right."
+                text: qsTr("They'll get an invite they can accept or decline. Remove someone again from the member list on the right.")
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 22   // wraps at the picker's width (doesn't widen the dialog)
@@ -2251,9 +2380,9 @@ Kirigami.ApplicationWindow {
         }
     }
 
-    Kirigami.PromptDialog {
+    ThPromptDialog {
         id: newRoomDialog
-        title: LinkGate.plain(newRoomIsSpace.checked ? "New space"
+        title: LinkGate.plain(newRoomIsSpace.checked ? qsTr("New space")
              : (newRoomInSpace.checked && newRoomDialog.spaceName.length > 0
                 ? "New room in " + newRoomDialog.spaceName : "New room"))
         // The space selected in the nav when the dialog opened. Captured on open rather
@@ -2264,7 +2393,7 @@ Kirigami.ApplicationWindow {
         standardButtons: Kirigami.Dialog.NoButton
         customFooterActions: [
             Kirigami.Action {
-                text: "Create"
+                text: qsTr("Create")
                 icon.name: "folder-new-symbolic"
                 enabled: newRoomName.text.trim().length > 0
                 onTriggered: login.createRoom(
@@ -2277,22 +2406,22 @@ Kirigami.ApplicationWindow {
             }
         ]
         ColumnLayout {
-            spacing: 8
-            Controls.TextField {
+            spacing: Tokens.space4
+            ThTextField {
                 id: newRoomName
                 implicitWidth: Kirigami.Units.gridUnit * 20
                 Layout.fillWidth: true
-                placeholderText: newRoomIsSpace.checked ? "Space name" : "Room name"
+                placeholderText: newRoomIsSpace.checked ? qsTr("Space name") : qsTr("Room name")
             }
-            Controls.TextField {
+            ThTextField {
                 id: newRoomTopic
                 Layout.fillWidth: true
-                placeholderText: "What's it about? (optional)"
+                placeholderText: qsTr("What's it about? (optional)")
                 visible: !newRoomIsSpace.checked
             }
             Controls.CheckBox {
                 id: newRoomPrivate
-                text: "Private — people need an invite"
+                text: qsTr("Private — people need an invite")
                 checked: true
             }
             Controls.CheckBox {
@@ -2326,11 +2455,11 @@ Kirigami.ApplicationWindow {
             }
             Controls.CheckBox {
                 id: newRoomIsSpace
-                text: "Make this a space (a group of rooms)"
+                text: qsTr("Make this a space (a group of rooms)")
                 checked: false
             }
             Controls.Label {
-                text: "Calls, the Media Party and the soundboard are set up for everyone here automatically."
+                text: qsTr("Calls, the Media Party and the soundboard are set up for everyone here automatically.")
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
                 color: Th.dialogHintFg
@@ -2342,14 +2471,14 @@ Kirigami.ApplicationWindow {
     // The "+" at the foot of the spaces rail. Discord's shape: one button that covers
     // both "someone sent me a link" and "I want to start something", because a new user
     // does not yet know which of those they need.
-    Kirigami.PromptDialog {
+    ThPromptDialog {
         id: joinOrCreateDialog
-        title: "Join a space"
+        title: qsTr("Join a space")
         standardButtons: Kirigami.Dialog.NoButton
         onOpened: { joinLinkField.text = ""; joinLinkField.forceActiveFocus() }
         customFooterActions: [
             Kirigami.Action {
-                text: "Make a space instead"
+                text: qsTr("Make a space instead")
                 icon.name: "folder-new-symbolic"
                 onTriggered: {
                     joinOrCreateDialog.close()
@@ -2363,7 +2492,7 @@ Kirigami.ApplicationWindow {
                 }
             },
             Kirigami.Action {
-                text: "Join"
+                text: qsTr("Join")
                 icon.name: "go-next-symbolic"
                 enabled: joinLinkField.text.trim().length > 0
                 onTriggered: {
@@ -2373,26 +2502,26 @@ Kirigami.ApplicationWindow {
             }
         ]
         ColumnLayout {
-            spacing: 8
-            Controls.TextField {
+            spacing: Tokens.space4
+            ThTextField {
                 id: joinLinkField
                 implicitWidth: Kirigami.Units.gridUnit * 22
                 Layout.fillWidth: true
-                placeholderText: "Paste an invite link"
+                placeholderText: qsTr("Paste an invite link")
                 onAccepted: if (text.trim().length > 0) {
                     login.joinByLink(text.trim())
                     joinOrCreateDialog.close()
                 }
             }
             Controls.Label {
-                text: "Anything works: an invite link, a matrix.to link, or an address like #general:yourserver.tinhat.me."
+                text: qsTr("Anything works: an invite link, a matrix.to link, or an address like #general:yourserver.tinhat.me.")
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
                 color: Th.dialogHintFg
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
             }
             Controls.Label {
-                text: "Haven't got a link? Make your own space and invite people to it."
+                text: qsTr("Haven't got a link? Make your own space and invite people to it.")
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
                 color: Th.dialogHintFg
@@ -2410,12 +2539,12 @@ Kirigami.ApplicationWindow {
         id: appMenu
         modal: false   // 10.1 (TH-SHELL-18): every other menu is non-modal; this one dimmed the whole window
         Controls.MenuItem {
-            text: "Settings…"
+            text: qsTr("Settings…")
             icon.name: "settings-configure"
             onTriggered: settingsSheet.open()   // settingsSheet.onOpened refreshes
         }
         Controls.MenuItem {   // 11.0 edit mode (EDITMODE-UI §1): the layout.edit action
-            text: "Edit layout…"
+            text: qsTr("Edit layout…")
             icon.name: "window-symbolic"
             onTriggered: root.openEditLayout(false)
         }
@@ -2424,9 +2553,9 @@ Kirigami.ApplicationWindow {
         // Settings → Appearance at the gallery and "Edit current theme…" = the theme editor on the theme on screen
         // (Appearance's Customize…; amendment 2026-09-28). A row applies its theme like a gallery card (core.chooseTheme:
         // the theme store, the account or this device; outside the settings, so a sound offer comes as a toast).
-        Controls.Menu {
+        ThMenuBase {
             id: themeMenu
-            title: "Theme"
+            title: qsTr("Theme")
             icon.name: "preferences-desktop-color"
             readonly property var rows: {
                 var c = core.c_themeCtl
@@ -2476,14 +2605,14 @@ Kirigami.ApplicationWindow {
             }
             Controls.MenuSeparator {}
             Controls.MenuItem {
-                text: "More themes…"
+                text: qsTr("More themes…")
                 icon.name: "view-grid-symbolic"
                 onTriggered: root.openThemeGallery()
             }
             // THEMES-UI §12 amendment 2026-09-28: the theme editor on the theme on screen — Appearance's own
             // Customize… (one of My themes → Edit…, any other → New theme from this, §13.1); the last row, as on the web
             Controls.MenuItem {
-                text: "Edit current theme…"
+                text: qsTr("Edit current theme…")
                 icon.name: "document-edit-symbolic"
                 onTriggered: root.editCurrentTheme()
             }
@@ -2508,12 +2637,12 @@ Kirigami.ApplicationWindow {
             onTriggered: iconGallery.openOrRaise()   // 0.8.26: review an icon pack in the real app
         }
         Controls.MenuItem {
-            text: "About Tin Hat"
+            text: qsTr("About Tin Hat")
             icon.name: "help-about-symbolic"
             onTriggered: actionsHost.run("app.about")   // the app.about action: Settings › About & help
         }
         Controls.MenuItem {
-            text: "Sign out"
+            text: qsTr("Sign out")
             icon.name: "system-log-out-symbolic"
             onTriggered: logoutConfirm.open()
         }
@@ -2546,7 +2675,7 @@ Kirigami.ApplicationWindow {
         readonly property var words: (root.mGuests && root.mGuests.confirm) ? root.mGuests && root.mGuests.confirm["off"] : null
         dialogTitle: guestConfirmOff.words ? String(guestConfirmOff.words.title) : ""
         message: guestConfirmOff.words ? String(guestConfirmOff.words.body) : ""
-        confirmText: guestConfirmOff.words ? String(guestConfirmOff.words.confirm) : "OK"
+        confirmText: guestConfirmOff.words ? String(guestConfirmOff.words.confirm) : qsTr("OK")
         destructive: true
         onConfirmed: root.guestsCtl.turnOff()
     }
@@ -2556,7 +2685,7 @@ Kirigami.ApplicationWindow {
         readonly property var words: (root.mGuests && root.mGuests.confirm) ? root.mGuests && root.mGuests.confirm["link"] : null
         dialogTitle: guestConfirmLink.words ? String(guestConfirmLink.words.title) : ""
         message: guestConfirmLink.words ? String(guestConfirmLink.words.body) : ""
-        confirmText: guestConfirmLink.words ? String(guestConfirmLink.words.confirm) : "OK"
+        confirmText: guestConfirmLink.words ? String(guestConfirmLink.words.confirm) : qsTr("OK")
         destructive: false
         onConfirmed: root.guestsCtl.newLink()
     }
@@ -2564,10 +2693,10 @@ Kirigami.ApplicationWindow {
     ConfirmDialog {
         id: logoutConfirm
         app: root
-        dialogTitle: "Sign out?"
+        dialogTitle: qsTr("Sign out?")
         // 10.1 (TH-FIRST-04): tell the truth. Signing out deletes this device's crypto store, which is
         // only safe when the room keys are in a server-side backup (login.backupReady).
-        confirmText: login.backupReady ? "Sign out" : "Sign out anyway"
+        confirmText: login.backupReady ? qsTr("Sign out") : qsTr("Sign out anyway")
         destructive: true
         message: login.backupReady
             ? "Sign out of " + root.mUserId + "? Your encryption keys are backed up on the server, so your encrypted messages will still be readable when you sign back in."
@@ -2579,11 +2708,13 @@ Kirigami.ApplicationWindow {
     ConfirmDialog {
         id: quitConfirm
         app: root
-        dialogTitle: "Leave the call and quit?"
-        message: "You're in a call. Quitting Tin Hat hangs up and stops anything you're sharing."
-        confirmText: "Quit"
+        dialogTitle: qsTr("Leave the call and quit?")
+        message: qsTr("You're in a call. Quitting Tin Hat hangs up and stops anything you're sharing.")
+        confirmText: qsTr("Quit")
         destructive: true
-        onConfirmed: { root._quitConfirmed = true; root.close() }
+        onConfirmed: { root._quitConfirmed = true; root._quitNow() }   // ws05: straight to the quit (never a hide)
+        // ws05: a Quit from the tray that was called off leaves the ✕ hiding to the tray again
+        onClosed: if (!root._quitConfirmed) root._trayQuitting = false
     }
     // (10.1 TH-SET-17: the two destructive Settings buttons' confirms live in SettingsWindow.qml now)
 
@@ -2594,9 +2725,9 @@ Kirigami.ApplicationWindow {
     ConfirmDialog {
         id: logshipConsent
         app: root
-        dialogTitle: "Help improve Tin Hat?"
-        confirmText: "Keep it on"
-        cancelText: "Turn it off"
+        dialogTitle: qsTr("Help improve Tin Hat?")
+        confirmText: qsTr("Keep it on")
+        cancelText: qsTr("Turn it off")
         message: "When something breaks, this app can automatically send its debug log to your server's owner so the problem " +
                  "can be fixed. Tokens, encryption keys, and IP addresses are stripped out first, and your messages " +
                  "are never logged. It's on by default — you can turn it off now or any time in Settings → Privacy."
@@ -2644,14 +2775,14 @@ Kirigami.ApplicationWindow {
             Layout.preferredWidth: Kirigami.Units.gridUnit * 22
             wrapMode: Text.Wrap
             color: Th.sheetFg
-            text: root.mReleaseNotes.length > 0 ? root.mReleaseNotes : "No release notes provided."
+            text: root.mReleaseNotes.length > 0 ? root.mReleaseNotes : qsTr("No release notes provided.")
         }
     }
 
     // ---- Attachment upload: file picker + drag-and-drop ----
     FileDialog {
         id: attachDialog
-        title: "Send a file or image"
+        title: qsTr("Send a file or image")
         onAccepted: if (room.roomId.length > 0) room.sendAttachment(selectedFile)
     }
     // In-app bug report (room-list 🐞): note + LIVE session-log tail ship immediately —
@@ -2659,9 +2790,9 @@ Kirigami.ApplicationWindow {
     // Component file for readability. (The old claim that an inline Controls.Dialog here
     // deadlocks QML load was a misdiagnosis of the 0.3.5 no-boot — see ThNav.qml.)
     // 10.1 (TH-SHELL-20): every binding in one place.
-    Kirigami.PromptDialog {
+    ThPromptDialog {
         id: shortcutsDialog
-        title: "Keyboard shortcuts"
+        title: qsTr("Keyboard shortcuts")
         standardButtons: Kirigami.Dialog.Close
         GridLayout {
             columns: 2
@@ -2669,9 +2800,10 @@ Kirigami.ApplicationWindow {
             rowSpacing: Kirigami.Units.smallSpacing
             // 11.0 (ACTIONS.md §8): a row whose action got keys of its own on this device shows them (actionsHost.helpKey);
             // everything else reads exactly as before (the web's dialogs.tsx shortcutRows does the same)
-            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("nav.quickSwitcher.open", "Ctrl+K"); font.bold: true }            Controls.Label { text: "Jump to any room" }
-            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("app.settings.open", "Ctrl+,"); font.bold: true }            Controls.Label { text: "Settings" }
+            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("nav.quickSwitcher.open", "Ctrl+K"); font.bold: true }            Controls.Label { text: qsTr("Jump to any room") }
+            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("app.settings.open", "Ctrl+,"); font.bold: true }            Controls.Label { text: qsTr("Settings") }
             Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("nav.roomList.filter", "Ctrl+F"); font.bold: true }         Controls.Label { text: "Filter rooms" }
+            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("room.search", "Ctrl+Shift+F"); font.bold: true }   Controls.Label { text: qsTr("Search messages in this room") }
             Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("app.shortcuts.open", "Ctrl+/"); font.bold: true }          Controls.Label { text: "Keyboard shortcuts" }
             Controls.Label {
                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
@@ -2679,17 +2811,17 @@ Kirigami.ApplicationWindow {
                       ? actionsHost.helpKey("nav.room.previous", "Alt+Up") + " / " + actionsHost.helpKey("nav.room.next", "Alt+Down") : "Alt+↑ / Alt+↓"
                 font.bold: true
             }
-            Controls.Label { text: "Previous / next room  (+Shift: unread only)" }
-            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("call.mic.toggle", "Ctrl+Shift+M"); font.bold: true }      Controls.Label { text: "Mute / unmute your mic" }
-            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("call.deafen.toggle", "Ctrl+Shift+D"); font.bold: true }      Controls.Label { text: "Deafen / undeafen" }
-            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("call.pushToTalk.hold", "Ctrl") + " (hold)"; font.bold: true }       Controls.Label { text: "Push to talk, when enabled" }
-            Controls.Label { textFormat: Text.PlainText; text: "Esc / " + actionsHost.helpKey("call.fill.toggle", "F11"); font.bold: true }         Controls.Label { text: "Leave / toggle \"fill the app\" in a call" }
-            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("soundboard.open", "Ctrl+Shift+S"); font.bold: true }      Controls.Label { text: "Soundboard" }
-            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("calendar.open", "Ctrl+Shift+E"); font.bold: true }      Controls.Label { text: "Calendar" }
-            Controls.Label { text: "PgUp / PgDn / Home / End"; font.bold: true }  Controls.Label { text: "Scroll the conversation" }
-            Controls.Label { text: "Esc"; font.bold: true }               Controls.Label { text: "Cancel a reply or edit; jump to the newest message" }
-            Controls.Label { text: "Ctrl+V"; font.bold: true }            Controls.Label { text: "Paste an image or file into the composer" }
-            Controls.Label { text: "↑ (empty composer)"; font.bold: true } Controls.Label { text: "Edit your last message" }
+            Controls.Label { text: qsTr("Previous / next room  (+Shift: unread only)") }
+            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("call.mic.toggle", "Ctrl+Shift+M"); font.bold: true }      Controls.Label { text: qsTr("Mute / unmute your mic") }
+            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("call.deafen.toggle", "Ctrl+Shift+D"); font.bold: true }      Controls.Label { text: qsTr("Deafen / undeafen") }
+            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("call.pushToTalk.hold", "Ctrl") + " (hold)"; font.bold: true }       Controls.Label { text: qsTr("Push to talk, when enabled") }
+            Controls.Label { textFormat: Text.PlainText; text: "Esc / " + actionsHost.helpKey("call.fill.toggle", "F11"); font.bold: true }         Controls.Label { text: qsTr("Leave / toggle \"fill the app\" in a call") }
+            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("soundboard.open", "Ctrl+Shift+S"); font.bold: true }      Controls.Label { text: qsTr("Soundboard") }
+            Controls.Label { textFormat: Text.PlainText; text: actionsHost.helpKey("calendar.open", "Ctrl+Shift+E"); font.bold: true }      Controls.Label { text: qsTr("Calendar") }
+            Controls.Label { text: qsTr("PgUp / PgDn / Home / End"); font.bold: true }  Controls.Label { text: qsTr("Scroll the conversation") }
+            Controls.Label { text: qsTr("Esc"); font.bold: true }               Controls.Label { text: qsTr("Cancel a reply or edit; jump to the newest message") }
+            Controls.Label { text: qsTr("Ctrl+V"); font.bold: true }            Controls.Label { text: qsTr("Paste an image or file into the composer") }
+            Controls.Label { text: qsTr("↑ (empty composer)"); font.bold: true } Controls.Label { text: qsTr("Edit your last message") }
         }
     }
     // account safety (safety.rs; the web's features/safety): Ignore… / Report… from every person menu and the message
@@ -2713,24 +2845,24 @@ Kirigami.ApplicationWindow {
     // file:// URL — gst's uridecodebin decodes it). Opened from the device menu's Music ▸.
     FileDialog {
         id: musicFileDialog
-        title: "Play music in call"
+        title: qsTr("Play music in call")
         nameFilters: ["Audio files (*.mp3 *.flac *.ogg *.opus *.wav *.m4a *.aac)", "All files (*)"]
         onAccepted: callctl.startMusic(selectedFile)
     }
     // #7 Music: paste an http(s) stream/track URL to play into the active call.
-    Kirigami.PromptDialog {
+    ThPromptDialog {
         id: musicUrlDialog
-        title: "Play music from URL"
+        title: qsTr("Play music from URL")
         standardButtons: Kirigami.Dialog.NoButton
         customFooterActions: [
             Kirigami.Action {
-                text: "Play"
+                text: qsTr("Play")
                 icon.name: "media-playback-start-symbolic"
                 enabled: musicUrlField.text.trim().length > 0
                 onTriggered: { callctl.startMusic(musicUrlField.text.trim()); musicUrlDialog.close() }
             }
         ]
-        Controls.TextField {
+        ThTextField {
             id: musicUrlField
             implicitWidth: Kirigami.Units.gridUnit * 20
             placeholderText: "https://…  (stream or audio file URL)"
@@ -2744,7 +2876,7 @@ Kirigami.ApplicationWindow {
     KeyMenu {
         id: sharePicker
         property var sources: []
-        MenuSectionLabel { app: root; text: "Share your screen" }
+        MenuSectionLabel { app: root; text: qsTr("Share your screen") }
         Repeater {
             model: sharePicker.sources
             delegate: Controls.MenuItem {
@@ -2796,16 +2928,17 @@ Kirigami.ApplicationWindow {
                 anchors.centerIn: parent
                 width: Math.min(parent.width - 80, 520)
                 height: 150
-                radius: 16
+                radius: Tokens.radiusXl
                 color: Th.dropCardBg
                 border.width: 2
                 border.color: Th.dropCardBorder
                 ColumnLayout {
                     anchors.centerIn: parent
-                    spacing: 6
+                    spacing: Tokens.space3
                     Kirigami.Icon {
                         Layout.alignment: Qt.AlignHCenter
                         source: "document-send-symbolic"
+                        isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                         color: Th.dropCardIcon
                         implicitWidth: 40
                         implicitHeight: 40
@@ -2820,7 +2953,7 @@ Kirigami.ApplicationWindow {
                     }
                     Controls.Label {
                         Layout.alignment: Qt.AlignHCenter
-                        text: "You can add a message before it goes."
+                        text: qsTr("You can add a message before it goes.")
                         color: Th.dropCardHintFg
                     }
                 }
@@ -2936,6 +3069,8 @@ Kirigami.ApplicationWindow {
     // A23.1 / A23.5 (2026-11-14): Ctrl+/ = Keyboard shortcuts, Ctrl+F = Filter rooms (the main window's; the web's keys)
     Shortcut { sequences: actionsHost.keysFor("app.shortcuts.open"); context: Qt.ApplicationShortcut; onActivated: shortcutsDialog.open() }
     Shortcut { sequences: actionsHost.keysFor("nav.roomList.filter"); enabled: root.keysHere && root.mLoggedIn === true; onActivated: actionsHost.run("nav.roomList.filter", { source: "key" }) }
+    // message search (docs/SEARCH.md): Ctrl+Shift+F = the right panel's Search tab for the open room (ActionsHost room.search)
+    Shortcut { sequences: actionsHost.keysFor("room.search"); enabled: root.keysHere && root.mLoggedIn === true && room.roomId.length > 0; onActivated: actionsHost.run("room.search", { source: "key" }) }
     function openCallSettings() { settingsWindow.openAt("calls") }
     function openStreamPopover() { streamPopover.open() }
     // The URL a sound is played/published from (the server's clip cache for myinstants).
@@ -3037,7 +3172,7 @@ Kirigami.ApplicationWindow {
         onClearPlayed: watchCtl.clearPlayed(watchPartyWindow.nowUrl)
         onShuffleUpcoming: watchCtl.shuffleUpcoming(watchPartyWindow.nowUrl)
         // 11.3 QOL (§7): the window was closed (not Leave) while watching → a toast here with Rejoin (re-joins + re-opens)
-        onLeftByClosing: (partyRoomId) => root.showPassiveNotification("You left the Media Party", 6000, "Rejoin", function () {
+        onLeftByClosing: (partyRoomId) => root.showPassiveNotification(qsTr("You left the Media Party"), 6000, "Rejoin", function () {
             if (!watchCtl.inParty) watchCtl.joinParty(partyRoomId)
             watchPartyWindow.openOrRaise()
         })
@@ -3151,12 +3286,12 @@ Kirigami.ApplicationWindow {
         onLeave: spaceCtl.leave()
         onViewProfile: (mxid) => root.openProfileFlyout(mxid, spaceSettingsWindow.spaceId)   // a space's own surface
         onMessageUser: (mxid) => login.createDm(mxid)
-        onCopyLink: (link) => { root.copyToClipboard(link); root.showPassiveNotification("Space link copied", 2500) }
+        onCopyLink: (link) => { root.copyToClipboard(link); root.showPassiveNotification(qsTr("Space link copied"), 2500) }
     }
     // §7.1: every entry point lands here. tab ∈ overview | members | roles | rooms.
     function openSpaceSettings(spaceId, tab) {
         var id = String(spaceId || "")
-        if (id.indexOf("!") !== 0) { root.showPassiveNotification("Pick a space first — this room isn't in one", 3000); return }
+        if (id.indexOf("!") !== 0) { root.showPassiveNotification(qsTr("Pick a space first — this room isn't in one"), 3000); return }
         spaceCtl.open(id)
         spaceSettingsWindow.openOrRaise(tab || "overview")
     }
@@ -3203,7 +3338,7 @@ Kirigami.ApplicationWindow {
 
 
     // User-profile flyout (avatar click in the timeline, or a member-row tap).
-    Controls.Popup {
+    ThPopup {
         id: profileFlyout
         parent: Controls.Overlay.overlay
         modal: true
@@ -3299,7 +3434,7 @@ Kirigami.ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.topMargin: Kirigami.Units.smallSpacing
                 app: root
-                text: "Direct message"
+                text: qsTr("Direct message")
                 // 10.1 (TH-SHELL-03): createDm has worked for months — the card said "coming soon".
                 onClicked: { login.createDm(root.profileMxid); profileFlyout.close() }
             }
@@ -3309,12 +3444,12 @@ Kirigami.ApplicationWindow {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: Kirigami.Units.smallSpacing
                 readonly property string who: profileFlyout.profile.name || root.localpart(root.profileMxid)
-                Controls.Button {
+                ThButton {
                     icon.name: "dialog-cancel-symbolic"
                     text: LinkGate.plain(root.safety.isIgnored(root.profileMxid) ? String(root.safety.w.unignore) : String(root.safety.w.ignore))
                     onClicked: { var m = root.profileMxid, n = parent.who; profileFlyout.close(); root.safety.openIgnore(m, n) }
                 }
-                Controls.Button {
+                ThButton {
                     icon.name: "dialog-warning"
                     text: LinkGate.plain(String(root.safety.w.report))
                     onClicked: { var m = root.profileMxid, n = parent.who; profileFlyout.close(); root.safety.openReport(m, (room && room.roomId) ? String(room.roomId) : "", "", n) }
@@ -3438,7 +3573,7 @@ Kirigami.ApplicationWindow {
         // zeroes the shared mic level when a monitor was actually running — so it
         // can't leak the monitor on a fast open→close, nor stomp a live call's level.
         onClosed: { isOpen = false; callctl.stopMicMonitor() }
-        title: "Noise cancellation"
+        title: qsTr("Noise cancellation")
         ColumnLayout {
             spacing: Kirigami.Units.largeSpacing
             Controls.Label {
@@ -3452,8 +3587,8 @@ Kirigami.ApplicationWindow {
             ThSwitch {
                 enabled: root.mNcAvailable
                 opacity: root.mNcAvailable ? 1.0 : 0.5
-                text: root.mNcAvailable ? "Strong suppression (RNNoise) enabled"
-                                        : "Strong suppression (RNNoise) — not installed on this machine"   // 10.1 (TH-COPY-08): same words as the Audio pane
+                text: root.mNcAvailable ? qsTr("Strong suppression (RNNoise) enabled")
+                                        : qsTr("Strong suppression (RNNoise) — not installed on this machine")   // 10.1 (TH-COPY-08): same words as the Audio pane
                 checked: root.mMicDenoise && root.mNcAvailable
                 onToggled: { callctl.applyMicDenoise(checked); checked = Qt.binding(() => root.mMicDenoise) }
             }
@@ -3486,13 +3621,13 @@ Kirigami.ApplicationWindow {
                 spacing: Kirigami.Units.largeSpacing * 2
                 ColumnLayout {
                     spacing: Kirigami.Units.smallSpacing
-                    Controls.Label { text: "Before (raw)"; color: Th.dialogFg; font.bold: true }
+                    Controls.Label { text: qsTr("Before (raw)"); color: Th.dialogFg; font.bold: true }
                     LevelMeter { level: root.mMicLevelPre; barColor: Th.settingsMeterRawFill }
                 }
                 ColumnLayout {
                     spacing: Kirigami.Units.smallSpacing
                     Controls.Label {
-                        text: root.mMicDenoise ? "After (cancelled)" : "After (off — same as raw)"
+                        text: root.mMicDenoise ? qsTr("After (cancelled)") : qsTr("After (off — same as raw)")
                         color: Th.dialogFg; font.bold: true
                     }
                     LevelMeter { level: root.mMicLevel; barColor: Th.settingsMeterFill }
@@ -3654,14 +3789,18 @@ Kirigami.ApplicationWindow {
             // 10.1 (TH-SHELL-06 / TH-CONV-22): back to the room you were in, with your drafts.
             core.restoreChatMemory()
             // 10.1: Appearance prefs that live in the ui-pref store.
-            root.mReducedMotion = settings.uiPref("reduce-motion") === "1"
+            core.mReduceMotionPref = root.lowgpu.followIndex(settings.uiPref("reduce-motion"))   // 12.3: Follow the system · On · Off
+            core.mHighContrastPref = root.lowgpu.followIndex(settings.uiPref("high-contrast"))
+            root.mSpellCheck = settings.uiPref("spell-check") !== "0"   // ws10b: default on
+            root.mSpellLang = String(settings.uiPref("spell-lang") || "")
+            try { var sw = JSON.parse(String(settings.uiBlob("spell-words") || "[]")); root.mSpellWords = Array.isArray(sw) ? sw.filter(function (x) { return typeof x === "string" }) : [] } catch (e) { root.mSpellWords = [] }
             root.layoutStyle = settings.uiPref("layout-style") === "flat" ? "flat" : "islands"   // 10.8
             Motion.gifAutoplay = settings.uiPref("gif-autoplay") !== "0"   // 11.0 (GPU.md §2.6): default on
             core.mCallUnfocusedSaver = root.lowgpu.unfocusedSaverOn(settings.uiPref("call-unfocused-saver"))   // 10.8.1: default OFF
             core.mChatBackgrounds = root.ambience.prefOn(settings.uiPref(root.ambience.prefKey("backgrounds")), true)   // docs/AMBIENCE.md
             core.mChatEffects = root.ambience.prefOn(settings.uiPref(root.ambience.prefKey("effects")), true)
             core.mChatEffectsPause = root.ambience.prefOn(settings.uiPref(root.ambience.prefKey("pause")), true)
-            core.mChatGameArt = ["0", "false"].indexOf(String(settings.uiPref("chat-game-art"))) < 0   // sun-gamebg: default ON
+            core.mChatGameArt = ["0", "false"].indexOf(String(settings.uiPref("chat-game-art"))) < 0   // default ON
             var cm = settings.uiPref("clock"); root.clockMode = (cm === "12" || cm === "24") ? cm : "system"
             lastRoomTimer.tries = 0
             lastRoomTimer.restart()
@@ -3707,7 +3846,7 @@ Kirigami.ApplicationWindow {
         // not while the one-time Security Key is on screen (set up recovery / F2 first device) — Tin Hat Web keeps it too
         if (login.sasState === "recovery-done" || login.sasState === "recovery-working") return
         verifySheet.close()
-        if (root._verifyToastArmed) { root._verifyToastArmed = false; root.showPassiveNotification("This device is verified.", 4000) }
+        if (root._verifyToastArmed) { root._verifyToastArmed = false; root.showPassiveNotification(qsTr("This device is verified."), 4000) }
     }
 
     // ======================= Verify-this-device sheet ========================
@@ -3773,7 +3912,7 @@ Kirigami.ApplicationWindow {
                     if (login.sasState === "done" && login.sasNote.length > 0)
                         root.showPassiveNotification(LinkGate.plain(login.sasNote), 4000)
                 })
-                else root.showPassiveNotification("Emoji matched — finishing up…", 3000)
+                else root.showPassiveNotification(qsTr("Emoji matched — finishing up…"), 3000)
             }
         }
         // F1: the first-device check ended. Take the verified flag now (the 120 ms poll would leave the banner up for a
@@ -3796,12 +3935,12 @@ Kirigami.ApplicationWindow {
     KeyMenu {
         id: devicesMenu
         modal: true
-        MenuSectionLabel { app: root; text: "Devices" }
-        Controls.Menu {
-            title: "Microphone"
+        MenuSectionLabel { app: root; text: qsTr("Devices") }
+        ThMenuBase {
+            title: qsTr("Microphone")
             icon.name: "audio-input-microphone-symbolic"
             CheckMenuItem {
-                text: "System default"
+                text: qsTr("System default")
                 isChecked: () => root.mInputName.length === 0
                 onTriggered: callctl.setInput("")
             }
@@ -3815,11 +3954,11 @@ Kirigami.ApplicationWindow {
                 }
             }
         }
-        Controls.Menu {
-            title: "Speaker"
+        ThMenuBase {
+            title: qsTr("Speaker")
             icon.name: "audio-volume-high-symbolic"
             CheckMenuItem {
-                text: "System default"
+                text: qsTr("System default")
                 isChecked: () => root.mOutputName.length === 0
                 onTriggered: callctl.setOutput("")
             }
@@ -3833,11 +3972,11 @@ Kirigami.ApplicationWindow {
                 }
             }
         }
-        Controls.Menu {
-            title: "Camera"
+        ThMenuBase {
+            title: qsTr("Camera")
             icon.name: "camera-video-symbolic"
             CheckMenuItem {
-                text: "Default (first camera)"
+                text: qsTr("Default (first camera)")
                 isChecked: () => root.mCameraName.length === 0
                 onTriggered: callctl.setCamera("")
             }
@@ -3855,16 +3994,16 @@ Kirigami.ApplicationWindow {
         // menu was "too confusing" per live friends feedback; it now holds only
         // quick device switches, share actions, and the share-quality submenu.)
         Controls.MenuSeparator {}
-        MenuSectionLabel { app: root; text: "Share audio" }
+        MenuSectionLabel { app: root; text: qsTr("Share audio") }
         // #1 Music — SHARE A PICKED AUDIO OUTPUT (the primary UX): capture a
         // PipeWire source (a speaker/app .monitor, or an input) you select. The
         // choice is remembered across sessions (check mark), and "Start sharing
         // saved source" reuses it. File/URL stay below for ad-hoc playback.
-        Controls.Menu {
-            title: "Share audio output"
+        ThMenuBase {
+            title: qsTr("Share audio output")
             icon.name: "folder-music-symbolic"
             Controls.MenuItem {
-                text: "Start sharing saved source"
+                text: qsTr("Start sharing saved source")
                 enabled: root.mInCall && root.mMusicSourceName.length > 0
                 onTriggered: callctl.startMusicSource("")
             }
@@ -3883,12 +4022,12 @@ Kirigami.ApplicationWindow {
             }
         }
         Controls.MenuItem {
-            text: "Play music from file…"
+            text: qsTr("Play music from file…")
             enabled: root.mInCall
             onTriggered: musicFileDialog.open()
         }
         Controls.MenuItem {
-            text: "Play music from URL…"
+            text: qsTr("Play music from URL…")
             icon.name: "link-symbolic"
             enabled: root.mInCall
             onTriggered: { musicUrlField.text = ""; musicUrlDialog.open() }
@@ -3896,21 +4035,21 @@ Kirigami.ApplicationWindow {
         Controls.MenuItem {
             // One verb for both forms (source share AND file/URL playback are the
             // same second audio track to peers).
-            text: "Stop sharing audio"
+            text: qsTr("Stop sharing audio")
             icon.name: "media-playback-stop-symbolic"
             enabled: root.mMusicPlaying
             onTriggered: callctl.stopMusic()
         }
         Controls.MenuSeparator {}
-        MenuSectionLabel { app: root; text: "Quality" }
-        Controls.Menu {
+        MenuSectionLabel { app: root; text: qsTr("Quality") }
+        ThMenuBase {
             id: sqMenu
             // Redesigned per live friends feedback ("the options are messy"):
             // three orthogonal choices — Resolution × Frame rate × Bandwidth —
             // instead of opaque named presets. kbps is DERIVED: a per-resolution
             // base scaled by the bandwidth tier, so every combination stays
             // sane without users thinking in megabits. Encoder stays advanced.
-            title: "Screen-share quality"
+            title: qsTr("Screen-share quality")
             icon.name: "monitor-symbolic"
             // Base kbps per resolution box (upper bound; congestion control
             // still adapts downward), and the Good/Great/Best multipliers.
@@ -3923,7 +4062,7 @@ Kirigami.ApplicationWindow {
             onAboutToShow: callctl.probeShareHwEncoder()
             function _curRes() { return root.shareCurRes() }
             function _curTier() { return root.shareCurTier() }
-            MenuSectionLabel { app: root; text: "Resolution" }
+            MenuSectionLabel { app: root; text: qsTr("Resolution") }
             Repeater {
                 model: sqMenu.resList
                 delegate: CheckMenuItem {
@@ -3936,7 +4075,7 @@ Kirigami.ApplicationWindow {
                 }
             }
             Controls.MenuSeparator {}
-            MenuSectionLabel { app: root; text: "Frame rate" }
+            MenuSectionLabel { app: root; text: qsTr("Frame rate") }
             Repeater {
                 model: [5, 15, 30, 60]
                 delegate: CheckMenuItem {
@@ -3947,7 +4086,7 @@ Kirigami.ApplicationWindow {
                 }
             }
             Controls.MenuSeparator {}
-            MenuSectionLabel { app: root; text: "Bandwidth" }
+            MenuSectionLabel { app: root; text: qsTr("Bandwidth") }
             Repeater {
                 model: sqMenu.bwList
                 delegate: CheckMenuItem {
@@ -3961,7 +4100,7 @@ Kirigami.ApplicationWindow {
                 }
             }
             Controls.MenuSeparator {}
-            MenuSectionLabel { app: root; text: "Encoder (advanced)" }
+            MenuSectionLabel { app: root; text: qsTr("Encoder (advanced)") }
             // 12.2.3 (honest encoder text): the rows name the encoder this PC really has (ShareEncoderText.qml); without
             // a hardware encoder a note says so and the rows are the two VP9 ways
             Item {
@@ -4004,8 +4143,8 @@ Kirigami.ApplicationWindow {
             MenuSectionLabel { app: root; text: "GPU encoder effort"; visible: sqMenu.enc.effortApplies; height: visible ? implicitHeight : 0 }
             Repeater {
                 model: [
-                    { label: "Quality · two passes (default)", tag: "quality" },
-                    { label: "Light on games · one pass",      tag: "light" }
+                    { label: qsTr("Quality · two passes (default)"), tag: "quality" },
+                    { label: qsTr("Light on games · one pass"),      tag: "light" }
                 ]
                 delegate: CheckMenuItem {
                     required property var modelData
@@ -4030,16 +4169,16 @@ Kirigami.ApplicationWindow {
         Controls.MenuItem {
             // Camera quality / simulcast / incoming-video moved to the
             // settings pane (friends feedback: dropdown too confusing).
-            text: "All call && quality settings…"
+            text: qsTr("All call && quality settings…")
             icon.name: "settings-configure-symbolic"
             onTriggered: { settingsWindow.openAt("calls") }
         }
         Controls.MenuSeparator {}
         // 10.1 (TH-CONV-19): Soundboard (composer button) and Memories (header button) no
         // longer repeat here — the menu is what its tooltip says, plus Watch party.
-        MenuSectionLabel { app: root; text: "Call features" }
+        MenuSectionLabel { app: root; text: qsTr("Call features") }
         Controls.MenuItem {
-            text: "Media Party"
+            text: qsTr("Media Party")
             icon.name: "video-television-symbolic"
             enabled: room.roomId.length > 0
             // Auto-join on open so queue/play work immediately (queuing needs an active
@@ -4053,7 +4192,7 @@ Kirigami.ApplicationWindow {
         }
         Controls.MenuSeparator {}
         Controls.MenuItem {
-            text: "Refresh this room"
+            text: qsTr("Refresh this room")
             icon.name: "view-refresh-symbolic"
             onTriggered: room.refresh()
         }
@@ -4448,7 +4587,7 @@ Kirigami.ApplicationWindow {
     }
     function _labFindText(text) {
         var b = root._labWalkAll(function (it) { return it.text !== undefined && String(it.text) === text && typeof it.clicked === "function" && it.height > 0 })
-        if (!b) return "not found"
+        if (!b) return qsTr("not found")
         var p = b.mapToItem(null, 0, 0)
         return { x: Math.round(p.x), y: Math.round(p.y), w: Math.round(b.width), h: Math.round(b.height), winX: root.x, winY: root.y, enabled: b.enabled === true }
     }
@@ -4613,7 +4752,7 @@ Kirigami.ApplicationWindow {
             ops: ["sound.play", "sound.stop", "mic", "deafen", "brb", "vol", "vol.reset", "leave"],
             call: { room: room, gen: "demo1", since: Date.now() - 1800000,
                 me: { mic: ptt ? "ptt" : (kind === "server" ? "server" : "on"), deaf: false, brb: false, talk: false, sound: ptt ? null : { url: mi("airhorn.mp3") },
-                      gate: ptt ? { allowed: false, hint: "The soundboard is off for your role in this call." } : { allowed: true, hint: "" } },
+                      gate: ptt ? { allowed: false, hint: qsTr("The soundboard is off for your role in this call.") } : { allowed: true, hint: "" } },
                 people: [{ u: "@morgan:lab.test", talk: true, micOff: false, away: false },
                          { u: "@riley:lab.test", talk: false, micOff: true, away: false, mute: ["music"] },
                          { u: "@sam:lab.test", talk: false, micOff: false, away: true, vol: { mic: 0.6 } }],
@@ -4736,7 +4875,7 @@ Kirigami.ApplicationWindow {
     pageStack.initialPage: Kirigami.Page {
         id: shellPage
         objectName: "shellPage"
-        title: root.mLoggedIn ? "" : "Sign in"
+        title: root.mLoggedIn ? "" : qsTr("Sign in")
         padding: 0
         // Hide the empty global toolbar header (it would reserve a blank strip above everything).
         globalToolBarStyle: Kirigami.ApplicationHeaderStyle.None
@@ -4775,7 +4914,7 @@ Kirigami.ApplicationWindow {
                 restoreProblem: login.restoreProblem   // 12.1.1 (restore_err.rs): a kept session that didn't open
                 onRetryRestore: login.restore()
                 onStartFresh: login.startFresh()
-                onQuitApp: root.close()
+                onQuitApp: root.quitTinHat()   // ws05: Quit quits (the ✕ may only hide to the tray)
                 resetStage: root.mResetStage
                 resetStatus: root.mResetStatus
                 resetMode: root.mResetMode
@@ -4904,7 +5043,7 @@ Kirigami.ApplicationWindow {
                             visible: root.mBusy
                             running: root.mBusy
                             progress: root.mStatus
-                            label: root.mLoggedIn ? "Loading your rooms…" : "Signing in…"
+                            label: root.mLoggedIn ? qsTr("Loading your rooms…") : qsTr("Signing in…")
                         }
                         Controls.Label { textFormat: Text.PlainText;   // 10.1 (TH-MOTION-14): a spinner with a caption
                             Layout.alignment: Qt.AlignHCenter
@@ -5032,15 +5171,15 @@ Kirigami.ApplicationWindow {
                                 return JSON.parse(String(nav.noRoomsPlan(joined, invited)))
                             }
                             iconName: root.navInDrawer ? "documentinfo-symbolic" : "dialog-messages-symbolic"
-                            title: root.navInDrawer ? "Your rooms are tucked away" : (noRooms ? noRooms.title : "Pick a room to start")
-                            explanation: root.navInDrawer ? "Hover the handle in the top-left corner to open Spaces and rooms."
+                            title: root.navInDrawer ? qsTr("Your rooms are tucked away") : (noRooms ? noRooms.title : qsTr("Pick a room to start"))
+                            explanation: root.navInDrawer ? qsTr("Hover the handle in the top-left corner to open Spaces and rooms.")
                                                           : (noRooms ? noRooms.explanation
-                                                                     : "Your rooms are on the left. Ctrl+K jumps to any of them, Alt+↑/↓ steps through the list.")
+                                                                     : qsTr("Your rooms are on the left. Ctrl+K jumps to any of them, Alt+↑/↓ steps through the list."))
                             Repeater {
                                 model: (!root.navInDrawer && startEmpty.noRooms) ? startEmpty.noRooms.buttons : []
                                 delegate: ThButton {
                                     required property string modelData
-                                    text: modelData === "newDm" ? "New DM…" : "New room…"
+                                    text: modelData === "newDm" ? qsTr("New DM…") : qsTr("New room…")
                                     highlighted: modelData === "newDm"
                                     onClicked: modelData === "newDm" ? newMenu.dmRequested() : newMenu.roomRequested("", "")
                                 }
@@ -5151,7 +5290,7 @@ Kirigami.ApplicationWindow {
                     app: root
                     side: "left"
                     handleIcon: "application-menu-symbolic"
-                    ariaLabel: "Spaces & rooms"
+                    ariaLabel: qsTr("Spaces & rooms")
                     visible: root.mLoggedIn && root.navInDrawer && !(root.callMaximized && root.callShown)
                     panelWidth: 340
                     panelHeight: Math.min(680, root.height * 0.82)
@@ -5265,7 +5404,7 @@ Kirigami.ApplicationWindow {
             var lost = []
             try { lost = JSON.parse(String(layoutCtl.storeTakeLost())) } catch (e) { lost = [] }
             if (lost.indexOf(layoutStoreObj.activeId) >= 0)
-                root.showPassiveNotification("Your layout change was replaced by a newer one from another device.", 8000)
+                root.showPassiveNotification(qsTr("Your layout change was replaced by a newer one from another device."), 8000)
         }
     }
     // 11.0 edit mode (EditMode.qml — the session, a move in progress, the actions; EditLayer / EditToolbar draw it)
@@ -5361,10 +5500,10 @@ Kirigami.ApplicationWindow {
         id: gapMenu
         objectName: "gapMenu"
         modal: false
-        Controls.MenuItem { text: "Edit layout"; icon.name: "window-symbolic"; onTriggered: root.openEditLayout(false) }
-        Controls.MenuItem { text: "Settings"; icon.name: "settings-configure"; onTriggered: settingsSheet.open() }
+        Controls.MenuItem { text: qsTr("Edit layout"); icon.name: "window-symbolic"; onTriggered: root.openEditLayout(false) }
+        Controls.MenuItem { text: qsTr("Settings"); icon.name: "settings-configure"; onTriggered: settingsSheet.open() }
         Controls.MenuSeparator {}
-        Controls.MenuItem { text: "Reset layout on this device"; icon.name: "view-refresh-symbolic"; onTriggered: root.resetLayoutHere() }
+        Controls.MenuItem { text: qsTr("Reset layout on this device"); icon.name: "view-refresh-symbolic"; onTriggered: root.resetLayoutHere() }
     }
     // gate hooks: --reset-layout (the reset path that needs no keyboard at start-up, ISLANDS-ARCH §7), --tinhat-editmode
     // (captures: edit mode opens after the first layout), --tinhat-editpreset=<name> (then that preset is picked)

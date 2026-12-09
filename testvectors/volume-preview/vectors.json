@@ -1,0 +1,14 @@
+{
+  "about": "Settings > Notifications > Sound volume: letting go of the slider (or a keyboard step) plays a sound at the new level. The notification sound in use; the message sound when the notification sound is Off. A burst of steps plays once, debounceMs after the last; grabbing the slider again cancels a preview still waiting. Desktop: crates/app/qml/VolumePreview.qml (scripts/qol-parked-test.qml); web: src/features/settings/volumePreview.ts (volumePreview.test.ts). Byte-identical in both repos.",
+  "debounceMs": 250,
+  "cases": [
+    { "name": "defaults: notification sound 1", "notify": "", "variant": "", "file": "notify" },
+    { "name": "on, sound 1", "notify": "1", "variant": "", "file": "notify" },
+    { "name": "on, sound 2", "notify": "1", "variant": "2", "file": "notify-2" },
+    { "name": "on, sound 3", "notify": "1", "variant": "3", "file": "notify-3" },
+    { "name": "on, sound 4", "notify": "1", "variant": "4", "file": "notify-4" },
+    { "name": "an unknown variant is sound 1", "notify": "1", "variant": "7", "file": "notify" },
+    { "name": "off: the message sound", "notify": "0", "variant": "", "file": "receive" },
+    { "name": "off with a variant kept: still the message sound", "notify": "0", "variant": "3", "file": "receive" }
+  ]
+}

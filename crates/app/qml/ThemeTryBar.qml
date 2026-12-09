@@ -36,19 +36,19 @@ FocusScope {
     RowLayout {
         id: row
         anchors.fill: parent
-        anchors.leftMargin: 16
-        anchors.rightMargin: 8
-        spacing: 4
+        anchors.leftMargin: Tokens.space8
+        anchors.rightMargin: Tokens.space4
+        spacing: Tokens.space2
         Controls.Label {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
             Layout.fillWidth: true
-            Layout.rightMargin: 8
+            Layout.rightMargin: Tokens.space4
             text: bar.trial ? "Trying " + bar.trial.name + " · " + bar.trial.left + " s" : ""
             color: Th.toastFg
             elide: Text.ElideRight
             font.features: ({ "tnum": 1 })
         }
-        ThButton { app: bar.app; flat: true; text: "Keep"; onClicked: bar.keep() }
-        ThButton { app: bar.app; flat: true; text: "Undo"; onClicked: bar.undo() }
+        ThButton { app: bar.app; flat: true; text: qsTr("Keep"); onClicked: bar.keep() }
+        ThButton { app: bar.app; flat: true; text: qsTr("Undo"); onClicked: bar.undo() }
     }
 }

@@ -341,7 +341,7 @@ Item {
         id: chipsRow
         property int n: 0
         property bool big: false
-        spacing: 4
+        spacing: Tokens.space2
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: chipsRow.big ? 14 : 10; height: width; radius: width / 2
@@ -388,7 +388,7 @@ Item {
 
     // F5: the rankings popover (360 px, anchored to the Hands button that opened it; Esc / a click outside closes it;
     // not modal: the table keeps running and the turn timer stays visible)
-    Controls.Popup {
+    ThPopup {
         id: rankPop
         objectName: "handRankingsPopup"
         property Item opener: null
@@ -426,11 +426,11 @@ Item {
         // ── the bar ──
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: 12
-            Layout.rightMargin: 12
-            Layout.topMargin: 6
-            Layout.bottomMargin: 6
-            spacing: 8
+            Layout.leftMargin: Tokens.space6
+            Layout.rightMargin: Tokens.space6
+            Layout.topMargin: Tokens.space3
+            Layout.bottomMargin: Tokens.space3
+            spacing: Tokens.space4
             Controls.Label {   // the web's `titled` (off in the game panel: its header names the game)
                 visible: ht.titled
                 text: String(ht.words.games ? ht.words.games.holdem : "")
@@ -448,14 +448,14 @@ Item {
             Item { Layout.fillWidth: true }
             Row {   // F7: the reactions tray (seated players + watchers in the call)
                 objectName: "reactTray"
-                spacing: 2
+                spacing: Tokens.space1
                 Repeater {
                     model: ht.reactIds
                     Rectangle {
                         id: rb
                         required property var modelData
                         objectName: "react-" + rb.modelData
-                        width: 30; height: 30; radius: 8
+                        width: 30; height: 30; radius: Tokens.radius
                         color: rbHover.hovered && ht.reactReady ? Th.surfaceHover : "transparent"
                         opacity: ht.reactReady ? 1 : 0.4
                         Image {
@@ -489,9 +489,9 @@ Item {
                         Keys.onSpacePressed: (event) => { if (!event.isAutoRepeat && ht.reactReady) ht.sendReact(rb.modelData, "pot") }
                         Keys.onReturnPressed: (event) => { if (!event.isAutoRepeat && ht.reactReady) ht.sendReact(rb.modelData, "pot") }
                         Keys.onEnterPressed: (event) => { if (!event.isAutoRepeat && ht.reactReady) ht.sendReact(rb.modelData, "pot") }
-                        Rectangle { anchors.fill: parent; anchors.margins: -2; radius: 10; color: "transparent"; border.width: 2; border.color: Th.accentBright; visible: rb.activeFocus }
+                        Rectangle { anchors.fill: parent; anchors.margins: -2; radius: Tokens.radiusMd; color: "transparent"; border.width: 2; border.color: Th.accentBright; visible: rb.activeFocus }
                         Controls.ToolTip.visible: rbHover.hovered
-                        Controls.ToolTip.delay: 400
+                        Controls.ToolTip.delay: Tokens.tipDelay
                         Controls.ToolTip.text: ht.r2say("react_tip_" + rb.modelData)
                         Accessible.role: Accessible.Button
                         Accessible.name: ht.r2say("react_tip_" + rb.modelData)
@@ -506,14 +506,14 @@ Item {
                     Keys.onSpacePressed: (event) => { if (!event.isAutoRepeat) ht.setMuteAll(!ht.muteAll) }
                     Keys.onReturnPressed: (event) => { if (!event.isAutoRepeat) ht.setMuteAll(!ht.muteAll) }
                     Keys.onEnterPressed: (event) => { if (!event.isAutoRepeat) ht.setMuteAll(!ht.muteAll) }
-                    Rectangle { anchors.fill: parent; anchors.margins: -2; radius: 10; color: "transparent"; border.width: 2; border.color: Th.accentBright; visible: rmBtn.activeFocus }
-                    width: 30; height: 30; radius: 8
+                    Rectangle { anchors.fill: parent; anchors.margins: -2; radius: Tokens.radiusMd; color: "transparent"; border.width: 2; border.color: Th.accentBright; visible: rmBtn.activeFocus }
+                    width: 30; height: 30; radius: Tokens.radius
                     color: rmHover.hovered ? Th.surfaceHover : (ht.muteAll ? Th.surfaceSelected : "transparent")
                     Controls.Label { anchors.centerIn: parent; text: ht.muteAll ? "⊘" : "◌"; color: ht.muteAll ? Th.accentBright : Th.textSecondary; font.pointSize: ht.fBody * 1.04 }
                     HoverHandler { id: rmHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: ht.setMuteAll(!ht.muteAll) }
                     Controls.ToolTip.visible: rmHover.hovered
-                    Controls.ToolTip.delay: 400
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     Controls.ToolTip.text: ht.muteAll ? ht.r2say("react_unmute_all") : ht.r2say("react_mute_all")
                     Accessible.role: Accessible.CheckBox
                     Accessible.checked: ht.muteAll
@@ -637,7 +637,7 @@ Item {
                         }
                     }
                     Rectangle {
-                        anchors.fill: parent; anchors.margins: 14
+                        anchors.fill: parent; anchors.margins: Tokens.space7
                         radius: height / 2
                         color: "transparent"
                         border.width: 1.5
@@ -646,10 +646,10 @@ Item {
                     // the middle: the board, then the pot / the result / the lobby line
                     Column {
                         anchors.centerIn: parent
-                        spacing: 10
+                        spacing: Tokens.space5
                         Row {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            spacing: 6
+                            spacing: Tokens.space3
                             Repeater {
                                 model: 5
                                 PlayingCard {
@@ -673,7 +673,7 @@ Item {
                                 id: potRow
                                 readonly property bool visibleKids: ht.potTotal > 0 || resultLine.text !== ""
                                 anchors.centerIn: parent
-                                spacing: 8
+                                spacing: Tokens.space4
                                 Controls.Label {
                                     visible: ht.potTotal > 0
                                     anchors.verticalCenter: parent.verticalCenter
@@ -893,7 +893,7 @@ Item {
                             x: (seatItem.width - width) / 2
                             y: 0
                             z: 1
-                            spacing: 2
+                            spacing: Tokens.space1
                             Repeater {
                                 model: seatItem.cards
                                 PlayingCard {
@@ -947,6 +947,7 @@ Item {
                                         anchors.centerIn: parent
                                         width: 11; height: 11
                                         source: "microphone-sensitivity-muted-symbolic"
+                                        isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                                         color: Th.tileMicOffIcon
                                     }
                                     Accessible.role: Accessible.StaticText
@@ -1000,7 +1001,7 @@ Item {
                                 onTapped: if (seatItem.s && seatItem.s.u !== ht.myId) plateMenu.popup()
                             }
                             TapHandler { onLongPressed: if (seatItem.s && seatItem.s.u !== ht.myId) plateMenu.popup() }
-                            Controls.Menu {
+                            ThMenuBase {
                                 id: plateMenu
                                 Controls.MenuItem {
                                     text: LinkGate.plain(ht.r2say("react_toss_to", { person: seatItem.s ? ht.nameOf(seatItem.s.u) : "" }))
@@ -1018,7 +1019,7 @@ Item {
                             height: plateCol.implicitHeight + 7
                             x: seatItem.side === "l" ? seatItem.width / 2 - 30 - width : (seatItem.side === "r" ? seatItem.width / 2 + 30 : (seatItem.width - width) / 2)
                             y: seatItem.side !== "" ? seatItem.avTop + 50 - height : seatItem.avTop + 53
-                            radius: 6
+                            radius: Tokens.radiusSm
                             color: seatItem.mineSeat ? Th.surfaceSelected : Th.surfaceOverlay
                             border.width: seatItem.winner || seatItem.turn ? 2 : 1
                             border.color: seatItem.winner ? (ht.art.win || Th.accentBright) : (seatItem.turn ? Th.accentBright : Th.borderSubtle)
@@ -1026,7 +1027,7 @@ Item {
                                 id: plateCol
                                 x: seatItem.side === "l" ? plate.width - 8 - width : (seatItem.side === "r" ? 8 : (plate.width - width) / 2)
                                 y: 3
-                                spacing: 2
+                                spacing: Tokens.space1
                                 Row {   // B3: the prestige token 4 px before the name (12 px: a plate is widget-sized text)
                                     x: seatItem.side === "l" ? plateCol.width - width : (seatItem.side === "r" ? 0 : (plateCol.width - width) / 2)
                                     PrestigeToken {
@@ -1047,7 +1048,7 @@ Item {
                                 }
                                 Row {
                                     x: seatItem.side === "l" ? plateCol.width - width : (seatItem.side === "r" ? 0 : (plateCol.width - width) / 2)
-                                    spacing: 6
+                                    spacing: Tokens.space3
                                     Chips { n: seatItem.s ? seatItem.s.stack : 0 }
                                     Controls.Label {
                                         readonly property string tag: {
@@ -1095,7 +1096,7 @@ Item {
         Controls.Label {
             visible: !ht.mine
             Layout.fillWidth: true
-            Layout.margins: 12
+            Layout.margins: Tokens.space6
             horizontalAlignment: Text.AlignHCenter
             text: ht.seats.length < ht.nSeats ? ht.say("watching_sit") : ht.say("watching_full")
             textFormat: Text.PlainText
@@ -1105,14 +1106,14 @@ Item {
         RowLayout {
             visible: !!ht.mine
             Layout.fillWidth: true
-            Layout.margins: 12
-            spacing: 14
+            Layout.margins: Tokens.space6
+            spacing: Tokens.space7
             Item {   // my cards (hold to peek while hidden)
                 implicitWidth: myCards.implicitWidth
                 implicitHeight: myCards.implicitHeight
                 Row {
                     id: myCards
-                    spacing: 6
+                    spacing: Tokens.space3
                     Repeater {
                         model: ht.you && ht.you.cards ? ht.you.cards : []
                         PlayingCard {
@@ -1156,7 +1157,7 @@ Item {
                 }
             }
             ColumnLayout {
-                spacing: 2
+                spacing: Tokens.space1
                 RowLayout {   // B3: my name with my prestige token (14 px beside the body-size name)
                     spacing: 0
                     PrestigeToken { mxid: ht.mine ? String(ht.mine.u) : ""; roomId: ht.roomId }
@@ -1172,7 +1173,7 @@ Item {
                 RowLayout {   // B2: why my cards are face down here (+ Show here for a Pad)
                     objectName: "holdemHiddenLine"
                     visible: ht.hideMine
-                    spacing: 8
+                    spacing: Tokens.space4
                     Controls.Label {
                         text: ht.face === "down" ? ht.r2say("hidden_sharing") : ht.r2say("cards_on_phone")
                         textFormat: Text.PlainText
@@ -1198,7 +1199,7 @@ Item {
                 RowLayout {   // F5/F6: my made hand · Win n% · Tie n% · n cards improve you ⓘ
                     objectName: "holdemOddsLine"
                     visible: ht.oddsLine !== ""
-                    spacing: 4
+                    spacing: Tokens.space2
                     Controls.Label {
                         text: ht.oddsLine
                         textFormat: Text.PlainText
@@ -1219,7 +1220,7 @@ Item {
                         }
                         HoverHandler { id: infoHover }
                         Controls.ToolTip.visible: infoHover.hovered
-                        Controls.ToolTip.delay: 300
+                        Controls.ToolTip.delay: Tokens.tipDelay
                         Controls.ToolTip.text: ht.outsTip
                         Accessible.role: Accessible.StaticText
                         Accessible.name: ht.outsTip
@@ -1256,7 +1257,7 @@ Item {
             ColumnLayout {   // B10 (addendum §8.2): away = a big I'm back in place of the action bar + when I'll stand up
                 objectName: "holdemAwayBlock"
                 visible: ht.amAway
-                spacing: 4
+                spacing: Tokens.space2
                 ThButton {
                     objectName: "holdemImBack"
                     app: ht.app
@@ -1281,15 +1282,15 @@ Item {
             }
             ColumnLayout {   // the actions
                 visible: !ht.amAway
-                spacing: 6
+                spacing: Tokens.space3
                 RowLayout {   // §8.3: the one-time ask (until answered)
                     objectName: "turnNotifyAsk"
                     visible: !!ht.mine && ht.turnPref === ""
                     Layout.alignment: Qt.AlignRight
-                    spacing: 6
+                    spacing: Tokens.space3
                     Controls.Label { text: ht.r2say("turn_ask"); textFormat: Text.PlainText; color: Th.textSecondary; font.pointSize: ht.fBody * 0.81 }
-                    ThButton { objectName: "turnNotifyYes"; app: ht.app; implicitHeight: 24; leftPadding: 8; rightPadding: 8; font.pointSize: ht.fBody * 0.81; text: ht.r2say("turn_yes"); onClicked: ht.setTurnPref(true) }
-                    ThButton { app: ht.app; flat: true; implicitHeight: 24; leftPadding: 8; rightPadding: 8; font.pointSize: ht.fBody * 0.81; text: ht.r2say("turn_no"); onClicked: ht.setTurnPref(false) }
+                    ThButton { objectName: "turnNotifyYes"; app: ht.app; implicitHeight: 24; leftPadding: Tokens.space4; rightPadding: Tokens.space4; font.pointSize: ht.fBody * 0.81; text: ht.r2say("turn_yes"); onClicked: ht.setTurnPref(true) }
+                    ThButton { app: ht.app; flat: true; implicitHeight: 24; leftPadding: Tokens.space4; rightPadding: Tokens.space4; font.pointSize: ht.fBody * 0.81; text: ht.r2say("turn_no"); onClicked: ht.setTurnPref(false) }
                 }
                 Controls.Label {
                     visible: !ht.myTurn
@@ -1302,10 +1303,10 @@ Item {
                 RowLayout {
                     visible: ht.myTurn
                     Layout.alignment: Qt.AlignRight
-                    spacing: 8
+                    spacing: Tokens.space4
                     Controls.Label {   // the web's .timer: 34 px min, right-aligned
                         Layout.minimumWidth: 34
-                        Layout.rightMargin: 4
+                        Layout.rightMargin: Tokens.space2
                         horizontalAlignment: Text.AlignRight
                         text: ht.secsLeft + "s"
                         textFormat: Text.PlainText
@@ -1349,7 +1350,7 @@ Item {
                 RowLayout {
                     visible: ht.myTurn && !!ht.legal && !!ht.legal.raise && ht.legal.raise.max > ht.legal.raise.min
                     Layout.alignment: Qt.AlignRight
-                    spacing: 8
+                    spacing: Tokens.space4
                     ThSlider {
                         Layout.preferredWidth: 240
                         from: ht.legal && ht.legal.raise ? ht.legal.raise.min : 0

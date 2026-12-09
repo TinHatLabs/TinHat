@@ -14,7 +14,7 @@ Window {
     id: win
     width: 1600; height: 1000
     visible: true
-    title: "Tin Hat host test"
+    title: qsTr("Tin Hat host test")
 
     readonly property string dir: String(Qt.application.arguments.filter(function (a) { return a.indexOf("--hosttest-dir=") === 0 })[0] || "").substring(15)
     readonly property var names: [

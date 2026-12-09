@@ -89,7 +89,7 @@ QtObject {
     function describe(raw) {
         var v = verdict(raw)
         if (!v.open) return ""
-        if (v.ask === "steam") return "Steam"
+        if (v.ask === "steam") return qsTr("Steam")
         var m = /^mailto:([^?]*)/i.exec(v.url)
         if (m) return m[1]
         var a = /^[A-Za-z]+:\/\/([^\/?#]*)/.exec(v.url)

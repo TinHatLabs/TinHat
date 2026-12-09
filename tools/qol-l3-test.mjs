@@ -54,7 +54,7 @@ test("A23.1 / A23.5: Ctrl+/ opens the shortcuts, Ctrl+F the room filter — boun
   const host = readFileSync(here("../crates/app/qml/ActionsHost.qml"), "utf8");
   assert.match(main, /Shortcut \{ sequences: actionsHost\.keysFor\("app\.shortcuts\.open"\); context: Qt\.ApplicationShortcut; onActivated: shortcutsDialog\.open\(\) \}/);
   assert.match(main, /Shortcut \{ sequences: actionsHost\.keysFor\("nav\.roomList\.filter"\); enabled: root\.keysHere && root\.mLoggedIn === true; onActivated: actionsHost\.run\("nav\.roomList\.filter", \{ source: "key" \}\) \}/);
-  assert.match(host, /"app\.zoom\.reset",\s*"app\.shortcuts\.open", "nav\.roomList\.filter"\]/, "both have their own Shortcut (no duplicate user one)");
+  assert.match(host, /"app\.zoom\.reset",\s*"app\.shortcuts\.open", "nav\.roomList\.filter", "room\.search"\]/, "both have their own Shortcut (no duplicate user one); ui-audit ws10a: room.search (Ctrl+Shift+F) too");
   assert.match(host, /case "nav\.roomList\.filter":[^\n]*filterField\.forceActiveFocus\(\); ui\.roomsIsl\.filterField\.selectAll\(\)/);
   assert.match(main, /helpKey\("nav\.roomList\.filter", "Ctrl\+F"\)[^\n]*"Filter rooms"/);
   assert.match(main, /helpKey\("app\.shortcuts\.open", "Ctrl\+\/"\)[^\n]*"Keyboard shortcuts"/);

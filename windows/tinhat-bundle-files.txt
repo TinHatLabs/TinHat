@@ -233,6 +233,10 @@ iconpack\theme\tinhat\16\actions\non-starred-symbolic.svg
 iconpack\theme\tinhat\16\actions\notifications.svg
 iconpack\theme\tinhat\16\actions\notifications-disabled-symbolic.svg
 iconpack\theme\tinhat\16\actions\preferences-desktop-color.svg
+iconpack\theme\tinhat\16\actions\prestige-filled-symbolic.svg
+iconpack\theme\tinhat\16\actions\prestige-ring-symbolic.svg
+iconpack\theme\tinhat\16\actions\prestige-star-symbolic.svg
+iconpack\theme\tinhat\16\actions\prestige-symbolic.svg
 iconpack\theme\tinhat\16\actions\rating.svg
 iconpack\theme\tinhat\16\actions\security-high-symbolic.svg
 iconpack\theme\tinhat\16\actions\security-low-symbolic.svg
@@ -363,6 +367,10 @@ iconpack\theme\tinhat\22\actions\non-starred-symbolic.svg
 iconpack\theme\tinhat\22\actions\notifications.svg
 iconpack\theme\tinhat\22\actions\notifications-disabled-symbolic.svg
 iconpack\theme\tinhat\22\actions\preferences-desktop-color.svg
+iconpack\theme\tinhat\22\actions\prestige-filled-symbolic.svg
+iconpack\theme\tinhat\22\actions\prestige-ring-symbolic.svg
+iconpack\theme\tinhat\22\actions\prestige-star-symbolic.svg
+iconpack\theme\tinhat\22\actions\prestige-symbolic.svg
 iconpack\theme\tinhat\22\actions\rating.svg
 iconpack\theme\tinhat\22\actions\security-high-symbolic.svg
 iconpack\theme\tinhat\22\actions\security-low-symbolic.svg
@@ -493,6 +501,10 @@ iconpack\theme\tinhat\24\actions\non-starred-symbolic.svg
 iconpack\theme\tinhat\24\actions\notifications.svg
 iconpack\theme\tinhat\24\actions\notifications-disabled-symbolic.svg
 iconpack\theme\tinhat\24\actions\preferences-desktop-color.svg
+iconpack\theme\tinhat\24\actions\prestige-filled-symbolic.svg
+iconpack\theme\tinhat\24\actions\prestige-ring-symbolic.svg
+iconpack\theme\tinhat\24\actions\prestige-star-symbolic.svg
+iconpack\theme\tinhat\24\actions\prestige-symbolic.svg
 iconpack\theme\tinhat\24\actions\rating.svg
 iconpack\theme\tinhat\24\actions\security-high-symbolic.svg
 iconpack\theme\tinhat\24\actions\security-low-symbolic.svg
@@ -623,6 +635,10 @@ iconpack\theme\tinhat\32\actions\non-starred-symbolic.svg
 iconpack\theme\tinhat\32\actions\notifications.svg
 iconpack\theme\tinhat\32\actions\notifications-disabled-symbolic.svg
 iconpack\theme\tinhat\32\actions\preferences-desktop-color.svg
+iconpack\theme\tinhat\32\actions\prestige-filled-symbolic.svg
+iconpack\theme\tinhat\32\actions\prestige-ring-symbolic.svg
+iconpack\theme\tinhat\32\actions\prestige-star-symbolic.svg
+iconpack\theme\tinhat\32\actions\prestige-symbolic.svg
 iconpack\theme\tinhat\32\actions\rating.svg
 iconpack\theme\tinhat\32\actions\security-high-symbolic.svg
 iconpack\theme\tinhat\32\actions\security-low-symbolic.svg
@@ -893,6 +909,9 @@ qml\QML\qmldir
 qml\Qt\labs\folderlistmodel\plugins.qmltypes
 qml\Qt\labs\folderlistmodel\qmldir
 qml\Qt\labs\folderlistmodel\qmlfolderlistmodelplugin.dll
+qml\Qt\labs\platform\labsplatformplugin.dll
+qml\Qt\labs\platform\plugins.qmltypes
+qml\Qt\labs\platform\qmldir
 qml\Qt5Compat\GraphicalEffects\Blend.qml
 qml\Qt5Compat\GraphicalEffects\BrightnessContrast.qml
 qml\Qt5Compat\GraphicalEffects\Colorize.qml
@@ -2240,6 +2259,7 @@ qmltooling\qmldbg_tcp.dll
 Qt6Core.dll
 Qt6Gui.dll
 Qt6LabsFolderListModel.dll
+Qt6LabsPlatform.dll
 Qt6Multimedia.dll
 Qt6MultimediaQuick.dll
 Qt6Network.dll
@@ -2277,6 +2297,7 @@ Qt6WebChannel.dll
 Qt6WebChannelQuick.dll
 Qt6WebEngineCore.dll
 Qt6WebEngineQuick.dll
+Qt6Widgets.dll
 QtWebEngineProcess.exe
 resources\icudtl.dat
 resources\qtwebengine_devtools_resources.pak
@@ -2286,6 +2307,7 @@ resources\qtwebengine_resources_200p.pak
 resources\v8_context_snapshot.bin
 soup-3.0-0.dll
 sqlite3-0.dll
+styles\qmodernwindowsstyle.dll
 swresample-5.dll
 swscale-8.dll
 tinhat.exe

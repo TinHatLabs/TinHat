@@ -1,0 +1,61 @@
+{
+ "_about": "VP9 E2EE keyframe IV (share-never-decodes, 2026-11-01): byte 0 of an encrypted VP9 frame -> does the LiveKit SFU (mediatransportutil codec.IsVP9KeyFrame, livekit-server v1.13.7) take the frame for a keyframe? A sender steps its IV until the answer matches the frame (keyframe <=> true), max_tries per frame. Byte-identical in the desktop app and Tin Hat Web.",
+ "source": "github.com/livekit/mediatransportutil@f234b534b095 pkg/codec/keyframe.go IsVP9KeyFrame",
+ "stamp": "tinhat-vp9-kf-iv-v1",
+ "max_tries": 512,
+ "looks_like_keyframe": [
+  128,
+  129,
+  130,
+  131,
+  144,
+  145,
+  146,
+  147,
+  160,
+  161,
+  162,
+  163,
+  176,
+  177,
+  184,
+  185
+ ],
+ "cases": [
+  {
+   "byte": 130,
+   "key": true,
+   "why": "profile 0 keyframe, show_existing_frame 0, frame_type 0 (libvpx's usual keyframe byte 0)"
+  },
+  {
+   "byte": 134,
+   "key": false,
+   "why": "profile 0 inter frame (frame_type 1)"
+  },
+  {
+   "byte": 136,
+   "key": false,
+   "why": "show_existing_frame 1"
+  },
+  {
+   "byte": 0,
+   "key": false,
+   "why": "no frame marker"
+  },
+  {
+   "byte": 176,
+   "key": true,
+   "why": "profile 3 keyframe (reserved bit 0, show_existing 0, frame_type 0)"
+  },
+  {
+   "byte": 180,
+   "key": false,
+   "why": "profile 3 inter frame"
+  },
+  {
+   "byte": 194,
+   "key": false,
+   "why": "frame marker 3 (not 2)"
+  }
+ ]
+}

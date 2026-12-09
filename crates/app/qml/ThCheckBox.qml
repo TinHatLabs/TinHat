@@ -16,8 +16,8 @@ T.CheckBox {
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
                              implicitContentHeight + topPadding + bottomPadding,
                              implicitIndicatorHeight + topPadding + bottomPadding)
-    spacing: 8
-    padding: 2
+    spacing: Tokens.space4
+    padding: Tokens.space1
     hoverEnabled: true
     font.pointSize: Kirigami.Theme.defaultFont.pointSize * Th.textScale   // ENGINE.md §10: the theme's text size
 
@@ -25,10 +25,10 @@ T.CheckBox {
         implicitWidth: 20; implicitHeight: 20
         x: cb.leftPadding
         y: (cb.height - height) / 2
-        radius: 5
+        radius: Tokens.radiusSm
         color: cb.checked ? Th.toggleIndicatorBgChecked : (cb.hovered ? Th.toggleIndicatorBgHover : Th.toggleIndicatorBg)
-        border.width: cb.activeFocus ? 2 : 1
-        border.color: cb.checked || cb.activeFocus ? Th.toggleIndicatorBorderChecked : Th.toggleIndicatorBorder
+        border.width: cb.visualFocus ? Tokens.focusRingWidth : 1
+        border.color: cb.checked || cb.visualFocus ? Th.toggleIndicatorBorderChecked : Th.toggleIndicatorBorder
         Behavior on color { ColorAnimation { duration: Motion.durShort } }
         Canvas {
             id: tick
@@ -50,7 +50,7 @@ T.CheckBox {
         text: cb.text
         font: cb.font
         color: cb.enabled ? cb.labelColor : Th.toggleFgDisabled
-        opacity: cb.enabled ? 1.0 : 0.6
+        opacity: cb.enabled ? 1 : Tokens.disabledOpacity
         verticalAlignment: Text.AlignVCenter
         wrapMode: Text.WordWrap
         leftPadding: cb.indicator.width + cb.spacing

@@ -38,12 +38,15 @@ T.Popup {
     dim: false
     focus: true
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside
+    enter: ThPopupEnter {}   // ui-audit ws06: the house popup motion (Motion.qml popup*)
+    exit: ThPopupExit {}
+    property Item exitShield: ThExitShield { popup: pop }   // no clicks while it fades out
     anchors.centerIn: parent
     width: Math.min(480, (parent ? parent.width : 480) - 40)
     padding: 18
     // 10.1 (TH-POP-03): never taller than the window; the device list scrolls, Done stays put.
     implicitHeight: Math.min((parent ? parent.height : 600) - 80, contentHeight + topPadding + bottomPadding)
-    T.Overlay.modal: Rectangle { color: Th.callbarPopoverOverlay }
+    T.Overlay.modal: ThVeil { color: Th.callbarPopoverOverlay }
     onOpened: ctl.refreshOutputs()
 
     background: Rectangle {
@@ -54,14 +57,14 @@ T.Popup {
     }
 
     contentItem: ColumnLayout {
-        spacing: 10
+        spacing: Tokens.space5
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Tokens.space4
             Kirigami.Icon { source: "audio-speakers-symbolic"; color: Th.callbarPopoverIconActive; implicitWidth: 22; implicitHeight: 22 }   // 10.1 (TH-POP-21): the pack glyph, not an emoji
             Controls.Label {
                 Layout.fillWidth: true
-                text: "Speaker outputs"
+                text: qsTr("Speaker outputs")
                 font.bold: true
                 font.pointSize: (Kirigami.Theme.defaultFont.pointSize + 2) * Th.textScale
                 color: Th.callbarPopoverTitleFg
@@ -77,7 +80,7 @@ T.Popup {
         }
         ThCheckBox {
             Layout.fillWidth: true
-            text: "Only what Tin Hat plays to (default)"
+            text: qsTr("Only what Tin Hat plays to (default)")
             checked: app.mEcOutputs.length === 0
             onToggled: {
                 if (checked) ctl.applyEcOutputs("[]")
@@ -87,11 +90,12 @@ T.Popup {
         Kirigami.Separator { Layout.fillWidth: true; opacity: 0.5 }
         Controls.Label {
             visible: pop.outputs.length === 0
-            text: "No outputs found."
+            text: qsTr("No outputs found.")
             color: Th.callbarPopoverHintFg
         }
         Controls.ScrollView {
             id: outputsScroll
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.maximumHeight: Math.max(120, (pop.parent ? pop.parent.height : 600) - 320)
@@ -99,7 +103,7 @@ T.Popup {
             Controls.ScrollBar.horizontal.policy: Controls.ScrollBar.AlwaysOff
             ColumnLayout {
                 width: outputsScroll.availableWidth
-                spacing: 6
+                spacing: Tokens.space3
                 Repeater {
                     model: pop.outputs
                     delegate: ThCheckBox {
@@ -114,6 +118,7 @@ T.Popup {
                     }
                 }
             }
+            FoxWheel {}
         }
         Controls.Label {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
@@ -129,7 +134,7 @@ T.Popup {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }
             ThButton {
-                app: pop.app; text: "Done"; highlighted: true; onClicked: pop.close() }
+                app: pop.app; text: qsTr("Done"); highlighted: true; onClicked: pop.close() }
         }
     }
 }

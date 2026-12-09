@@ -16,7 +16,7 @@ Controls.ApplicationWindow {
     id: win
     width: 1280; height: 800
     visible: true
-    title: "Tin Hat theme editor gallery"
+    title: qsTr("Tin Hat theme editor gallery")
     color: Th.windowBg
     // Main.qml's role layer (P46): the controls' palette and Kirigami's colours from the theme, so the house controls look
     // here exactly as they do in the app (a bare window drew white fields, radios and sliders)
@@ -67,10 +67,10 @@ Controls.ApplicationWindow {
     function endThemeTrial(back) { }
     function keepTheme(themeJson) { }
     // the legacy theme values the house components read from `app` (Main.qml has them)
-    readonly property real radiusSm: 5
-    readonly property real radius: 8
-    readonly property int radiusLg: 12
-    readonly property real radiusXl: 16
+    readonly property real radiusSm: Tokens.radiusSm
+    readonly property real radius: Tokens.radius
+    readonly property int radiusLg: Tokens.radiusLg
+    readonly property real radiusXl: Tokens.radiusXl
     readonly property int dur: 0
 
     property string galleryDir: ""
@@ -233,9 +233,9 @@ Controls.ApplicationWindow {
         Rectangle {
             id: roomsBox
             x: 6; y: 6; width: 260; height: parent.height - 12
-            radius: 12; color: Th.islandBgRooms
+            radius: Tokens.radiusLg; color: Th.islandBgRooms
             border.width: 1; border.color: Th.islandBorder
-            Controls.Label { x: 13; y: 13; text: "Gaming Central"; font.weight: Font.DemiBold; color: Th.roomsItemFg }
+            Controls.Label { x: 13; y: 13; text: qsTr("Gaming Central"); font.weight: Font.DemiBold; color: Th.roomsItemFg }
             // the web's geometry (rig fonts): the title line, 12 below it the rows, 29 high (padding 6 + a 17 px line)
             Column {
                 x: 13; y: 41
@@ -246,7 +246,7 @@ Controls.ApplicationWindow {
                         required property var modelData
                         required property int index
                         width: parent.width; height: 29
-                        radius: 6
+                        radius: Tokens.radiusSm
                         color: index === 1 ? Th.roomsItemBgSelected : "transparent"
                         // the text fills the row (the web's row div carries the text colour): a Pick on the row finds it
                         Controls.Label { textFormat: Text.PlainText; x: 8; width: parent.width - 16; anchors.verticalCenter: parent.verticalCenter; text: "# " + modelData; color: Th.roomsItemFg }
@@ -257,31 +257,31 @@ Controls.ApplicationWindow {
         Rectangle {
             x: roomsBox.x + roomsBox.width + 6; y: 6
             width: parent.width - x - 6; height: 52
-            radius: 12; color: Th.islandBgHeader; border.width: 1; border.color: Th.islandBorder
+            radius: Tokens.radiusLg; color: Th.islandBgHeader; border.width: 1; border.color: Th.islandBorder
         }
         Rectangle {
             id: tl
             x: roomsBox.x + roomsBox.width + 6; y: 64
             width: parent.width - x - 6; height: parent.height - 64 - 60
-            radius: 12; color: Th.islandBgTimeline; border.width: 1; border.color: Th.islandBorder
+            radius: Tokens.radiusLg; color: Th.islandBgTimeline; border.width: 1; border.color: Th.islandBorder
             Rectangle {
                 id: b1
                 x: 16; y: 16
                 width: t1.implicitWidth + 24; height: t1.implicitHeight + 16
-                radius: 12; color: Th.bubbleOtherBg
-                Controls.Label { id: t1; anchors.centerIn: parent; text: "Who's in for game night?"; color: Th.bubbleOtherFg }
+                radius: Tokens.radiusLg; color: Th.bubbleOtherBg
+                Controls.Label { id: t1; anchors.centerIn: parent; text: qsTr("Who's in for game night?"); color: Th.bubbleOtherFg }
             }
             Rectangle {
                 x: 16; y: b1.y + b1.height + 8
                 width: t2.implicitWidth + 24; height: t2.implicitHeight + 16
-                radius: 12; color: Th.bubbleOwnBg
-                Controls.Label { id: t2; anchors.centerIn: parent; text: "Me! 9 pm?"; color: Th.bubbleOwnFg }
+                radius: Tokens.radiusLg; color: Th.bubbleOwnBg
+                Controls.Label { id: t2; anchors.centerIn: parent; text: qsTr("Me! 9 pm?"); color: Th.bubbleOwnFg }
             }
         }
         Rectangle {
             x: roomsBox.x + roomsBox.width + 6; y: parent.height - 54
             width: parent.width - x - 6; height: 48
-            radius: 12; color: Th.islandBgComposer; border.width: 1; border.color: Th.islandBorder
+            radius: Tokens.radiusLg; color: Th.islandBgComposer; border.width: 1; border.color: Th.islandBorder
         }
     }
 
@@ -315,14 +315,14 @@ Controls.ApplicationWindow {
         }
         Column {
             x: 24; y: 24
-            spacing: 16
+            spacing: Tokens.space8
             Repeater {
                 model: shareView.rows
                 delegate: Rectangle {
                     required property var modelData
                     width: Math.min(360, cardItem.implicitWidth + 24)
                     height: senderLabel.implicitHeight + 4 + cardItem.implicitHeight + 16
-                    radius: 12
+                    radius: Tokens.radiusLg
                     color: Th.bubbleOtherBg
                     Controls.Label {
                         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup

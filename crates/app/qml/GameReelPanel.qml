@@ -182,7 +182,7 @@ Item {
             anchors.centerIn: parent
             app: panel.app
             loading: true
-            title: "Loading tonight's reel…"
+            title: qsTr("Loading tonight's reel…")
         }
     }
     T.ScrollView {
@@ -197,19 +197,19 @@ Item {
                 id: body
                 x: 16; y: 16
                 width: scroll.availableWidth - 32
-                spacing: 14
+                spacing: Tokens.space7
 
                 // ---- header ----
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 12
+                    spacing: Tokens.space6
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 2
-                        Text { textFormat: Text.PlainText; text: session.title && session.title.length ? session.title : "Tonight"; color: Th.reelFg; font.pixelSize: Th.px(22); font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+                        spacing: Tokens.space1
+                        Text { textFormat: Text.PlainText; text: session.title && session.title.length ? session.title : qsTr("Tonight"); color: Th.reelFg; font.pixelSize: Th.px(22); font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
                         Text {
                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                            text: (session.adhoc ? "No calendar session" : session.start ? Qt.formatDateTime(new Date(session.start), "ddd d MMM · h:mm AP") : "No session picked")
+                            text: (session.adhoc ? qsTr("No calendar session") : session.start ? Qt.formatDateTime(new Date(session.start), "ddd d MMM · h:mm AP") : "No session picked")
                                   + (session.game && session.game.length ? " · " + session.game : " · Game TBD")
                             color: Th.reelMetaFg; font.pixelSize: Th.px(13); elide: Text.ElideRight; Layout.fillWidth: true
                         }
@@ -230,16 +230,16 @@ Item {
                             }
                         }
                     }
-                    ReelButton { text: "My games"; onClicked: panel.showEditor = !panel.showEditor; radius: panel.app.radius; checked: panel.showEditor }
-                    ReelButton { visible: ctl.isAdmin; text: "Tune"; quiet: true; onClicked: panel.showAdmin = !panel.showAdmin; radius: panel.app.radius; checked: panel.showAdmin }
+                    ReelButton { text: qsTr("My games"); onClicked: panel.showEditor = !panel.showEditor; radius: panel.app.radius; checked: panel.showEditor }
+                    ReelButton { visible: ctl.isAdmin; text: qsTr("Tune"); quiet: true; onClicked: panel.showAdmin = !panel.showAdmin; radius: panel.app.radius; checked: panel.showAdmin }
                 }
                 RowLayout {
                     visible: ctl.lastError.length > 0
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: Tokens.space4
                     Text { textFormat: Text.PlainText; text: ctl.lastError; color: Th.reelErrorFg; font.pixelSize: Th.px(13); wrapMode: Text.WordWrap; Layout.fillWidth: true }
                     // 10.1 (TH-GAP-19): the error line used to stick for the whole session.
-                    ReelButton { text: "✕"; quiet: true; implicitWidth: 26; implicitHeight: 24; onClicked: ctl.clearError(); radius: panel.app.radiusSm; hint: "Dismiss" }
+                    ReelButton { text: "✕"; quiet: true; implicitWidth: 26; implicitHeight: 24; onClicked: ctl.clearError(); radius: panel.app.radiusSm; hint: qsTr("Dismiss") }
                 }
 
                 // ---- my games editor ----
@@ -266,13 +266,13 @@ Item {
                         color: Th.reelMetaFg; font.pixelSize: Th.px(14)
                         // 10.1 (TH-REEL-03): the snapshot's own `notice` says exactly why — use it.
                         text: (snap.notice && snap.notice.length > 0) ? snap.notice
-                              : (roster.present || []).length === 0 ? "Nobody’s here yet — the reel fills in as people show up."
-                              : (tiers.stretch && tiers.stretch.length) ? "No game everyone here owns. The ‘most of us own’ tier below can be spun if the admin allows it."
-                              : "No game everyone here owns. Add games in My games."
+                              : (roster.present || []).length === 0 ? qsTr("Nobody’s here yet — the reel fills in as people show up.")
+                              : (tiers.stretch && tiers.stretch.length) ? qsTr("No game everyone here owns. The ‘most of us own’ tier below can be spun if the admin allows it.")
+                              : qsTr("No game everyone here owns. Add games in My games.")
                     }
                     Item {
                         id: reelViewport
-                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: 14; bottomMargin: 14 }
+                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: Tokens.space7; bottomMargin: Tokens.space7 }
                         visible: panel.stripPool.length > 0
                         Row {
                             id: strip
@@ -311,7 +311,7 @@ Item {
                 // ---- controls ----
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 10
+                    spacing: Tokens.space5
                     // 10.1 (TH-REEL-08): once a spin stands the primary button IS the re-spin (respin() keeps
                     // tonight's vetoes and counts against the limit) — it was a permanently grey "Spin again"
                     // next to a "2 re-spins left" label with no button for them.
@@ -324,13 +324,14 @@ Item {
                         ReelButton {
                             id: spinBtn
                             anchors.fill: parent
-                            text: panel.spinning ? "Spinning…" : (panel.hasResult ? "Re-spin" : "Spin")
+                            text: panel.spinning ? qsTr("Spinning…") : (panel.hasResult ? qsTr("Re-spin") : qsTr("Spin"))
                             primary: true
                             enabled: !panel.spinning && !ctl.busy && !ctl.resetting && (panel.hasResult ? (snap.respinsLeft > 0) : snap.canSpin === true)
                             hint: panel.hasResult ? "Spin again, keeping tonight's vetoes — " + snap.respinsLeft + " left" : ""
                             onClicked: panel.hasResult ? ctl.respin() : ctl.spin()
                             radius: panel.app.radius
                             readonly property string whyNot: panel.spinning || ctl.busy || ctl.resetting ? "" : panel.reelWhyNot("spin", panel._whySnap)
+                            T.ToolTip.delay: Tokens.tipDelay
                             T.ToolTip.visible: (hint.length > 0 && hovered) || (!enabled && whyNot.length > 0 && spinWhyHover.hovered)
                             T.ToolTip.text: !enabled && whyNot.length > 0 ? whyNot : hint
                         }
@@ -343,12 +344,13 @@ Item {
                         ReelButton {
                             id: vetoBtn
                             anchors.fill: parent
-                            text: "Veto"
+                            text: qsTr("Veto")
                             enabled: snap.canVeto === true && !panel.spinning && !ctl.busy && !ctl.resetting
                             hint: "One per person per night; the reel re-spins without this game" + (snap.myVetoesLeft !== undefined ? " — " + snap.myVetoesLeft + " left" : "")
                             onClicked: ctl.veto()
                             radius: panel.app.radius
                             readonly property string whyNot: panel.spinning || ctl.busy || ctl.resetting ? "" : panel.reelWhyNot("veto", panel._whySnap)
+                            T.ToolTip.delay: Tokens.tipDelay
                             T.ToolTip.visible: (hint.length > 0 && hovered) || (!enabled && whyNot.length > 0 && vetoWhyHover.hovered)
                             T.ToolTip.text: !enabled && whyNot.length > 0 ? whyNot : hint
                         }
@@ -356,10 +358,10 @@ Item {
                     Text { textFormat: Text.PlainText; visible: panel.hasResult && (snap.respinsLeft !== undefined); text: snap.respinsLeft + " re-spin" + (snap.respinsLeft === 1 ? "" : "s") + " left"; color: Th.reelMetaFg; font.pixelSize: Th.px(12) }
                     ReelButton {
                         visible: panel.canReset
-                        text: "Reset spins"
+                        text: qsTr("Reset spins")
                         quiet: true
                         enabled: !panel.spinning && !ctl.busy && !ctl.resetting
-                        hint: "Admin: void tonight's spins so the next spin starts fresh — everyone gets their re-spins and vetoes back"
+                        hint: qsTr("Admin: void tonight's spins so the next spin starts fresh — everyone gets their re-spins and vetoes back")
                         onClicked: resetConfirm.open()
                         radius: panel.app.radius
                     }
@@ -373,17 +375,17 @@ Item {
                         radius: 11
                         color: "transparent"
                         border.color: Th.reelFreeChipBorder
-                        Text { id: freeText; anchors.centerIn: parent; text: "Free spins"; color: Th.reelFreeChipFg; font.pixelSize: Th.px(11) }
+                        Text { id: freeText; anchors.centerIn: parent; text: qsTr("Free spins"); color: Th.reelFreeChipFg; font.pixelSize: Th.px(11) }
                         HoverHandler { id: freeHover }
                         T.ToolTip.visible: freeHover.hovered
-                        T.ToolTip.text: "An admin turned credits off in Tune: spins from now on don't earn or spend credit, and credit doesn't weight the reel. Each result says whether it counts."
-                        T.ToolTip.delay: 500
+                        T.ToolTip.text: qsTr("An admin turned credits off in Tune: spins from now on don't earn or spend credit, and credit doesn't weight the reel. Each result says whether it counts.")
+                        T.ToolTip.delay: Tokens.tipDelay
                     }
                     Item { Layout.fillWidth: true }
                     // TH-REEL-09: the race / void explanation the snapshot writes (`spin.note`); the old
                     // hard-coded "two people spun at once" text was unreachable (superseded is always false).
                     Text { textFormat: Text.PlainText; visible: !!(panel.spin && panel.spin.note && panel.spin.note.length > 0); text: (panel.spin && panel.spin.note) ? String(panel.spin.note) : ""; color: Th.reelWarningFg; font.pixelSize: Th.px(12); wrapMode: Text.WordWrap; Layout.maximumWidth: 420 }
-                    Text { visible: !!(panel.spin && panel.spin.verified === false); text: "Could not verify this spin’s winner on this device."; color: Th.reelWarningFg; font.pixelSize: Th.px(12) }
+                    Text { visible: !!(panel.spin && panel.spin.verified === false); text: qsTr("Could not verify this spin’s winner on this device."); color: Th.reelWarningFg; font.pixelSize: Th.px(12) }
                 }
 
                 // ---- result ----
@@ -396,25 +398,25 @@ Item {
                     border.color: Th.reelResultBorder
                     RowLayout {
                         anchors.fill: parent
-                        anchors.margins: 12
-                        spacing: 14
+                        anchors.margins: Tokens.space6
+                        spacing: Tokens.space7
                         Image { source: panel.spin ? panel.art(panel.spin.winner) : ""; Layout.preferredWidth: 62; Layout.preferredHeight: 93; fillMode: Image.PreserveAspectCrop; asynchronous: true }
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 3
                             Text { textFormat: Text.PlainText; text: "Tonight: " + panel.nameOfGame(panel.spin ? panel.spin.winner : ""); color: Th.reelFg; font.pixelSize: Th.px(18); font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
                             Text { textFormat: Text.PlainText; text: panel.ownersLine(panel.spin ? panel.spin.winner : ""); color: Th.reelMetaFg; font.pixelSize: Th.px(12); wrapMode: Text.WordWrap; Layout.fillWidth: true }
-                            Text { textFormat: Text.PlainText; text: (session.adhoc ? "Just for tonight (no calendar session)" : session.gameId === (panel.spin ? panel.spin.winner : "-") ? "✓ Set on the calendar" : "Setting on the calendar…") + (panel.spin && panel.spin.by ? " · spun by " + panel.nameOf(panel.spin.by) : "") + (panel.spin && panel.spin.credit === false ? " · not counted for credit" : ""); color: Th.reelMetaFg; font.pixelSize: Th.px(12); elide: Text.ElideRight; Layout.fillWidth: true }
+                            Text { textFormat: Text.PlainText; text: (session.adhoc ? qsTr("Just for tonight (no calendar session)") : session.gameId === (panel.spin ? panel.spin.winner : "-") ? qsTr("✓ Set on the calendar") : "Setting on the calendar…") + (panel.spin && panel.spin.by ? " · spun by " + panel.nameOf(panel.spin.by) : "") + (panel.spin && panel.spin.credit === false ? " · not counted for credit" : ""); color: Th.reelMetaFg; font.pixelSize: Th.px(12); elide: Text.ElideRight; Layout.fillWidth: true }
                         }
                         // 10.5.2 admin: tonight's result stays, only credit ignores it (and back)
                         ReelButton {
                             visible: !!ctl && ctl.isAdmin
                             readonly property bool uncounted: !!panel.spin && panel.spin.credit === false
-                            text: uncounted ? "Count for credit" : "Don’t count for credit"
+                            text: uncounted ? qsTr("Count for credit") : qsTr("Don’t count for credit")
                             quiet: true
                             implicitHeight: 28
                             enabled: !panel.spinning && !ctl.busy && !ctl.resetting
-                            hint: uncounted ? "Admin: this spin counts for credit again (a lost favourite earns, a winning one spends)" : "Admin: tonight's result stands, but nobody's credit changes because of it"
+                            hint: uncounted ? qsTr("Admin: this spin counts for credit again (a lost favourite earns, a winning one spends)") : qsTr("Admin: tonight's result stands, but nobody's credit changes because of it")
                             onClicked: if (panel.spin) ctl.setSpinCredit(panel.spin.id, uncounted)
                             radius: panel.app.radiusSm
                         }
@@ -422,16 +424,16 @@ Item {
                 }
 
                 // ---- tiers ----
-                TierList { Layout.fillWidth: true; app: panel.app; panel: panel; title: "Everyone here owns"; games: tiers.main || []; artFn: panel.art }
-                TierList { visible: (tiers.stretch || []).length > 0; Layout.fillWidth: true; app: panel.app; panel: panel; title: "Most of us own"; subtitle: "Shown, not spun, unless the admin turns the stretch tier on."; games: tiers.stretch || []; artFn: panel.art; dim: true }
-                TierList { visible: (tiers.removed || []).length > 0; Layout.fillWidth: true; app: panel.app; panel: panel; title: "Removed tonight"; games: tiers.removed || []; artFn: panel.art; dim: true; showReason: true }
+                TierList { Layout.fillWidth: true; app: panel.app; panel: panel; title: qsTr("Everyone here owns"); games: tiers.main || []; artFn: panel.art }
+                TierList { visible: (tiers.stretch || []).length > 0; Layout.fillWidth: true; app: panel.app; panel: panel; title: qsTr("Most of us own"); subtitle: qsTr("Shown, not spun, unless the admin turns the stretch tier on."); games: tiers.stretch || []; artFn: panel.art; dim: true }
+                TierList { visible: (tiers.removed || []).length > 0; Layout.fillWidth: true; app: panel.app; panel: panel; title: qsTr("Removed tonight"); games: tiers.removed || []; artFn: panel.art; dim: true; showReason: true }
 
                 // ---- log ----
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: Tokens.space3
                     visible: panel.log.length > 0
-                    Text { text: "Past nights"; color: Th.reelSectionFg; font.pixelSize: Th.px(12); font.letterSpacing: 1; font.capitalization: Font.AllUppercase }
+                    Text { text: qsTr("Past nights"); color: Th.reelSectionFg; font.pixelSize: Th.px(12); font.letterSpacing: 1; font.capitalization: Font.AllUppercase }
                     Repeater {
                         model: panel.log.filter(function (e) { return e.current !== true }).slice(0, 12)   // 10.1 (TH-REEL-24): tonight is above, not in "past nights"
                         // 10.5.2: "not counted for credit" + (admins) "Don't count for credit" / "Count for credit"
@@ -439,7 +441,7 @@ Item {
                             required property var modelData
                             readonly property bool uncounted: !modelData.voided && modelData.credit === false
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Tokens.space4
                             Text {
                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                 Layout.fillWidth: true
@@ -452,11 +454,11 @@ Item {
                             }
                             ReelButton {
                                 visible: !!ctl && ctl.isAdmin && !modelData.voided && !!modelData.spinId
-                                text: uncounted ? "Count for credit" : "Don’t count for credit"
+                                text: uncounted ? qsTr("Count for credit") : qsTr("Don’t count for credit")
                                 quiet: true
                                 implicitHeight: 22
                                 enabled: !panel.spinning && !ctl.busy && !ctl.resetting
-                                hint: uncounted ? "Admin: this night counts for credit again" : "Admin: this night's result stays, but nobody's credit changes because of it"
+                                hint: uncounted ? qsTr("Admin: this night counts for credit again") : qsTr("Admin: this night's result stays, but nobody's credit changes because of it")
                                 onClicked: ctl.setSpinCredit(modelData.spinId, uncounted)
                                 radius: panel.app.radiusSm
                             }
@@ -464,14 +466,15 @@ Item {
                     }
                 }
             }
+            FoxWheel {}
         }
     }
     ConfirmDialog {
         id: resetConfirm
         app: panel.app
-        dialogTitle: "Reset tonight's spins?"
-        message: "Tonight's spins are voided and the next spin starts fresh — everyone gets their re-spins and vetoes back."
-        confirmText: "Reset spins"
+        dialogTitle: qsTr("Reset tonight's spins?")
+        message: qsTr("Tonight's spins are voided and the next spin starts fresh — everyone gets their re-spins and vetoes back.")
+        confirmText: qsTr("Reset spins")
         destructive: true
         onConfirmed: panel.ctl.resetSpins()
     }

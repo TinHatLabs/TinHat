@@ -98,8 +98,8 @@ ColumnLayout {
                     // calls included, focused or not (the 10.6 GPU baseline).
                 }
                 Controls.Label {
-                    text: island.app.mConnecting ? (island._connStill ? "Still connecting…" : "Connecting…") : island.app.mInCall ? "In call"
-                        : island.app.mReconnecting ? "Reconnecting…" : "Disconnected"
+                    text: island.app.mConnecting ? (island._connStill ? "Still connecting…" : "Connecting…") : island.app.mInCall ? qsTr("In call")
+                        : island.app.mReconnecting ? qsTr("Reconnecting…") : qsTr("Disconnected")
                     color: Th.callStatusBarFg
                     font.bold: true
                 }
@@ -149,13 +149,13 @@ ColumnLayout {
                 Controls.Label {
                     textFormat: Text.PlainText
                     visible: island.app.mInCall && island.app.mPadTakeHeld === true
-                    text: "· Your phone has the mic"
+                    text: qsTr("· Your phone has the mic")
                     color: Th.callStatusBarCountFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 }
-                Controls.ToolButton {
+                ThToolButton {
                     visible: island.app.mInCall && island.app.mPadTakeHeld === true
-                    text: "Take the mic back"
+                    text: qsTr("Take the mic back")
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     Accessible.name: "Take the mic back from your phone"
                     onClicked: island.app.padTakeBackRequested()
@@ -179,11 +179,11 @@ ColumnLayout {
                     visible: app.mInCall && ((st === "hint" && !app.mMicMuted) || st === "dead" || st === "osmuted" || st === "osvol0")
                     tone: st === "hint" ? "info" : "danger"
                     icon: "microphone-sensitivity-muted-symbolic"
-                    text: st === "hint" ? "No sound from your mic yet"
-                        : st === "dead" ? "Mic isn't picking anything up"
-                        : st === "osmuted" ? "Mic muted in system settings" : "Mic volume at 0 %"
+                    text: st === "hint" ? qsTr("No sound from your mic yet")
+                        : st === "dead" ? qsTr("Mic isn't picking anything up")
+                        : st === "osmuted" ? qsTr("Mic muted in system settings") : qsTr("Mic volume at 0 %")
                     action: st === "osmuted" ? "Unmute" : (st === "osvol0" ? "Turn up" : (st === "dead" ? "Pick input" : ""))
-                    shortText: st === "hint" ? "No mic sound yet" : (st === "dead" ? "Mic silent" : (st === "osmuted" ? "Mic muted (system)" : "Mic at 0 %"))
+                    shortText: st === "hint" ? qsTr("No mic sound yet") : (st === "dead" ? qsTr("Mic silent") : (st === "osmuted" ? qsTr("Mic muted (system)") : qsTr("Mic at 0 %")))
                     tip: st === "hint"
                          ? "Nothing has come from " + dev + " since you joined. Say something to check — this goes away at the first sound. (A mic with a noise gate stays silent until you talk.)"
                          : st === "dead"
@@ -203,9 +203,9 @@ ColumnLayout {
                     visible: app.mInCall && (st === "osmuted" || st === "osvol0")
                     tone: "danger"
                     icon: "audio-volume-muted-symbolic"
-                    text: st === "osmuted" ? "Speakers muted in system settings" : "Speaker volume at 0 %"
+                    text: st === "osmuted" ? qsTr("Speakers muted in system settings") : qsTr("Speaker volume at 0 %")
                     action: st === "osmuted" ? "Unmute" : "Turn up"
-                    shortText: st === "osmuted" ? "Speakers muted (system)" : "Speakers at 0 %"
+                    shortText: st === "osmuted" ? qsTr("Speakers muted (system)") : qsTr("Speakers at 0 %")
                     tip: "You won't hear anyone: " + dev + (st === "osmuted" ? " is muted" : " is at 0 %") + " in your system's sound settings."
                     onActivated: app.callctl.fixSystemLevel(true)
                 }
@@ -215,9 +215,9 @@ ColumnLayout {
                     visible: app.mInCall && !app.mMicMuted && (st === "notsent" || st === "quiet")
                     tone: st === "notsent" ? "warn" : "info"
                     icon: st === "notsent" ? "dialog-warning" : "audio-volume-low-symbolic"
-                    text: st === "notsent" ? "The call isn't getting your mic" : "Mic very quiet"
+                    text: st === "notsent" ? qsTr("The call isn't getting your mic") : qsTr("Mic very quiet")
                     action: st === "notsent" ? "Reconnect" : (app.mMicAgc ? "" : "Auto gain")
-                    shortText: st === "notsent" ? "Mic not reaching the call" : "Mic quiet"
+                    shortText: st === "notsent" ? qsTr("Mic not reaching the call") : qsTr("Mic quiet")
                     tip: st === "notsent"
                          ? "Nobody can hear you: " + ((app.mHear.tx && app.mHear.tx.why) ? app.mHear.tx.why : "the call server didn't receive your voice") + ". Reconnect mic publishes it again."
                          : "People may barely hear you — your voice reaches the call below the level it counts as speech. "
@@ -239,7 +239,7 @@ ColumnLayout {
                     text: "Sounds like you and " + who + " are in the same room"
                     action: "Link up"
                     shortText: "Same room as " + who + "?"
-                    shortAction: "Link up"
+                    shortAction: qsTr("Link up")
                     tip: who + " is heard through your mic as well as their own, so everyone else hears them twice. Linking up makes Tin Hat send one voice from your room (whoever's own mic hears them loudest) and stops your devices playing each other."
                     onActivated: {
                         var err = app.callctl.sameRoomLink(cand[0])
@@ -254,9 +254,9 @@ ColumnLayout {
                     icon: "audio-input-microphone-symbolic"
                     text: "Asking " + island.app.hearName(sr.pending) + " to link up…"
                     action: "Cancel"
-                    shortText: "Linking up…"
-                    shortAction: "Cancel"
-                    tip: "They see a card. Once they say yes, Tin Hat sends one voice from your room and stops your two devices playing each other."
+                    shortText: qsTr("Linking up…")
+                    shortAction: qsTr("Cancel")
+                    tip: qsTr("They see a card. Once they say yes, Tin Hat sends one voice from your room and stops your two devices playing each other.")
                     onActivated: app.callctl.sameRoomCancel()
                 }
                 HearPill {
@@ -271,7 +271,7 @@ ColumnLayout {
                     text: "In a room with " + names + " · room mic: " + micName
                     action: "Unlink"
                     shortText: "Same room: " + names
-                    shortAction: "Unlink"
+                    shortAction: qsTr("Unlink")
                     tip: "Only one of your mics is live at a time — whoever's own mic hears them loudest, so everyone else hears each of you once. You don't hear " + names + " through Tin Hat: you hear " + (sr.linked.length === 1 ? "them" : "each other") + " in person."
                          + (sr.rawOk ? "" : " (The level meter runs on the processed mic here, so a loud speaker right next to you may still leak through.)")
                     onActivated: app.callctl.sameRoomUnlink()
@@ -285,11 +285,11 @@ ColumnLayout {
                     visible: app.mInCall && sr.linked.length > 0 && sr.spk && echoNow
                     tone: "warn"
                     icon: "audio-volume-high-symbolic"
-                    text: "Two devices in your room play the call — others may hear echo"
+                    text: qsTr("Two devices in your room play the call — others may hear echo")
                     action: "Hear it through " + first + "'s speakers"
-                    shortText: "Two devices playing"
-                    shortAction: "Use theirs"
-                    tip: "Each device's echo cancellation only knows its own speakers, so the far end comes back through the other device's mic. Let one device play the call (headphones also fix it). Your mic keeps working."
+                    shortText: qsTr("Two devices playing")
+                    shortAction: qsTr("Use theirs")
+                    tip: qsTr("Each device's echo cancellation only knows its own speakers, so the far end comes back through the other device's mic. Let one device play the call (headphones also fix it). Your mic keeps working.")
                     onActivated: app.callctl.sameRoomHearThrough(false)
                 }
                 HearPill {
@@ -301,9 +301,9 @@ ColumnLayout {
                     icon: "headphones-symbolic"
                     text: "The call plays on " + first + "'s device"
                     action: "Play here too"
-                    shortText: "Playing on their device"
-                    shortAction: "Play here"
-                    tip: "Your speakers stay quiet for the call so the room hears it once; your mic still works. Remembered for next time."
+                    shortText: qsTr("Playing on their device")
+                    shortAction: qsTr("Play here")
+                    tip: qsTr("Your speakers stay quiet for the call so the room hears it once; your mic still works. Remembered for next time.")
                     onActivated: app.callctl.sameRoomHearThrough(true)
                 }
                 HearPill {
@@ -313,24 +313,24 @@ ColumnLayout {
                     readonly property var le: (app.mHear && app.mHear.localEcho) ? app.mHear.localEcho : null
                     readonly property var fix: (app.mHear && app.mHear.ecFix) ? app.mHear.ecFix : ({ kind: "" })
                     readonly property bool reported: !!(em.by && em.by.length > 0)
-                    readonly property string fixText: fix.kind === "turn_on" ? "Echo cancellation removes it."
+                    readonly property string fixText: fix.kind === "turn_on" ? qsTr("Echo cancellation removes it.")
                         : fix.kind === "add_output" ? ((fix.label && fix.label.length > 0 ? fix.label : "That output") + " isn't in echo cancellation's speaker list — adding it lets the echo be removed.")
-                        : fix.kind === "retry" ? "Echo cancellation is switched on but isn't running right now."
-                        : "Echo cancellation is on — lower your speaker volume or use headphones."
+                        : fix.kind === "retry" ? qsTr("Echo cancellation is switched on but isn't running right now.")
+                        : qsTr("Echo cancellation is on — lower your speaker volume or use headphones.")
                     visible: app.mInCall && (reported || le !== null) && !srSpkPill.visible
                     tone: app._echoChecking ? "info" : "warn"
                     icon: "audio-volume-high-symbolic"
                     // The request (2026-09-22): "a little pill to recommend echo cancellation" — the fix IS the
                     // pill's text; who hears it and how loud is in the tooltip.
-                    text: app._echoChecking ? "Checking the echo…"
-                        : (fix.kind === "volume" || fix.kind === "" ) ? "Echo — lower your speakers or use headphones" : "Echo"
+                    text: app._echoChecking ? qsTr("Checking the echo…")
+                        : (fix.kind === "volume" || fix.kind === "" ) ? qsTr("Echo — lower your speakers or use headphones") : qsTr("Echo")
                     action: app._echoChecking ? ""
                         : fix.kind === "turn_on" ? "Turn on echo cancellation"
                         : fix.kind === "add_output" ? "Add " + (fix.label && fix.label.length > 0 ? fix.label : "this output") + " to echo cancellation"
                         : fix.kind === "retry" ? "Retry echo cancellation" : ""
-                    shortText: app._echoChecking ? "Checking echo…" : ((fix.kind === "volume" || fix.kind === "") ? "Echo — lower speakers" : "Echo")
-                    shortAction: fix.kind === "turn_on" ? "Turn on echo cancel" : (fix.kind === "add_output" ? "Add output" : (fix.kind === "retry" ? "Retry" : ""))
-                    tip: app._echoChecking ? "Measuring again — this pill goes away once the echo is gone."
+                    shortText: app._echoChecking ? qsTr("Checking echo…") : ((fix.kind === "volume" || fix.kind === "") ? qsTr("Echo — lower speakers") : qsTr("Echo"))
+                    shortAction: fix.kind === "turn_on" ? qsTr("Turn on echo cancel") : (fix.kind === "add_output" ? qsTr("Add output") : (fix.kind === "retry" ? qsTr("Retry") : ""))
+                    tip: app._echoChecking ? qsTr("Measuring again — this pill goes away once the echo is gone.")
                         : reported ? app.hearNames(em.by) + (em.by.length === 1 ? " hears" : " hear") + " their own voice come back through your mic, about " + em.lag + " ms later. " + fixText
                         : "Your mic picks up what your speakers play (" + (le && le.src === "system" ? "system audio — a game, music or a video" : "the call") + "), so others can hear it back. " + fixText
                     onActivated: {
@@ -343,7 +343,7 @@ ColumnLayout {
                         if (!visible && app._echoChecking) {
                             app._echoChecking = false
                             island.echoCheckTimerRef.stop()
-                            app.showPassiveNotification("Echo gone ✓", 3000)
+                            app.showPassiveNotification(qsTr("Echo gone ✓"), 3000)
                         }
                     }
                 }
@@ -358,7 +358,7 @@ ColumnLayout {
                     border.color: Th.hearNoOutputChipBorder
                     HoverHandler { id: noOutputHover }
                     Controls.ToolTip.visible: noOutputHover.hovered
-                    Controls.ToolTip.delay: 300
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     Controls.ToolTip.text: "No usable audio output was found when you joined (the system only offers a dummy output). "
                         + "Nothing can be heard until the sound device is back — check the system sound settings (Linux: wpctl status)."
                     Row {
@@ -369,11 +369,12 @@ ColumnLayout {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 13; height: 13
                             source: "audio-volume-muted-symbolic"
+                            isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                             color: Th.hearNoOutputChipFg
                         }
                         Controls.Label {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "no speaker device"
+                            text: qsTr("no speaker device")
                             color: Th.hearNoOutputChipFg
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                         }
@@ -398,6 +399,7 @@ ColumnLayout {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 13; height: 13
                             source: "layer-visible-off-symbolic"
+                            isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                             color: Th.callHiddenChipFg
                         }
                         Controls.Label {
@@ -408,12 +410,13 @@ ColumnLayout {
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                         }
                     }
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     Controls.ToolTip.visible: showAllHover.hovered && !hiddenMenu.visible
-                    Controls.ToolTip.text: "See who's hidden — show them one by one, or all at once"
+                    Controls.ToolTip.text: qsTr("See who's hidden — show them one by one, or all at once")
                     KeyMenu {
                         id: hiddenMenu
                         modal: true
-                        MenuSectionLabel { app: island.app; text: "Hidden streams" }
+                        MenuSectionLabel { app: island.app; text: qsTr("Hidden streams") }
                         Instantiator {
                             model: island.app.callTiles.filter(function(t) { return t && island.app.isTileHidden(t.id) })
                             delegate: Controls.MenuItem {
@@ -434,20 +437,20 @@ ColumnLayout {
                         }
                         Controls.MenuSeparator {}
                         Controls.MenuItem {
-                            text: "Show all && forget"
+                            text: qsTr("Show all && forget")
                             icon.name: "edit-undo-symbolic"
                             onTriggered: island.app.unhideAllTiles()
                         }
                         Controls.MenuItem {
                             enabled: false
-                            text: "Remembered between calls"
+                            text: qsTr("Remembered between calls")
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                         }
                     }
                 }
                 Controls.Label {
                     visible: island.app.mCallSharing || island.app.mSharing
-                    text: island.app.mShareRecOnly ? "· sharing screen (recording only)" : "· sharing screen"
+                    text: island.app.mShareRecOnly ? qsTr("· sharing screen (recording only)") : qsTr("· sharing screen")
                     color: Th.callStatusBarShareFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     font.bold: true
@@ -459,7 +462,7 @@ ColumnLayout {
                 // excluded by the recorder itself.
                 Controls.Label {
                     visible: island.app.recActive
-                    text: island.app.settings.recordOptout ? "· 🔴 REC (not recording you)" : "· 🔴 REC"
+                    text: island.app.settings.recordOptout ? qsTr("· 🔴 REC (not recording you)") : qsTr("· 🔴 REC")
                     color: Th.callStatusBarRecFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     font.bold: true
@@ -481,11 +484,11 @@ ColumnLayout {
                     app: island.app
                     iconName: recBtn.recOn ? "media-playback-stop-symbolic" : "media-record-symbolic"
                     iconColor: recBtn.recOn ? Th.callRecButtonIconActive : Th.callRecButtonIcon
-                    label: "Rec"
+                    label: qsTr("Rec")
                     active: recBtn.recOn
                     tip: recBtn.recOn
-                        ? "Stop recording this room's calls"
-                        : "Record this room's calls — REC shows for everyone"
+                        ? qsTr("Stop recording this room's calls")
+                        : qsTr("Record this room's calls — REC shows for everyone")
                     onClicked: {
                         if (recBtn.recOn) {
                             if (recBtn.recRoom === String(app.room.roomId || "")) app.room.setRecordCall(false)
@@ -500,12 +503,12 @@ ColumnLayout {
                     visible: app.recActive && island.app.serverMemories
                     app: island.app
                     iconName: "bookmark-new-symbolic"
-                    label: "Clip"
-                    tip: "Bookmark this moment on the recording's timeline"
+                    label: qsTr("Clip")
+                    tip: qsTr("Bookmark this moment on the recording's timeline")
                     onClicked: {
                         var cr = app.actions ? app.actions.recClipRoomId : String(app.room.roomId || "")
                         if (cr === String(app.room.roomId || "")) app.room.clipMoment(); else app.room.clipMomentIn(cr)
-                        app.showPassiveNotification("Clipped — bookmarked on the Memories timeline", "short")
+                        app.showPassiveNotification(qsTr("Clipped — bookmarked on the Memories timeline"), "short")
                     }
                 }
                 // Layout presets. 0.8.30: pack glyph + label (the pack has a grid now).
@@ -514,22 +517,23 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignVCenter
                     app: island.app
                     iconName: "view-grid-symbolic"
-                    label: "Layout"
+                    label: qsTr("Layout")
                     active: layoutMenu.visible
-                    tip: "How the call grid is arranged"
+                    tip: qsTr("How the call grid is arranged")
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     Controls.ToolTip.visible: hovered && !layoutMenu.visible
                     onClicked: layoutMenu.popup(layoutBtn, 0, layoutBtn.height + 2)
                     KeyMenu {
                         id: layoutMenu
                         modal: true
-                        MenuSectionLabel { app: island.app; text: "Layout" }
-                        Controls.MenuItem { text: "Auto — streams big, cams beside"; checkable: true; checked: island.app.callLayout === "auto"; onTriggered: island.app.setCallLayout("auto") }
-                        Controls.MenuItem { text: "Gallery — everyone equal"; checkable: true; checked: island.app.callLayout === "gallery"; onTriggered: island.app.setCallLayout("gallery") }
-                        Controls.MenuItem { text: "Speaker — one big, the rest below"; checkable: true; checked: island.app.callLayout === "speaker"; onTriggered: island.app.setCallLayout("speaker") }
-                        Controls.MenuItem { text: "Side strip — streams big, everyone beside"; checkable: true; checked: island.app.callLayout === "sidebar"; onTriggered: island.app.setCallLayout("sidebar") }
+                        MenuSectionLabel { app: island.app; text: qsTr("Layout") }
+                        Controls.MenuItem { text: qsTr("Auto — streams big, cams beside"); checkable: true; checked: island.app.callLayout === "auto"; onTriggered: island.app.setCallLayout("auto") }
+                        Controls.MenuItem { text: qsTr("Gallery — everyone equal"); checkable: true; checked: island.app.callLayout === "gallery"; onTriggered: island.app.setCallLayout("gallery") }
+                        Controls.MenuItem { text: qsTr("Speaker — one big, the rest below"); checkable: true; checked: island.app.callLayout === "speaker"; onTriggered: island.app.setCallLayout("speaker") }
+                        Controls.MenuItem { text: qsTr("Side strip — streams big, everyone beside"); checkable: true; checked: island.app.callLayout === "sidebar"; onTriggered: island.app.setCallLayout("sidebar") }
                         Controls.MenuSeparator {}
-                        Controls.MenuItem { text: LinkGate.plain(island.app.pinnedTile.length > 0 ? "Unpin the main tile" : island.app.tileWords().layoutPinHint); enabled: island.app.pinnedTile.length > 0; onTriggered: island.app.pinnedTile = "" }
-                        Controls.MenuItem { text: "Animate layout changes"; checkable: true; checked: island.app.callAnimate; onTriggered: island.app.callAnimate = !island.app.callAnimate }
+                        Controls.MenuItem { text: LinkGate.plain(island.app.pinnedTile.length > 0 ? qsTr("Unpin the main tile") : island.app.tileWords().layoutPinHint); enabled: island.app.pinnedTile.length > 0; onTriggered: island.app.pinnedTile = "" }
+                        Controls.MenuItem { text: qsTr("Animate layout changes"); checkable: true; checked: island.app.callAnimate; onTriggered: island.app.callAnimate = !island.app.callAnimate }
                     }
                 }
                 // 9.3.1: tuck the tiles away (the bars stay) so the chat has the room.
@@ -539,7 +543,7 @@ ColumnLayout {
                     app: island.app
                     iconName: app.callCollapsed ? "go-down-symbolic" : "go-up-symbolic"
                     active: app.callCollapsed
-                    tip: app.callCollapsed ? "Show the call tiles" : "Collapse the call — the chat gets the room (drag the seam below to resize)"
+                    tip: app.callCollapsed ? qsTr("Show the call tiles") : qsTr("Collapse the call — the chat gets the room (drag the seam below to resize)")
                     onClicked: app.setCallCollapsed(!app.callCollapsed)
                 }
                 // "Fill the app" — expand the call to the whole window content area
@@ -549,7 +553,7 @@ ColumnLayout {
                     app: island.app
                     iconName: app.callMaximized ? "view-restore-symbolic" : "view-fullscreen-symbolic"
                     active: app.callMaximized
-                    tip: app.callMaximized ? "Restore layout" : "Fill the app with the call"
+                    tip: app.callMaximized ? qsTr("Restore layout") : qsTr("Fill the app with the call")
                     onClicked: app.callMaximized = !app.callMaximized
                 }
             }
@@ -582,11 +586,12 @@ ColumnLayout {
                     // color override below actually applies. (user-away-symbolic resolves
                     // to a hardcoded #fdbc4b in breeze-dark and ignores `color:`.)
                     source: "appointment-missed-symbolic"
+                    isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                     color: Th.callAfkBannerIcon
                 }
                 Controls.Label {
                     Layout.fillWidth: true
-                    text: "💤 You're away (BRB) — click to return"
+                    text: qsTr("💤 You're away (BRB) — click to return")
                     color: Th.callAfkBannerFg
                     font.bold: true
                 }
@@ -607,8 +612,8 @@ ColumnLayout {
             type: Kirigami.MessageType.Information
             text: LinkGate.plain(ask ? (island.app.hearName(ask.from) + " says you're in the same room — link up? One of your mics sends at a time and you won't hear each other through Tin Hat.") : "")
             actions: [
-                Kirigami.Action { text: "Link up"; icon.name: "dialog-ok"; onTriggered: island.app.callctl.sameRoomAnswer(true) },
-                Kirigami.Action { text: "Not now"; onTriggered: island.app.callctl.sameRoomAnswer(false) }
+                Kirigami.Action { text: qsTr("Link up"); icon.name: "dialog-ok"; onTriggered: island.app.callctl.sameRoomAnswer(true) },
+                Kirigami.Action { text: qsTr("Not now"); onTriggered: island.app.callctl.sameRoomAnswer(false) }
             ]
         }
         // RBAC §7.4: a moderator muted my mic for everyone — say so where I am looking,
@@ -622,7 +627,7 @@ ColumnLayout {
             // 12.1.17 (D04.6): the way to ask (rate-limited, unmuteask.rs). Moderators who outrank me get a hand on my
             // tile + a toast with Unmute; the ask itself never unmutes anyone.
             property int askLeft: 0
-            property string askText: "Ask to be unmuted"
+            property string askText: qsTr("Ask to be unmuted")
             function refreshAsk() {
                 askLeft = island.app.callctl.unmuteAskCooldown()
                 askText = String(island.app.callctl.unmuteAskLabel())
@@ -670,7 +675,7 @@ ColumnLayout {
                     visible: running
                     size: 18
                     color: Th.callConnBannerWarnIcon
-                    label: "Reconnecting to the call…"
+                    label: qsTr("Reconnecting to the call…")
                 }
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -706,7 +711,7 @@ ColumnLayout {
                     // clobbered the new call's E2EE state), so an enabled button
                     // would just no-op confusingly. Re-enables within seconds.
                     enabled: !app.mHangingUp
-                    text: app.mHangingUp ? "Cleaning up…" : (app.mCallFailReason.length > 0 ? "Try again" : "Rejoin")
+                    text: app.mHangingUp ? qsTr("Cleaning up…") : (app.mCallFailReason.length > 0 ? qsTr("Try again") : qsTr("Rejoin"))
                     onClicked: app.callctl.joinCallPressed(app.room.roomId)
                 }
             }
@@ -1327,9 +1332,9 @@ ColumnLayout {
                         ColumnLayout {
                             anchors.centerIn: parent
                             visible: tile.modelData.screenshare === true
-                            spacing: 8
+                            spacing: Tokens.space4
                             ThIcon { Layout.alignment: Qt.AlignHCenter; app: island.app; name: "monitor-symbolic"; width: 44; height: 44; color: Th.tileWaitingFg; isMask: true }
-                            Controls.Label { Layout.alignment: Qt.AlignHCenter; text: "Waiting for the first frame…"; color: Th.tileWaitingFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                            Controls.Label { Layout.alignment: Qt.AlignHCenter; text: qsTr("Waiting for the first frame…"); color: Th.tileWaitingFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                         }
                         Avatar {
                             app: island.app
@@ -1423,9 +1428,9 @@ ColumnLayout {
                         Row {
                             anchors.left: parent.left
                             anchors.bottom: parent.bottom
-                            anchors.leftMargin: 8
+                            anchors.leftMargin: Tokens.space4
                             anchors.bottomMargin: 5
-                            spacing: 6
+                            spacing: Tokens.space3
                             // Mic-off glyph — peer's mic muted (or our own when muted).
                             // RBAC §7.4: muted BY A MODERATOR adds a tiny shield + "Muted by <name>".
                             Item {
@@ -1440,6 +1445,7 @@ ColumnLayout {
                                 Kirigami.Icon {
                                     anchors.fill: parent
                                     source: "microphone-sensitivity-muted-symbolic"
+                                    isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                                     color: Th.tileMicOffIcon
                                 }
                                 ThIcon {
@@ -1454,7 +1460,7 @@ ColumnLayout {
                                 HoverHandler { id: micOffHover; enabled: micOffGlyph.srv }
                                 Controls.ToolTip.text: "Muted by " + micOffGlyph.srvBy
                                 Controls.ToolTip.visible: micOffGlyph.srv && micOffHover.hovered
-                                Controls.ToolTip.delay: 300
+                                Controls.ToolTip.delay: Tokens.tipDelay
                             }
                             Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
@@ -1487,19 +1493,21 @@ ColumnLayout {
                                 HoverHandler { id: askHandHover }
                                 Controls.ToolTip.text: ((tile.modelData.name && tile.modelData.name.length > 0) ? tile.modelData.name : island.app.localpart(tile.modelData.participant)) + " asks to be unmuted"
                                 Controls.ToolTip.visible: askHandGlyph.visible && askHandHover.hovered
-                                Controls.ToolTip.delay: 300
+                                Controls.ToolTip.delay: Tokens.tipDelay
                             }
                             // Blue mic = in the game's voice chat.
                             Kirigami.Icon {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: tile.isSelf ? (island.app.mGameChat && !island.app.mMicMuted) : island.app.isGameChat(tile.modelData.participant)
                                 source: "audio-input-microphone-symbolic"
+                                isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                                 color: Th.tileGameChatIcon
                                 implicitWidth: 16; implicitHeight: 16
-                                Controls.ToolTip.text: tile.isSelf ? "You're in game chat"
+                                Controls.ToolTip.text: tile.isSelf ? qsTr("You're in game chat")
                                     : (island.app.isGameChatMuted(tile.modelData.participant)
-                                       ? "In game chat with you — you hear each other in-game, so their mic is muted here"
-                                       : "In the game's voice chat")
+                                       ? qsTr("In game chat with you — you hear each other in-game, so their mic is muted here")
+                                       : qsTr("In the game's voice chat"))
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.visible: gcTileHover.hovered
                                 HoverHandler { id: gcTileHover }
                             }
@@ -1517,6 +1525,7 @@ ColumnLayout {
                                     : (app.inMyCorner(tile.modelData.participant)
                                        ? "Aside with you"
                                        : "Pulled aside with " + app.cornerMatesOf(tile.modelData.participant) + " — you don't hear their mic. Right-click to join them")
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.visible: asideTileHover.hovered
                                 HoverHandler { id: asideTileHover }
                             }
@@ -1536,7 +1545,7 @@ ColumnLayout {
                                 width: 16; height: 16
                                 Controls.ToolTip.text: island.app.sameRoomTip(tile.isSelf, tile.isSelf ? "" : tile.modelData.participant, island.app.mSameRoom)
                                 Controls.ToolTip.visible: srTileHover.hovered
-                                Controls.ToolTip.delay: 300
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 HoverHandler { id: srTileHover }
                             }
                             // 10.5 "can they hear me?": what hear.rs knows about THIS person — deafened,
@@ -1556,7 +1565,7 @@ ColumnLayout {
                                 Row {
                                     id: hgRow
                                     anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 4
+                                    spacing: Tokens.space2
                                     Item {
                                         visible: hearGlyphs.deaf
                                         width: 16; height: 16
@@ -1564,7 +1573,7 @@ ColumnLayout {
                                         Rectangle { anchors.centerIn: parent; width: 19; height: 2; radius: 1; rotation: -45; color: Th.tileDeafenedIcon }
                                         HoverHandler { id: deafHover }
                                         Controls.ToolTip.visible: deafHover.hovered
-                                        Controls.ToolTip.delay: 300
+                                        Controls.ToolTip.delay: Tokens.tipDelay
                                         Controls.ToolTip.text: hearGlyphs.who + ((hearGlyphs.hp && hearGlyphs.hp.away && !hearGlyphs.hp.deaf) ? " is away — they can't hear the call right now" : " is deafened — they can't hear anyone right now")
                                     }
                                     ThIcon {
@@ -1573,7 +1582,7 @@ ColumnLayout {
                                         color: Th.tileNotReceivingIcon; isMask: true
                                         HoverHandler { id: notMeHover }
                                         Controls.ToolTip.visible: notMeHover.hovered
-                                        Controls.ToolTip.delay: 300
+                                        Controls.ToolTip.delay: Tokens.tipDelay
                                         Controls.ToolTip.text: hearGlyphs.hp ? hearGlyphs.who + " isn't receiving you — " + app.hearReason(hearGlyphs.hp.notMe, true) : ""
                                     }
                                     ThIcon {
@@ -1583,7 +1592,7 @@ ColumnLayout {
                                         HoverHandler { id: notThemHover; cursorShape: Qt.PointingHandCursor }
                                         TapHandler { onTapped: island.app.callctl.healPeerAudio(tile.modelData.participant) }
                                         Controls.ToolTip.visible: notThemHover.hovered
-                                        Controls.ToolTip.delay: 300
+                                        Controls.ToolTip.delay: Tokens.tipDelay
                                         Controls.ToolTip.text: hearGlyphs.hp ? "You can't hear " + hearGlyphs.who + " — " + app.hearReason(hearGlyphs.hp.iHear, false) + ". Click to repair." : ""
                                     }
                                     Rectangle {
@@ -1597,14 +1606,14 @@ ColumnLayout {
                                         Controls.Label {
                                             id: echoTileText
                                             anchors.centerIn: parent
-                                            text: "echo"
+                                            text: qsTr("echo")
                                             color: Th.tileEchoFg
                                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                             font.bold: true
                                         }
                                         HoverHandler { id: echoTileHover }
                                         Controls.ToolTip.visible: echoTileHover.hovered
-                                        Controls.ToolTip.delay: 300
+                                        Controls.ToolTip.delay: Tokens.tipDelay
                                         Controls.ToolTip.text: (hearGlyphs.hp && hearGlyphs.hp.echo)
                                             ? (hearGlyphs.hp.echo.room
                                                ? hearGlyphs.who + "'s mic picks up your voice in the room — everyone else hears you twice (their app has been told)"
@@ -1652,8 +1661,8 @@ ColumnLayout {
                                 app: island.app; name: "audio-input-microphone-symbolic"; width: 16; height: 16; color: Th.tileNameFg; isMask: true
                                 HoverHandler { id: othersLiveHover }
                                 Controls.ToolTip.visible: othersLiveHover.hovered
-                                Controls.ToolTip.delay: 300
-                                Controls.ToolTip.text: "Your mic is live on another of your devices"
+                                Controls.ToolTip.delay: Tokens.tipDelay
+                                Controls.ToolTip.text: qsTr("Your mic is live on another of your devices")
                             }
                             ThIcon {
                                 visible: !tile.isSelf && tile.modelData.partlyMuted === true
@@ -1661,7 +1670,7 @@ ColumnLayout {
                                 app: island.app; name: "microphone-sensitivity-muted-symbolic"; width: 16; height: 16; color: Th.tileNameFg; isMask: true
                                 HoverHandler { id: partlyHover }
                                 Controls.ToolTip.visible: partlyHover.hovered
-                                Controls.ToolTip.delay: 300
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.text: "A moderator muted " + (tile.modelData.name || "them") + " on one of their devices"
                             }
                             ThIcon {
@@ -1671,7 +1680,7 @@ ColumnLayout {
                                 HoverHandler { id: altCamHover }
                                 TapHandler { onTapped: island.app.callctl.pickCamera(String(tile.modelData.alts).split("\n")[0]) }
                                 Controls.ToolTip.visible: altCamHover.hovered
-                                Controls.ToolTip.delay: 300
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.text: (tile.modelData.name || "They") + " has another camera — show it"
                             }
                             // Pad on the phone, Step A: the Pad chip — from the SERVER's attributes only (persontiles.rs)
@@ -1686,7 +1695,7 @@ ColumnLayout {
                                 Accessible.name: label
                                 HoverHandler { id: padChipHover }
                                 Controls.ToolTip.visible: padChipHover.hovered
-                                Controls.ToolTip.delay: 300
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.text: label + " — joined from the Pad (phone)" + (tile.isSelf ? ": your phone is " : ": " + (tile.modelData.name || "they") + " is ") + doing
                             }
                             // #B live waveform: a few small bars whose height tracks
@@ -1697,7 +1706,7 @@ ColumnLayout {
                             Row {
                                 id: waveRow
                                 anchors.verticalCenter: parent.verticalCenter
-                                spacing: 2
+                                spacing: Tokens.space1
                                 visible: tile.width > 120   // 10.1 (TH-CALL-10): a tiny strip tile keeps the name
                                 // The tile's current level (0..1), recomputed when the
                                 // mirror updates the maps (each is a binding dependency).
@@ -1856,7 +1865,7 @@ ColumnLayout {
                             id: zoomPill
                             readonly property bool zoomed: Math.abs(tile.thZoom - 1.0) > 0.001
                             visible: island.app.callChromeShown && tile.fitScale > 0 && (tileHover.hovered || zoomed) && tile.width > 140 && tile.height > 60
-                            anchors { right: parent.right; bottom: parent.bottom; margins: 8 }
+                            anchors { right: parent.right; bottom: parent.bottom; margins: Tokens.space4 }
                             implicitHeight: 22
                             implicitWidth: zoomRow.implicitWidth + 10
                             radius: 11
@@ -1867,7 +1876,7 @@ ColumnLayout {
                             Row {
                                 id: zoomRow
                                 anchors.centerIn: parent
-                                spacing: 2
+                                spacing: Tokens.space1
                                 Controls.Label {
                                     width: 18; height: 20
                                     text: "−"
@@ -1907,7 +1916,7 @@ ColumnLayout {
                         visible: tile.isSelf && tile.width > 100 && tile.height > 50 && !app.mLocalAfk
                         anchors.top: parent.top
                         anchors.right: parent.right
-                        anchors.margins: 6
+                        anchors.margins: Tokens.space3
                         z: 5
                         opacity: app.callChromeShown ? ((tileHover.hovered || hovered) ? 1.0 : 0.5) : 0.0
                         enabled: app.callChromeShown
@@ -1919,16 +1928,16 @@ ColumnLayout {
                         iconSize: 16
                         iconColor: Th.tileButtonIcon
                         background: Rectangle {
-                            radius: 6
+                            radius: Tokens.radiusSm
                             color: parent.hovered ? Th.tileButtonBgHover : Th.tileButtonBg
                         }
-                        tip: app.selfPip ? "Show my camera as a normal tile" : "Shrink my camera into a corner"
+                        tip: app.selfPip ? qsTr("Show my camera as a normal tile") : qsTr("Shrink my camera into a corner")
                         onClicked: app.setSelfViewMode(app.selfPip ? "grid" : "pip")
                     }
                     ThToolButton {
                         anchors.top: parent.top
                         anchors.right: parent.right
-                        anchors.margins: 6
+                        anchors.margins: Tokens.space3
                         z: 5
                         visible: !tile.isSelf && !app.fakeCall && tile.width > 80 && tile.height > 60 && tile.modelData.cameraMuted !== true
                         opacity: app.callChromeShown ? ((tileHover.hovered || hovered) ? 1.0 : 0.5) : 0.0
@@ -1941,10 +1950,10 @@ ColumnLayout {
                         iconSize: 16
                         iconColor: Th.tileButtonIcon
                         background: Rectangle {
-                            radius: 6
+                            radius: Tokens.radiusSm
                             color: parent.hovered ? Th.tileButtonBgHover : Th.tileButtonBg
                         }
-                        tip: "Pop out into its own window"
+                        tip: qsTr("Pop out into its own window")
                         onClicked: app.openPip(tile.modelData.id, tile.modelData.participant, tile.modelData.name || "", tile.modelData.screenshare === true)
                     }
                     // Pad QOL (2026-10-31): Full screen for a share — the call stage pinned to it in an OS full-screen window
@@ -1952,7 +1961,7 @@ ColumnLayout {
                     ThToolButton {
                         anchors.top: parent.top
                         anchors.right: parent.right
-                        anchors.margins: 6
+                        anchors.margins: Tokens.space3
                         anchors.rightMargin: 210
                         z: 5
                         visible: !tile.isSelf && !app.fakeCall && tile.modelData.screenshare === true && tile.width > 370 && tile.height > 60
@@ -1967,10 +1976,10 @@ ColumnLayout {
                         iconSize: 16
                         iconColor: Th.tileButtonIcon
                         background: Rectangle {
-                            radius: 6
+                            radius: Tokens.radiusSm
                             color: parent.hovered ? Th.tileButtonBgHover : Th.tileButtonBg
                         }
-                        tip: on ? "Leave full screen" : "Full screen"
+                        tip: on ? qsTr("Leave full screen") : qsTr("Full screen")
                         onClicked: on ? app.leaveShareFullscreen() : app.enterShareFullscreen(tile.modelData.id)
                     }
                     // 10.1 (TH-FLOAT-04): the per-person menu (volume, pull aside…) with a VISIBLE
@@ -1978,7 +1987,7 @@ ColumnLayout {
                     ThToolButton {
                         anchors.top: parent.top
                         anchors.right: parent.right
-                        anchors.margins: 6
+                        anchors.margins: Tokens.space3
                         anchors.rightMargin: 176
                         z: 5
                         visible: !tile.isSelf && tile.width > 330 && tile.height > 60
@@ -1992,10 +2001,10 @@ ColumnLayout {
                         iconSize: 16
                         iconColor: Th.tileButtonIcon
                         background: Rectangle {
-                            radius: 6
+                            radius: Tokens.radiusSm
                             color: parent.hovered ? Th.tileButtonBgHover : Th.tileButtonBg
                         }
-                        tip: "More — their volume, pull aside…"
+                        tip: qsTr("More — their volume, pull aside…")
                         onClicked: app.openTileVolumeMenu(tile, Qt.point(x, y + height))
                     }
 
@@ -2009,7 +2018,7 @@ ColumnLayout {
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.rightMargin: 40
-                        anchors.topMargin: 6
+                        anchors.topMargin: Tokens.space3
                         z: 5
                         // Shown in fakeCall too (unlike the pop-out): that mode is the
                         // only way to drive the grid in automated UI verification, and a
@@ -2028,12 +2037,12 @@ ColumnLayout {
                         iconSize: 16
                         iconColor: Th.tileButtonIcon
                         background: Rectangle {
-                            radius: 6
+                            radius: Tokens.radiusSm
                             color: parent.hovered ? Th.tileButtonBgHover : Th.tileButtonBg
                         }
                         tip: tile.modelData.screenshare === true
-                            ? "Hide this screen share (they keep sharing) — remembered for future calls"
-                            : "Hide this tile (they stay in the call) — remembered for future calls"
+                            ? qsTr("Hide this screen share (they keep sharing) — remembered for future calls")
+                            : qsTr("Hide this tile (they stay in the call) — remembered for future calls")
                         onClicked: app.hideTileRemember(tile.modelData)
                     }
 
@@ -2044,7 +2053,7 @@ ColumnLayout {
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.rightMargin: 142
-                        anchors.topMargin: 6
+                        anchors.topMargin: Tokens.space3
                         z: 5
                         visible: !tile.isSelf && app.isShareTile(tile.modelData) && tile.width > 200 && tile.height > 60
                         opacity: app.callChromeShown ? ((tileHover.hovered || hovered || app.isWatched(tile.modelData.id)) ? 1.0 : 0.5) : 0.0
@@ -2058,20 +2067,20 @@ ColumnLayout {
                         iconColor: app.isWatched(tile.modelData.id) ? Th.tileButtonIconActive : Th.tileButtonIcon
                         active: app.isWatched(tile.modelData.id)
                         background: Rectangle {
-                            radius: 6
+                            radius: Tokens.radiusSm
                             color: island.app.isWatched(tile.modelData.id)
                                 ? Th.tileButtonBgActive
                                 : (parent.hovered ? Th.tileButtonBgHover : Th.tileButtonBg)
                         }
                         tip: app.isWatched(tile.modelData.id)
-                            ? (app.isListening(tile.modelData.id) ? "Listening — click to stop" : "You hear this stream (you're watching it)")
-                            : "Listen to this stream"
+                            ? (app.isListening(tile.modelData.id) ? qsTr("Listening — click to stop") : qsTr("You hear this stream (you're watching it)"))
+                            : qsTr("Listen to this stream")
                         onClicked: app.setListening(tile.modelData.id, !app.isListening(tile.modelData.id))
                     }
                     // Several streams on screen — this one's audio is off until chosen.
                     Rectangle {
                         visible: !tile.isSelf && island.app.isShareTile(tile.modelData) && !island.app.isWatched(tile.modelData.id) && tile.width > 220
-                        anchors { top: parent.top; left: parent.left; margins: 6 }
+                        anchors { top: parent.top; left: parent.left; margins: Tokens.space3 }
                         anchors.topMargin: island.app.isTunedIn(tile.modelData.id) ? 36 : 6
                         z: 5
                         implicitHeight: 22
@@ -2094,7 +2103,7 @@ ColumnLayout {
                             Controls.Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: tile.width > 430   // 10.1 (TH-CALL-11): icon-only when the button row needs the space
-                                text: "not listening · click to listen"
+                                text: qsTr("not listening · click to listen")
                                 color: Th.tileNotListeningFg
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                             }
@@ -2108,7 +2117,7 @@ ColumnLayout {
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.rightMargin: 108
-                        anchors.topMargin: 6
+                        anchors.topMargin: Tokens.space3
                         z: 5
                         visible: !tile.isSelf && tile.width > 160 && tile.height > 60
                         opacity: app.callChromeShown ? ((tileHover.hovered || hovered || app.pinnedTile === tile.modelData.id) ? 1.0 : 0.5) : 0.0
@@ -2122,12 +2131,12 @@ ColumnLayout {
                         iconColor: app.pinnedTile === tile.modelData.id ? Th.tileButtonIconActive : Th.tileButtonIcon
                         active: app.pinnedTile === tile.modelData.id
                         background: Rectangle {
-                            radius: 6
+                            radius: Tokens.radiusSm
                             color: island.app.pinnedTile === tile.modelData.id
                                 ? Th.tileButtonBgActive
                                 : (parent.hovered ? Th.tileButtonBgHover : Th.tileButtonBg)
                         }
-                        tip: app.pinnedTile === tile.modelData.id ? "Unpin" : "Pin as the main view"
+                        tip: app.pinnedTile === tile.modelData.id ? qsTr("Unpin") : qsTr("Pin as the main view")
                         onClicked: app.pinnedTile = (app.pinnedTile === tile.modelData.id) ? "" : tile.modelData.id
                     }
 
@@ -2143,7 +2152,7 @@ ColumnLayout {
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.rightMargin: 74
-                        anchors.topMargin: 6
+                        anchors.topMargin: Tokens.space3
                         z: 5
                         // Visible in fakeCall for the same reason as the hide button:
                         // the automated GUI gate can only drive what it can see.
@@ -2159,10 +2168,11 @@ ColumnLayout {
                         iconColor: Th.tileButtonIcon
                         active: qualityMenu.visible
                         background: Rectangle {
-                            radius: 6
+                            radius: Tokens.radiusSm
                             color: parent.hovered ? Th.tileButtonBgHover : Th.tileButtonBg
                         }
-                        tip: "Stream controls (quality · volume · mute)"
+                        tip: qsTr("Stream controls (quality · volume · mute)")
+                        Controls.ToolTip.delay: Tokens.tipDelay
                         Controls.ToolTip.visible: hovered && !qualityMenu.visible
                         onClicked: {
                             qualityMenu.current = app.callctl.tileQuality(tile.modelData.id)
@@ -2182,7 +2192,7 @@ ColumnLayout {
                         ThMenu {
                             id: qualityMenu
                             modal: true
-                            margins: 6   // keep it on-screen
+                            margins: Tokens.space3   // keep it on-screen
                             // Re-read on every open — the picks live in the streamer
                             // and the audio-prefs store, not in QML.
                             property string current: "auto"
@@ -2198,12 +2208,12 @@ ColumnLayout {
 
                             CheckMenuItem { // listen toggle
                                 visible: island.app.isShareTile(tile.modelData)
-                                text: "Listen to this stream (audio plays only while watched)"
+                                text: qsTr("Listen to this stream (audio plays only while watched)")
                                 isChecked: () => island.app.isWatched(tile.modelData.id)
                                 onTriggered: island.app.setListening(tile.modelData.id, !island.app.isListening(tile.modelData.id))
                             }
                             Controls.MenuSeparator { visible: island.app.isShareTile(tile.modelData) }
-                            MenuSectionLabel { app: island.app; text: "Volume" }
+                            MenuSectionLabel { app: island.app; text: qsTr("Volume") }
                             RowLayout {
                                 // Layout.* margins are ignored for RowLayout children
                                 // of Controls.Menu — inset with explicit spacer Items
@@ -2242,11 +2252,11 @@ ColumnLayout {
                                     color: Th.callVolumeValueFg
                                     horizontalAlignment: Text.AlignRight
                                 }
-                                Controls.ToolButton {
+                                ThToolButton {
                                     icon.name: qualityMenu.muted ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
-                                    Controls.ToolTip.text: qualityMenu.muted ? "Unmute this stream" : "Mute this stream (just for you)"
+                                    Controls.ToolTip.text: qualityMenu.muted ? qsTr("Unmute this stream") : qsTr("Mute this stream (just for you)")
                                     Controls.ToolTip.visible: hovered
-                                    Controls.ToolTip.delay: 400
+                                    Controls.ToolTip.delay: Tokens.tipDelay
                                     onClicked: {
                                         if (qualityMenu.volMxid.length > 0) {
                                             qualityMenu.muted = !qualityMenu.muted
@@ -2258,10 +2268,10 @@ ColumnLayout {
                             }
 
                             Controls.MenuSeparator {}
-                            MenuSectionLabel { app: island.app; text: "Quality" }
+                            MenuSectionLabel { app: island.app; text: qsTr("Quality") }
                             Repeater {
                                 model: [
-                                    { label: "Auto",  mode: "auto" },
+                                    { label: qsTr("Auto"),  mode: "auto" },
                                     { label: "1080p", mode: "1080" },
                                     { label: "720p",  mode: "720" },
                                     { label: "360p",  mode: "360" },
@@ -2279,30 +2289,30 @@ ColumnLayout {
                             }
 
                             Controls.MenuSeparator {}
-                            MenuSectionLabel { app: island.app; text: "View" }
+                            MenuSectionLabel { app: island.app; text: qsTr("View") }
                             CheckMenuItem {
-                                text: "Auto — fill when the crop is small"
+                                text: qsTr("Auto — fill when the crop is small")
                                 isChecked: () => tile.thFillMode === "auto"
                                 onTriggered: tile.thFillMode = "auto"
                             }
                             CheckMenuItem {
-                                text: "Fill the tile (crop, no bars)"
+                                text: qsTr("Fill the tile (crop, no bars)")
                                 isChecked: () => tile.thFillMode === "fill"
                                 onTriggered: tile.thFillMode = "fill"
                             }
                             CheckMenuItem {
-                                text: "Fit the whole picture (bars)"
+                                text: qsTr("Fit the whole picture (bars)")
                                 isChecked: () => tile.thFillMode === "fit"
                                 onTriggered: tile.thFillMode = "fit"
                             }
                             Controls.MenuItem {
-                                text: "Reset zoom && position"
+                                text: qsTr("Reset zoom && position")
                                 enabled: Math.abs(tile.thZoom - 1.0) > 0.001 || tile.thPanX !== 0 || tile.thPanY !== 0
                                 onTriggered: tile.resetView()
                             }
                             Controls.MenuItem {
                                 enabled: false
-                                text: "Ctrl+scroll or the − / + pill zooms · drag pans · double-click resets"
+                                text: qsTr("Ctrl+scroll or the − / + pill zooms · drag pans · double-click resets")
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                             }
                             Controls.MenuSeparator {}
@@ -2311,7 +2321,7 @@ ColumnLayout {
                                 // hide button — SFU stops forwarding (a real
                                 // bandwidth stop), they keep streaming, and the
                                 // "N hidden · Show all" chip is the way back.
-                                text: "Hide stream (stops its bandwidth)"
+                                text: qsTr("Hide stream (stops its bandwidth)")
                                 icon.name: "layer-visible-off-symbolic"
                                 onTriggered: island.app.hideTileRemember(tile.modelData)
                             }
@@ -2321,7 +2331,7 @@ ColumnLayout {
                     // This is someone's recording-only stream we tuned in to.
                     Rectangle {
                         visible: island.app.isTunedIn(tile.modelData.id) && tile.width > 160
-                        anchors { top: parent.top; left: parent.left; margins: 6 }
+                        anchors { top: parent.top; left: parent.left; margins: Tokens.space3 }
                         z: 5
                         implicitHeight: 24
                         implicitWidth: tunedRow.implicitWidth + 16
@@ -2331,13 +2341,13 @@ ColumnLayout {
                         RowLayout {
                             id: tunedRow
                             anchors.centerIn: parent
-                            spacing: 6
-                            Controls.Label { text: tile.width > 430 ? "● recording-only · tuned in" : "● tuned in"; color: Th.tileTunedInFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }   // 10.1 (TH-CALL-11)
+                            spacing: Tokens.space3
+                            Controls.Label { text: tile.width > 430 ? qsTr("● recording-only · tuned in") : qsTr("● tuned in"); color: Th.tileTunedInFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }   // 10.1 (TH-CALL-11)
                             Controls.Label {
                                 id: tunedLeave
                                 // D05.7: a keyboard and screen-reader button too (Tab, Return / Enter / Space), like the web's
                                 function leave() { island.app.callctl.setTileTunedIn(tile.modelData.id, false) }
-                                text: "Leave"; color: Th.tileTunedInLeaveFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; font.underline: true
+                                text: qsTr("Leave"); color: Th.tileTunedInLeaveFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; font.underline: true
                                 font.bold: activeFocus
                                 activeFocusOnTab: true
                                 Keys.onReturnPressed: tunedLeave.leave()
@@ -2393,8 +2403,8 @@ ColumnLayout {
             Layout.topMargin: Kirigami.Units.largeSpacing
             horizontalAlignment: Text.AlignHCenter
             visible: island.app.callShown && island.app.callTiles.length === 0 && (island.app.mConnecting || island.app.mInCall)
-            text: island.app.mConnecting ? "Connecting to the call…"
-                : "You're in the call. Turn on your camera or wait for others."
+            text: island.app.mConnecting ? qsTr("Connecting to the call…")
+                : qsTr("You're in the call. Turn on your camera or wait for others.")
             color: Th.callEmptyFg
             wrapMode: Text.WordWrap
         }
@@ -2535,7 +2545,7 @@ ColumnLayout {
                 }
                 KeyMenu {
                     id: callBarMenu
-                    Controls.MenuItem { text: "Edit buttons…"; icon.name: "document-edit-symbolic"; onTriggered: brow.edit("Call controls") }
+                    Controls.MenuItem { text: qsTr("Edit buttons…"); icon.name: "document-edit-symbolic"; onTriggered: brow.edit("Call controls") }
                 }
                 // (a one-row GridLayout — was a RowLayout; the same geometry: hidden items and empty columns take no room)
                 GridLayout {
@@ -2583,7 +2593,7 @@ ColumnLayout {
                         onClicked: { if (app.mServerMuted) app.showPassiveNotification(LinkGate.plain(app.serverMutedText()), 3000); else app.callctl.toggleMic() }
                         // 10.5: "You're muted" — the reminder every voice app should have (it lived only in the
                         // overlay HUD, off by default). Above the button, one action, never steals focus.
-                        Controls.Popup {
+                        ThPopup {
                             id: mutedTalkBubble
                             visible: island.app.mMutedTalkBubble && island.app.mInCall
                             x: Math.round((micBtn.width - width) / 2)
@@ -2593,15 +2603,15 @@ ColumnLayout {
                             focus: false
                             closePolicy: Controls.Popup.NoAutoClose
                             background: Rectangle {
-                                radius: 12
+                                radius: Tokens.radiusLg
                                 color: Th.callbarMutedBubbleBg
                                 border.width: 1
                                 border.color: Th.callbarMutedBubbleBorder
                             }
                             contentItem: RowLayout {
-                                spacing: 8
+                                spacing: Tokens.space4
                                 ThIcon {
-                                    Layout.leftMargin: 12
+                                    Layout.leftMargin: Tokens.space6
                                     app: island.app
                                     name: "microphone-sensitivity-muted-symbolic"
                                     Layout.preferredWidth: 16; Layout.preferredHeight: 16
@@ -2611,18 +2621,18 @@ ColumnLayout {
                                 Controls.Label {
                                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                     Layout.topMargin: 9; Layout.bottomMargin: 9
-                                    text: island.app.callctl.pushToTalk ? island.app.callctl.pttHint(island.app.actions && island.app.actions.pttKeys.length > 0 ? island.app.actions.pttKeys[0] : "Ctrl") : "You're muted"   // A22.1: ptt_rules::muted_hint
+                                    text: island.app.callctl.pushToTalk ? island.app.callctl.pttHint(island.app.actions && island.app.actions.pttKeys.length > 0 ? island.app.actions.pttKeys[0] : "Ctrl") : qsTr("You're muted")   // A22.1: ptt_rules::muted_hint
                                     color: Th.callbarMutedBubbleFg
                                     font.bold: true
                                 }
                                 ThButton {
                                     visible: !app.callctl.pushToTalk
                                     app: island.app
-                                    text: "Unmute"
+                                    text: qsTr("Unmute")
                                     onClicked: { app.mMutedTalkBubble = false; app.callctl.toggleMic() }
                                 }
                                 Controls.Label {
-                                    Layout.rightMargin: 10
+                                    Layout.rightMargin: Tokens.space5
                                     text: "✕"
                                     color: bubbleCloseHover.hovered ? Th.callbarMutedBubbleCloseFgHover : Th.callbarMutedBubbleCloseFg
                                     HoverHandler { id: bubbleCloseHover; cursorShape: Qt.PointingHandCursor }
@@ -2658,8 +2668,8 @@ ColumnLayout {
                                 ? "Aside with " + app.cornerNames(app.mCorner.members) + " — everyone else is at 10 % and can't hear your mics. Click to go back to everyone"
                                 : "Pulling them aside… (click to cancel)")
                              : (app.mGameChat
-                                ? "Leave game chat — everyone in the call hears your mic again"
-                                : "Game chat — I'm in the game's own voice chat: people who are too won't hear my mic twice; everyone else still does")
+                                ? qsTr("Leave game chat — everyone in the call hears your mic again")
+                                : qsTr("Game chat — I'm in the game's own voice chat: people who are too won't hear my mic twice; everyone else still does"))
                         onClicked: app.mAside ? app.callctl.leaveCorner() : app.callctl.applyGameChat(!app.mGameChat)
                     }
                     CallButton { // deafen — mute ALL incoming call audio (output)
@@ -2677,7 +2687,7 @@ ColumnLayout {
                         iconName: app.mDeafened ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
                         active: app.mDeafened
                         danger: app.mDeafened // deafened = you hear nothing; warn like mute
-                        tip: (app.mDeafened ? "Undeafen (restore audio)" : "Deafen (mute all output)") + " — " + app.helpKey("call.deafen.toggle", "Ctrl+Shift+D")
+                        tip: (app.mDeafened ? qsTr("Undeafen (restore audio)") : "Deafen (mute all output)") + " — " + app.helpKey("call.deafen.toggle", "Ctrl+Shift+D")
                         onClicked: app.callctl.applyDeafen(!app.mDeafened)
                     }
                     CallButton { // camera toggle
@@ -2699,7 +2709,7 @@ ColumnLayout {
                         iconName: "camera-video-symbolic"
                         active: app.mCameraOn
                         slashed: !app.mCameraOn
-                        tip: app.mCameraOn ? "Turn camera off" : "Turn camera on"
+                        tip: app.mCameraOn ? qsTr("Turn camera off") : qsTr("Turn camera on")
                         onClicked: app.callctl.toggleCamera()
                     }
                     CallButton { // share screen — 10.1 (TH-POP-13): one click STOPS a live share; the ▴ opens the popover
@@ -2757,7 +2767,7 @@ ColumnLayout {
                         // camera-disabled-symbolic above.
                         iconName: "view-statistics-symbolic"
                         active: statsPopup.opened
-                        tip: "Stream health — what you're sending"
+                        tip: qsTr("Stream health — what you're sending")
 
                         // Worst-of health across the outgoing streams: "" (fine/nothing),
                         // "warn" (encoder limited or 1-3% loss), "bad" (>=3% loss).
@@ -2789,13 +2799,13 @@ ColumnLayout {
                         }
                         onClicked: statsPopup.opened ? statsPopup.close() : statsPopup.open()
 
-                        Controls.Popup {
+                        ThPopup {
                             id: statsPopup
                             width: 340
                             x: healthChip.width / 2 - width / 2
                             // 10.1 (TH-CALL-08): above the bar when there is room, below it otherwise; never off-window.
                             y: (healthChip.mapToItem(Controls.Overlay.overlay, 0, 0).y > height + 16) ? -height - 8 : healthChip.height + 8
-                            margins: 6
+                            margins: Tokens.space3
                             modal: false
                             padding: Kirigami.Units.largeSpacing
                             background: Rectangle {
@@ -2820,14 +2830,14 @@ ColumnLayout {
                             // 10.1 (TH-CALL-21): a sentence a person can act on first; the numbers after it.
                             function plainStatus(e) {
                                 // 10.5 (audio review #3): "Looking good" needs something to actually be leaving.
-                                if (e.kind === "mic" && island.app.mMicMuted) return "Muted"
-                                if (e.sendKnown === false) return "Measuring…"
-                                if (e.active === false || e.sendKbps <= 0) return "Nothing is being sent right now"
-                                if (e.qlim === "cpu") return "Your computer can't keep up — try 30 fps or a lower resolution"
-                                if (e.qlim === "bandwidth" || e.lossPct >= 3) return "Your connection can't keep up — lower the bitrate"
+                                if (e.kind === "mic" && island.app.mMicMuted) return qsTr("Muted")
+                                if (e.sendKnown === false) return qsTr("Measuring…")
+                                if (e.active === false || e.sendKbps <= 0) return qsTr("Nothing is being sent right now")
+                                if (e.qlim === "cpu") return qsTr("Your computer can't keep up — try 30 fps or a lower resolution")
+                                if (e.qlim === "bandwidth" || e.lossPct >= 3) return qsTr("Your connection can't keep up — lower the bitrate")
                                 if (e.qlim && e.qlim !== "none") return "Limited by " + e.qlim
-                                if (e.lossPct >= 1) return "A little packet loss — should be fine"
-                                return "Looking good"
+                                if (e.lossPct >= 1) return qsTr("A little packet loss — should be fine")
+                                return qsTr("Looking good")
                             }
                             function statusText(e) {
                                 var parts = []
@@ -2845,13 +2855,13 @@ ColumnLayout {
                                 anchors.fill: parent
                                 spacing: Kirigami.Units.smallSpacing
                                 Controls.Label {
-                                    text: "Outgoing streams"
+                                    text: qsTr("Outgoing streams")
                                     font.bold: true
                                     color: Th.callbarPopoverTitleFg
                                 }
                                 Controls.Label {
                                     visible: island.app.mPublishStats.length === 0
-                                    text: "Nothing is being sent right now."
+                                    text: qsTr("Nothing is being sent right now.")
                                     color: Th.callbarPopoverHintFg
                                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                 }
@@ -2945,7 +2955,7 @@ ColumnLayout {
                                     app: island.app
                                     visible: app.mPublishStats.length > 0
                                     Layout.fillWidth: true
-                                    text: "Loss and RTT are what the server reports receiving from you. Updates every 3 s."
+                                    text: qsTr("Loss and RTT are what the server reports receiving from you. Updates every 3 s.")
                                 }
                             }
                         }
@@ -2981,7 +2991,7 @@ ColumnLayout {
                         RowLayout {
                             id: sbNpRow
                             anchors.centerIn: parent
-                            spacing: 6
+                            spacing: Tokens.space3
                             Kirigami.Icon {
                                 id: sbNpIcon
                                 source: "media-playback-start"
@@ -2992,19 +3002,19 @@ ColumnLayout {
                             }
                             Controls.Label {
                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                                text: island.app.soundboardPanel.playingName.length > 0 ? island.app.soundboardPanel.playingName : "Sound"
+                                text: island.app.soundboardPanel.playingName.length > 0 ? island.app.soundboardPanel.playingName : qsTr("Sound")
                                 color: Th.callbarNowPlayingFg
                                 font.bold: true
                                 elide: Text.ElideRight
                                 Layout.maximumWidth: 180
                             }
-                            Controls.ToolButton {
+                            ThToolButton {
                                 icon.name: "media-playback-stop"
                                 implicitWidth: 26
                                 implicitHeight: 26
-                                Controls.ToolTip.text: "Stop the sound (for everyone)"
+                                Controls.ToolTip.text: qsTr("Stop the sound (for everyone)")
                                 Controls.ToolTip.visible: hovered
-                                Controls.ToolTip.delay: 400
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 onClicked: island.app.soundboardPanel.stopCurrent()
                             }
                         }
@@ -3035,7 +3045,7 @@ ColumnLayout {
                             live: !brow.dimmed("watchParty.open")
                             iconName: "video-television-symbolic"
                             active: island.app.mWatchInParty
-                            tip: island.app.mWatchInParty ? "Media Party — you're in it (click to show the window)"
+                            tip: island.app.mWatchInParty ? qsTr("Media Party — you're in it (click to show the window)")
                                : (mpCell.party.live ? "Media Party — " + mpCell.party.viewers + (mpCell.party.viewers === 1 ? " person is" : " people are") + " in it · click to join"
                                                      : "Media Party — watch videos and listen to music together")
                             onClicked: mpCell.openParty()
@@ -3044,7 +3054,7 @@ ColumnLayout {
                             Rectangle {
                                 id: mpDot
                                 anchors.right: parent.right; anchors.top: parent.top
-                                anchors.rightMargin: 2; anchors.topMargin: 2
+                                anchors.rightMargin: Tokens.space1; anchors.topMargin: Tokens.space1
                                 width: 12; height: 12; radius: 6
                                 visible: !!mpCell.party.live && !island.app.mWatchInParty
                                 color: Th.callbarNowPlayingIcon
@@ -3080,15 +3090,15 @@ ColumnLayout {
                                 ? String(mpCell.npItem.title) + (String(mpCell.npItem.artist || "").length > 0 ? " — " + String(mpCell.npItem.artist) : "")
                                 : "Media Party — open the window"
                             Controls.ToolTip.visible: mpNpMa.containsMouse
-                            Controls.ToolTip.delay: 400
+                            Controls.ToolTip.delay: Tokens.tipDelay
                             MouseArea { id: mpNpMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mpCell.openParty() }
                             RowLayout {
                                 id: mpNpRow
                                 anchors.centerIn: parent
-                                spacing: 6
+                                spacing: Tokens.space3
                                 // art 24 px (the item's thumbnail / cover), else the party glyph
                                 Rectangle {
-                                    implicitWidth: 24; implicitHeight: 24; radius: 4; clip: true
+                                    implicitWidth: 24; implicitHeight: 24; radius: Tokens.radiusXs; clip: true
                                     color: Th.callbarNowPlayingBorder
                                     Image {
                                         anchors.fill: parent
@@ -3102,6 +3112,7 @@ ColumnLayout {
                                         anchors.centerIn: parent
                                         visible: LinkGate.imageSrc(mpCell.npItem.art) === ""
                                         source: "video-television-symbolic"
+                                        isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                                         color: Th.callbarNowPlayingIcon
                                         implicitWidth: 16; implicitHeight: 16
                                     }
@@ -3110,7 +3121,7 @@ ColumnLayout {
                                     spacing: 0
                                     Controls.Label {
                                         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                                        text: String(mpCell.npItem.title || "").length > 0 ? String(mpCell.npItem.title) : "Media Party"
+                                        text: String(mpCell.npItem.title || "").length > 0 ? String(mpCell.npItem.title) : qsTr("Media Party")
                                         color: Th.callbarNowPlayingFg
                                         font.bold: true
                                         elide: Text.ElideRight
@@ -3127,16 +3138,16 @@ ColumnLayout {
                                         Layout.maximumWidth: 180
                                     }
                                 }
-                                Controls.ToolButton {
+                                ThToolButton {
                                     icon.name: mpCell.party.playing ? "media-playback-pause" : "media-playback-start"
                                     implicitWidth: 26
                                     implicitHeight: 26
                                     enabled: !island.app.mWatchInParty || mpCell.canControl
-                                    Controls.ToolTip.text: !island.app.mWatchInParty ? "Join the Media Party"
+                                    Controls.ToolTip.text: !island.app.mWatchInParty ? qsTr("Join the Media Party")
                                         : (!mpCell.canControl ? "Only the host (" + island.app.localpart(mpCell.hostId) + ") controls playback"
                                            : (mpCell.party.playing ? "Pause for everyone" : "Play for everyone"))
                                     Controls.ToolTip.visible: hovered
-                                    Controls.ToolTip.delay: 400
+                                    Controls.ToolTip.delay: Tokens.tipDelay
                                     onClicked: {
                                         if (!island.app.mWatchInParty) { mpCell.openParty(); return }
                                         if (mpCell.party.playing) island.app.watchCtl.pause(); else island.app.watchCtl.play()
@@ -3144,17 +3155,17 @@ ColumnLayout {
                                 }
                                 // 11.3 QOL (QOL.md §7): next — shown when there is a next item, host-gated like ▶/⏸ (not in the
                                 // party yet: opens it, like ▶)
-                                Controls.ToolButton {
+                                ThToolButton {
                                     visible: mpCell.npNext.length > 0
                                     icon.name: "media-skip-forward"
                                     implicitWidth: 26
                                     implicitHeight: 26
                                     enabled: !island.app.mWatchInParty || mpCell.canControl
-                                    Controls.ToolTip.text: !island.app.mWatchInParty ? "Join the Media Party"
+                                    Controls.ToolTip.text: !island.app.mWatchInParty ? qsTr("Join the Media Party")
                                         : (!mpCell.canControl ? "Only the host (" + island.app.localpart(mpCell.hostId) + ") controls playback"
                                            : "Play next in queue")
                                     Controls.ToolTip.visible: hovered
-                                    Controls.ToolTip.delay: 400
+                                    Controls.ToolTip.delay: Tokens.tipDelay
                                     onClicked: {
                                         if (!island.app.mWatchInParty) { mpCell.openParty(); return }
                                         island.app.watchCtl.playUrl(mpCell.npNext)
@@ -3174,15 +3185,15 @@ ColumnLayout {
                         active: app.mActivity && String(app.mActivity.code || "").length > 0
                         tip: (app.mActivity && String(app.mActivity.game || "").length > 0)
                              ? ("Playing " + String(app.mActivity.game) + (active ? " — join code shared" : ""))
-                             : "Game / join code"
+                             : qsTr("Game / join code")
                         onClicked: gamePopup.opened ? gamePopup.close() : gamePopup.open()
 
-                        Controls.Popup {
+                        ThPopup {
                             id: gamePopup
                             width: 320
                             x: gameChip.width / 2 - width / 2
                             y: (gameChip.mapToItem(Controls.Overlay.overlay, 0, 0).y > height + 16) ? -height - 8 : gameChip.height + 8   // 10.1 (TH-CALL-08)
-                            margins: 6
+                            margins: Tokens.space3
                             modal: false
                             focus: true
                             padding: Kirigami.Units.largeSpacing
@@ -3206,32 +3217,33 @@ ColumnLayout {
                             ColumnLayout {
                                 anchors.fill: parent
                                 spacing: Kirigami.Units.smallSpacing
-                                Controls.Label { text: "What are we playing?"; font.bold: true; color: Th.callbarPopoverTitleFg }
+                                Controls.Label { text: qsTr("What are we playing?"); font.bold: true; color: Th.callbarPopoverTitleFg }
                                 ThSwitch { // second entry point for game chat
-                                    text: "I'm in the game's voice chat"
+                                    text: qsTr("I'm in the game's voice chat")
                                     checked: island.app.mGameChat
                                     onToggled: island.app.callctl.applyGameChat(checked)
-                                    Controls.ToolTip.text: "People who also switch this on won't hear your mic here (you hear each other in-game); everyone else still does"
+                                    Controls.ToolTip.text: qsTr("People who also switch this on won't hear your mic here (you hear each other in-game); everyone else still does")
+                                    Controls.ToolTip.delay: Tokens.tipDelay
                                     Controls.ToolTip.visible: hovered
                                 }
-                                Controls.TextField {
+                                ThTextField {
                                     id: gameField
                                     Layout.fillWidth: true
-                                    placeholderText: "Game name (e.g. Helldivers 2)"
+                                    placeholderText: qsTr("Game name (e.g. Helldivers 2)")
                                     onAccepted: codeField.forceActiveFocus()
                                 }
-                                Controls.Label { text: "Join / lobby code (optional)"; color: Th.callbarPopoverHintFg }
+                                Controls.Label { text: qsTr("Join / lobby code (optional)"); color: Th.callbarPopoverHintFg }
                                 RowLayout {
                                     Layout.fillWidth: true
                                     spacing: Kirigami.Units.smallSpacing
-                                    Controls.TextField {
+                                    ThTextField {
                                         id: codeField
                                         Layout.fillWidth: true
-                                        placeholderText: "Paste a join code"
+                                        placeholderText: qsTr("Paste a join code")
                                         onAccepted: gamePopup.apply()
                                     }
-                                    Controls.Button {
-                                        text: "Set"
+                                    ThButton {
+                                        text: qsTr("Set")
                                         enabled: gameField.text.trim().length > 0
                                         onClicked: gamePopup.apply()
                                     }
@@ -3247,7 +3259,7 @@ ColumnLayout {
                                         id: sharedCol
                                         anchors.fill: parent
                                         anchors.margins: Kirigami.Units.smallSpacing
-                                        spacing: 2
+                                        spacing: Tokens.space1
                                         Controls.Label {
                                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                             Layout.fillWidth: true
@@ -3264,15 +3276,15 @@ ColumnLayout {
                                                 text: (island.app.mActivity && island.app.mActivity.code) ? String(island.app.mActivity.code) : ""
                                                 font.family: Th.fontMono; color: Th.callbarGamePopupSharedFg; elide: Text.ElideRight
                                             }
-                                            Controls.ToolButton {
+                                            ThToolButton {
                                                 icon.name: "edit-copy-symbolic"
-                                                Controls.ToolTip.text: "Copy code"; Controls.ToolTip.visible: hovered
+                                                Controls.ToolTip.text: qsTr("Copy code"); Controls.ToolTip.delay: Tokens.tipDelay; Controls.ToolTip.visible: hovered
                                                 onClicked: if (island.app.mActivity && island.app.mActivity.code) island.app.copyToClipboard(String(island.app.mActivity.code))
                                             }
                                         }
-                                        Controls.ToolButton {
+                                        ThToolButton {
                                             Layout.alignment: Qt.AlignRight
-                                            text: "Clear"
+                                            text: qsTr("Clear")
                                             icon.name: "edit-clear-all-symbolic"
                                             onClicked: { island.app.activityCtl.setActivity("", "", ""); gamePopup.close() }
                                         }
@@ -3288,8 +3300,8 @@ ColumnLayout {
                         live: !brow.dimmed("call.afk.toggle")
                         iconName: "appointment-missed-symbolic"
                         active: app.mLocalAfk
-                        tip: app.mLocalAfk ? "I'm back — your mic and what you hear come back (your camera stays off until you turn it on)"
-                                            : "Be right back — mutes your mic, turns your camera off and mutes everyone for you; peers see 💤 on your tile"
+                        tip: app.mLocalAfk ? qsTr("I'm back — your mic and what you hear come back (your camera stays off until you turn it on)")
+                                            : qsTr("Be right back — mutes your mic, turns your camera off and mutes everyone for you; peers see 💤 on your tile")
                         onClicked: app.afkCtl.setAfk(!app.mLocalAfk)
                     }
                     CallButton { // call & device settings — the gear menu was
@@ -3300,7 +3312,7 @@ ColumnLayout {
                                  // unreachable while the call is maximized (its other
                                  // opener lives in the room header, hidden then).
                         iconName: "settings-configure-symbolic"
-                        tip: "Call & device settings"
+                        tip: qsTr("Call & device settings")
                         onClicked: { app.refreshDeviceMenus(); island.devicesMenuRef.popup() }
                     }
                     // two-pane band: More — the buttons that did not fit (brow.foldedItems), before Leave
@@ -3311,7 +3323,7 @@ ColumnLayout {
                         Layout.row: 0; Layout.column: Math.max(0, brow.moreCol)
                         visible: brow.moreCol >= 0
                         iconName: "view-more-symbolic"
-                        tip: "More call buttons"
+                        tip: qsTr("More call buttons")
                         active: moreMenu.opened
                         onClicked: moreMenu.opened ? moreMenu.close() : moreMenu.popup(moreBtn, 0, -moreMenu.implicitHeight - 4)
                         KeyMenu {   // a11y round 2 m11 (assembly 12.1.15: the two-pane More menu came after the branch)
@@ -3345,7 +3357,7 @@ ColumnLayout {
                         danger: true
                         live: !app.mHangingUp
                         busy: app.mHangingUp
-                        tip: app.mHangingUp ? "Hanging up…" : "Leave call"
+                        tip: app.mHangingUp ? qsTr("Hanging up…") : qsTr("Leave call")
                         onClicked: app.callctl.leaveCall()
                     }
                     // the row's other buttons (added from the editor, or all of them in another look / size) and its dividers
@@ -3399,7 +3411,7 @@ ColumnLayout {
                         glyphSize: 16
                         iconName: "window-pin-symbolic"
                         active: island.app.callBarPinned
-                        tip: island.app.callBarPinned ? "Let buttons hide" : "Keep buttons visible"
+                        tip: island.app.callBarPinned ? qsTr("Let buttons hide") : qsTr("Keep buttons visible")
                         onClicked: island.app.setCallBarPinned(!island.app.callBarPinned)
                     }
                 }
@@ -3519,7 +3531,7 @@ ColumnLayout {
                  && island.app.playCtl.viewJson !== ""
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 10
+        anchors.margins: Tokens.space5
         app: island.app
         play: island.app.playCtl
         myId: island.app.mUserId

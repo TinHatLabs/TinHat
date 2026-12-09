@@ -1,0 +1,23 @@
+{
+  "about": "Screen-share output size: fit(source, preset box). Shared by Tin Hat desktop (crates/streamer lk_publish::fit_even) and Tin Hat Web (src/features/calls/shareFit.ts); keep this file byte-identical in both repos. Rule: the preset's SHORT side is the line count ('1080p' = 1080 lines), the source keeps its aspect, never upscaled, the long side at most 4096 (H.264's limit), each side rounded to the nearest pixel, then down to a multiple of 16. An unknown source (0x0) gets the box itself.",
+  "cases": [
+    { "name": "21:9 5K2K at 1080p", "src": [5120, 2160], "box": [1920, 1080], "out": [2560, 1072] },
+    { "name": "21:9 5K2K at 1440p", "src": [5120, 2160], "box": [2560, 1440], "out": [3408, 1440] },
+    { "name": "21:9 5K2K at 4K (long side capped)", "src": [5120, 2160], "box": [3840, 2160], "out": [4096, 1728] },
+    { "name": "21:9 5K2K at 720p", "src": [5120, 2160], "box": [1280, 720], "out": [1696, 720] },
+    { "name": "21:9 3440x1440 at 1080p", "src": [3440, 1440], "box": [1920, 1080], "out": [2576, 1072] },
+    { "name": "21:9 3440x1440 at 1440p (native)", "src": [3440, 1440], "box": [2560, 1440], "out": [3440, 1440] },
+    { "name": "21:9 3440x1440 at 4K (no upscale)", "src": [3440, 1440], "box": [3840, 2160], "out": [3440, 1440] },
+    { "name": "32:9 5120x1440 at 1080p", "src": [5120, 1440], "box": [1920, 1080], "out": [3840, 1072] },
+    { "name": "dual 4K side by side at 4K", "src": [7680, 2160], "box": [3840, 2160], "out": [4096, 1152] },
+    { "name": "16:9 4K at 1080p (unchanged)", "src": [3840, 2160], "box": [1920, 1080], "out": [1920, 1072] },
+    { "name": "16:9 1440p at 1080p", "src": [2560, 1440], "box": [1920, 1080], "out": [1920, 1072] },
+    { "name": "16:9 1080p at 1440p (no upscale)", "src": [1920, 1080], "box": [2560, 1440], "out": [1920, 1072] },
+    { "name": "portrait 1080x1920 at 1080p", "src": [1080, 1920], "box": [1920, 1080], "out": [1072, 1920] },
+    { "name": "a 3245x2067 window at 1080p", "src": [3245, 2067], "box": [1920, 1080], "out": [1696, 1072] },
+    { "name": "small 800x600 window at 1080p", "src": [800, 600], "box": [1920, 1080], "out": [800, 592] },
+    { "name": "unknown source", "src": [0, 0], "box": [1920, 1080], "out": [1920, 1072] },
+    { "name": "rounding boundary (2175.98 rounds to 2176, already a multiple of 16)", "src": [2178, 1081], "box": [1920, 1080], "out": [2176, 1072] },
+    { "name": "Auto rung 960x540 on 21:9", "src": [5120, 2160], "box": [960, 540], "out": [1280, 528] }
+  ]
+}

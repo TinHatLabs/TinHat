@@ -141,7 +141,7 @@ pub struct ServerOffer {
     /// on a leave. Not a `ServerFeature` (it gates no button); absent or anything else = rotation on.
     pub key_rotation_off: bool,
     /// `features.pad_watch === true`: the server mints subscribe-only Pad Watch tokens (server feat/watch-token; share
-    /// claude/tinhat-pad/WATCH-LEASE/DESIGN.md §1.5). Not a `ServerFeature`: absent = NOT offered (an older server can't
+    /// the Watch lease design §1.5). Not a `ServerFeature`: absent = NOT offered (an older server can't
     /// do Watch, and Watch never falls back to a normal token). Mirrors offer.ts `padWatch`.
     pub pad_watch: bool,
 }

@@ -1,4 +1,4 @@
-//! Pad Watch Layer 2 (share claude/tinhat-pad/WATCH-LEASE/DESIGN.md §2): the capture lease. Every capture / publish
+//! Pad Watch Layer 2 (Watch lease design §2): the capture lease. Every capture / publish
 //! operation takes a lease before it starts, hands each resource it builds to the lease the moment it exists
 //! ([`Lease::hold`]), ACTIVATES it (PLAYING, store, republish) only through [`Lease::activate`] — under the same lock a
 //! revoke takes, so a revoke is either before (nothing starts) or after (the resource's stop runs) — and commits right

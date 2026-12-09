@@ -1,0 +1,605 @@
+{
+  "_doc": "Catching up in a busy room (12.1.16 lane L2). Owned by the desktop (testvectors/catching-up/vectors.json, replayed by tools/catching-up-test.mjs on ConversationView.qml's catching-up pure block); Tin Hat Web keeps a byte copy (src/features/chat/lib/catchup.test.ts). newLineStart (A35.1): where the NEW line search starts when the read marker isn't among the loaded rows (len rows loaded, hint = the room's unread count, canBack = older history exists); out = the start index, \"more\" (load older first) or null (no line). newPill (P2 a): is the Jump to NEW pill shown. dayNeedsYear (A05.2): does a day separator name the year (ts, now in ms; mid-day UTC, so every time zone agrees). newLineHint (12.1.16 fix 1-7): the unread count the NEW line may use when the marker isn't among the loaded rows: the room's count on the main timeline, 0 in a thread's view (the room's count doesn't describe a thread, so a thread shows no NEW line). dividerAfterHide (12.1.17 round 2, memories-hide-chat review #6 + its review): the row carrying NEW left the chat (its photo went into Memories): NEW moves to the first row strictly LATER than the old divider (ts > its ts: a row at the same time may be older, NEW never moves back across the read boundary) that is someone else's and no echo, never past the freeze-time tail (its row when still loaded, else its time tailTs; tail \"\" / tailTs 0 = no limit); none left = \"\" (NEW goes). A divider still among the rows (or none) is kept as it is.",
+  "newLineStart": [
+    {
+      "name": "no_unread_no_line",
+      "len": 40,
+      "hint": 0,
+      "canBack": true,
+      "out": null
+    },
+    {
+      "name": "a_few_unread_land_that_many_rows_from_the_end",
+      "len": 40,
+      "hint": 3,
+      "canBack": true,
+      "out": 36
+    },
+    {
+      "name": "one_unread_is_the_last_row",
+      "len": 40,
+      "hint": 1,
+      "canBack": false,
+      "out": 38
+    },
+    {
+      "name": "one_fewer_than_loaded_starts_before_the_first_row",
+      "len": 40,
+      "hint": 39,
+      "canBack": true,
+      "out": 0
+    },
+    {
+      "name": "as_many_unread_as_loaded_with_older_history_waits",
+      "len": 40,
+      "hint": 40,
+      "canBack": true,
+      "out": "more"
+    },
+    {
+      "name": "more_unread_than_loaded_with_older_history_waits",
+      "len": 40,
+      "hint": 200,
+      "canBack": true,
+      "out": "more"
+    },
+    {
+      "name": "more_unread_than_loaded_at_the_start_of_the_room_is_all_new",
+      "len": 40,
+      "hint": 200,
+      "canBack": false,
+      "out": -1
+    },
+    {
+      "name": "an_empty_window_with_older_history_waits",
+      "len": 0,
+      "hint": 5,
+      "canBack": true,
+      "out": "more"
+    }
+  ],
+  "newPill": [
+    {
+      "name": "a_line_not_yet_seen_shows",
+      "hasLine": true,
+      "waiting": false,
+      "seen": false,
+      "out": true
+    },
+    {
+      "name": "a_line_waiting_for_older_history_shows",
+      "hasLine": false,
+      "waiting": true,
+      "seen": false,
+      "out": true
+    },
+    {
+      "name": "a_seen_line_hides",
+      "hasLine": true,
+      "waiting": false,
+      "seen": true,
+      "out": false
+    },
+    {
+      "name": "no_line_hides",
+      "hasLine": false,
+      "waiting": false,
+      "seen": false,
+      "out": false
+    }
+  ],
+  "dayNeedsYear": [
+    {
+      "name": "this_year_no_year",
+      "ts": 1781524800000,
+      "now": 1794744000000,
+      "out": false
+    },
+    {
+      "name": "last_year_names_it",
+      "ts": 1750075200000,
+      "now": 1794744000000,
+      "out": true
+    },
+    {
+      "name": "a_future_year_names_it",
+      "ts": 1813147200000,
+      "now": 1794744000000,
+      "out": true
+    },
+    {
+      "name": "same_day_no_year",
+      "ts": 1794744000000,
+      "now": 1794744000000,
+      "out": false
+    }
+  ],
+  "newLineHint": [
+    {
+      "name": "main_timeline_uses_the_room_count",
+      "threadRoot": "",
+      "roomUnread": 5,
+      "out": 5
+    },
+    {
+      "name": "main_timeline_nothing_unread",
+      "threadRoot": "",
+      "roomUnread": 0,
+      "out": 0
+    },
+    {
+      "name": "a_thread_ignores_the_room_count",
+      "threadRoot": "$root:example.org",
+      "roomUnread": 5,
+      "out": 0
+    },
+    {
+      "name": "a_thread_with_a_huge_room_count",
+      "threadRoot": "$root:example.org",
+      "roomUnread": 400,
+      "out": 0
+    },
+    {
+      "name": "a_negative_count_is_none",
+      "threadRoot": "",
+      "roomUnread": -1,
+      "out": 0
+    }
+  ],
+  "dividerAfterHide": [
+    {
+      "name": "the divider is still a row: kept",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "$c",
+      "dividerTs": 300,
+      "me": "@me:s",
+      "tail": "",
+      "tailTs": 0,
+      "out": "$c"
+    },
+    {
+      "name": "no divider: none",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "",
+      "dividerTs": 0,
+      "me": "@me:s",
+      "tail": "",
+      "tailTs": 0,
+      "out": ""
+    },
+    {
+      "name": "the divider's photo left the chat: the next row from someone else",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "$p",
+      "dividerTs": 250,
+      "me": "@me:s",
+      "tail": "",
+      "tailTs": 0,
+      "out": "$c"
+    },
+    {
+      "name": "my own row after it is skipped",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "$p",
+      "dividerTs": 150,
+      "me": "@me:s",
+      "tail": "",
+      "tailTs": 0,
+      "out": "$c"
+    },
+    {
+      "name": "an echo is skipped",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "$p",
+      "dividerTs": 350,
+      "me": "@me:s",
+      "tail": "",
+      "tailTs": 0,
+      "out": "$e"
+    },
+    {
+      "name": "a row at the same time isn't a candidate (it may be older: NEW never moves back)",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "$p",
+      "dividerTs": 300,
+      "me": "@me:s",
+      "tail": "",
+      "tailTs": 0,
+      "out": "$e"
+    },
+    {
+      "name": "nothing eligible after it: NEW goes",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "$p",
+      "dividerTs": 600,
+      "me": "@me:s",
+      "tail": "",
+      "tailTs": 0,
+      "out": ""
+    },
+    {
+      "name": "only up to the freeze-time tail",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "$p",
+      "dividerTs": 250,
+      "me": "@me:s",
+      "tail": "$b",
+      "tailTs": 200,
+      "out": ""
+    },
+    {
+      "name": "the tail row is gone (it was hidden too): its time still bounds it",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "$p",
+      "dividerTs": 250,
+      "me": "@me:s",
+      "tail": "$gone",
+      "tailTs": 260,
+      "out": ""
+    },
+    {
+      "name": "the hidden divider was the tail itself: nothing newer than it counts",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "$p",
+      "dividerTs": 250,
+      "me": "@me:s",
+      "tail": "$p",
+      "tailTs": 250,
+      "out": ""
+    },
+    {
+      "name": "the tail isn't loaded and no time is known: no limit",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "$p",
+      "dividerTs": 250,
+      "me": "@me:s",
+      "tail": "$zz",
+      "tailTs": 0,
+      "out": "$c"
+    },
+    {
+      "name": "the tail itself is a candidate",
+      "rows": [
+        {
+          "id": "$a",
+          "sender": "@x:s",
+          "ts": 100
+        },
+        {
+          "id": "$b",
+          "sender": "@me:s",
+          "ts": 200
+        },
+        {
+          "id": "$c",
+          "sender": "@x:s",
+          "ts": 300
+        },
+        {
+          "id": "$d",
+          "sender": "@x:s",
+          "ts": 400,
+          "echo": true
+        },
+        {
+          "id": "$e",
+          "sender": "@y:s",
+          "ts": 500
+        }
+      ],
+      "divider": "$p",
+      "dividerTs": 250,
+      "me": "@me:s",
+      "tail": "$c",
+      "tailTs": 300,
+      "out": "$c"
+    },
+    {
+      "name": "no rows: NEW goes",
+      "rows": [],
+      "divider": "$p",
+      "dividerTs": 250,
+      "me": "@me:s",
+      "tail": "",
+      "tailTs": 0,
+      "out": ""
+    }
+  ]
+}

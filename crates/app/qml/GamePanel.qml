@@ -148,13 +148,13 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 10
+        anchors.margins: Tokens.space6
+        spacing: Tokens.space5
 
         // ── header (the web's GamePanel head: ‹ All games · the title · the space badge + my chips · ×) ──
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Tokens.space4
             StagePill {   // B4: Table | Call at the START of the table head (web2's place; G flips it too)
                 Layout.alignment: Qt.AlignVCenter
                 app: gp.app
@@ -178,7 +178,7 @@ Rectangle {
             }
             Controls.Label {
                 visible: gp.play && gp.play.state !== "online" && gp.play.state !== "" && gp.play.state !== "nospace"
-                text: gp.play && gp.play.state === "retrying" ? "Reconnecting…" : gp.lw("connecting")
+                text: gp.play && gp.play.state === "retrying" ? qsTr("Reconnecting…") : gp.lw("connecting")
                 textFormat: Text.PlainText
                 color: Th.textMuted
                 font.pointSize: gp.body * 0.85
@@ -187,7 +187,7 @@ Rectangle {
             // whose chips are in play: the space's avatar, name and owner, never the name alone (§1.1)
             Row {
                 visible: !!gp.sp && gp.spaceWhy === "" && !!gp.sp.space
-                spacing: 6
+                spacing: Tokens.space3
                 Avatar {
                     anchors.verticalCenter: parent.verticalCenter
                     app: gp.app
@@ -215,7 +215,7 @@ Rectangle {
                 visible: !!gp.wallet
                 HoverHandler { id: chipHover }
                 Controls.ToolTip.visible: chipHover.hovered
-                Controls.ToolTip.delay: 300
+                Controls.ToolTip.delay: Tokens.tipDelay
                 Controls.ToolTip.text: gp.wallet ? gp.fill(gp.words.wallet ? (gp.myStack !== null ? gp.words.wallet.stack_tip : gp.words.wallet.wallet_tip) : "", { space: gp.sp ? (gp.sp.name || gp.sp.space) : "" }) : ""
                 Accessible.role: Accessible.StaticText
                 Accessible.name: chipLabel.text + " · " + Controls.ToolTip.text
@@ -226,7 +226,7 @@ Rectangle {
                 Row {
                     id: walletRow
                     anchors.centerIn: parent
-                    spacing: 4
+                    spacing: Tokens.space2
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 10; height: 10; radius: 5
@@ -283,14 +283,14 @@ Rectangle {
                 required property var modelData
                 objectName: "chipNotice"
                 Layout.fillWidth: true
-                radius: 8
+                radius: Tokens.radius
                 color: Th.surfaceOverlay
                 border.width: 1; border.color: Th.borderSubtle
                 implicitHeight: ntRow.implicitHeight + 10
                 RowLayout {
                     id: ntRow
                     anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    anchors.leftMargin: 10; anchors.rightMargin: 6
+                    anchors.leftMargin: Tokens.space5; anchors.rightMargin: Tokens.space3
                     Controls.Label {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
@@ -334,7 +334,7 @@ Rectangle {
                 visible: gp.play && !gp.play.available && gp.play.state !== "checking"
                 anchors.centerIn: parent
                 width: Math.min(parent.width - 20, 440)
-                spacing: 12
+                spacing: Tokens.space6
                 Controls.Label {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
@@ -354,7 +354,7 @@ Rectangle {
                     delegate: ColumnLayout {
                         required property var modelData
                         Layout.fillWidth: true
-                        spacing: 6
+                        spacing: Tokens.space3
                         Controls.Label {
                             Layout.fillWidth: true
                             wrapMode: Text.Wrap
@@ -384,7 +384,7 @@ Rectangle {
                 // the house confirm dialog's box (ConfirmDialog: 380 wide, the dialog tokens, square corners; punch #8)
                 width: Math.min(parent.width - 20, 380)
                 height: optCol.implicitHeight + 40
-                radius: 4
+                radius: Tokens.radiusXs
                 color: Th.dialogBg
                 border.width: 1
                 border.color: Th.dialogBorder
@@ -392,7 +392,7 @@ Rectangle {
                     id: optCol
                     anchors.fill: parent
                     anchors.margins: 20
-                    spacing: 12
+                    spacing: Tokens.space6
                     Controls.Label {
                         text: gp.words.optin ? String(gp.words.optin.title) : ""
                         textFormat: Text.PlainText
@@ -418,7 +418,7 @@ Rectangle {
                     }
                     RowLayout {   // the house confirm order: the action first (filled), then Not now
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: Tokens.space4
                         ThButton {
                             objectName: "playOptInOk"
                             Layout.fillWidth: true
@@ -428,7 +428,7 @@ Rectangle {
                             leftPadding: Math.max(14, (width - implicitContentWidth) / 2)
                             app: gp.app
                             highlighted: true
-                            text: gp.words.optin ? String(gp.words.optin.ok) : "OK"
+                            text: gp.words.optin ? String(gp.words.optin.ok) : qsTr("OK")
                             Accessible.name: text
                             onClicked: gp.play.optIn()
                         }
@@ -439,7 +439,7 @@ Rectangle {
                             implicitWidth: implicitContentWidth + 28
                             leftPadding: Math.max(14, (width - implicitContentWidth) / 2)
                             app: gp.app
-                            text: gp.words.optin ? String(gp.words.optin.not_now) : "Not now"
+                            text: gp.words.optin ? String(gp.words.optin.not_now) : qsTr("Not now")
                             Accessible.name: text
                             onClicked: { gp.app.gamePanelOpen = false; gp.play.closeTable() }
                         }
@@ -450,6 +450,7 @@ Rectangle {
             // the Games list (the web's GamesWindow lobby): my chips in this space, this call's tables, Open a table
             Flickable {
                 id: picker
+                Controls.ScrollBar.vertical: FoxScrollBar {}
                 visible: gp.play && gp.play.available && !gp.play.needsOptIn && gp.play.tableId === ""
                 anchors.fill: parent
                 contentHeight: pickCol.implicitHeight + 24
@@ -462,13 +463,13 @@ Rectangle {
                     id: pickCol
                     width: picker.width
                     height: Math.max(implicitHeight, picker.height - 24)   // the foot line sits at the panel's foot (punch #19)
-                    spacing: 14
+                    spacing: Tokens.space7
                     // my chips in this space
                     Rectangle {
                         objectName: "gamesWallet"
                         Layout.fillWidth: true
                         implicitHeight: walletCol.implicitHeight + 28
-                        radius: 12
+                        radius: Tokens.radiusLg
                         gradient: Gradient {
                             orientation: Gradient.Horizontal
                             GradientStop { position: 0.0; color: gp.art.feltEdge || Th.surfaceRaised }
@@ -479,10 +480,10 @@ Rectangle {
                         ColumnLayout {
                             id: walletCol
                             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-                            anchors.margins: 14
-                            spacing: 6
+                            anchors.margins: Tokens.space7
+                            spacing: Tokens.space3
                             RowLayout {
-                                spacing: 8
+                                spacing: Tokens.space4
                                 visible: !!gp.wallet
                                 Rectangle {
                                     width: 14; height: 14; radius: 7
@@ -510,7 +511,7 @@ Rectangle {
                             RowLayout {   // F9: out of chips? Tune In (only when the server's rule can hold: no nags)
                                 objectName: "tuneOffer"
                                 visible: gp.tuneOffered
-                                spacing: 8
+                                spacing: Tokens.space4
                                 Controls.Label {
                                     text: gp.r2say("tune_offer", { n: gp.side && typeof gp.side.left_today === "number" ? gp.side.left_today : 10 })
                                     textFormat: Text.PlainText
@@ -552,7 +553,7 @@ Rectangle {
                             required property var modelData
                             Layout.fillWidth: true
                             implicitHeight: 56
-                            radius: 10
+                            radius: Tokens.radiusMd
                             color: Th.surfaceRaised
                             border.width: 1
                             border.color: Th.borderSubtle
@@ -561,7 +562,7 @@ Rectangle {
                                 id: rowTile
                                 x: 12
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: 30; height: 30; radius: 6
+                                width: 30; height: 30; radius: Tokens.radiusSm
                                 color: modelData.game === "rig" ? "transparent" : (gp.art.feltCentre || Th.accentDim)
                                 border.width: modelData.game === "rig" ? 1 : 0
                                 border.color: gp.art.chip || Th.accentBase
@@ -569,9 +570,9 @@ Rectangle {
                             }
                             Column {
                                 anchors.left: rowTile.right
-                                anchors.leftMargin: 10
+                                anchors.leftMargin: Tokens.space5
                                 anchors.right: rowJoin.left
-                                anchors.rightMargin: 12
+                                anchors.rightMargin: Tokens.space6
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 1
                                 Controls.Label { width: parent.width; elide: Text.ElideRight; text: String(gp.words.games ? gp.words.games[modelData.game] : modelData.game); textFormat: Text.PlainText; color: Th.textPrimary; font.bold: true; font.pointSize: gp.body }
@@ -593,7 +594,7 @@ Rectangle {
                             ThButton {
                                 id: rowJoin
                                 anchors.right: parent.right
-                                anchors.rightMargin: 12
+                                anchors.rightMargin: Tokens.space6
                                 anchors.verticalCenter: parent.verticalCenter
                                 app: gp.app
                                 // an ended table (still listed until it closes): a plain Open for its results, never Join
@@ -610,24 +611,24 @@ Rectangle {
                     Controls.Label { text: gp.lw("open_a_table").toUpperCase(); textFormat: Text.PlainText; color: Th.textSecondary; font.bold: true; font.letterSpacing: 0.3; font.pointSize: gp.body * 0.92 }
                     Flow {
                         Layout.fillWidth: true
-                        spacing: 10
+                        spacing: Tokens.space5
                         // Texas Hold'em
                         Rectangle {
                             width: Math.min(322, picker.width)
                             height: hCol.implicitHeight + 28
-                            radius: 12
+                            radius: Tokens.radiusLg
                             color: Th.surfaceRaised
                             border.width: 1
                             border.color: Th.borderSubtle
                             ColumnLayout {
                                 id: hCol
                                 anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-                                anchors.margins: 14
-                                spacing: 10
+                                anchors.margins: Tokens.space7
+                                spacing: Tokens.space5
                                 RowLayout {
-                                    spacing: 8
+                                    spacing: Tokens.space4
                                     Rectangle {
-                                        implicitWidth: 30; implicitHeight: 30; radius: 6
+                                        implicitWidth: 30; implicitHeight: 30; radius: Tokens.radiusSm
                                         color: gp.art.feltCentre || Th.accentDim
                                         Controls.Label { anchors.centerIn: parent; text: "♠"; textFormat: Text.PlainText; color: gp.art.cardFace || Th.textPrimary; font.pointSize: gp.body }
                                     }
@@ -646,7 +647,7 @@ Rectangle {
                                         Row {
                                             id: segRow
                                             anchors.centerIn: parent
-                                            spacing: 2
+                                            spacing: Tokens.space1
                                             Repeater {
                                                 model: [2, 4, 6, 8]
                                                 Rectangle {
@@ -678,19 +679,19 @@ Rectangle {
                             visible: gp.play && gp.play.rigOffered
                             width: Math.min(322, picker.width)
                             height: rCol.implicitHeight + 28
-                            radius: 12
+                            radius: Tokens.radiusLg
                             color: Th.surfaceRaised
                             border.width: 1
                             border.color: Th.borderSubtle
                             ColumnLayout {
                                 id: rCol
                                 anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-                                anchors.margins: 14
-                                spacing: 10
+                                anchors.margins: Tokens.space7
+                                spacing: Tokens.space5
                                 RowLayout {
-                                    spacing: 8
+                                    spacing: Tokens.space4
                                     Rectangle {
-                                        implicitWidth: 30; implicitHeight: 30; radius: 6
+                                        implicitWidth: 30; implicitHeight: 30; radius: Tokens.radiusSm
                                         color: "transparent"
                                         border.width: 1
                                         border.color: gp.art.chip || Th.accentBase
@@ -714,7 +715,7 @@ Rectangle {
                     Item { Layout.fillHeight: true; Layout.fillWidth: true }
                     Controls.Label {
                         Layout.fillWidth: true
-                        Layout.topMargin: 8
+                        Layout.topMargin: Tokens.space4
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
                         text: gp.lw("footnote", { space: picker.spaceName })
@@ -723,6 +724,7 @@ Rectangle {
                         font.pointSize: gp.body * 0.88
                     }
                 }
+                FoxWheel {}
             }
 
             Controls.Label {
@@ -775,10 +777,10 @@ Rectangle {
                 visible: !!gp.view && gp.view.status === "closed" && gp.play.tableId !== ""
                 anchors.centerIn: parent
                 width: Math.min(parent.width - 40, 460)
-                spacing: 12
+                spacing: Tokens.space6
                 Rectangle {
                     Layout.alignment: Qt.AlignHCenter
-                    implicitWidth: 40; implicitHeight: 40; radius: 8
+                    implicitWidth: 40; implicitHeight: 40; radius: Tokens.radius
                     color: gp.view && gp.view.game === "rig" ? "transparent" : (gp.art.feltCentre || Th.accentDim)
                     border.width: gp.view && gp.view.game === "rig" ? 1 : 0
                     border.color: gp.art.chip || Th.accentBase
@@ -862,10 +864,10 @@ Rectangle {
                 property string text: ""
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: parent.top
-                anchors.topMargin: 4
+                anchors.topMargin: Tokens.space2
                 visible: toast.text !== ""
                 z: 10
-                radius: 10
+                radius: Tokens.radiusMd
                 color: Th.statusPopoverBg
                 border.width: 1
                 border.color: Th.statusPopoverBorder

@@ -92,7 +92,7 @@ FocusScope {
     /// The Pick tool's result (ThemePickOverlay): the "Picked" rows first in Advanced, the search cleared.
     function showPicked(list) {
         panel.pickArmed = false
-        if (list.length === 0) { if (panel.host) panel.host.notify("No named colours there.", "short"); return }
+        if (list.length === 0) { if (panel.host) panel.host.notify(qsTr("No named colours there."), "short"); return }
         panel.picked = list
         panel.mode = "advanced"
         panel.query = ""
@@ -165,13 +165,13 @@ FocusScope {
                 anchors.fill: parent
                 anchors.leftMargin: 11      // 12 from the panel's edge (inside its 1 px border)
                 anchors.rightMargin: 7
-                spacing: 2
+                spacing: Tokens.space1
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
                     spacing: 0
                     Controls.Label {
-                        text: "Edit theme"
+                        text: qsTr("Edit theme")
                         color: Th.settingsFg
                         font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.1 * Th.textScale
                         font.weight: Font.DemiBold
@@ -179,34 +179,34 @@ FocusScope {
                     Controls.Label {
                         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                         Layout.fillWidth: true
-                        text: panel.st.target === "mine" ? "One of My themes" : "A new theme from " + (panel.st.baseName || "")
+                        text: panel.st.target === "mine" ? qsTr("One of My themes") : "A new theme from " + (panel.st.baseName || "")
                         color: Th.settingsHintFg
                         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                         elide: Text.ElideRight
                     }
                 }
                 ThemeEditorIconButton {
-                    iconName: "edit-undo-symbolic"; tip: "Undo"
+                    iconName: "edit-undo-symbolic"; tip: qsTr("Undo")
                     enabled: panel.st.canUndo === true
                     onClicked: panel.undo()
                 }
                 ThemeEditorIconButton {
-                    iconName: "edit-redo-symbolic"; tip: "Redo"
+                    iconName: "edit-redo-symbolic"; tip: qsTr("Redo")
                     enabled: panel.st.canRedo === true
                     onClicked: panel.redo()
                 }
                 ThemeEditorIconButton {
-                    iconName: "color-picker"; tip: "Pick a colour from the app"
+                    iconName: "color-picker"; tip: qsTr("Pick a colour from the app")
                     pressedOn: panel.pickArmed
                     onClicked: panel.togglePick()
                 }
                 ThemeEditorIconButton {
                     id: moreBtn
-                    iconName: "view-more-symbolic"; tip: "More"
+                    iconName: "view-more-symbolic"; tip: qsTr("More")
                     onClicked: moreMenu.popup(moreBtn, 0, moreBtn.height)
                 }
                 ThemeEditorIconButton {
-                    iconName: "window-close-symbolic"; tip: "Close"
+                    iconName: "window-close-symbolic"; tip: qsTr("Close")
                     onClicked: panel.cancel(false)
                 }
             }
@@ -214,11 +214,11 @@ FocusScope {
         }
         KeyMenu {
             id: moreMenu
-            Controls.MenuItem { text: "Save as a new theme…"; icon.name: "list-add-symbolic"; onTriggered: saveAsDialog.openFor() }
-            Controls.MenuItem { text: "Export…"; icon.name: "document-save-symbolic"; onTriggered: panel.exportFile() }
-            Controls.MenuItem { text: "Share to a room…"; icon.name: "document-send-symbolic"; onTriggered: panel.shareWorking() }
+            Controls.MenuItem { text: qsTr("Save as a new theme…"); icon.name: "list-add-symbolic"; onTriggered: saveAsDialog.openFor() }
+            Controls.MenuItem { text: qsTr("Export…"); icon.name: "document-save-symbolic"; onTriggered: panel.exportFile() }
+            Controls.MenuItem { text: qsTr("Share to a room…"); icon.name: "document-send-symbolic"; onTriggered: panel.shareWorking() }
             Controls.MenuSeparator {}
-            Controls.MenuItem { text: "Reset all changes"; icon.name: "edit-undo-symbolic"; enabled: panel.dirty; onTriggered: panel.resetAll() }
+            Controls.MenuItem { text: qsTr("Reset all changes"); icon.name: "edit-undo-symbolic"; enabled: panel.dirty; onTriggered: panel.resetAll() }
         }
 
         // ---- the mode row (padding 8 12): Simple · Advanced, gap 0; "Not saved" right while dirty ------------------
@@ -226,12 +226,12 @@ FocusScope {
             Layout.fillWidth: true
             Layout.leftMargin: 11
             Layout.rightMargin: 11
-            Layout.topMargin: 8
-            Layout.bottomMargin: 8
+            Layout.topMargin: Tokens.space4
+            Layout.bottomMargin: Tokens.space4
             spacing: 0
             Repeater {
                 model: [["simple", "Simple"], ["advanced", "Advanced"]]
-                delegate: Controls.ToolButton {
+                delegate: ThToolButton {
                     required property var modelData
                     text: LinkGate.plain(modelData[1])
                     display: Controls.AbstractButton.TextOnly
@@ -245,7 +245,7 @@ FocusScope {
             Item { Layout.fillWidth: true }
             Controls.Label {
                 visible: panel.dirty
-                text: "Not saved"
+                text: qsTr("Not saved")
                 color: Th.settingsHintFg
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
             }
@@ -277,9 +277,9 @@ FocusScope {
             Layout.fillWidth: true
             Layout.leftMargin: 11
             Layout.rightMargin: 11
-            Layout.topMargin: 8
-            Layout.bottomMargin: 8
-            spacing: 8
+            Layout.topMargin: Tokens.space4
+            Layout.bottomMargin: Tokens.space4
+            spacing: Tokens.space4
             Kirigami.InlineMessage {
                 Layout.fillWidth: true
                 visible: panel.saveError.length > 0
@@ -288,12 +288,12 @@ FocusScope {
             }
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Tokens.space4
                 Item { Layout.fillWidth: true }
-                ThButton { app: panel.app; text: "Cancel"; onClicked: panel.cancel(false) }
+                ThButton { app: panel.app; text: qsTr("Cancel"); onClicked: panel.cancel(false) }
                 ThButton {
                     app: panel.app
-                    text: "Save"
+                    text: qsTr("Save")
                     highlighted: true
                     enabled: !(panel.st.target === "mine" && !panel.dirty)
                     onClicked: panel.save("")
@@ -316,17 +316,17 @@ FocusScope {
     ConfirmDialog {
         id: discardDialog
         app: panel.app
-        dialogTitle: "Discard changes?"
+        dialogTitle: qsTr("Discard changes?")
         message: "Discard your changes to " + String(panel.st.doc ? panel.st.doc.name : "") + "?"
-        confirmText: "Discard"
-        cancelText: "Keep editing"
+        confirmText: qsTr("Discard")
+        cancelText: qsTr("Keep editing")
         destructive: true
         onConfirmed: panel.cancel(true)
     }
     // Save as a new theme… (§13.4): the name (Edit: its copyName), Save / Cancel
-    Kirigami.PromptDialog {
+    ThPromptDialog {
         id: saveAsDialog
-        title: "Save as a new theme"
+        title: qsTr("Save as a new theme")
         preferredWidth: 360
         standardButtons: Kirigami.Dialog.Save | Kirigami.Dialog.Cancel
         function openFor() {
@@ -353,7 +353,7 @@ FocusScope {
     // Export… (§13.4): `<slug>.tinhat-theme.json`, a Save dialog in Downloads
     FileDialog {
         id: exportDialog
-        title: "Export theme"
+        title: qsTr("Export theme")
         fileMode: FileDialog.SaveFile
         nameFilters: ["Tin Hat themes (*.tinhat-theme.json)", "All files (*)"]
         onAccepted: {

@@ -57,7 +57,7 @@ namespace livekit_ffi {
 class PeerConnectionObserver;
 
 #if defined(_WIN32)
-// PATCH (Tin Hat 12.2.3, win-share-1223): no listening TCP sockets on Windows. libwebrtc's ICE gathers a PASSIVE TCP
+// PATCH (Tin Hat 12.2.3): no listening TCP sockets on Windows. libwebrtc's ICE gathers a PASSIVE TCP
 // host candidate on every local address, which means a TCP listen() per address, and Windows Firewall raises its
 // "allow access" prompt for an app that listens and has no rule. With continual gathering a NEW address (an adapter
 // coming up, WSL/Hyper-V, a VPN) gathers again later: on the 2026-11-26 Windows bench the prompt arrived about an

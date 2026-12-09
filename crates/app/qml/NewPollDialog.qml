@@ -9,13 +9,13 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the active theme (docs/MIGRATING-THEME.md)
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app
     property var roomCtl: null
     property string error: ""
 
-    title: "New poll"
+    title: qsTr("New poll")
     modal: true
     parent: Controls.Overlay.overlay
     anchors.centerIn: parent
@@ -46,17 +46,17 @@ Controls.Dialog {
 
     ColumnLayout {
         width: dlg.boxWidth - dlg.leftPadding - dlg.rightPadding
-        spacing: 8
-        WidgetText { role: "label"; text: "Question"; color: Th.widgetMetaFg }
+        spacing: Tokens.space4
+        WidgetText { role: "label"; text: qsTr("Question"); color: Th.widgetMetaFg }
         ThTextField {
             id: question
             Layout.fillWidth: true
-            placeholderText: "What are we playing tonight?"
+            placeholderText: qsTr("What are we playing tonight?")
             maximumLength: 340
             Accessible.name: "Question"
             onTextEdited: dlg.error = ""
         }
-        WidgetText { Layout.topMargin: 4; role: "label"; text: "Answers"; color: Th.widgetMetaFg }
+        WidgetText { Layout.topMargin: Tokens.space2; role: "label"; text: qsTr("Answers"); color: Th.widgetMetaFg }
         Repeater {
             model: answerModel
             delegate: RowLayout {
@@ -64,7 +64,7 @@ Controls.Dialog {
                 required property int index
                 required property string t
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: Tokens.space3
                 ThTextField {
                     id: ansField
                     Layout.fillWidth: true
@@ -83,7 +83,7 @@ Controls.Dialog {
                     focusPolicy: Qt.TabFocus
                     Accessible.name: "Remove answer " + (ans.index + 1)
                     background: Rectangle {
-                        radius: 6
+                        radius: Tokens.radiusSm
                         color: rm.hovered || rm.down ? Th.widgetMenuBgHover : "transparent"
                         border.width: rm.visualFocus ? 1 : 0
                         border.color: Th.widgetRingFocus
@@ -104,7 +104,7 @@ Controls.Dialog {
             focusPolicy: Qt.TabFocus
             Accessible.name: "Add answer"
             background: Rectangle {
-                radius: 6
+                radius: Tokens.radiusSm
                 color: addBtn.hovered || addBtn.down ? Th.widgetPollsNewBgHover : "transparent"
                 border.width: addBtn.visualFocus ? 1 : 0
                 border.color: Th.widgetRingFocus
@@ -115,7 +115,7 @@ Controls.Dialog {
                     anchors.centerIn: parent
                     spacing: 5
                     ThIcon { anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; app: dlg.app; name: "list-add-symbolic"; color: addBtn.hovered ? Th.widgetPollsNewFgHover : Th.widgetPollsNewFg }
-                    WidgetText { anchors.verticalCenter: parent.verticalCenter; role: "text"; text: "Add answer"; color: addBtn.hovered ? Th.widgetPollsNewFgHover : Th.widgetPollsNewFg }
+                    WidgetText { anchors.verticalCenter: parent.verticalCenter; role: "text"; text: qsTr("Add answer"); color: addBtn.hovered ? Th.widgetPollsNewFgHover : Th.widgetPollsNewFg }
                 }
             }
             onClicked: answerModel.append({ t: "" })
@@ -123,7 +123,7 @@ Controls.Dialog {
         ThSwitch {
             id: hideResults
             Layout.fillWidth: true
-            text: "Hide results until the poll ends"
+            text: qsTr("Hide results until the poll ends")
         }
         WidgetText {
             visible: dlg.error.length > 0
@@ -137,13 +137,13 @@ Controls.Dialog {
     }
 
     footer: Controls.DialogButtonBox {
-        Controls.Button {
-            text: "Create poll"
+        ThButton {
+            text: qsTr("Create poll")
             Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.ActionRole
             onClicked: dlg.create()
         }
-        Controls.Button {
-            text: "Cancel"
+        ThButton {
+            text: qsTr("Cancel")
             Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.RejectRole
         }
     }

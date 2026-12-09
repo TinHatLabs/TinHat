@@ -1,4 +1,4 @@
-// GameArtGallery.qml — "Match the game" (sun-gamebg) without a sign-in (the web's #/__gallery/gamebg): the real
+// GameArtGallery.qml — "Match the game" without a sign-in (the web's #/__gallery/gamebg): the real
 // GameArtLayer (in the real AmbienceLayer's art slot) over the stand-in conversation, one capture per art × theme.
 //   lab builds only: the game-art gallery switch (main.rs lab_gallery_qml) + TINHAT_GUI_THEMESYNC=0 QT_QPA_PLATFORM=xcb
 //   tinhat --gallery-dir=<dir>
@@ -15,7 +15,7 @@ Controls.ApplicationWindow {
     id: win
     width: 1600; height: 1000
     visible: true
-    title: "Tin Hat game art gallery"
+    title: qsTr("Tin Hat game art gallery")
     color: Th.windowBg
     Kirigami.Theme.inherit: false
     Kirigami.Theme.textColor: Th.textPrimary
@@ -84,14 +84,14 @@ Controls.ApplicationWindow {
     }
 
     readonly property var msgs: [
-        { who: "ava", name: "Ava", text: "Anyone up for a round tonight?", time: "18:02", day: "Today" },
-        { who: "ava", name: "Ava", text: "I was thinking the new co-op map, it looked great in the trailer", time: "18:02" },
-        { who: "me", name: "Me", text: "I'm in after dinner. 9 pm?", time: "18:05" },
-        { who: "kai", name: "Kai", text: "9 works. I'll bring the snacks and the bad jokes", time: "18:07" },
-        { who: "noor", name: "Noor", text: "Count me in! Still downloading the patch though, it's huge", time: "18:11" },
-        { who: "me", name: "Me", text: "No rush, we'll wait in the lobby", time: "18:12" },
-        { who: "ava", name: "Ava", text: "Perfect. Let's meet in the voice room at 8:55 🎮", time: "18:15" },
-        { who: "kai", name: "Kai", text: "See you there", time: "18:16" }
+        { who: "ava", name: "Ava", text: qsTr("Anyone up for a round tonight?"), time: "18:02", day: "Today" },
+        { who: "ava", name: "Ava", text: qsTr("I was thinking the new co-op map, it looked great in the trailer"), time: "18:02" },
+        { who: "me", name: "Me", text: qsTr("I'm in after dinner. 9 pm?"), time: "18:05" },
+        { who: "kai", name: "Kai", text: qsTr("9 works. I'll bring the snacks and the bad jokes"), time: "18:07" },
+        { who: "noor", name: "Noor", text: qsTr("Count me in! Still downloading the patch though, it's huge"), time: "18:11" },
+        { who: "me", name: "Me", text: qsTr("No rush, we'll wait in the lobby"), time: "18:12" },
+        { who: "ava", name: "Ava", text: qsTr("Perfect. Let's meet in the voice room at 8:55 🎮"), time: "18:15" },
+        { who: "kai", name: "Kai", text: qsTr("See you there"), time: "18:16" }
     ]
 
     Rectangle {
@@ -112,11 +112,12 @@ Controls.ApplicationWindow {
         }
         ListView {
             id: list
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             visible: !win.bare
             anchors.fill: parent
             anchors.margins: 0
-            leftMargin: 4; rightMargin: 16
-            spacing: 4
+            leftMargin: Tokens.space2; rightMargin: Tokens.space8
+            spacing: Tokens.space2
             verticalLayoutDirection: ListView.BottomToTop
             model: win.msgs.length
             delegate: Item {
@@ -137,7 +138,7 @@ Controls.ApplicationWindow {
                 Column {
                     id: col
                     width: parent.width
-                    spacing: 2
+                    spacing: Tokens.space1
                     topPadding: row.grouped ? 1 : 4
                     Item {
                         width: parent.width; height: row.m.day ? 30 : 0; visible: !!row.m.day
@@ -149,7 +150,7 @@ Controls.ApplicationWindow {
                             text: row.m.day || ""
                             color: Th.timelineDayPillFg
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
-                            leftPadding: 10; rightPadding: 10; topPadding: 2; bottomPadding: 2
+                            leftPadding: Tokens.space5; rightPadding: Tokens.space5; topPadding: Tokens.space1; bottomPadding: Tokens.space1
                             background: Rectangle { color: Th.timelineDayPillBg; radius: height / 2 }
                         }
                     }
@@ -165,7 +166,7 @@ Controls.ApplicationWindow {
                         Column {
                             id: inner
                             x: row.mine ? parent.width - width : 42
-                            spacing: 2
+                            spacing: Tokens.space1
                             Controls.Label {
                                 textFormat: Text.PlainText
                                 id: nameLbl
@@ -197,7 +198,7 @@ Controls.ApplicationWindow {
                                 Controls.Label {
                                     textFormat: Text.PlainText
                                     id: stamp
-                                    anchors.right: parent.right; anchors.rightMargin: 12
+                                    anchors.right: parent.right; anchors.rightMargin: Tokens.space6
                                     y: txt.y + txt.height
                                     text: row.m.time
                                     font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.85 * Th.textScale
@@ -208,6 +209,7 @@ Controls.ApplicationWindow {
                     }
                 }
             }
+            FoxWheel {}
         }
     }
 }

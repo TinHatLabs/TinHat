@@ -1,6 +1,6 @@
 [package]
 name = "tinhat-app"
-version = "12.2.4"
+version = "12.3.0"
 edition.workspace = true
 license.workspace = true
 description = "Tin Hat native KDE/Kirigami app (Qt6/QML + Rust core via CXX-Qt)"
@@ -46,7 +46,8 @@ tokio-tungstenite = { version = "0.29", default-features = false, features = ["c
 serde = { version = "1", features = ["derive"] }
 # float_roundtrip: correctly rounded float parsing, as JavaScript's JSON.parse — the Pad rules (src/padrules.rs) must
 # read every number of a message exactly as Tin Hat Web does (the default parser may be one ULP off).
-serde_json = { version = "1", features = ["float_roundtrip"] }
+# raw_value: timeline_delta.rs splits the timeline array into its rows without re-serialising them (ws01)
+serde_json = { version = "1", features = ["float_roundtrip", "raw_value"] }
 # M10 (storekey.rs: is the store ciphered?) + restore_err.rs (its schema versions): read-only looks into matrix-sdk's
 # stores; the same rusqlite as matrix-sdk-sqlite's (one bundled SQLite in the binary — keep the versions equal when
 # matrix-sdk moves)

@@ -260,7 +260,7 @@ Item {
                     hostRef: host
                     widgetId: String(item.w || "")
                     known: frame.reg !== null
-                    title: frame.reg ? frame.reg.title : "Widget"
+                    title: frame.reg ? frame.reg.title : qsTr("Widget")
                     iconName: frame.reg ? frame.reg.icon : "dialog-question-symbolic"
                     sizes: frame.reg ? frame.reg.sizes : []
                     hasSettings: host.regHasSettings(frame.reg)
@@ -303,13 +303,13 @@ Item {
             Accessible.name: "Add widget"
             readonly property bool lit: addBtn.hovered || addBtn.visualFocus
             background: Rectangle {
-                radius: 6
+                radius: Tokens.radiusSm
                 color: addBtn.lit ? Th.widgetAddBgHover : "transparent"
             }
             contentItem: Item {
                 Row {
                     anchors.centerIn: parent
-                    spacing: 4
+                    spacing: Tokens.space2
                     ThIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 12; height: 12
@@ -320,7 +320,7 @@ Item {
                     WidgetText {
                         anchors.verticalCenter: parent.verticalCenter
                         role: "meta"; semibold: true
-                        text: "Add widget"
+                        text: qsTr("Add widget")
                         color: addBtn.lit ? Th.widgetAddFgHover : Th.widgetAddFg
                     }
                 }
@@ -336,6 +336,7 @@ Item {
             z: 20
             y: host.dropLineY
         }
+        FoxWheel {}
     }
 
     /// The slot a dragged widget's centre (stack coordinates) lands in, and where the drop line goes (the web's rule:

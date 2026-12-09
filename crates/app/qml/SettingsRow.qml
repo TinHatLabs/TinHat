@@ -155,7 +155,7 @@ Item {
         id: leadingBox
         x: row.padH
         y: row.padV + (row.topH - implicitHeight) / 2
-        spacing: 8
+        spacing: Tokens.space4
         ThIcon {
             visible: row.iconName.length > 0
             Layout.preferredWidth: 20
@@ -172,12 +172,12 @@ Item {
         x: row.textX
         y: row.padV + (row.topH - implicitHeight) / 2
         width: Math.max(0, row.width - row.textX - row.padH - row.sideW)
-        spacing: 2
-        opacity: row.enabled ? 1 : 0.5
+        spacing: Tokens.space1
+        opacity: row.enabled ? 1 : Tokens.disabledOpacity
         RowLayout {
             Layout.fillWidth: true
             visible: row.label.length > 0
-            spacing: 8
+            spacing: Tokens.space4
             PrestigeToken { id: labelTok; mxid: row.labelMxid; roomId: row.labelRoomId; gap: false; Layout.rightMargin: -4 }   // mini games v1: 4 px before the name
             Controls.Label {
                 Layout.fillWidth: row.chip.length === 0
@@ -226,7 +226,7 @@ Item {
         x: row.trailingBelow && !row.clickable ? row.textX : row.width - row.padH - implicitWidth
         y: row.clickable ? row.padV + (row.topH - implicitHeight) / 2 : row.trailingY
         width: row.trailingBelow && !row.clickable ? Math.min(implicitWidth, Math.max(0, row.width - row.textX - row.padH)) : implicitWidth
-        spacing: 8
+        spacing: Tokens.space4
         ThIcon {
             visible: row.clickable
             Layout.preferredWidth: 16
@@ -243,6 +243,6 @@ Item {
         x: row.textX
         y: row.belowY
         width: Math.max(0, row.width - row.textX - row.padH)
-        spacing: 8
+        spacing: Tokens.space4
     }
 }

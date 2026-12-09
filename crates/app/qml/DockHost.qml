@@ -278,7 +278,7 @@ Item {
             width: st.w
             height: st.tab
             readonly property int tabW: st.tabs.length > 0 ? Math.min(160, Math.floor(st.w / st.tabs.length)) : 0
-            Rectangle { anchors.fill: parent; color: Th.dockTabBg; radius: 8 }
+            Rectangle { anchors.fill: parent; color: Th.dockTabBg; radius: Tokens.radius }
             Row {
                 Repeater {
                     model: strip.st.tabs
@@ -288,7 +288,7 @@ Item {
                         readonly property bool active: tab.modelData === strip.st.active
                         width: strip.tabW
                         height: strip.height
-                        radius: 8
+                        radius: Tokens.radius
                         color: tab.active ? Th.dockTabBgActive : (tabMa.containsMouse ? Th.dockTabBgHover : Th.dockTabBg)
                         Rectangle {   // square the bottom corners (radius 8 on the top corners only)
                             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
@@ -298,8 +298,8 @@ Item {
                         Text {
                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                             anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
+                            anchors.leftMargin: Tokens.space5
+                            anchors.rightMargin: Tokens.space5
                             verticalAlignment: Text.AlignVCenter
                             elide: Text.ElideRight
                             font.pixelSize: Th.px(12)

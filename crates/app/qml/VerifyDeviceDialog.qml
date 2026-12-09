@@ -24,7 +24,7 @@ import QtQuick.Dialogs
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the dialog.* tokens
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app: null
     FallbackTheme { id: fallbackTheme }
@@ -108,14 +108,14 @@ Controls.Dialog {
 
     // S7: an incoming flow is about the OTHER device from the request to done/cancelled.
     // F2: sas_policy::FIRST_DEVICE_TITLE (web FIRST_DEVICE_TITLE)
-    title: (dlg.firstDevice && dlg.sasState === "recovery-done") ? "Your Security Key"
+    title: (dlg.firstDevice && dlg.sasState === "recovery-done") ? qsTr("Your Security Key")
            : (dlg.sasIncoming && dlg.sasState !== "" && dlg.sasState.indexOf("recovery") !== 0)
-           ? "Verify the other device" : "Verify this device"
+           ? qsTr("Verify the other device") : qsTr("Verify this device")
     modal: true
     // D3 (QA 12.1.11): the theme's veil, the web's (dialog.overlay.bg). The style's own veil is 7 % black under Fusion
     // (the style Qt picks on a Linux desktop without KDE) — invisible on a dark theme, so nothing showed the sheet was
     // still modal, and the click that closed it (it is consumed, on the web too) looked lost.
-    Controls.Overlay.modal: Rectangle { color: Th.dialogOverlayBg }
+    Controls.Overlay.modal: ThVeil { color: Th.dialogOverlayBg }
     parent: Controls.Overlay.overlay
     anchors.centerIn: parent
     readonly property real boxWidth: Math.min(Kirigami.Units.gridUnit * 26,
@@ -187,9 +187,9 @@ Controls.Dialog {
                 text: "Verifying proves this really is you, so encrypted messages can be "
                       + "read here and others stop seeing warnings about you."
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
-                text: "Use another device"
+                text: qsTr("Use another device")
                 highlighted: true
                 enabled: !dlg.busy
                 onClicked: dlg.useAnotherDeviceRequested()
@@ -198,13 +198,13 @@ Controls.Dialog {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 color: Th.dialogHintFg
-                text: "Compare seven emoji with a device you're already signed in to. Nothing to type."
+                text: qsTr("Compare seven emoji with a device you're already signed in to. Nothing to type.")
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 flat: true
-                text: dlg.keyPathOpen ? "Hide the Security Key option"
-                                      : "No other device? Use your Security Key"   // start_over::USE_KEY
+                text: dlg.keyPathOpen ? qsTr("Hide the Security Key option")
+                                      : qsTr("No other device? Use your Security Key")   // start_over::USE_KEY
                 onClicked: dlg.keyPathOpen = !dlg.keyPathOpen
             }
         }
@@ -219,7 +219,7 @@ Controls.Dialog {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 visible: dlg.keyFirst
-                text: "Unlock your encrypted messages on this device with your Security Key."
+                text: qsTr("Unlock your encrypted messages on this device with your Security Key.")
             }
             Controls.Label {
                 width: parent.width
@@ -231,10 +231,10 @@ Controls.Dialog {
                       : "It's the Security Key you saved when you first set up encryption (Tin Hat shows it "
                         + "only once, so look where you keep it: a password manager, a note, a printout)."
             }
-            Controls.TextField {
+            ThTextField {
                 id: secKeyField
                 width: parent.width
-                placeholderText: "Security Key (e.g. EsTx …)"
+                placeholderText: qsTr("Security Key (e.g. EsTx …)")
                 echoMode: showKeyBox.checked ? TextInput.Normal : TextInput.Password
                 enabled: !dlg.busy
                 onAccepted: if (text.length > 0) dlg.verifyRequested(text)
@@ -245,10 +245,10 @@ Controls.Dialog {
                 text: "Show the key"
                 enabled: !dlg.busy
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
-                text: dlg.busy ? (dlg.keyFirst ? "Unlocking…" : "Verifying…")
-                               : (dlg.keyFirst ? "Unlock with Security Key" : "Verify with Security Key")
+                text: dlg.busy ? (dlg.keyFirst ? qsTr("Unlocking…") : qsTr("Verifying…"))
+                               : (dlg.keyFirst ? qsTr("Unlock with Security Key") : qsTr("Verify with Security Key"))
                 highlighted: dlg.keyFirst
                 enabled: !dlg.busy && secKeyField.text.length > 0
                 onClicked: dlg.verifyRequested(secKeyField.text)
@@ -274,10 +274,10 @@ Controls.Dialog {
             width: parent.width
             spacing: Kirigami.Units.smallSpacing
             visible: dlg.sasState === "" && (dlg.offersStartOver || dlg.keyPathOpen || dlg.keyFirst)
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 flat: true
-                text: dlg.startOverOpen ? "Never mind, I'll keep looking" : "Lost your Security Key? Start over"   // start_over::LINK
+                text: dlg.startOverOpen ? qsTr("Never mind, I'll keep looking") : qsTr("Lost your Security Key? Start over")   // start_over::LINK
                 onClicked: dlg.startOverOpen = !dlg.startOverOpen
             }
             Column {
@@ -288,7 +288,7 @@ Controls.Dialog {
                     width: parent.width
                     wrapMode: Text.WordWrap
                     font.bold: true
-                    text: "Start over with a new Security Key"
+                    text: qsTr("Start over with a new Security Key")
                 }
                 Controls.Label {
                     width: parent.width
@@ -298,18 +298,18 @@ Controls.Dialog {
                           + "before stay locked, unless a device that still has them signs in again. People who "
                           + "verified you will see that your security changed, and may verify you again."
                 }
-                Controls.TextField {
+                ThTextField {
                     id: soPwField
                     width: parent.width
-                    placeholderText: "Account password"
+                    placeholderText: qsTr("Account password")
                     echoMode: TextInput.Password
                     // the hold (held) here too: the ways out land on this form where their button was
                     enabled: !dlg.busy && !dlg.held
                     onAccepted: if (text.length > 0 && !dlg.held) dlg.startOverRequested(text)
                 }
-                Controls.Button {
+                ThButton {
                     width: parent.width
-                    text: "Start over"
+                    text: qsTr("Start over")
                     enabled: !dlg.busy && !dlg.held && soPwField.text.length > 0
                     onClicked: dlg.startOverRequested(soPwField.text)
                 }
@@ -344,46 +344,46 @@ Controls.Dialog {
                 horizontalAlignment: Text.AlignHCenter
                 text: dlg.sasNote
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 visible: dlg.sasIncoming && dlg.sasState === "waiting"
                 enabled: !dlg.held
                 highlighted: true
-                text: "Accept"
+                text: qsTr("Accept")
                 onClicked: dlg.sasAccepted()
             }
             // S2: the other device lets its user choose the method, so we don't start on our own —
             // but the user can (hidden again once a comparison exists).
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 visible: !dlg.sasIncoming && dlg.sasState === "waiting" && dlg.sasCanStart
                 enabled: !dlg.held
                 highlighted: true
-                text: "Start emoji comparison"
+                text: qsTr("Start emoji comparison")
                 onClicked: dlg.startComparisonRequested()
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 flat: true
                 enabled: !dlg.held
-                text: "Cancel"
+                text: qsTr("Cancel")
                 onClicked: dlg.sasCancelled()
             }
             // the ways out (offersStartOver: not while another device's request is answered)
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 flat: true
                 visible: dlg.offersStartOver && dlg.sasState === "waiting"
                 enabled: !dlg.held && !dlg.busy
-                text: "No other device? Use your Security Key"
+                text: qsTr("No other device? Use your Security Key")
                 onClicked: dlg.wayOut("key")
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 flat: true
                 visible: dlg.offersStartOver && dlg.sasState === "waiting"
                 enabled: !dlg.held && !dlg.busy
-                text: "Lost your Security Key? Start over"
+                text: qsTr("Lost your Security Key? Start over")
                 onClicked: dlg.wayOut("start-over")
             }
         }
@@ -426,18 +426,18 @@ Controls.Dialog {
                     }
                 }
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 highlighted: true
                 enabled: !dlg.held
-                text: "They match"
+                text: qsTr("They match")
                 onClicked: dlg.sasConfirmed()
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 flat: true
                 enabled: !dlg.held
-                text: "They don't match"
+                text: qsTr("They don't match")
                 onClicked: dlg.sasMismatched()
             }
         }
@@ -456,7 +456,7 @@ Controls.Dialog {
                 color: dlg.sasState === "done" ? Th.dialogSuccessFg
                                                : Th.dialogErrorFg
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 visible: dlg.sasState === "cancelled"
                 enabled: !dlg.held
@@ -474,38 +474,38 @@ Controls.Dialog {
                 wrapMode: Text.WordWrap
                 visible: dlg.sasState === "cancelled" && dlg.canBootstrap
                 color: Th.dialogHintFg
-                text: "Setting this up needs your account password — the server asks for it before it will trust new keys."
+                text: qsTr("Setting this up needs your account password — the server asks for it before it will trust new keys.")
             }
-            Controls.TextField {
+            ThTextField {
                 id: pwField
                 width: parent.width
                 visible: dlg.sasState === "cancelled" && dlg.canBootstrap
-                placeholderText: "Account password"
+                placeholderText: qsTr("Account password")
                 echoMode: TextInput.Password
                 onAccepted: if (text.length > 0) dlg.setUpRecoveryRequested(text)
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 visible: dlg.sasState === "cancelled" && dlg.canBootstrap
                 highlighted: true
                 enabled: pwField.text.length > 0
-                text: "Set up encryption on this device"
+                text: qsTr("Set up encryption on this device")
                 onClicked: dlg.setUpRecoveryRequested(pwField.text)
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 flat: true
                 visible: dlg.offersStartOver && dlg.sasState === "cancelled"
                 enabled: !dlg.held && !dlg.busy
-                text: "No other device? Use your Security Key"
+                text: qsTr("No other device? Use your Security Key")
                 onClicked: dlg.wayOut("key")
             }
-            Controls.Button {
+            ThButton {
                 width: parent.width
                 flat: true
                 visible: dlg.offersStartOver && dlg.sasState === "cancelled"
                 enabled: !dlg.held && !dlg.busy
-                text: "Lost your Security Key? Start over"
+                text: qsTr("Lost your Security Key? Start over")
                 onClicked: dlg.wayOut("start-over")
             }
         }
@@ -557,11 +557,11 @@ Controls.Dialog {
                 spacing: Kirigami.Units.smallSpacing
                 ThButton {
                     app: dlg.app
-                    text: "Copy key"
+                    text: qsTr("Copy key")
                     onClicked: {
                         if (dlg.app && dlg.app.copyToClipboard) dlg.app.copyToClipboard(dlg.recoveryKey)
                         else { keyArea.selectAll(); keyArea.copy(); keyArea.deselect() }
-                        if (dlg.app && dlg.app.showPassiveNotification) dlg.app.showPassiveNotification("Security Key copied — paste it somewhere safe", "short")
+                        if (dlg.app && dlg.app.showPassiveNotification) dlg.app.showPassiveNotification(qsTr("Security Key copied — paste it somewhere safe"), "short")
                     }
                 }
                 // L1 A28.1: the key as a file (Tin Hat Web's Download: tinhat-security-key.txt, the same text)
@@ -574,7 +574,7 @@ Controls.Dialog {
             }
             FileDialog {
                 id: keyFileDialog
-                title: "Save your Security Key"
+                title: qsTr("Save your Security Key")
                 fileMode: FileDialog.SaveFile
                 nameFilters: ["Text files (*.txt)"]
                 onAccepted: dlg.saveKeyRequested(decodeURIComponent(String(selectedFile)))
@@ -582,7 +582,7 @@ Controls.Dialog {
             Controls.CheckBox {
                 id: savedCheck
                 width: parent.width
-                text: "I've saved this key somewhere safe"
+                text: qsTr("I've saved this key somewhere safe")
                 checked: false
             }
         }

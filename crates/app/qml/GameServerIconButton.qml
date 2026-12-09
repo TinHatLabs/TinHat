@@ -17,13 +17,13 @@ Controls.AbstractButton {
     implicitHeight: b.side
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
-    opacity: b.enabled ? 1 : 0.4
+    opacity: b.enabled ? 1 : Tokens.disabledOpacity
     Accessible.name: b.label
     Controls.ToolTip.text: b.label
     Controls.ToolTip.visible: b.hovered && b.label.length > 0
-    Controls.ToolTip.delay: 500
+    Controls.ToolTip.delay: Tokens.tipDelay
     background: Rectangle {
-        radius: 6
+        radius: Tokens.radiusSm
         color: b.enabled && (b.hovered || b.pressed) ? Th.widgetServersButtonBgHover : "transparent"
         border.width: b.visualFocus ? 1 : 0
         border.color: Th.widgetRingFocus

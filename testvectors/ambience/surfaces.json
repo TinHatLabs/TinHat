@@ -1,0 +1,52 @@
+{
+  "about": "Shared chat-background particle surfaces (12.1.17, docs/AMBIENCE.md): particles settle only on the visible message cards. A collider id ends in ':<kind>'; the kinds below are the only surfaces, anything else (a container, a divider, a row, an id without a kind) is refused by the shared simulation (AmbienceSim.setColliders / set_colliders). Hand-written; keep this file byte-identical in Tin Hat Web (src/features/chat/ambience/core.test.ts) and Tin Hat desktop (crates/widgets/src/ambience.rs tests).",
+  "kinds": {
+    "b": "a message bubble",
+    "d": "a day pill",
+    "n": "a sender name",
+    "r": "a message's reaction chips (their own rect)"
+  },
+  "ids": [
+    ["$a1:b", "b"],
+    ["$a1:n", "n"],
+    ["$a1:d", "d"],
+    ["$a1:r", "r"],
+    ["$old:example.org:b", "b"],
+    ["m12:b", "b"],
+    ["$a1:new", null],
+    ["$a1:fail", null],
+    ["$a1:row", null],
+    ["$a1", null],
+    ["$old:example.org", null],
+    ["$a1:B", null],
+    ["$a1:b ", null],
+    ["$a1:", null],
+    ["composer", null],
+    ["log", null],
+    ["", null]
+  ],
+  "phone": {
+    "about": "What Tin Hat Web 12.1.16 measured on a 390x844 phone (a test room, rain, the NEW line in view): every [data-bubble] / [data-amb] rect in canvas coordinates. The NEW line's box ($a4:new) spans the list (x 2, w 380) while its only ink is a 1 px rule 9 px lower and the NEW label, so the rain pooled on an invisible line and never reached the cards below it.",
+    "view": { "w": 390, "h": 632 },
+    "colliders": [
+      { "id": "$a1:d", "x": 167, "y": 119, "w": 49, "h": 19, "rl": 9.5, "rr": 9.5 },
+      { "id": "$a1:b", "x": 181, "y": 149, "w": 201, "h": 51, "rl": 16, "rr": 4 },
+      { "id": "$a2:b", "x": 165, "y": 206, "w": 217, "h": 51, "rl": 16, "rr": 16 },
+      { "id": "$a3:b", "x": 251, "y": 263, "w": 131, "h": 51, "rl": 16, "rr": 16 },
+      { "id": "$a3:r", "x": 357, "y": 316, "w": 25, "h": 22, "rl": 0, "rr": 0 },
+      { "id": "$a4:new", "x": 2, "y": 346, "w": 380, "h": 18, "rl": 0, "rr": 0 },
+      { "id": "$a4:n", "x": 44, "y": 370, "w": 63, "h": 15, "rl": 0, "rr": 0 },
+      { "id": "$a4:b", "x": 44, "y": 387, "w": 93, "h": 51, "rl": 4, "rr": 16 },
+      { "id": "$a5:b", "x": 44, "y": 444, "w": 277, "h": 51, "rl": 16, "rr": 16 },
+      { "id": "$a6:b", "x": 44, "y": 501, "w": 66, "h": 51, "rl": 16, "rr": 16 },
+      { "id": "$a7:b", "x": 44, "y": 558, "w": 314, "h": 70, "rl": 16, "rr": 16 }
+    ],
+    "cards": ["$a1:d", "$a1:b", "$a2:b", "$a3:b", "$a3:r", "$a4:n", "$a4:b", "$a5:b", "$a6:b", "$a7:b"],
+    "below_the_line": ["$a4:n", "$a4:b", "$a5:b", "$a6:b", "$a7:b"],
+    "cases": [
+      { "name": "phone rain, NEW line in view", "effect": "rain", "seed": 21, "density": 0.6, "steps": 900 },
+      { "name": "phone snow, NEW line in view", "effect": "snow", "seed": 22, "density": 0.6, "steps": 1800 },
+      { "name": "phone embers, NEW line in view", "effect": "embers", "seed": 23, "density": 0.6, "steps": 600 }
+    ]
+  }
+}

@@ -34,7 +34,7 @@ Rectangle {
     readonly property int limit: card.chat ? card.faces.length : 8
     readonly property int more: Math.max(0, card.faces.length - card.limit)
     readonly property string natural: card.r ? String(card.r.natural || "") : ""
-    readonly property string natText: card.natural === "nat20" ? "NAT 20" : card.natural === "nat1" ? "NAT 1" : ""
+    readonly property string natText: card.natural === "nat20" ? qsTr("NAT 20") : card.natural === "nat1" ? qsTr("NAT 1") : ""
     readonly property int natIdx: {
         if (!card.natural) return -1
         for (var i = 0; i < card.faces.length; ++i) if (card.faces[i].sides === 20 && card.faces[i].kept) return i
@@ -79,7 +79,7 @@ Rectangle {
             + (dropped.length > 0 ? "; dropped " + dropped.join(", ") : "")
     }
 
-    radius: 10
+    radius: Tokens.radiusMd
     color: Th.widgetDiceCardBg
     border.width: 1
     border.color: Th.widgetDiceCardBorder
@@ -95,7 +95,7 @@ Rectangle {
         id: row
         x: 10; y: 8
         width: card.width - 20
-        spacing: 10
+        spacing: Tokens.space5
         Text {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
             id: totalText
@@ -116,12 +116,12 @@ Rectangle {
             id: mainCol
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
-            spacing: 4
+            spacing: Tokens.space2
             // widget: who · when
             RowLayout {
                 visible: !card.chat
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: Tokens.space2
                 ThIcon {
                     visible: card.headPrivate
                     Layout.preferredWidth: 12; Layout.preferredHeight: 12
@@ -156,7 +156,7 @@ Rectangle {
             RowLayout {
                 visible: card.chat
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: Tokens.space3
                 WidgetText {
                     Layout.maximumWidth: Math.max(0, card.mainW - (card.natText.length > 0 ? natMeasure.implicitWidth + 10 + 6 : 0))
                     role: "meta"
@@ -170,7 +170,7 @@ Rectangle {
             Flow {
                 id: facesFlow
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: Tokens.space2
                 clip: !card.chat
                 Accessible.ignored: true
                 Repeater {
@@ -181,7 +181,7 @@ Rectangle {
                         readonly property var f: card.faces[index]
                         readonly property bool lead: fb.f.sign < 0 && (fb.index === 0 || card.faces[fb.index - 1].sign > 0)
                         readonly property bool nat: fb.index === card.natIdx
-                        spacing: 2
+                        spacing: Tokens.space1
                         height: card.faceSide
                         WidgetText {
                             visible: fb.lead
@@ -231,7 +231,7 @@ Rectangle {
             RowLayout {
                 visible: !card.chat
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: Tokens.space3
                 WidgetText {
                     Layout.maximumWidth: Math.max(0, card.mainW - (card.natText.length > 0 ? natMeasure.implicitWidth + 10 + 6 : 0))
                     role: "meta"
@@ -248,7 +248,7 @@ Rectangle {
     Row {
         id: facesMeasure
         visible: false
-        spacing: 4
+        spacing: Tokens.space2
         Repeater {
             model: card.chat ? card.faces.length : 0
             delegate: Item {
@@ -265,7 +265,7 @@ Rectangle {
     component NatChip: Rectangle {
         implicitWidth: natLabel.implicitWidth + 10
         implicitHeight: 14
-        radius: 4
+        radius: Tokens.radiusXs
         color: card.natBg
         WidgetText {
             id: natLabel

@@ -78,12 +78,40 @@ Item {
     // cards, the bootstrap) is how a theme is switched; the sounds and the KDE scheme still key on the name.
     // 11.0 step 5: while a PREVIEW is on (the theme editor, a share card's Try — THEMES-UI.md §13.4 / §14.4) the effective
     // theme is not painted: the store keeps following it and endPreview() paints it again.
+    // 12.3 (UI audit ws11): while High contrast is on (core.highContrast) the high-contrast built-in is PAINTED over
+    // the person's theme: theirs is still resolved first (its fallback, its variant), stays chosen and synced, and comes
+    // back the moment High contrast goes off.
     function applyTheme(id) {
         if (editorCtl.previewOwner.length > 0) return
         var colours = themeCtl.resolve(id)
+        core.personVariant = themeCtl.variant
+        if (core.themeName !== themeCtl.themeId) core.themeName = themeCtl.themeId
+        var hc = core.contrastTheme
+        if (hc.length > 0) colours = themeCtl.resolve(hc)
         core._thColours = colours
         Th.apply(colours, themeCtl.themeId, themeCtl.themeName, themeCtl.variant, themeCtl.names, themeCtl.shape, themeCtl.look)
-        if (core.themeName !== themeCtl.themeId) core.themeName = themeCtl.themeId
+        core.contrastPainted = hc
+    }
+    // ---- High contrast (12.3, UI audit ws11) -----------------------------------------------------------------------
+    // Settings → Appearance → High contrast (pref `high-contrast`, lowgpu::FollowPref: 0 Follow the system · 1 On · 2 Off)
+    // over the OS (LowGpuController.platformHighContrast, os_a11y.rs: Windows contrast themes; Linux the portal's
+    // `contrast` / GNOME's high-contrast — live). The variant: the OS's light/dark while following it (when it says),
+    // else the person's theme's. Any change repaints through applyTheme (the KDE scheme too).
+    // device prefs: read at creation, so the sign-in screen follows them too (Main.qml re-reads them at sign-in)
+    property int mHighContrastPref: lowgpuCtl.followIndex(settings.uiPref("high-contrast"))
+    property string personVariant: "dark"          // the person's theme's variant (applyTheme)
+    property string contrastPainted: ""            // the high-contrast built-in painted now ("" = none)
+    readonly property bool highContrast: lowgpuCtl.followOn(core.mHighContrastPref, lowgpuCtl.platformHighContrast)
+    readonly property string contrastTheme: !core.highContrast ? ""
+        : ((core.mHighContrastPref === 0 && lowgpuCtl.platformHighContrast && lowgpuCtl.platformScheme > 0
+            ? (lowgpuCtl.platformScheme === 2 ? "light" : "dark") : core.personVariant) === "light"
+           ? "high-contrast-light" : "high-contrast-dark")
+    onContrastThemeChanged: {
+        if (!core._themeBooted && core.contrastPainted === core.contrastTheme) return
+        console.log("[theme] high contrast " + (core.contrastTheme.length > 0 ? "on: " + core.contrastTheme : "off")
+            + " (setting " + ["system", "on", "off"][core.mHighContrastPref] + ", OS " + (lowgpuCtl.platformHighContrast ? "on" : "off") + ")")
+        core.applyTheme(core.themeName)
+        login.applyColorScheme(core.themeName)
     }
     // (ENGINE.md §10: a theme's fonts and text size come with Th.apply — Main.qml puts them on the window's font)
     // P22 (12.1.17): Settings → Appearance → Text size / Density — the person's own, over every theme (and over a
@@ -151,7 +179,7 @@ Item {
     property var themeTrial: null                   // {key, docJson, name, left}
     function tryTheme(key, docJson, name) {
         if (editorCtl.previewOwner === "editor") return false
-        if (!core.previewTheme("try", docJson)) { core.notify("This theme can't be used by this version of Tin Hat.", "long"); return false }
+        if (!core.previewTheme("try", docJson)) { core.notify(qsTr("This theme can't be used by this version of Tin Hat."), "long"); return false }
         core.themeTrial = { key: key, docJson: docJson, name: name, left: 30 }
         trialTick.restart()
         return true
@@ -605,7 +633,7 @@ Item {
             core.hiddenKeys = next
             core._persistHiddenKeys()
         }
-        core.notify("Hidden — remembered for future calls too. Bring it back from the \"hidden\" chip in the call header.", "short")
+        core.notify(qsTr("Hidden — remembered for future calls too. Bring it back from the \"hidden\" chip in the call header."), "short")
     }
     function unhideTile(id) {
         var next = core.mHiddenTiles.filter(function(x) { return x !== id })
@@ -843,18 +871,18 @@ Item {
     // A receive problem in words. `aboutMe` = their report about US (else: what WE receive from them).
     function hearReason(st, aboutMe) {
         if (aboutMe) {
-            if (st === "silent") return "your audio reaches them silent"
-            if (st === "noaudio") return "no audio from you is arriving there"
-            if (st === "nokey") return "they can't decrypt you — the key is missing"
-            if (st === "stalled") return "their speakers stalled — their app is repairing it"
-            if (st === "nosub") return "their app isn't subscribed to your mic"
-            if (st === "muted") return "they still see you as muted"
-            return "their app reports a problem"
+            if (st === "silent") return qsTr("your audio reaches them silent")
+            if (st === "noaudio") return qsTr("no audio from you is arriving there")
+            if (st === "nokey") return qsTr("they can't decrypt you — the key is missing")
+            if (st === "stalled") return qsTr("their speakers stalled — their app is repairing it")
+            if (st === "nosub") return qsTr("their app isn't subscribed to your mic")
+            if (st === "muted") return qsTr("they still see you as muted")
+            return qsTr("their app reports a problem")
         }
-        if (st === "silent") return "they're talking, but their audio arrives silent"
-        if (st === "noaudio") return "no audio from them is arriving"
-        if (st === "nokey") return "their encryption key is missing"
-        if (st === "stalled") return "your output for them stalled — repairing"
+        if (st === "silent") return qsTr("they're talking, but their audio arrives silent")
+        if (st === "noaudio") return qsTr("no audio from them is arriving")
+        if (st === "nokey") return qsTr("their encryption key is missing")
+        if (st === "stalled") return qsTr("your output for them stalled — repairing")
         return st
     }
     function hearProblem(st) { return st === "silent" || st === "noaudio" || st === "nokey" || st === "stalled" }
@@ -891,7 +919,7 @@ Item {
     function heardSummary() {
         var h = (mHear && mHear.heard) ? mHear.heard : null
         if (!h || !mInCall || h.total === 0) return ""
-        if (mMicMuted) return "You're muted — nobody hears your mic"
+        if (mMicMuted) return qsTr("You're muted — nobody hears your mic")
         // Only people whose app reports count towards "of N"; the rest are named as unconfirmed,
         // never as a failure (Element X / the web client don't send receipts).
         var unconf = h.unconf ? h.unconf.length : 0
@@ -1380,7 +1408,7 @@ Item {
     property bool mChatBackgrounds: true
     property bool mChatEffects: true
     property bool mChatEffectsPause: true   // 2026-11-14: on by default
-    // sun-gamebg: Settings → Appearance → Performance → "Game art backgrounds" (pref `chat-game-art`, default ON)
+    // Settings → Appearance → Performance → "Game art backgrounds" (pref `chat-game-art`, default ON)
     property bool mChatGameArt: true
     readonly property string gameArtWords: gameArtWordsCtl.wordsJson()
     GameArtController { id: gameArtWordsCtl }
@@ -1674,7 +1702,7 @@ Item {
     property bool _myAvatarAsked: false
     property string _navRoomsRaw: ""
     property string mNavActiveSpace: "home"
-    property string mNavActiveLabel: "Home"
+    property string mNavActiveLabel: qsTr("Home")
     property string mNavBadge: ""
     // 10.6 (REACH §1): the rail's DM strip {entries:[{id,name,avatar,peer,unread,highlight,invite,recency}], overflow}.
     property var mNavDmStrip: ({ entries: [], overflow: 0 })
@@ -1702,7 +1730,7 @@ Item {
         return (mxid && m && m[mxid]) ? m[mxid] : null
     }
     function presenceWord(state) {
-        return state === "away" ? "Away" : (state === "call" ? "In a call" : (state === "online" ? "Online" : ""))
+        return state === "away" ? qsTr("Away") : (state === "call" ? qsTr("In a call") : (state === "online" ? qsTr("Online") : ""))
     }
     // A room's display name from the room list ("" when we are not in it).
     function roomNameOf(id) {
@@ -1745,8 +1773,15 @@ Item {
         && core.shell.visibility !== Window.Minimized && core.shell.visibility !== Window.Hidden
     readonly property string realWinState: lowgpuCtl.computeWinState(core.mainShown, core.appActive)
     readonly property string winState: lowgpuCtl.computeRenderState(core.mainShown, core.appActive, core.mCallUnfocusedSaver)
+    // 12.3 (UI audit ws11): the OS setting is followed LIVE (os_a11y.rs: Windows Animation effects; Linux the desktop
+    // settings portal — GNOME, KDE, Flatpak), and the person's choice wins (pref `reduce-motion`, lowgpu::FollowPref:
+    // 0 Follow the system · 1 On · 2 Off — Off keeps the motion even when the OS asks for less).
     readonly property bool platformReducedMotion: lowgpuCtl.platformReducedMotion || Kirigami.Units.longDuration <= 1
-    readonly property bool reducedMotion: core.mReducedMotion || core.platformReducedMotion
+    readonly property bool reducedMotion: lowgpuCtl.followOn(core.mReduceMotionPref, core.platformReducedMotion)
+    // The result is worked out here, not read from `reducedMotion`: this handler can run before that binding updates.
+    onPlatformReducedMotionChanged: console.log("[motion] OS reduce motion " + (core.platformReducedMotion ? "on" : "off")
+        + " → reduce motion " + (lowgpuCtl.followOn(core.mReduceMotionPref, core.platformReducedMotion) ? "on" : "off")
+        + " (setting " + ["system", "on", "off"][core.mReduceMotionPref] + ")")
     readonly property bool animate: lowgpuCtl.animateFor(core.winState, core.reducedMotion)
     // One "[winstate]" line per change of the real state, the render state or the option (lowgpu win_state_log_text —
     // the web logs the same line), e.g. "[winstate] focused → unfocused (render: focused, option off)". Coalesced with
@@ -1769,6 +1804,7 @@ Item {
     Binding { target: Motion; property: "realWinState"; value: core.realWinState }
     Binding { target: Motion; property: "reducedMotion"; value: core.reducedMotion }
     Binding { target: Motion; property: "animate"; value: core.animate }
+    Binding { target: Motion; property: "quickStyle"; value: lowgpuCtl.quickStyle }   // ThVeil: the style's modal dim
     Binding { target: Motion; property: "stepDur"; value: lowgpuCtl.durMs("dur") }
     Binding { target: Motion; property: "stepShort"; value: lowgpuCtl.durMs("short") }
     Binding { target: Motion; property: "stepSlow"; value: lowgpuCtl.durMs("slow") }
@@ -1962,7 +1998,29 @@ Item {
     // Icon pack (0.8.26) — {dir, path, name, theme, animated, icons:{name:{anim,trigger,variants}}} or null.
     property var mIconPack: null
     // Motion preference read by ThIcon (hover stories switch to their end pose instantly).
-    property bool mReducedMotion: false
+    // 12.3: Settings → Appearance → Reduce motion: 0 Follow the system · 1 On · 2 Off (a device pref: read at creation,
+    // so the sign-in screen follows it too; Main.qml re-reads it at sign-in)
+    property int mReduceMotionPref: lowgpuCtl.followIndex(settings.uiPref("reduce-motion"))
+    readonly property bool mReducedMotion: core.mReduceMotionPref === 1   // the setting is On (before 12.3: the switch)
+    // 12.3 (UI audit ws11): the two Follow-the-system settings — set + store (pref values: lowgpu::FollowPref)
+    function setReduceMotionPref(i) {
+        core.mReduceMotionPref = i
+        settings.applyUiPref("reduce-motion", lowgpuCtl.followStored(i))
+    }
+    function setHighContrastPref(i) {
+        core.mHighContrastPref = i
+        settings.applyUiPref("high-contrast", lowgpuCtl.followStored(i))
+    }
+    // the ☰ / Ctrl+K toggle (app.reduceMotion.toggle): flips what is in effect — on → On; off → back to the OS when the
+    // OS doesn't ask for it, else Off
+    function toggleReduceMotion() {
+        core.setReduceMotionPref(!core.reducedMotion ? 1 : (core.platformReducedMotion ? 2 : 0))
+    }
+    // ws10b spell check (docs/SPELLCHECK.md): Settings → Appearance → Spelling. `spell-check` (default on), `spell-lang`
+    // ("" = the system's language), your own words = the blob `spell-words` (a JSON list); read at start-up (Main.qml)
+    property bool mSpellCheck: true
+    property string mSpellLang: ""
+    property var mSpellWords: []
     property string _iconPackRaw: ""
     property bool _galleryOpened: false
     // The bundled app icon (sign-in card); assets are unpacked before the engine loads.
@@ -2605,11 +2663,11 @@ Item {
     ConfirmDialog {
         id: steamConfirm
         property string url: ""
-        dialogTitle: "Open in Steam?"
+        dialogTitle: qsTr("Open in Steam?")
         // the web's words (core/linkgate.ts openMessageLink; gate 6 parity note, assembly verify L)
         message: "This link opens the Steam app: " + steamConfirm.url
-        confirmText: "Open"
-        cancelText: "Cancel"
+        confirmText: qsTr("Open")
+        cancelText: qsTr("Cancel")
         onConfirmed: LinkGate.openAsked(steamConfirm.url)
     }
     // Security review 2026-10-26: a link or attachment LinkGate refused says so (the log has which one and why).
@@ -2621,8 +2679,8 @@ Item {
             steamConfirm.open()
         }
         function onRefused(url, why) {
-            core.notify(why === "not-a-viewer-file" ? "Tin Hat doesn't open that kind of file — use Save as… to keep it"
-                                                    : "Tin Hat doesn't open that kind of link (only web, email and Steam links)", 6000)
+            core.notify(why === "not-a-viewer-file" ? qsTr("Tin Hat doesn't open that kind of file — use Save as… to keep it")
+                                                    : qsTr("Tin Hat doesn't open that kind of link (only web, email and Steam links)"), 6000)
         }
     }
     // Security review 2026-10-26 (M7): every attached tooltip shows its text as typed. The style's one shared tooltip
@@ -2811,8 +2869,8 @@ Item {
         var t = new Date(now.getFullYear(), now.getMonth(), now.getDate())
         var dd = new Date(d.getFullYear(), d.getMonth(), d.getDate())
         var diff = Math.round((t - dd) / 86400000)
-        if (diff === 0) return "Today"
-        if (diff === 1) return "Yesterday"
+        if (diff === 0) return qsTr("Today")
+        if (diff === 1) return qsTr("Yesterday")
         return Qt.formatDate(d, diff < 7 ? "dddd" : (d.getFullYear() === new Date().getFullYear() ? "dddd, MMMM d" : "dddd, MMMM d, yyyy"))   // 10.1 (TL-19): the year once it matters
     }
     function sameDay(a, b) {

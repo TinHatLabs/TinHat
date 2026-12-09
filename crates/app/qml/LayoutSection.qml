@@ -27,8 +27,8 @@ SettingsRowGroup {
 
     SettingsRow {
         app: sec.app
-        label: "Layout on this device"
-        description: sec.ro ? "Saved by a newer Tin Hat — update to edit layouts." : "Your layouts follow you to every device."
+        label: qsTr("Layout on this device")
+        description: sec.ro ? qsTr("Saved by a newer Tin Hat — update to edit layouts.") : qsTr("Your layouts follow you to every device.")
         trailing: ThComboBox {
             id: layoutPick
             objectName: "layoutPick"
@@ -42,7 +42,7 @@ SettingsRowGroup {
     SettingsRow {
         app: sec.app
         anchorId: "appearance.layout"
-        label: "Edit layout"
+        label: qsTr("Edit layout")
         // A17.2: the key layout.edit has now (rebindable; web editmode/hints.ts: the same words)
         readonly property var editKeys: (sec.app && sec.app.actions) ? sec.app.actions.keysFor("layout.edit") : []
         description: editKeys.length > 0
@@ -51,17 +51,17 @@ SettingsRowGroup {
         trailing: [
             ThButton {
                 app: sec.app
-                text: "Reset layout"
+                text: qsTr("Reset layout")
                 icon.name: "view-refresh-symbolic"
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.text: "Classic on this device first — then keep it for all devices or restore"
-                Controls.ToolTip.delay: 600
+                Controls.ToolTip.text: qsTr("Classic on this device first — then keep it for all devices or restore")
+                Controls.ToolTip.delay: Tokens.tipDelay
                 onClicked: sec.app.resetLayoutHere()
             },
             ThButton {
                 app: sec.app
                 objectName: "layoutEditBtn"
-                text: "Edit layout"
+                text: qsTr("Edit layout")
                 icon.name: "window-symbolic"
                 highlighted: true
                 onClicked: sec.app.openEditLayout(true)
@@ -70,26 +70,26 @@ SettingsRowGroup {
     }
     SettingsRow {
         app: sec.app
-        label: "Your layouts"
-        description: "Save what you see as a new layout, rename or delete one, or go back to the previous version."
+        label: qsTr("Your layouts")
+        description: qsTr("Save what you see as a new layout, rename or delete one, or go back to the previous version.")
         Flow {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Tokens.space4
             ThButton {
                 app: sec.app
-                text: "New layout…"
+                text: qsTr("New layout…")
                 enabled: !sec.ro
                 onClicked: { namePrompt.mode = "new"; nameField.text = "Layout " + (sec.list.length + 1); namePrompt.open() }
             }
             ThButton {
                 app: sec.app
-                text: "Rename…"
+                text: qsTr("Rename…")
                 enabled: !sec.ro
-                onClicked: { namePrompt.mode = "rename"; nameField.text = sec.view.name || "Main"; namePrompt.open() }
+                onClicked: { namePrompt.mode = "rename"; nameField.text = sec.view.name || qsTr("Main"); namePrompt.open() }
             }
             ThButton {
                 app: sec.app
-                text: "Delete"
+                text: qsTr("Delete")
                 danger: true
                 visible: (sec.view.id || "main") !== "main" && sec.view.source === "doc"
                 enabled: !sec.ro
@@ -97,7 +97,7 @@ SettingsRowGroup {
             }
             ThButton {
                 app: sec.app
-                text: "Restore previous version"
+                text: qsTr("Restore previous version")
                 icon.name: "edit-undo-symbolic"
                 visible: sec.view.hasPrevious === true
                 enabled: !sec.ro
@@ -106,11 +106,11 @@ SettingsRowGroup {
         }
     }
 
-    Kirigami.PromptDialog {
+    ThPromptDialog {
         id: namePrompt
         property string mode: "new"
-        title: namePrompt.mode === "new" ? "New layout" : "Rename layout"
-        subtitle: namePrompt.mode === "new" ? "A copy of the layout you see now." : ""
+        title: namePrompt.mode === "new" ? qsTr("New layout") : qsTr("Rename layout")
+        subtitle: namePrompt.mode === "new" ? qsTr("A copy of the layout you see now.") : ""
         preferredWidth: 360
         standardButtons: Kirigami.Dialog.Save | Kirigami.Dialog.Cancel
         onOpened: { nameField.forceActiveFocus(); nameField.selectAll() }
@@ -138,8 +138,8 @@ SettingsRowGroup {
         id: deleteAsk
         app: sec.app
         dialogTitle: "Delete “" + (sec.view.name || "") + "”?"
-        message: "It goes from every device. Devices that used it switch to Main."
-        confirmText: "Delete"
+        message: qsTr("It goes from every device. Devices that used it switch to Main.")
+        confirmText: qsTr("Delete")
         destructive: true
         onConfirmed: {
             var name = sec.view.name || ""

@@ -15,11 +15,11 @@ import dev.tinhat.app   // Th: the active theme (docs/MIGRATING-THEME.md)
 
 T.ComboBox {
     id: box
-    property real radius: 8
+    property real radius: Tokens.radius
 
     implicitHeight: 34
     implicitWidth: Math.max(120, implicitContentWidth + leftPadding + rightPadding)
-    leftPadding: 10
+    leftPadding: Tokens.space5
     rightPadding: 30
     hoverEnabled: true
     font.pointSize: Kirigami.Theme.defaultFont.pointSize * Th.textScale   // ENGINE.md §10: the theme's text size
@@ -36,11 +36,11 @@ T.ComboBox {
 
     // ---- the closed box
     background: Rectangle {
-        opacity: parent && parent.enabled === false ? 0.5 : 1.0   // 10.1 (TH-DS-09)
+        opacity: parent && parent.enabled === false ? Tokens.disabledOpacity : 1   // 10.1 (TH-DS-09)
         radius: box.radius
-        color: box.activeFocus || box.popup.visible ? Th.comboBgFocus : (box.hovered ? Th.comboBgHover : Th.comboBg)
-        border.width: box.activeFocus || box.popup.visible ? 2 : 1
-        border.color: box.activeFocus || box.popup.visible ? Th.comboBorderFocus : Th.comboBorder
+        color: box.visualFocus || box.popup.visible ? Th.comboBgFocus : (box.hovered ? Th.comboBgHover : Th.comboBg)
+        border.width: box.visualFocus || box.popup.visible ? Tokens.focusRingWidth : 1
+        border.color: box.visualFocus || box.popup.visible ? Th.comboBorderFocus : Th.comboBorder
         Behavior on color { ColorAnimation { duration: Motion.dur } }
         Behavior on border.color { ColorAnimation { duration: Motion.dur } }
     }
@@ -99,10 +99,10 @@ T.ComboBox {
             font.weight: box.currentIndex === row.index ? Font.DemiBold : Font.Normal
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
-            leftPadding: 10; rightPadding: 10
+            leftPadding: Tokens.space5; rightPadding: Tokens.space5
         }
         background: Rectangle {
-            radius: 6
+            radius: Tokens.radiusSm
             color: row.highlighted ? Th.comboItemBgSelected
                  : (row.hovered ? Th.comboItemBgHover : "transparent")
         }
@@ -112,7 +112,7 @@ T.ComboBox {
         y: box.height + 4
         width: Math.max(box.width, 140)
         implicitHeight: Math.min(list.contentHeight + 12, 330)
-        padding: 6
+        padding: Tokens.space3
         contentItem: ListView {
             id: list
             clip: true
@@ -123,7 +123,7 @@ T.ComboBox {
             T.ScrollIndicator.vertical: T.ScrollIndicator {
                 id: vind
                 implicitWidth: 6
-                padding: 2
+                padding: Tokens.space1
                 contentItem: Rectangle {
                     implicitWidth: 2
                     radius: 1
@@ -133,10 +133,11 @@ T.ComboBox {
                     Behavior on opacity { NumberAnimation { duration: Motion.durLong } }
                 }
             }
+            FoxWheel {}
         }
         background: Rectangle {
             color: Th.comboListBg
-            radius: 10
+            radius: Tokens.radiusMd
             border.width: 1
             border.color: Th.comboListBorder
         }

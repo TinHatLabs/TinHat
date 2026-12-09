@@ -74,12 +74,12 @@ FocusScope {
     ColumnLayout {
     id: col
     anchors.fill: parent
-    spacing: 2
+    spacing: Tokens.space1
     Rectangle {
         id: box
         Layout.fillWidth: true
         implicitHeight: content.implicitHeight + 8
-        radius: 12
+        radius: Tokens.radiusLg
         color: Th.composerBg
         border.width: 1
         border.color: row.activeFocus ? Th.composerBorderFocus : Th.composerBorder
@@ -88,7 +88,7 @@ FocusScope {
         RowLayout {
             id: content
             anchors.fill: parent
-            anchors.margins: 4
+            anchors.margins: Tokens.space2
             spacing: Kirigami.Units.smallSpacing
 
             // ---- recording: Cancel · ● m:ss · live level ----
@@ -96,9 +96,9 @@ FocusScope {
                 visible: row.recording
                 app: row.app
                 iconName: "window-close-symbolic"
-                tip: "Cancel recording"
+                tip: qsTr("Cancel recording")
                 Accessible.name: "Cancel recording"
-                Accessible.description: "Discards the recording; nothing is sent"
+                Accessible.description: qsTr("Discards the recording; nothing is sent")
                 onClicked: row.conv.vnCancel()
             }
             Rectangle {
@@ -117,7 +117,7 @@ FocusScope {
             Controls.Label {
                 visible: row.recording
                 textFormat: Text.PlainText
-                text: row.st === "requesting" ? "Opening the microphone…" : String(row.vs.clock || "0:00")
+                text: row.st === "requesting" ? qsTr("Opening the microphone…") : String(row.vs.clock || "0:00")
                 color: row.vs.warn === true ? Th.stateWarning : Th.composerFg
                 font.bold: row.vs.warn === true
                 Accessible.role: Accessible.StaticText
@@ -133,7 +133,7 @@ FocusScope {
                 Row {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
+                    spacing: Tokens.space1
                     Repeater {
                         model: row.levels
                         delegate: Rectangle {
@@ -153,9 +153,9 @@ FocusScope {
                 enabled: row.st === "recording"
                 app: row.app
                 iconName: "media-playback-stop-symbolic"
-                tip: "Stop recording (Esc)"
+                tip: qsTr("Stop recording (Esc)")
                 Accessible.name: "Stop recording"
-                Accessible.description: "Stops and lets you listen before sending"
+                Accessible.description: qsTr("Stops and lets you listen before sending")
                 onClicked: row.conv.vnStop()
             }
 
@@ -165,7 +165,7 @@ FocusScope {
                 enabled: !row.sending
                 app: row.app
                 iconName: "user-trash-symbolic"
-                tip: "Delete voice message"
+                tip: qsTr("Delete voice message")
                 Accessible.name: "Delete voice message"
                 onClicked: { player.stop(); row.conv.vnDelete() }
             }
@@ -175,7 +175,7 @@ FocusScope {
                 app: row.app
                 readonly property bool playing: player.playbackState === MediaPlayer.PlayingState
                 iconName: playing ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"
-                tip: playing ? "Pause voice message" : "Play voice message"
+                tip: playing ? qsTr("Pause voice message") : qsTr("Play voice message")
                 Accessible.name: tip
                 onClicked: playing ? player.pause() : player.play()
             }
@@ -225,9 +225,9 @@ FocusScope {
                     height: seek.availableHeight
                     Rectangle {
                         anchors.fill: parent
-                        radius: 6
+                        radius: Tokens.radiusSm
                         color: "transparent"
-                        border.width: seek.activeFocus ? 1 : 0
+                        border.width: seek.visualFocus ? 1 : 0
                         border.color: Th.composerBorderFocus
                     }
                     Row {
@@ -275,7 +275,7 @@ FocusScope {
                 Accessible.description: "Ctrl+Enter"
                 Controls.ToolTip.text: (again ? "Try sending again" : "Send voice message") + " (Ctrl+Enter)"
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.delay: 600
+                Controls.ToolTip.delay: Tokens.tipDelay
                 onClicked: { player.stop(); row.conv.vnSend() }
             }
         }
@@ -285,7 +285,7 @@ FocusScope {
     // QOL A00.2: else why the recording stopped by itself (the 15-minute limit / a call), in the plain colour — the web's
     // `d.error || d.note`
     Controls.Label {
-        Layout.leftMargin: 12
+        Layout.leftMargin: Tokens.space6
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         visible: row.reviewing && String(row.vs.error || row.vs.note || "").length > 0

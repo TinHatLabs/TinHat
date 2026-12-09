@@ -643,6 +643,20 @@
             "target": null
           },
           {
+            "a": "room.search",
+            "active": null,
+            "emoji": null,
+            "enabled": true,
+            "hint": "Ctrl+Shift+F",
+            "icon": "edit-find",
+            "id": "room.search",
+            "kind": "action",
+            "label": "Search messages",
+            "pick": false,
+            "score": 50,
+            "target": null
+          },
+          {
             "a": "space.settings.open",
             "active": null,
             "emoji": null,
@@ -884,7 +898,7 @@
         "mode": "all",
         "query": "g",
         "stage": null,
-        "total": 29
+        "total": 30
       },
       "input": {
         "app": "desktop",
@@ -20949,6 +20963,20 @@
             "target": null
           },
           {
+            "a": "room.search",
+            "active": null,
+            "emoji": null,
+            "enabled": true,
+            "hint": "Ctrl+Shift+F",
+            "icon": "edit-find",
+            "id": "room.search",
+            "kind": "action",
+            "label": "Search messages",
+            "pick": false,
+            "score": 0,
+            "target": null
+          },
+          {
             "a": "space.settings.open",
             "active": null,
             "emoji": null,
@@ -21759,26 +21787,12 @@
             "pick": false,
             "score": 0,
             "target": null
-          },
-          {
-            "a": "watchParty.leave",
-            "active": null,
-            "emoji": null,
-            "enabled": false,
-            "hint": null,
-            "icon": "system-log-out-symbolic",
-            "id": "watchParty.leave",
-            "kind": "action",
-            "label": "Leave Media Party",
-            "pick": false,
-            "score": 0,
-            "target": null
           }
         ],
         "mode": "action",
         "query": "",
         "stage": null,
-        "total": 107
+        "total": 108
       },
       "input": {
         "app": "desktop",
@@ -27304,6 +27318,20 @@
             "target": null
           },
           {
+            "a": "room.search",
+            "active": null,
+            "emoji": null,
+            "enabled": true,
+            "hint": "Ctrl+Shift+F",
+            "icon": "edit-find",
+            "id": "room.search",
+            "kind": "action",
+            "label": "Search messages",
+            "pick": false,
+            "score": 0,
+            "target": null
+          },
+          {
             "a": "space.settings.open",
             "active": null,
             "emoji": null,
@@ -28114,26 +28142,12 @@
             "pick": false,
             "score": 0,
             "target": null
-          },
-          {
-            "a": "watchParty.leave",
-            "active": null,
-            "emoji": null,
-            "enabled": false,
-            "hint": null,
-            "icon": "system-log-out-symbolic",
-            "id": "watchParty.leave",
-            "kind": "action",
-            "label": "Leave Media Party",
-            "pick": false,
-            "score": 0,
-            "target": null
           }
         ],
         "mode": "action",
         "query": "",
         "stage": null,
-        "total": 107
+        "total": 108
       },
       "input": {
         "app": "desktop",
@@ -31664,6 +31678,20 @@
             "target": null
           },
           {
+            "a": "room.search",
+            "active": null,
+            "emoji": null,
+            "enabled": true,
+            "hint": "Ctrl+Shift+F",
+            "icon": "edit-find",
+            "id": "room.search",
+            "kind": "action",
+            "label": "Search messages",
+            "pick": false,
+            "score": 50,
+            "target": null
+          },
+          {
             "a": "space.settings.open",
             "active": null,
             "emoji": null,
@@ -31877,7 +31905,7 @@
         "mode": "all",
         "query": "g",
         "stage": null,
-        "total": 27
+        "total": 28
       },
       "input": {
         "app": "web",
@@ -51942,6 +51970,20 @@
             "target": null
           },
           {
+            "a": "room.search",
+            "active": null,
+            "emoji": null,
+            "enabled": true,
+            "hint": "Ctrl+Shift+F",
+            "icon": "edit-find",
+            "id": "room.search",
+            "kind": "action",
+            "label": "Search messages",
+            "pick": false,
+            "score": 0,
+            "target": null
+          },
+          {
             "a": "space.settings.open",
             "active": null,
             "emoji": null,
@@ -52752,26 +52794,12 @@
             "pick": false,
             "score": 0,
             "target": null
-          },
-          {
-            "a": "calendar.event.new",
-            "active": null,
-            "emoji": null,
-            "enabled": false,
-            "hint": null,
-            "icon": "appointment-new-symbolic",
-            "id": "calendar.event.new",
-            "kind": "action",
-            "label": "New event",
-            "pick": false,
-            "score": 0,
-            "target": null
           }
         ],
         "mode": "action",
         "query": "",
         "stage": null,
-        "total": 104
+        "total": 105
       },
       "input": {
         "app": "web",
@@ -58213,6 +58241,20 @@
             "target": null
           },
           {
+            "a": "room.search",
+            "active": null,
+            "emoji": null,
+            "enabled": true,
+            "hint": "Ctrl+Shift+F",
+            "icon": "edit-find",
+            "id": "room.search",
+            "kind": "action",
+            "label": "Search messages",
+            "pick": false,
+            "score": 0,
+            "target": null
+          },
+          {
             "a": "space.settings.open",
             "active": null,
             "emoji": null,
@@ -59023,26 +59065,12 @@
             "pick": false,
             "score": 0,
             "target": null
-          },
-          {
-            "a": "calendar.event.new",
-            "active": null,
-            "emoji": null,
-            "enabled": false,
-            "hint": null,
-            "icon": "appointment-new-symbolic",
-            "id": "calendar.event.new",
-            "kind": "action",
-            "label": "New event",
-            "pick": false,
-            "score": 0,
-            "target": null
           }
         ],
         "mode": "action",
         "query": "",
         "stage": null,
-        "total": 104
+        "total": 105
       },
       "input": {
         "app": "web",

@@ -96,7 +96,7 @@ in the new header `api/crypto/tinhat_iv.h`):
   reconnect (and whose native random start was never used). Since a Tin Hat call key is minted per join or
   rotation inside one process and never persisted, no (key, IV) pair can repeat. The full argument (every case:
   retries, equal timestamps, SVC/simulcast, rotation, ratchet, reconnect, restart) is in share
-  `claude/tinhat-desktop/never-decodes/README.md`, section (1).
+  the never-decodes investigation notes, section (1).
 - **The VP9 keyframe IV (`tinhat-vp9-kf-iv-v1`).** AES-GCM is counter mode (ciphertext byte 0 = plaintext byte 0
   XOR keystream byte 0) and the IV rides in the frame trailer. So `encryptFrame` takes candidates from the
   allocator (`tinhat::StepVp9Iv`) until byte 0 of the ciphertext tells the SFU the truth: keyframe ⇔ looks like
@@ -123,7 +123,7 @@ in the new header `api/crypto/tinhat_iv.h`):
   Shared vectors: `testvectors/vp9-kf-iv/vectors.json` (byte-identical in both repos).
 - Not affected: AV1 (the SFU reads the RTP aggregation header, outside the ciphertext), H.264/H.265 (NAL headers
   stay clear), VP8 (10/3 clear bytes). All of them get the new IV allocator.
-- Records: share `claude/tinhat-desktop/never-decodes/README.md`.
+- Records: the never-decodes investigation notes (kept outside the repo).
 
 ## The H.264-safe IV layout (`tinhat-iv-v2`, 12.1.8)
 

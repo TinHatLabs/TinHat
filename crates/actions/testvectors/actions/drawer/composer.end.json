@@ -505,6 +505,12 @@
                 "pick": false
               },
               {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
+                "pick": false
+              },
+              {
                 "a": "composer.send",
                 "icon": "document-send-symbolic",
                 "label": "Send",
@@ -1371,6 +1377,12 @@
                 "pick": false
               },
               {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
+                "pick": false
+              },
+              {
                 "a": "composer.send",
                 "icon": "document-send-symbolic",
                 "label": "Send",
@@ -2231,6 +2243,12 @@
                 "pick": false
               },
               {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
+                "pick": false
+              },
+              {
                 "a": "composer.send",
                 "icon": "document-send-symbolic",
                 "label": "Send",
@@ -3086,6 +3104,12 @@
                 "pick": false
               },
               {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
+                "pick": false
+              },
+              {
                 "a": "composer.send",
                 "icon": "document-send-symbolic",
                 "label": "Send",
@@ -3934,6 +3958,12 @@
                 "pick": false
               },
               {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
+                "pick": false
+              },
+              {
                 "a": "composer.send",
                 "icon": "document-send-symbolic",
                 "label": "Send",
@@ -4779,6 +4809,12 @@
                 "a": "room.info.toggle",
                 "icon": "documentinfo-symbolic",
                 "label": "Room info & members",
+                "pick": false
+              },
+              {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
                 "pick": false
               },
               {

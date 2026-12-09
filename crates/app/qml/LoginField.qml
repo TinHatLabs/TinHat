@@ -37,7 +37,7 @@ ColumnLayout {
         color: Th.loginFieldLabelFg
         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
         font.bold: true
-        Layout.leftMargin: 4
+        Layout.leftMargin: Tokens.space2
     }
 
     Rectangle {
@@ -71,6 +71,7 @@ ColumnLayout {
 
             Kirigami.Icon {
                 source: field.icon
+                isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                 visible: field.icon.length > 0
                 color: input.activeFocus ? Th.loginFieldIconFocus : Th.loginFieldIcon
                 implicitWidth: Kirigami.Units.iconSizes.small
@@ -87,7 +88,7 @@ ColumnLayout {
                 Layout.rightMargin: -2
             }
 
-            Controls.TextField {
+            ThTextField {
                 id: input
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -124,6 +125,7 @@ ColumnLayout {
                     implicitWidth: Kirigami.Units.iconSizes.small
                     implicitHeight: Kirigami.Units.iconSizes.small
                     source: field.showPassword ? "view-hidden-symbolic" : "view-visible-symbolic"
+                    isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                     color: eyeMa.containsMouse ? Th.loginFieldEyeIconHover : Th.loginFieldEyeIcon
                 }
                 MouseArea {
@@ -133,9 +135,9 @@ ColumnLayout {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: field.showPassword = !field.showPassword
                 }
-                Controls.ToolTip.text: field.showPassword ? "Hide password" : "Show password"
+                Controls.ToolTip.text: field.showPassword ? qsTr("Hide password") : qsTr("Show password")
                 Controls.ToolTip.visible: eyeMa.containsMouse
-                Controls.ToolTip.delay: 400
+                Controls.ToolTip.delay: Tokens.tipDelay
             }
         }
     }

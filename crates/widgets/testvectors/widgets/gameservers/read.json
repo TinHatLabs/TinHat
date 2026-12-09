@@ -7,12 +7,14 @@
         "canManage": true,
         "cap": 2,
         "job": null,
+        "member": true,
         "memoryBudgetMB": 30720,
         "memoryUsedMB": 0,
         "running": 0,
         "servers": [
           {
             "calendar": true,
+            "canManage": true,
             "cpu": {
               "limit": 300,
               "used": 17.6
@@ -43,6 +45,7 @@
                 "Sable"
               ]
             },
+            "scope": null,
             "state": "running",
             "steamAppId": 892970,
             "unavailable": null,
@@ -50,6 +53,7 @@
           },
           {
             "calendar": true,
+            "canManage": true,
             "cpu": {
               "limit": 1600,
               "used": 0
@@ -71,6 +75,7 @@
             "outside": true,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": 108600,
             "unavailable": null,
@@ -78,6 +83,7 @@
           },
           {
             "calendar": true,
+            "canManage": true,
             "cpu": {
               "limit": 1600,
               "used": 0
@@ -99,6 +105,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": 1623730,
             "unavailable": null,
@@ -106,6 +113,7 @@
           },
           {
             "calendar": true,
+            "canManage": true,
             "cpu": {
               "limit": 1600,
               "used": 0
@@ -127,6 +135,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": 526870,
             "unavailable": null,
@@ -134,6 +143,7 @@
           },
           {
             "calendar": true,
+            "canManage": true,
             "cpu": {
               "limit": 400,
               "used": 0
@@ -155,6 +165,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": 427410,
             "unavailable": null,
@@ -162,6 +173,7 @@
           },
           {
             "calendar": true,
+            "canManage": true,
             "cpu": {
               "limit": 600,
               "used": 0
@@ -183,6 +195,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -190,6 +203,7 @@
           },
           {
             "calendar": false,
+            "canManage": true,
             "cpu": {
               "limit": 300,
               "used": 0
@@ -211,6 +225,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": 892970,
             "unavailable": null,
@@ -218,6 +233,7 @@
           },
           {
             "calendar": false,
+            "canManage": true,
             "cpu": {
               "limit": 600,
               "used": 0
@@ -239,6 +255,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": 108600,
             "unavailable": null,
@@ -543,12 +560,14 @@
         "canManage": false,
         "cap": 2,
         "job": null,
+        "member": true,
         "memoryBudgetMB": 0,
         "memoryUsedMB": 0,
         "running": 0,
         "servers": [
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 300,
               "used": 0
@@ -570,6 +589,7 @@
             "outside": true,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": 892970,
             "unavailable": null,
@@ -577,6 +597,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -598,6 +619,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -716,12 +738,14 @@
           "step": "failed",
           "to": "8e6c2f05"
         },
+        "member": true,
         "memoryBudgetMB": 30721,
         "memoryUsedMB": 0,
         "running": 0,
         "servers": [
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -751,6 +775,7 @@
               "count": 2,
               "names": []
             },
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -805,6 +830,7 @@
         "canManage": false,
         "cap": 2,
         "job": null,
+        "member": true,
         "memoryBudgetMB": 0,
         "memoryUsedMB": 0,
         "running": 0,
@@ -829,12 +855,14 @@
         "canManage": false,
         "cap": 2,
         "job": null,
+        "member": true,
         "memoryBudgetMB": 0,
         "memoryUsedMB": 0,
         "running": 0,
         "servers": [
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -856,6 +884,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -863,6 +892,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -884,6 +914,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -891,6 +922,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -912,6 +944,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -919,6 +952,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -940,6 +974,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -947,6 +982,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -968,6 +1004,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -975,6 +1012,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -996,6 +1034,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1003,6 +1042,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1024,6 +1064,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1031,6 +1072,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1052,6 +1094,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1059,6 +1102,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1080,6 +1124,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1087,6 +1132,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1108,6 +1154,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1115,6 +1162,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1136,6 +1184,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1143,6 +1192,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1164,6 +1214,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1171,6 +1222,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1192,6 +1244,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1199,6 +1252,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1220,6 +1274,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1227,6 +1282,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1248,6 +1304,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1255,6 +1312,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1276,6 +1334,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1283,6 +1342,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1304,6 +1364,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1311,6 +1372,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1332,6 +1394,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1339,6 +1402,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1360,6 +1424,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1367,6 +1432,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1388,6 +1454,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1395,6 +1462,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1416,6 +1484,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1423,6 +1492,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1444,6 +1514,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1451,6 +1522,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1472,6 +1544,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1479,6 +1552,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1500,6 +1574,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1507,6 +1582,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1528,6 +1604,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1535,6 +1612,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1556,6 +1634,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1563,6 +1642,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1584,6 +1664,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1591,6 +1672,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1612,6 +1694,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1619,6 +1702,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1640,6 +1724,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1647,6 +1732,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1668,6 +1754,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1675,6 +1762,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1696,6 +1784,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1703,6 +1792,7 @@
           },
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1724,6 +1814,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1866,12 +1957,14 @@
         "canManage": false,
         "cap": 2,
         "job": null,
+        "member": true,
         "memoryBudgetMB": 0,
         "memoryUsedMB": 0,
         "running": 0,
         "servers": [
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1893,6 +1986,7 @@
             "outside": false,
             "pending": null,
             "players": null,
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1922,12 +2016,14 @@
         "canManage": false,
         "cap": 2,
         "job": null,
+        "member": true,
         "memoryBudgetMB": 0,
         "memoryUsedMB": 0,
         "running": 0,
         "servers": [
           {
             "calendar": true,
+            "canManage": false,
             "cpu": {
               "limit": 100,
               "used": 0
@@ -1955,6 +2051,7 @@
                 "Tab"
               ]
             },
+            "scope": null,
             "state": "offline",
             "steamAppId": null,
             "unavailable": null,
@@ -1976,6 +2073,434 @@
                 " \tTab\n "
               ]
             }
+          }
+        ],
+        "v": 1
+      }
+    },
+    {
+      "expect": {
+        "announceRoom": null,
+        "at": 0,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "member": false,
+        "memoryBudgetMB": 0,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 100,
+              "used": 0
+            },
+            "emoji": "",
+            "game": "",
+            "id": "3d3df201",
+            "info": "",
+            "join": {
+              "address": "",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 0,
+              "usedMB": 0
+            },
+            "name": "3d3df201",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x",
+                "!sp:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 100,
+              "used": 0
+            },
+            "emoji": "",
+            "game": "",
+            "id": "3d3df202",
+            "info": "",
+            "join": {
+              "address": "",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 0,
+              "usedMB": 0
+            },
+            "name": "3d3df202",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 100,
+              "used": 0
+            },
+            "emoji": "",
+            "game": "",
+            "id": "3d3df203",
+            "info": "",
+            "join": {
+              "address": "",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 0,
+              "usedMB": 0
+            },
+            "name": "3d3df203",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": null,
+              "rooms": []
+            },
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 100,
+              "used": 0
+            },
+            "emoji": "",
+            "game": "",
+            "id": "3d3df204",
+            "info": "",
+            "join": {
+              "address": "",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 0,
+              "usedMB": 0
+            },
+            "name": "3d3df204",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": null,
+              "rooms": []
+            },
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 100,
+              "used": 0
+            },
+            "emoji": "",
+            "game": "",
+            "id": "3d3df205",
+            "info": "",
+            "join": {
+              "address": "",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 0,
+              "usedMB": 0
+            },
+            "name": "3d3df205",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 100,
+              "used": 0
+            },
+            "emoji": "",
+            "game": "",
+            "id": "3d3df206",
+            "info": "",
+            "join": {
+              "address": "",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 0,
+              "usedMB": 0
+            },
+            "name": "3d3df206",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": null,
+              "rooms": []
+            },
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 100,
+              "used": 0
+            },
+            "emoji": "",
+            "game": "",
+            "id": "3d3df207",
+            "info": "",
+            "join": {
+              "address": "",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 0,
+              "usedMB": 0
+            },
+            "name": "3d3df207",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!r0:x",
+                "!r1:x",
+                "!r2:x",
+                "!r3:x",
+                "!r4:x",
+                "!r5:x",
+                "!r6:x",
+                "!r7:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 100,
+              "used": 0
+            },
+            "emoji": "",
+            "game": "",
+            "id": "3d3df208",
+            "info": "",
+            "join": {
+              "address": "",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 0,
+              "usedMB": 0
+            },
+            "name": "3d3df208",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": null,
+              "rooms": [
+                "!aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "",
+        "stale": false
+      },
+      "value": {
+        "canManage": true,
+        "member": false,
+        "servers": [
+          {
+            "canManage": false,
+            "id": "3d3df201",
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x",
+                "!cove:x",
+                "#alias:x",
+                "!bad room:x",
+                5,
+                "!sp:x"
+              ]
+            }
+          },
+          {
+            "id": "3d3df202",
+            "scope": {
+              "announceRoom": "!other:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            }
+          },
+          {
+            "id": "3d3df203",
+            "scope": "yes"
+          },
+          {
+            "id": "3d3df204",
+            "scope": []
+          },
+          {
+            "id": "3d3df205",
+            "scope": null
+          },
+          {
+            "canManage": "true",
+            "id": "3d3df206",
+            "scope": {
+              "rooms": "!cove:x"
+            }
+          },
+          {
+            "id": "3d3df207",
+            "scope": {
+              "rooms": [
+                "!r0:x",
+                "!r1:x",
+                "!r2:x",
+                "!r3:x",
+                "!r4:x",
+                "!r5:x",
+                "!r6:x",
+                "!r7:x",
+                "!r8:x",
+                "!r9:x"
+              ]
+            }
+          },
+          {
+            "id": "3d3df208",
+            "scope": {
+              "rooms": [
+                "!é:x",
+                "!aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "!aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              ]
+            }
+          }
+        ],
+        "v": 1
+      }
+    },
+    {
+      "expect": {
+        "announceRoom": null,
+        "at": 0,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "member": true,
+        "memoryBudgetMB": 0,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 100,
+              "used": 0
+            },
+            "emoji": "",
+            "game": "",
+            "id": "3d3df209",
+            "info": "",
+            "join": {
+              "address": "",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 0,
+              "usedMB": 0
+            },
+            "name": "3d3df209",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "",
+        "stale": false
+      },
+      "value": {
+        "member": 0,
+        "servers": [
+          {
+            "canManage": true,
+            "id": "3d3df209"
           }
         ],
         "v": 1

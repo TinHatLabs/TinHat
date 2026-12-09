@@ -31,15 +31,49 @@ Controls.ScrollBar {
     // Idle when there's nothing to scroll, or after the auto-hide delay. `active` is Qt's own
     // "the flickable is moving / the bar is in use" flag (it drops a moment after scrolling stops).
     // NOTE: must NOT be named `active` — Controls.ScrollBar.active is FINAL.
-    readonly property bool shown: sb.size < 1.0
-        && (sb.hovered || sb.pressed || sb.active || sb.edgeHovered || sb.policy === Controls.ScrollBar.AlwaysOn)
+    // 12.2.5 (UI audit ws04): Qt flags `active` only while the Flickable is dragged or flicked. FoxWheel (every list's
+    // mouse wheel and touchpad), the timeline's wheel and the keys move the view directly, so the bar would stay hidden
+    // while you scroll: it also shows for a moment after its position moves at an unchanged length (a list that grows
+    // or shrinks under you does not flash it).
+    property bool showOnScroll: true
+    property bool _scrolled: false
+    property real _lastSize: -1
+    onPositionChanged: {
+        if (sb.showOnScroll && Math.abs(sb.size - sb._lastSize) < 0.0005) { sb._scrolled = true; scrolledTimer.restart() }
+        sb._lastSize = sb.size
+    }
+    Timer { id: scrolledTimer; interval: 800; onTriggered: sb._scrolled = false }
+    readonly property bool shown: sb.size < 1.0 && sb.policy !== Controls.ScrollBar.AlwaysOff
+        && (sb.hovered || sb.pressed || sb.active || sb._scrolled || sb.edgeHovered || sb.policy === Controls.ScrollBar.AlwaysOn)
+
+    // 12.2.5 (UI audit ws04): on a ScrollView, place ourselves. Qt lays a bar out only when it is parented to a
+    // Flickable; a ScrollView's style places its OWN default bars (Basic's ScrollView.qml binds x / y / height), so a bar
+    // handed to `ScrollBar.vertical` of a ScrollView sat at 0,0, 10 px tall: a dot in the top-left corner (every
+    // Settings pane, the room Info tab, Space settings, the theme editor had it). These are Basic's bindings.
+    readonly property Item _sv: sb.parent && sb.parent.availableHeight !== undefined && sb.parent.contentY === undefined
+                                 && sb.parent.contentItem && sb.parent.contentItem.contentY !== undefined ? sb.parent : null
+    function _place() {
+        if (!sb._sv) return
+        if (sb.orientation === Qt.Vertical) {
+            sb.x = Qt.binding(function () { return sb._sv ? (sb._sv.mirrored ? 0 : sb._sv.width - sb.width) : 0 })
+            sb.y = Qt.binding(function () { return sb._sv ? sb._sv.topPadding : 0 })
+            sb.height = Qt.binding(function () { return sb._sv ? sb._sv.availableHeight : 0 })
+        } else {
+            sb.x = Qt.binding(function () { return sb._sv ? sb._sv.leftPadding : 0 })
+            sb.y = Qt.binding(function () { return sb._sv ? sb._sv.height - sb.height : 0 })
+            sb.width = Qt.binding(function () { return sb._sv ? sb._sv.availableWidth : 0 })
+        }
+    }
+    on_SvChanged: sb._place()
+    onOrientationChanged: sb._place()
+    Component.onCompleted: sb._place()
 
     // Auto-hide: ScrollBar already flips `active` to false a moment after
     // scrolling stops; we drive opacity off that with a gentle fade.
     policy: Controls.ScrollBar.AsNeeded
     minimumSize: 0.08
-    padding: 2
-    visible: sb.size < 1.0
+    padding: Tokens.space1
+    visible: sb.size < 1.0 && sb.policy !== Controls.ScrollBar.AlwaysOff   // AlwaysOff: no bar at all (a stock bar's rule)
 
     contentItem: Rectangle {
         implicitWidth: (sb.hovered || sb.pressed) ? sb.fatW : sb.thinW

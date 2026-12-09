@@ -2881,6 +2881,29 @@
         "ok": false
       },
       "input": {
+        "action": "room.search",
+        "target": {
+          "room": "!room:example.com"
+        }
+      },
+      "name": "room.search: target on a targetless action"
+    },
+    {
+      "expect": {
+        "ok": true,
+        "target": {}
+      },
+      "input": {
+        "action": "room.search"
+      },
+      "name": "room.search: no target"
+    },
+    {
+      "expect": {
+        "error": "not-targetable",
+        "ok": false
+      },
+      "input": {
         "action": "sessions.signOutOthers",
         "target": {
           "room": "!room:example.com"

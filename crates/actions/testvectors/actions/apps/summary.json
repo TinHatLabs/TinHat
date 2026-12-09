@@ -3615,6 +3615,24 @@
             "confirm": null,
             "contexts": [],
             "danger": false,
+            "group": "rooms",
+            "hold": false,
+            "icon": "edit-find",
+            "id": "room.search",
+            "keys": [
+              "Ctrl+Shift+F"
+            ],
+            "label": "Search messages",
+            "palette": true,
+            "pending": null,
+            "placeable": true,
+            "target": null,
+            "toggle": null
+          },
+          {
+            "confirm": null,
+            "contexts": [],
+            "danger": false,
             "group": "you",
             "hold": false,
             "icon": "dialog-cancel-symbolic",
@@ -8238,6 +8256,24 @@
             "id": "room.refresh",
             "keys": [],
             "label": "Refresh this room",
+            "palette": true,
+            "pending": null,
+            "placeable": true,
+            "target": null,
+            "toggle": null
+          },
+          {
+            "confirm": null,
+            "contexts": [],
+            "danger": false,
+            "group": "rooms",
+            "hold": false,
+            "icon": "edit-find",
+            "id": "room.search",
+            "keys": [
+              "Ctrl+Shift+F"
+            ],
+            "label": "Search messages",
             "palette": true,
             "pending": null,
             "placeable": true,

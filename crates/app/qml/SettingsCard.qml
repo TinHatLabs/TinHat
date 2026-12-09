@@ -26,7 +26,7 @@ Rectangle {
         id: hl
         anchors.fill: parent
         anchors.margins: card.plain ? -8 : 0
-        radius: 10
+        radius: Tokens.radiusMd
         color: Th.settingsRowBgHighlight
         opacity: 0
     }

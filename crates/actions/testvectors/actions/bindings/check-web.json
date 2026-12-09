@@ -21196,6 +21196,214 @@
       "expect": {
         "key": "Ctrl+Shift+M",
         "ok": true,
+        "scope": "main",
+        "typing": true
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Ctrl+Shift+M"
+      },
+      "name": "room.search Ctrl+Shift+M"
+    },
+    {
+      "expect": {
+        "key": "F9",
+        "ok": true,
+        "scope": "main",
+        "typing": true
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "F9"
+      },
+      "name": "room.search F9"
+    },
+    {
+      "expect": {
+        "error": "hold-only",
+        "ok": false
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Ctrl"
+      },
+      "name": "room.search Ctrl"
+    },
+    {
+      "expect": {
+        "error": "hold-only",
+        "ok": false
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Alt"
+      },
+      "name": "room.search Alt"
+    },
+    {
+      "expect": {
+        "key": "Ctrl+J",
+        "ok": true,
+        "scope": "main",
+        "typing": true
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Ctrl+J"
+      },
+      "name": "room.search Ctrl+J"
+    },
+    {
+      "expect": {
+        "error": "needs-modifier",
+        "ok": false
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "K"
+      },
+      "name": "room.search K"
+    },
+    {
+      "expect": {
+        "error": "needs-modifier",
+        "ok": false
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Shift+K"
+      },
+      "name": "room.search Shift+K"
+    },
+    {
+      "expect": {
+        "error": "reserved",
+        "ok": false
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Escape"
+      },
+      "name": "room.search Escape"
+    },
+    {
+      "expect": {
+        "error": "browser-reserved",
+        "ok": false
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Ctrl+T"
+      },
+      "name": "room.search Ctrl+T"
+    },
+    {
+      "expect": {
+        "error": "fixed-taken",
+        "ok": false
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Ctrl+V"
+      },
+      "name": "room.search Ctrl+V"
+    },
+    {
+      "expect": {
+        "error": "needs-modifier",
+        "ok": false
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Return"
+      },
+      "name": "room.search Return"
+    },
+    {
+      "expect": {
+        "key": "Alt+Shift+Down",
+        "ok": true,
+        "scope": "main",
+        "typing": true
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Alt+Shift+Down"
+      },
+      "name": "room.search Alt+Shift+Down"
+    },
+    {
+      "expect": {
+        "key": "Meta+1",
+        "ok": true,
+        "scope": "main",
+        "typing": true
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Meta+1"
+      },
+      "name": "room.search Meta+1"
+    },
+    {
+      "expect": {
+        "key": "F5",
+        "ok": true,
+        "scope": "main",
+        "typing": true
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "F5"
+      },
+      "name": "room.search F5"
+    },
+    {
+      "expect": {
+        "key": "Ctrl+F5",
+        "ok": true,
+        "scope": "main",
+        "typing": true
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Ctrl+F5"
+      },
+      "name": "room.search Ctrl+F5"
+    },
+    {
+      "expect": {
+        "key": "Ctrl+P",
+        "ok": true,
+        "scope": "main",
+        "typing": true
+      },
+      "input": {
+        "action": "room.search",
+        "app": "web",
+        "key": "Ctrl+P"
+      },
+      "name": "room.search Ctrl+P"
+    },
+    {
+      "expect": {
+        "key": "Ctrl+Shift+M",
+        "ok": true,
         "scope": "app",
         "typing": true
       },

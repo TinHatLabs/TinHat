@@ -1,4 +1,4 @@
-// PATCH (Tin Hat 12.2.3, win-share-1223): a D3D11-mode NVENC session (Windows only).
+// PATCH (Tin Hat 12.2.3): a D3D11-mode NVENC session (Windows only).
 //
 // The vendored NvCodec had only NvEncoderCuda: every encode on Windows opened a CUDA context, and any CUDA context
 // moves an NVIDIA card from P0 to P1 next to a game (memory clock 14001 -> 13365 MHz on an RTX PRO 6000). This class

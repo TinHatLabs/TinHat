@@ -10,7 +10,7 @@ ColumnLayout {
     id: notes
     property var st: ({})                // parsed ctl.stateJson
     property var ctl: null               // ThemeController
-    spacing: 8
+    spacing: Tokens.space4
     visible: offerMsg.visible || roMsg.visible || unknownMsg.visible || ovMsg.visible
 
     Kirigami.InlineMessage {
@@ -23,7 +23,7 @@ ColumnLayout {
         text: LinkGate.plain(o ? o.themeName + " comes with its own sounds. Use " + pack + " sounds too?" : "")
         actions: [
             Kirigami.Action { text: LinkGate.plain("Use " + offerMsg.pack + " sounds"); onTriggered: notes.ctl.acceptOffer() },
-            Kirigami.Action { text: "No thanks"; onTriggered: notes.ctl.dismissOffer() }
+            Kirigami.Action { text: qsTr("No thanks"); onTriggered: notes.ctl.dismissOffer() }
         ]
     }
     Kirigami.InlineMessage {
@@ -31,7 +31,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: notes.st.readOnly === true
         type: Kirigami.MessageType.Warning
-        text: "A newer version of Tin Hat saved your theme settings. What you change here stays on this device until you update."
+        text: qsTr("A newer version of Tin Hat saved your theme settings. What you change here stays on this device until you update.")
     }
     Kirigami.InlineMessage {
         id: unknownMsg
@@ -46,6 +46,6 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: notes.st.overridesRefused === true
         type: Kirigami.MessageType.Information
-        text: "Some of your colour changes need a newer Tin Hat and are left out here."
+        text: qsTr("Some of your colour changes need a newer Tin Hat and are left out here.")
     }
 }

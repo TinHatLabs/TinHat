@@ -902,6 +902,21 @@
                 "label": "Room info & members"
               },
               {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
+              },
+              {
                 "a": "space.settings.open",
                 "browser": [],
                 "changed": false,
@@ -2346,6 +2361,21 @@
                 "icon": "documentinfo-symbolic",
                 "keys": [],
                 "label": "Room info & members"
+              },
+              {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
               },
               {
                 "a": "space.settings.open",
@@ -3806,6 +3836,21 @@
                 "label": "Room info & members"
               },
               {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
+              },
+              {
                 "a": "space.settings.open",
                 "browser": [],
                 "changed": false,
@@ -5259,6 +5304,21 @@
                 "icon": "documentinfo-symbolic",
                 "keys": [],
                 "label": "Room info & members"
+              },
+              {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
               },
               {
                 "a": "space.settings.open",
@@ -6725,6 +6785,21 @@
                 "icon": "documentinfo-symbolic",
                 "keys": [],
                 "label": "Room info & members"
+              },
+              {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
               },
               {
                 "a": "space.settings.open",
@@ -8199,6 +8274,21 @@
                 "icon": "documentinfo-symbolic",
                 "keys": [],
                 "label": "Room info & members"
+              },
+              {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
               },
               {
                 "a": "space.settings.open",
@@ -9684,6 +9774,21 @@
                 "label": "Room info & members"
               },
               {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
+              },
+              {
                 "a": "space.settings.open",
                 "browser": [],
                 "changed": false,
@@ -11108,6 +11213,21 @@
                 "icon": "documentinfo-symbolic",
                 "keys": [],
                 "label": "Room info & members"
+              },
+              {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
               },
               {
                 "a": "space.settings.open",
@@ -12548,6 +12668,21 @@
                 "label": "Room info & members"
               },
               {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
+              },
+              {
                 "a": "space.settings.open",
                 "browser": [],
                 "changed": false,
@@ -13983,6 +14118,21 @@
                 "icon": "documentinfo-symbolic",
                 "keys": [],
                 "label": "Room info & members"
+              },
+              {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
               },
               {
                 "a": "space.settings.open",
@@ -15425,6 +15575,21 @@
                 "icon": "documentinfo-symbolic",
                 "keys": [],
                 "label": "Room info & members"
+              },
+              {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
               },
               {
                 "a": "space.settings.open",
@@ -16879,6 +17044,21 @@
                 "icon": "documentinfo-symbolic",
                 "keys": [],
                 "label": "Room info & members"
+              },
+              {
+                "a": "room.search",
+                "browser": [],
+                "changed": false,
+                "clashes": [],
+                "defaults": [
+                  "Ctrl+Shift+F"
+                ],
+                "hold": false,
+                "icon": "edit-find",
+                "keys": [
+                  "Ctrl+Shift+F"
+                ],
+                "label": "Search messages"
               },
               {
                 "a": "space.settings.open",

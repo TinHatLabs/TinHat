@@ -12,7 +12,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: popover.*, settings.* and settings.themeEditor.* tokens
 
-Controls.Popup {
+ThPopup {
     id: pop
     property var app: null
     property var panel: null
@@ -20,7 +20,7 @@ Controls.Popup {
     /// a lead swatch moves its whole group unless "Just this colour" is picked (THEME-SIMPLE §7; kept for the session:
     /// the panel's swatchWhole)
     readonly property bool whole: pop.panel ? pop.panel.swatchWhole : true
-    readonly property var groupLabels: ({ backgrounds: "Backgrounds", text: "Text", accent: "Accent", status: "Status", people: "People" })
+    readonly property var groupLabels: ({ backgrounds: "Backgrounds", text: qsTr("Text"), accent: "Accent", status: qsTr("Status"), people: "People" })
     /// Simple swatches: {lead, members, usedBy, alsoIn}, live from the state (null for the other targets)
     readonly property var swatch: {
         if (pop.target0.kind !== "swatch") return null
@@ -156,14 +156,14 @@ Controls.Popup {
     parent: Controls.Overlay.overlay
     modal: false
     focus: true
-    padding: 12
+    padding: Tokens.space6
     closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside
     background: Rectangle { color: Th.popoverBg; border.width: 1; border.color: Th.popoverBorder }
     onClosed: { pop.exprOpen = false; pop.dragging = 0 }
 
     contentItem: ColumnLayout {
         width: 256
-        spacing: 8
+        spacing: Tokens.space4
 
         ColumnLayout {
             Layout.preferredWidth: 256
@@ -190,7 +190,7 @@ Controls.Popup {
         ColumnLayout {
             Layout.preferredWidth: 256
             visible: !!(pop.swatch && pop.swatch.lead)
-            spacing: 2
+            spacing: Tokens.space1
             Accessible.role: Accessible.Grouping
             Accessible.name: "What to change"
             ThRadioButton {
@@ -199,7 +199,7 @@ Controls.Popup {
                 onToggled: if (checked) pop.panel.swatchWhole = true
             }
             ThRadioButton {
-                text: "Just this colour"
+                text: qsTr("Just this colour")
                 checked: !pop.whole
                 onToggled: if (checked) pop.panel.swatchWhole = false
             }
@@ -225,7 +225,7 @@ Controls.Popup {
             Accessible.name: "Saturation and brightness"
             Rectangle {
                 anchors.fill: parent
-                radius: 4
+                radius: Tokens.radiusXs
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: "#ffffff" }   // theme-lint: ok — content: the colour field
@@ -234,7 +234,7 @@ Controls.Popup {
             }
             Rectangle {
                 anchors.fill: parent
-                radius: 4
+                radius: Tokens.radiusXs
                 gradient: Gradient {
                     GradientStop { position: 0; color: "transparent" }
                     GradientStop { position: 1; color: "#000000" }   // theme-lint: ok — content: the colour field
@@ -264,7 +264,7 @@ Controls.Popup {
             Accessible.name: "Hue"
             Rectangle {
                 anchors.fill: parent
-                radius: 6
+                radius: Tokens.radiusSm
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     // theme-lint: ok — content: the hue spectrum (the colour picker's own scale, not the theme)
@@ -301,7 +301,7 @@ Controls.Popup {
             ThemeChecker { anchors.fill: parent; radius: 6 }
             Rectangle {
                 anchors.fill: parent
-                radius: 6
+                radius: Tokens.radiusSm
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
                     GradientStop { position: 0; color: "transparent" }
@@ -326,8 +326,8 @@ Controls.Popup {
         // ---- Hex (+ Alpha)
         RowLayout {
             Layout.preferredWidth: 256
-            spacing: 8
-            Controls.Label { text: "Hex"; color: Th.settingsLabelFg }
+            spacing: Tokens.space4
+            Controls.Label { text: qsTr("Hex"); color: Th.settingsLabelFg }
             ThTextField {
                 id: hexField
                 Layout.preferredWidth: 110
@@ -338,14 +338,14 @@ Controls.Popup {
                 // an unreadable value: the field's border turns to the error colour (the field keeps what you typed)
                 Rectangle {
                     anchors.fill: parent
-                    radius: 8
+                    radius: Tokens.radius
                     color: "transparent"
                     visible: pop.hexBad
                     border.width: 2
                     border.color: Th.settingsErrorFg
                 }
             }
-            Controls.Label { visible: pop.withAlpha; text: "Alpha"; color: Th.settingsLabelFg }
+            Controls.Label { visible: pop.withAlpha; text: qsTr("Alpha"); color: Th.settingsLabelFg }
             ThTextField {
                 id: alphaField
                 visible: pop.withAlpha
@@ -359,11 +359,11 @@ Controls.Popup {
         }
 
         // ---- the theme colours (a REFERENCE: it follows the theme), the stored value, Edit expression…
-        Controls.Label { visible: pop.withAlpha; text: "Theme colours"; color: Th.settingsLabelFg }
+        Controls.Label { visible: pop.withAlpha; text: qsTr("Theme colours"); color: Th.settingsLabelFg }
         Flow {
             visible: pop.withAlpha
             Layout.preferredWidth: 256
-            spacing: 6
+            spacing: Tokens.space3
             Repeater {
                 model: pop.themeChips
                 delegate: Controls.AbstractButton {
@@ -377,11 +377,11 @@ Controls.Popup {
                     Accessible.checked: pop.stored === modelData
                     Controls.ToolTip.text: Accessible.name
                     Controls.ToolTip.visible: tchip.hovered
-                    Controls.ToolTip.delay: 600
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     onClicked: pop.setError(pop.panel.edit(ThemeEditorLib.opFor(pop.target, modelData), 0))
-                    background: Item {}
+                    background: Rectangle { x: -3; y: -3; width: tchip.width + 6; height: tchip.height + 6; radius: Tokens.radiusMd + 3; color: "transparent"; border.width: Tokens.focusRingWidth; border.color: Th.borderFocus; visible: tchip.visualFocus }
                     contentItem: ThemeEditorSwatch {
-                        radius: 10
+                        radius: Tokens.radiusMd
                         colour: ThemeEditorLib.qmlColour(pop.st.roles ? pop.st.roles[tchip.modelData] : "")
                         ringWidth: pop.stored === tchip.modelData ? 2 : 1
                         ringColour: pop.stored === tchip.modelData ? Th.settingsFg : Th.settingsThemeEditorSwatchBorder
@@ -404,7 +404,7 @@ Controls.Popup {
             visible: pop.withAlpha && !pop.exprOpen
             app: pop.app
             flat: true
-            text: "Edit expression…"
+            text: qsTr("Edit expression…")
             onClicked: {
                 exprField.text = pop.stored !== null ? pop.stored : ""
                 pop.exprOpen = true
@@ -415,7 +415,7 @@ Controls.Popup {
             id: exprField
             visible: pop.withAlpha && pop.exprOpen
             Layout.preferredWidth: 256
-            placeholderText: "mixok(surface.island, text.primary, 0.1)"
+            placeholderText: qsTr("mixok(surface.island, text.primary, 0.1)")
             Accessible.name: "Expression"
             onAccepted: {
                 var err = pop.panel.edit(ThemeEditorLib.opFor(pop.target, exprField.text), 0)
@@ -435,7 +435,7 @@ Controls.Popup {
         Controls.Label {
             visible: pop.isExpr && !pop.exprOpen
             Layout.preferredWidth: 256
-            text: "This colour follows an expression; picking a colour replaces it."
+            text: qsTr("This colour follows an expression; picking a colour replaces it.")
             color: Th.settingsHintFg
             font.family: pop.monoFamily
             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
@@ -447,7 +447,7 @@ Controls.Popup {
             delegate: RowLayout {
                 required property var modelData
                 Layout.preferredWidth: 256
-                spacing: 8
+                spacing: Tokens.space4
                 Kirigami.Icon {
                     Layout.preferredWidth: 16; Layout.preferredHeight: 16
                     source: "dialog-warning"
@@ -465,7 +465,7 @@ Controls.Popup {
                 ThButton {
                     app: pop.app
                     flat: true
-                    text: "Fix"
+                    text: qsTr("Fix")
                     onClicked: {
                         var op = pop.ctl ? pop.ctl.fixOp(modelData.fg, modelData.bg) : ""
                         if (op.length > 0) pop.setError(pop.panel.edit(JSON.parse(op), 0))
@@ -476,19 +476,19 @@ Controls.Popup {
         // ---- Use default · Reset
         RowLayout {
             Layout.preferredWidth: 256
-            spacing: 8
+            spacing: Tokens.space4
             Item { Layout.fillWidth: true }
             ThButton {
                 visible: pop.doc ? ThemeEditorLib.canUseDefault(pop.doc, pop.target) : false
                 app: pop.app
                 flat: true
-                text: "Use default"
+                text: qsTr("Use default")
                 onClicked: pop.setError(pop.panel.edit(ThemeEditorLib.opFor(pop.target, null), 0))
             }
             ThButton {
                 app: pop.app
                 flat: true
-                text: "Reset"
+                text: qsTr("Reset")
                 enabled: pop.changed
                 onClicked: pop.setError(pop.panel.edit(ThemeEditorLib.resetOp(pop.base, pop.target), 0))
             }

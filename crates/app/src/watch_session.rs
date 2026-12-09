@@ -1,4 +1,4 @@
-//! Pad Watch (12.1.7, share claude/tinhat-pad/WATCH-1217/STATE-TABLE.md): the ONE place that decides whether a call
+//! Pad Watch (12.1.7, the Watch state table): the ONE place that decides whether a call
 //! join WATCHES (no microphone, nothing captured or published until this device's own "Talk here").
 //! Byte-compatible with the web's src/features/calls/watchsession.ts; both run the same case table
 //! (watchsession.cases.json, sha256 pinned in both tests).

@@ -1,0 +1,24 @@
+{
+  "about": "Call link watch: when a call that is no longer really connected must end visibly (the 'Call ended - connection lost' banner with Rejoin, or the auto-rejoin). Shared by Tin Hat desktop (crates/streamer call_health.rs) and Tin Hat Web (src/features/calls/callHealth.ts); keep this file byte-identical in both repos. Rules: a call that has been reconnecting for RECONNECT_GIVE_UP_MS without a break is lost ('reconnect-too-long'); a call whose engine reports Disconnected but no terminal drop followed within DISCONNECTED_GRACE_MS is lost ('engine-gave-up'); a share/camera publish that did not finish within PUBLISH_TIMEOUT_MS is lost at once ('publish-timed-out'). Connected resets the reconnect clock. The verdict is given once: after it, or after the normal terminal drop ('terminal'), nothing more. Steps are {t (ms), link: connected|reconnecting|disconnected} observations, {t, publishTimedOut: true} or {t, terminal: true}; 'lost' is the first step's t at which the verdict comes, with its why, or null.",
+  "constants": { "RECONNECT_GIVE_UP_MS": 60000, "DISCONNECTED_GRACE_MS": 3000, "PUBLISH_TIMEOUT_MS": 20000 },
+  "words": {
+    "shareWhileReconnecting": "Can't share while the call is reconnecting",
+    "shareNotConnected": "Share failed: the call isn't connected"
+  },
+  "cases": [
+    { "name": "healthy call stays", "steps": [{ "t": 0, "link": "connected" }, { "t": 120000, "link": "connected" }], "lost": null },
+    { "name": "short reconnect recovers", "steps": [{ "t": 0, "link": "connected" }, { "t": 1000, "link": "reconnecting" }, { "t": 30000, "link": "reconnecting" }, { "t": 31000, "link": "connected" }, { "t": 200000, "link": "connected" }], "lost": null },
+    { "name": "reconnect just under the limit", "steps": [{ "t": 0, "link": "reconnecting" }, { "t": 59999, "link": "reconnecting" }, { "t": 60000, "link": "connected" }], "lost": null },
+    { "name": "reconnect at the limit is lost", "steps": [{ "t": 0, "link": "connected" }, { "t": 5000, "link": "reconnecting" }, { "t": 64999, "link": "reconnecting" }, { "t": 65000, "link": "reconnecting" }], "lost": { "t": 65000, "why": "reconnect-too-long" } },
+    { "name": "wedged resume, polled every second", "steps": [{ "t": 0, "link": "reconnecting" }, { "t": 30000, "link": "reconnecting" }, { "t": 61000, "link": "reconnecting" }, { "t": 62000, "link": "reconnecting" }], "lost": { "t": 61000, "why": "reconnect-too-long" } },
+    { "name": "two reconnects do not add up", "steps": [{ "t": 0, "link": "reconnecting" }, { "t": 40000, "link": "connected" }, { "t": 41000, "link": "reconnecting" }, { "t": 90000, "link": "reconnecting" }, { "t": 92000, "link": "connected" }], "lost": null },
+    { "name": "a gap between observations keeps the clock", "steps": [{ "t": 0, "link": "reconnecting" }, { "t": 75000, "link": "reconnecting" }], "lost": { "t": 75000, "why": "reconnect-too-long" } },
+    { "name": "engine gave up and nobody said so", "steps": [{ "t": 0, "link": "reconnecting" }, { "t": 50000, "link": "disconnected" }, { "t": 52000, "link": "disconnected" }, { "t": 53000, "link": "disconnected" }], "lost": { "t": 53000, "why": "engine-gave-up" } },
+    { "name": "engine gave up, the terminal drop came", "steps": [{ "t": 0, "link": "reconnecting" }, { "t": 50000, "link": "disconnected" }, { "t": 50100, "terminal": true }, { "t": 90000, "link": "disconnected" }, { "t": 200000, "link": "reconnecting" }], "lost": null },
+    { "name": "disconnected then connected again (a fresh session) is fine", "steps": [{ "t": 0, "link": "disconnected" }, { "t": 2000, "link": "connected" }, { "t": 10000, "link": "connected" }], "lost": null },
+    { "name": "publish timed out while reconnecting", "steps": [{ "t": 0, "link": "reconnecting" }, { "t": 20000, "publishTimedOut": true }, { "t": 61000, "link": "reconnecting" }], "lost": { "t": 20000, "why": "publish-timed-out" } },
+    { "name": "publish timed out on a connected-looking call", "steps": [{ "t": 0, "link": "connected" }, { "t": 25000, "publishTimedOut": true }], "lost": { "t": 25000, "why": "publish-timed-out" } },
+    { "name": "the verdict is given once", "steps": [{ "t": 0, "link": "reconnecting" }, { "t": 60000, "link": "reconnecting" }, { "t": 61000, "publishTimedOut": true }, { "t": 70000, "link": "disconnected" }, { "t": 80000, "link": "disconnected" }], "lost": { "t": 60000, "why": "reconnect-too-long" } },
+    { "name": "after the terminal drop a publish timeout says nothing", "steps": [{ "t": 0, "link": "connected" }, { "t": 1000, "terminal": true }, { "t": 30000, "publishTimedOut": true }], "lost": null }
+  ]
+}

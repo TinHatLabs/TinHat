@@ -202,10 +202,10 @@ QtObject {
 
     // ---- your own button islands (the web's addButtonIsland / removeButtonIsland) ----
     readonly property var placements: [
-        { id: "roomColumn", label: "Under the room list", to: { op: "dockBeside", target: "account", side: "top" } },
-        { id: "underHeader", label: "Under the room header", to: { op: "dockBeside", target: "header", side: "bottom" } },
-        { id: "bottom", label: "Along the bottom of the window", to: { op: "edge", side: "bottom" } },
-        { id: "float", label: "Floating over the chat, on the right", to: { op: "float", anchor: "r", dx: 16, dy: 0 } }
+        { id: "roomColumn", label: qsTr("Under the room list"), to: { op: "dockBeside", target: "account", side: "top" } },
+        { id: "underHeader", label: qsTr("Under the room header"), to: { op: "dockBeside", target: "header", side: "bottom" } },
+        { id: "bottom", label: qsTr("Along the bottom of the window"), to: { op: "edge", side: "bottom" } },
+        { id: "float", label: qsTr("Floating over the chat, on the right"), to: { op: "float", anchor: "r", dx: 16, dy: 0 } }
     ]
     /** A form with a new empty button island at a placement id: {ok, form, ref} | {ok: false, error} ("too-many" at 8). */
     function withButtonIsland(f, placeId, items) {

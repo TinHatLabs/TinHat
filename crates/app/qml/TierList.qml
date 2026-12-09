@@ -13,12 +13,12 @@ ColumnLayout {
     property var artFn: function (id) { return "" }
     property bool dim: false
     property bool showReason: false
-    spacing: 6
+    spacing: Tokens.space3
     Text { textFormat: Text.PlainText; text: tier.title; color: Th.reelSectionFg; font.pixelSize: Th.px(12); font.letterSpacing: 1; font.capitalization: Font.AllUppercase }
     Text { textFormat: Text.PlainText; visible: tier.subtitle.length > 0; text: tier.subtitle; color: Th.reelMetaFg; font.pixelSize: Th.px(11); wrapMode: Text.WordWrap; Layout.fillWidth: true }
     Flow {
         Layout.fillWidth: true
-        spacing: 10
+        spacing: Tokens.space5
         Repeater {
             model: tier.games
             delegate: Item {
@@ -27,7 +27,7 @@ ColumnLayout {
                 opacity: tier.dim ? 0.6 : 1
                 ColumnLayout {
                     anchors.fill: parent
-                    spacing: 4
+                    spacing: Tokens.space2
                     Rectangle {
                         Layout.fillWidth: true; Layout.preferredHeight: 128; radius: app.radiusSm; color: Th.reelTierArtBg; clip: true
                         Image { anchors.fill: parent; source: tier.artFn(modelData.id); fillMode: Image.PreserveAspectCrop; asynchronous: true }

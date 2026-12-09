@@ -2268,7 +2268,7 @@ mod tests {
         assert_eq!(names_without_token("Row {\n    PrestigeToken { mxid: ht.myId }\n    Label {\n        text: ht.nameOf(seatItem.s.u)\n    }\n}").len(), 1);
     }
 
-    /// Round 2 (lab7 find): every op id QML sends in an HTTP write comes from new_op_id and passes the contract's check;
+    /// Round 2 (review find): every op id QML sends in an HTTP write comes from new_op_id and passes the contract's check;
     /// the QML's own ids (an earlier 14-char base36) are gone from the round-2 screens.
     #[test]
     fn r2_op_ids_come_from_rust() {

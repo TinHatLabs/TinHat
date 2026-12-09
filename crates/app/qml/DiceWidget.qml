@@ -102,7 +102,7 @@ Item {
         if (w.preview || w.sample) return ""
         if (w.toRoom) {
             var r = {}
-            try { r = JSON.parse(String(diceCtl.rollForRoom(expr))) } catch (e) { r = { ok: false, message: "Couldn't roll" } }
+            try { r = JSON.parse(String(diceCtl.rollForRoom(expr))) } catch (e) { r = { ok: false, message: qsTr("Couldn't roll") } }
             if (!r.ok) return String(r.message || "")
             w.room.sendDice(JSON.stringify(r.content))
             return ""
@@ -151,9 +151,9 @@ Item {
                 height: 20
                 radius: 6
                 tip: "Roll a d20" + (w.toRoom ? "" : " privately")
-                accessibleName: "Roll a d20"
+                accessibleName: qsTr("Roll a d20")
                 onClicked: w.roll("1d20")
-                WidgetText { id: d20Label; anchors.centerIn: parent; role: "chip"; text: "d20"; color: Th.widgetDiceButtonFg }
+                WidgetText { id: d20Label; anchors.centerIn: parent; role: "chip"; text: qsTr("d20"); color: Th.widgetDiceButtonFg }
             }
         }
     }
@@ -170,16 +170,16 @@ Item {
                 id: segRow
                 x: 1; y: 1
                 Segment {
-                    text: "Room"
+                    text: qsTr("Room")
                     chosen: !w.isPrivate
                     enabled: w.model.room.length > 0 && w.model.canRoom
-                    tip: w.model.room.length === 0 ? "Open a room to roll there" : !w.model.canRoom ? "You can't send messages in this room" : "Everyone in the room sees your rolls"
+                    tip: w.model.room.length === 0 ? qsTr("Open a room to roll there") : !w.model.canRoom ? qsTr("You can't send messages in this room") : qsTr("Everyone in the room sees your rolls")
                     onClicked: w.setPrivate(false)
                 }
                 Segment {
-                    text: "Private"
+                    text: qsTr("Private")
                     chosen: w.isPrivate
-                    tip: "Only you see your rolls (kept on this device)"
+                    tip: qsTr("Only you see your rolls (kept on this device)")
                     onClicked: w.setPrivate(true)
                 }
             }
@@ -197,7 +197,7 @@ Item {
     Column {
         id: bodyCol
         x: 6; width: parent.width - 12
-        spacing: 6
+        spacing: Tokens.space3
         // ── quick dice: 7 × (268 − 30) / 7, gap 5, 30 high ──
         Row {
             id: diceRow
@@ -224,15 +224,15 @@ Item {
             id: exprBlock
             visible: w.size === "L" && !w.preview
             width: parent.width
-            spacing: 6
+            spacing: Tokens.space3
             property string error: ""
             RowLayout {
                 width: parent.width
-                spacing: 6
+                spacing: Tokens.space3
                 ThTextField {
                     id: exprField
                     Layout.fillWidth: true
-                    placeholderText: "2d6+3 · 4d6kh3 · 2d20kh1"
+                    placeholderText: qsTr("2d6+3 · 4d6kh3 · 2d20kh1")
                     maximumLength: 100
                     Accessible.name: "Dice to roll"
                     onTextEdited: exprBlock.error = ""
@@ -242,10 +242,10 @@ Item {
                     Layout.preferredWidth: 52
                     Layout.preferredHeight: 34
                     radius: 8
-                    tip: w.toRoom ? "Roll to the room" : "Roll privately"
-                    accessibleName: "Roll"
+                    tip: w.toRoom ? qsTr("Roll to the room") : qsTr("Roll privately")
+                    accessibleName: qsTr("Roll")
                     onClicked: exprBlock.go()
-                    WidgetText { anchors.centerIn: parent; role: "strong"; text: "Roll"; color: Th.widgetDiceButtonFg }
+                    WidgetText { anchors.centerIn: parent; role: "strong"; text: qsTr("Roll"); color: Th.widgetDiceButtonFg }
                 }
             }
             function go() {
@@ -265,7 +265,7 @@ Item {
                 Accessible.role: Accessible.AlertMessage
             }
             Row {
-                spacing: 6
+                spacing: Tokens.space3
                 Repeater {
                     model: [{ k: true, t: "Advantage" }, { k: false, t: "Disadvantage" }]
                     delegate: DiceButton {
@@ -305,12 +305,12 @@ Item {
             Column {
                 id: emptyCol
                 anchors.centerIn: parent
-                spacing: 2
-                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: "No rolls yet"; color: Th.widgetMetaFg }
+                spacing: Tokens.space1
+                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: qsTr("No rolls yet"); color: Th.widgetMetaFg }
                 WidgetText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     role: "meta"
-                    text: w.toRoom ? "Pick a die — everyone here sees the roll." : "Pick a die — only you see the roll."
+                    text: w.toRoom ? qsTr("Pick a die — everyone here sees the roll.") : qsTr("Pick a die — only you see the roll.")
                     color: Th.widgetMutedFg
                 }
             }
@@ -336,13 +336,13 @@ Item {
                 hoverEnabled: true
                 focusPolicy: Qt.TabFocus
                 Accessible.name: "Clear private rolls"
-                background: Rectangle { radius: 6; color: "transparent"; border.width: clearBtn.visualFocus ? 1 : 0; border.color: Th.widgetRingFocus }
+                background: Rectangle { radius: Tokens.radiusSm; color: "transparent"; border.width: clearBtn.visualFocus ? 1 : 0; border.color: Th.widgetRingFocus }
                 contentItem: Item {
                     WidgetText {
                         id: clearText
                         anchors.centerIn: parent
                         role: "meta"
-                        text: "Clear private rolls"
+                        text: qsTr("Clear private rolls")
                         font.underline: clearBtn.hovered
                         color: clearBtn.hovered ? Th.widgetMetaFg : Th.widgetMutedFg
                     }
@@ -362,7 +362,7 @@ Item {
         Component.onCompleted: if (w.isFresh(hr.key)) hrIn.play()
         SlideIn { id: hrIn; target: hr }
         height: 24
-        radius: 6
+        radius: Tokens.radiusSm
         color: hrMa.containsMouse && !w.preview ? Th.widgetRowBgHover : "transparent"
         border.width: hrMa.activeFocus ? 1 : 0
         border.color: Th.widgetRingFocus
@@ -379,12 +379,12 @@ Item {
             Keys.onPressed: (k) => { if ((k.key === Qt.Key_Return || k.key === Qt.Key_Enter || k.key === Qt.Key_Space) && hr.e) { w.roll(hr.e.result.expr); k.accepted = true } }
             Controls.ToolTip.text: hr.e ? "Roll " + hr.e.result.expr + " again" : ""
             Controls.ToolTip.visible: containsMouse && !w.preview
-            Controls.ToolTip.delay: 500
+            Controls.ToolTip.delay: Tokens.tipDelay
         }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 8
-            spacing: 6
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space3
             ThIcon {
                 visible: !!hr.e && hr.e["private"] === true
                 Layout.preferredWidth: 12; Layout.preferredHeight: 12
@@ -433,7 +433,7 @@ Item {
     // a small flat button of the widget (dice, Roll, the chips, the S line's d20): widget.dice.button.* + a tooltip
     component DiceButton: Controls.AbstractButton {
         id: db
-        property real radius: 8
+        property real radius: Tokens.radius
         property string tip: ""
         property string accessibleName: ""
         hoverEnabled: true
@@ -442,7 +442,7 @@ Item {
         Accessible.name: db.accessibleName
         Controls.ToolTip.text: db.tip
         Controls.ToolTip.visible: db.hovered && db.tip.length > 0
-        Controls.ToolTip.delay: 500
+        Controls.ToolTip.delay: Tokens.tipDelay
         background: Rectangle {
             radius: db.radius
             color: (db.hovered || db.pressed) ? Th.widgetDiceButtonBgHover : Th.widgetDiceButtonBg
@@ -461,15 +461,15 @@ Item {
         hoverEnabled: true
         focusPolicy: Qt.TabFocus
         checkable: false
-        opacity: sg.enabled ? 1 : 0.45
+        opacity: sg.enabled ? 1 : Tokens.disabledOpacity
         Accessible.role: Accessible.Button
         Accessible.name: sg.text
         Accessible.checked: sg.chosen
         Controls.ToolTip.text: sg.tip
         Controls.ToolTip.visible: sg.hovered && !w.preview
-        Controls.ToolTip.delay: 500
+        Controls.ToolTip.delay: Tokens.tipDelay
         background: Rectangle {
-            radius: 6
+            radius: Tokens.radiusSm
             color: sg.chosen ? Th.widgetDiceTargetBgChecked : "transparent"
             border.width: sg.visualFocus ? 1 : 0
             border.color: Th.widgetRingFocus

@@ -1587,7 +1587,7 @@ pub fn norm_queue_item(it: &Value) -> Option<Value> {
 
 // ---------------------------------------------------------------------------
 // 11.3 QOL (QOL.md §2 / §5): the pure queue ops + time label — the web's queue.ts twins, both tested against the
-// shared vectors testvectors/mediaparty/queueops.json (reference: share claude/tinhat-media-party/qol/queueops_ref.py).
+// shared vectors testvectors/mediaparty/queueops.json (with a reference implementation kept outside the repo).
 // Each op edits the queue in place and says whether anything changed (edit_queue writes only then).
 // ---------------------------------------------------------------------------
 

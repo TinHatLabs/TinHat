@@ -92,7 +92,7 @@ Window {
     flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowTransparentForInput
            | Qt.WindowDoesNotAcceptFocus
     color: "transparent"
-    title: "Tin Hat overlay"
+    title: qsTr("Tin Hat overlay")
     objectName: "voice-overlay"
 
     // KWin: overlay layer (above fullscreen), no keyboard, hug the true screen corner
@@ -154,11 +154,11 @@ Window {
         // Exercises every badge: self, speaking (rotates, with a "nobody" beat), a
         // screen-sharer, and a muted peer (who therefore never speaks).
         return [
-            { key: "you", label: "You", speaking: _previewTick === 0, muted: false,
+            { key: "you", label: qsTr("You"), speaking: _previewTick === 0, muted: false,
               deafened: false, self: true, sharing: false, more: false, warn: false },
-            { key: "p1", label: "Alex", speaking: _previewTick === 1, muted: false,
+            { key: "p1", label: qsTr("Alex"), speaking: _previewTick === 1, muted: false,
               deafened: false, self: false, sharing: true, more: false, warn: false },
-            { key: "p2", label: "Ripley", speaking: false, muted: true,
+            { key: "p2", label: qsTr("Ripley"), speaking: false, muted: true,
               deafened: false, self: false, sharing: false, more: false, warn: false }
         ]
     }
@@ -201,7 +201,7 @@ Window {
             var selfLinger = (_lastSpoke["__self"] || 0) + lingerMs > now
             var warnLinger = app.mMicMuted && (_lastSpoke["__mutedtalk"] || 0) + lingerMs > now
             if (!speakingOnly || selfSpeaking || selfLinger || warnLinger) {
-                out.push({ key: "__self", label: "You", speaking: selfSpeaking,
+                out.push({ key: "__self", label: qsTr("You"), speaking: selfSpeaking,
                            muted: app.mMicMuted, deafened: app.mDeafened, self: true,
                            sharing: app.mCallSharing || (app.mVideoTiles || []).some(function(t) { return t.companionOf === "You" }), more: false, warn: warnLinger }) // (or our phone shares for us)
             }
@@ -387,6 +387,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Kirigami.Units.gridUnit * 0.9; height: width
                         source: "microphone-sensitivity-muted-symbolic"
+                        isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                         color: pill.warn ? Th.overlayPillIconError : Th.overlayPillIconMuted
                     }
                     Kirigami.Icon {
@@ -394,6 +395,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Kirigami.Units.gridUnit * 0.9; height: width
                         source: "audio-volume-muted-symbolic"
+                        isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                         color: Th.overlayPillIconMuted
                     }
                     Kirigami.Icon {
@@ -401,6 +403,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Kirigami.Units.gridUnit * 0.9; height: width
                         source: "monitor-symbolic"
+                        isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                         color: Th.overlayPillIconLive
                     }
                 }

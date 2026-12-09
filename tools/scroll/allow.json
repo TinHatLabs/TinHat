@@ -1,0 +1,10 @@
+{
+ "ConversationView.qml#msgView": {
+  "wheel": true,
+  "reason": "the chat timeline: its own WheelHandler is the rule FoxWheel copies (FoxWheel.rule(); scripts/foxwheel-test.qml fails when they differ); it also drives the timeline's paging and read marker (_afterScroll)"
+ },
+ "ThComboBox.qml#list": {
+  "bar": true,
+  "reason": "a combo box's drop-down keeps its thin, non-draggable ScrollIndicator (theme token comboListThumb), like every desktop combo"
+ }
+}

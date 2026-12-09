@@ -19,7 +19,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the switcher.* and action.palette.* tokens
 
-Controls.Popup {
+ThPopup {
     id: qs
     property var app
     property var rooms: []          // [{id, name, avatar, unread, highlight, dm, peer, alias, space, membership, inviteRank, …}] (root.mRooms)
@@ -54,9 +54,9 @@ Controls.Popup {
     property string stage: ""       // the action whose target is being picked (stage 2), "" = everything
     property bool stageFromOutside: false   // opened at a stage by a button: Backspace does not go back
     readonly property var _texts: app && app.actionsTable ? app.actionsTable.palette.texts
-                                  : ({ placeholder: "Search rooms, people and actions…", pickPlaceholder: "{label} — pick one…",
+                                  : ({ placeholder: qsTr("Search rooms, people and actions…"), pickPlaceholder: qsTr("{label} — pick one…"),
                                        empty: "Nothing matches \"{query}\"", emptyRooms: "No rooms", inviteMarker: "Invited",
-                                       emptyStage: "Nothing to pick here", tip: "Type @ for people, # for rooms, > for actions" })
+                                       emptyStage: "Nothing to pick here", tip: qsTr("Type @ for people, # for rooms, > for actions") })
 
     /** Type into the field (tests, the review captures). */
     function setQuery(t) { qsField.text = t }
@@ -220,9 +220,9 @@ Controls.Popup {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
             visible: qs.pick !== null
             Layout.fillWidth: true
-            Layout.leftMargin: 8
-            Layout.rightMargin: 8
-            Layout.topMargin: 4
+            Layout.leftMargin: Tokens.space4
+            Layout.rightMargin: Tokens.space4
+            Layout.topMargin: Tokens.space2
             text: qs.pick ? qs.pick.title : ""
             color: Th.switcherItemFg
             font.weight: Font.DemiBold
@@ -241,7 +241,7 @@ Controls.Popup {
                 Row {
                     id: stageRow
                     anchors.centerIn: parent
-                    spacing: 4
+                    spacing: Tokens.space2
                     Controls.Label { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: qs._stageLabel; color: Th.actionPaletteStageFg }
                     ThIcon {
                         anchors.verticalCenter: parent.verticalCenter
@@ -317,13 +317,13 @@ Controls.Popup {
                 height: 44
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 2
+                    anchors.margins: Tokens.space1
                     radius: qs._a.radiusSm
                     color: index === list.currentIndex ? Th.switcherItemBgSelected : "transparent"
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
+                        anchors.leftMargin: Tokens.space4
+                        anchors.rightMargin: Tokens.space4
                         spacing: Kirigami.Units.smallSpacing
                         Avatar {
                             // a room, an invite (the room list's picture and name), a person
@@ -438,6 +438,7 @@ Controls.Popup {
                 }
             }
             Controls.ScrollBar.vertical: FoxScrollBar { app: qs.app }   // 10.1 (TH-DS-05): the house scrollbar everywhere
+            FoxWheel {}
         }
         // A10.7: the hint under an empty field — the prefixes (palette.texts.tip; the web's .tip)
         Controls.Label {

@@ -37,5 +37,20 @@ QtObject {
     readonly property bool focused: winState === "focused"
     // Settings → Appearance → Motion → "Play GIFs automatically" (pref `gif-autoplay`, default on; GPU.md §2.6, ThGif)
     property bool gifAutoplay: true
+    // UI audit integration: the running Quick Controls style (AppCore ← LowGpuController.quickStyle): ThVeil copies its
+    // modal dim so the dim fades with its popup on every style ("Basic" on Windows had a one-frame dim)
+    property string quickStyle: ""
     readonly property bool hidden: winState === "hidden"
+    // ---- menus, popups, dialogs: enter / exit (ui-audit ws06). THE one place for them: ThPopupEnter / ThPopupExit (and
+    // ThVeil, the modal dim) read only these; every base menu / popup / dialog (ThMenuBase → KeyMenu → ThMenu, ThPopup,
+    // ThDialog → ConfirmDialog, ThPromptDialog, the T.Popup call popovers) uses those two transitions. Opacity plus a
+    // small scale, short, no overshoot; built on the steps above, so all 0 (a snap) while `animate` is off (Reduce
+    // motion: the app's switch OR the platform's). Token mapping for the integrator: enter = dur, exit = durShort.
+    readonly property int popupEnterDur: dur           // 120 ms
+    readonly property int popupExitDur: durShort       // 100 ms (leaving is a little quicker than arriving)
+    readonly property int popupEnterEasing: Easing.OutCubic
+    readonly property int popupExitEasing: Easing.InCubic
+    readonly property real popupEnterScale: 0.97       // grows from 97 % (menus / popups: ~3 px at the edges)
+    readonly property real popupExitScale: 0.98        // shrinks to 98 % while it fades
+    readonly property real dialogEnterScale: 0.95      // dialogs grow from 95 %
 }

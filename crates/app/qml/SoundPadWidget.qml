@@ -77,7 +77,7 @@ Item {
     Column {
         id: bodyCol
         x: 8; width: parent.width - 16
-        spacing: 6
+        spacing: Tokens.space3
         // empty: "Star sounds in the soundboard to pin them here" + Open soundboard
         Item {
             visible: w.shown.length === 0
@@ -86,12 +86,12 @@ Item {
                 id: emptyCol
                 anchors.centerIn: parent
                 width: parent.width - 16
-                spacing: 4
+                spacing: Tokens.space2
                 WidgetText {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     role: "text"
-                    text: "Star sounds in the soundboard to pin them here"
+                    text: qsTr("Star sounds in the soundboard to pin them here")
                     color: Th.widgetMetaFg
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
@@ -101,10 +101,10 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     implicitWidth: openTxt.implicitWidth; implicitHeight: openTxt.implicitHeight
                     enabled: !w.preview && !w.sample
-                    opacity: enabled || w.sample ? 1 : 0.5
+                    opacity: enabled || w.sample ? 1 : Tokens.disabledOpacity
                     hoverEnabled: true
                     focusPolicy: Qt.TabFocus
-                    contentItem: WidgetText { id: openTxt; role: "meta"; semibold: true; text: "Open soundboard"; color: Th.accentBright; font.underline: openBtn.hovered || openBtn.visualFocus }
+                    contentItem: WidgetText { id: openTxt; role: "meta"; semibold: true; text: qsTr("Open soundboard"); color: Th.accentBright; font.underline: openBtn.hovered || openBtn.visualFocus }
                     onClicked: w.openBoard()
                 }
             }
@@ -113,7 +113,7 @@ Item {
         Grid {
             visible: w.shown.length > 0
             columns: 3
-            spacing: 6
+            spacing: Tokens.space3
             width: parent.width
             Repeater {
                 model: w.shown.length
@@ -144,13 +144,13 @@ Item {
         property bool compact: false
         readonly property bool playing: pb.d.url.length > 0 && pb.d.url === w.model.playingUrl
         enabled: !w.preview && w.model.gate.allowed
-        opacity: pb.enabled ? 1 : 0.5
+        opacity: pb.enabled ? 1 : Tokens.disabledOpacity
         hoverEnabled: true
         focusPolicy: Qt.TabFocus
         Accessible.name: (pb.playing ? "Stop " : "Play ") + pb.d.name
         Controls.ToolTip.text: pb.playing ? "Stop " + pb.d.name : pb.d.name
         Controls.ToolTip.visible: hovered && pb.compact
-        Controls.ToolTip.delay: 500
+        Controls.ToolTip.delay: Tokens.tipDelay
         background: Rectangle {
             radius: pb.compact ? 11 : 10
             color: pb.playing ? Th.soundboardCardBgActive : (pb.hovered && pb.enabled ? Th.soundboardCardBgHover : Th.soundboardCardBg)
@@ -178,7 +178,7 @@ Item {
             Column {
                 anchors.centerIn: parent
                 width: parent.width
-                spacing: 2
+                spacing: Tokens.space1
                 Text {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -219,7 +219,7 @@ Item {
             visible: chips.first.length > 0
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 4
+            spacing: Tokens.space2
             Repeater {
                 model: chips.fit
                 delegate: PadButton { required property int index; compact: true; width: 30; height: 22; d: chips.first[index] }
@@ -230,7 +230,7 @@ Item {
             visible: chips.first.length === 0
             width: parent.width
             anchors.verticalCenter: parent.verticalCenter
-            text: "Star sounds to pin them here"
+            text: qsTr("Star sounds to pin them here")
         }
     }
 

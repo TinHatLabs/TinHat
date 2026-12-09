@@ -149,22 +149,22 @@ FocusScope {
             ColumnLayout {
                 id: head
                 anchors { left: parent.left; right: parent.right; top: parent.top }
-                spacing: 8
+                spacing: Tokens.space4
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
-                    Controls.ToolButton {
+                    spacing: Tokens.space4
+                    ThToolButton {
                         icon.name: "go-previous-symbolic"
-                        text: "Appearance"
+                        text: qsTr("Appearance")
                         display: Controls.AbstractButton.TextBesideIcon
                         onClicked: page.back()
                     }
-                    ThHeading { level: 2; text: "Themes"; color: Th.settingsThemeNameFg }
+                    ThHeading { level: 2; text: qsTr("Themes"); color: Th.settingsThemeNameFg }
                     Item { Layout.fillWidth: true }
                     ThButton {
                         app: page.app
                         visible: page.st.themesReadOnly !== true
-                        text: "Import a theme…"
+                        text: qsTr("Import a theme…")
                         icon.name: "document-open-symbolic"
                         onClicked: page.openImport("")
                     }
@@ -172,7 +172,7 @@ FocusScope {
                 ThemeNotices { Layout.fillWidth: true; st: page.st; ctl: page.ctl }
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    spacing: Tokens.space4
                     Kirigami.SearchField {
                         id: searchField
                         Layout.preferredWidth: 280
@@ -191,7 +191,7 @@ FocusScope {
                         Accessible.role: Accessible.RadioButton
                         Repeater {
                             model: [["all", "All"], ["dark", "Dark"], ["light", "Light"]]
-                            delegate: Controls.ToolButton {
+                            delegate: ThToolButton {
                                 required property var modelData
                                 text: LinkGate.plain(modelData[1])
                                 display: Controls.AbstractButton.TextOnly
@@ -232,8 +232,8 @@ FocusScope {
                 clip: true
                 model: page.rows
                 spacing: 0
-                topMargin: 8
-                bottomMargin: 16
+                topMargin: Tokens.space4
+                bottomMargin: Tokens.space8
                 cacheBuffer: 2 * page.pitch
                 boundsBehavior: Flickable.StopAtBounds
                 activeFocusOnTab: true
@@ -263,7 +263,7 @@ FocusScope {
                     }
                     Row {
                         visible: rowItem.modelData.kind === "cards"
-                        spacing: 8
+                        spacing: Tokens.space4
                         Repeater {
                             id: cards
                             model: rowItem.modelData.kind === "cards" ? rowItem.modelData.items : []
@@ -292,6 +292,7 @@ FocusScope {
                         }
                     }
                 }
+                FoxWheel {}
             }
 
             // no match (THEMES-UI §4): the house empty state + Clear search
@@ -309,8 +310,8 @@ FocusScope {
                 }
                 ThButton {
                     app: page.app
-                    anchors { horizontalCenter: parent.horizontalCenter; top: noMatch.bottom; topMargin: 12 }
-                    text: "Clear search"
+                    anchors { horizontalCenter: parent.horizontalCenter; top: noMatch.bottom; topMargin: Tokens.space6 }
+                    text: qsTr("Clear search")
                     onClicked: page.clearSearch()
                 }
             }

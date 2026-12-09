@@ -637,9 +637,15 @@ pub fn app_result_to_json(r: &Result<AppResolved, Refusal>) -> Value {
 /// The contract's token list (`tokens.json`, a byte-identical copy next to Cargo.toml): what the app resolves with.
 pub const TOKENS_JSON: &str = include_str!("../tokens.json");
 
-/// The shipped built-in themes (contract `builtin/*.json`, byte-identical copies), by id.
-pub const BUILTIN_JSON: [(&str, &str); 2] =
-    [("goose", include_str!("../builtin/goose.json")), ("oled", include_str!("../builtin/oled.json"))];
+/// The shipped built-in themes (contract `builtin/*.json`, byte-identical copies), by id. The two high-contrast ones
+/// (12.3) are what Settings → Appearance → High contrast paints (over the person's theme, which stays chosen); they are
+/// not in the gallery's library.
+pub const BUILTIN_JSON: [(&str, &str); 4] = [
+    ("goose", include_str!("../builtin/goose.json")),
+    ("high-contrast-dark", include_str!("../builtin/high-contrast-dark.json")),
+    ("high-contrast-light", include_str!("../builtin/high-contrast-light.json")),
+    ("oled", include_str!("../builtin/oled.json")),
+];
 
 /// `tokens.json`, parsed once.
 pub fn app_tokens() -> &'static TokensSpec {
@@ -650,7 +656,7 @@ pub fn app_tokens() -> &'static TokensSpec {
     })
 }
 
-/// A shipped built-in theme document (`oled`, `goose`).
+/// A shipped built-in theme document (`oled`, `goose`, `high-contrast-dark`, `high-contrast-light`).
 pub fn builtin_theme(id: &str) -> Option<&'static Value> {
     static DOCS: std::sync::OnceLock<Vec<(&'static str, Value)>> = std::sync::OnceLock::new();
     let docs = DOCS.get_or_init(|| {

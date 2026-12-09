@@ -8,7 +8,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the active theme (docs/MIGRATING-THEME.md)
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     // Optional theme source for the destructive fill (call sites may omit it; the
     // fallback matches OLED, whose danger tokens read correctly on every theme).
@@ -16,16 +16,16 @@ Controls.Dialog {
     FallbackTheme { id: fallbackTheme }
     readonly property var theme: app || fallbackTheme
 
-    property string dialogTitle: "Are you sure?"
+    property string dialogTitle: qsTr("Are you sure?")
     property string message: ""
-    property string confirmText: "OK"
+    property string confirmText: qsTr("OK")
     // Optional: relabel the Cancel button (e.g. "Turn it off"). Empty = style default.
     property string cancelText: ""
     property bool destructive: false
     // RBAC (docs/RBAC.md §7.2): kick/ban confirms carry an optional reason. Opt-in — every
     // existing call site keeps its plain message. `reason` is what the caller sends along.
     property bool askReason: false
-    property string reasonPlaceholder: "Reason (optional) — they'll see it"
+    property string reasonPlaceholder: qsTr("Reason (optional) — they'll see it")
     readonly property string reason: askReason ? reasonField.text.trim() : ""
     signal confirmed()
     // Emitted when the user explicitly cancels/declines (Cancel button or Esc). Most
@@ -34,7 +34,7 @@ Controls.Dialog {
 
     title: LinkGate.plain(dlg.dialogTitle)
     modal: true
-    Controls.Overlay.modal: Rectangle { color: Th.dialogOverlayBg }   // D3: the theme's veil (VerifyDeviceDialog.qml)
+    Controls.Overlay.modal: ThVeil { color: Th.dialogOverlayBg }   // D3: the theme's veil (VerifyDeviceDialog.qml)
     parent: Controls.Overlay.overlay
     anchors.centerIn: parent
     // Content width is a stable constant (NOT the dialog's own negotiated width) so the

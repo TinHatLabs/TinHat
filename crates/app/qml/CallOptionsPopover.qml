@@ -150,23 +150,23 @@ T.Popup {
     }
 
     contentItem: ColumnLayout {
-        spacing: 8
+        spacing: Tokens.space4
         transform: Translate { y: pop.rise }
 
         // ---------------------------------------------------------------- mic
         ColumnLayout {
             visible: pop.section === "mic"
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Tokens.space4
             Head {
-                title: "Microphone"
+                title: qsTr("Microphone")
                 badge: app.mMicMuted ? "MUTED" : (app.mGameChat ? "GAME CHAT" : "LIVE")
                 stateColor: app.mMicMuted ? Th.callbarPopoverBadgeFgMuted : Th.callbarPopoverBadgeFgLive
             }
             ThComboBox {
                 Layout.fillWidth: true
                 textRole: "label"
-                model: [{ node: "", label: "System default" }].concat(app.mInputs)
+                model: [{ node: "", label: qsTr("System default") }].concat(app.mInputs)
                 currentIndex: {
                     for (var i = 0; i < model.length; i++) if (model[i].node === app.mInputName) return i
                     return 0
@@ -175,15 +175,15 @@ T.Popup {
             }
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 10
-                Controls.Label { text: "Level"; color: Th.callbarPopoverHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                spacing: Tokens.space5
+                Controls.Label { text: qsTr("Level"); color: Th.callbarPopoverHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                 Meter { level: app.mMicLevel }
                 // 10.5: the mic check (hear.rs — the RAW capture). Replaces "no signal", which read the
                 // processed audio and so appeared on every pause of a gated mic.
                 Controls.Label {
                     readonly property string st: (app.mHear && app.mHear.mic) ? app.mHear.mic.check : "ok"
                     visible: app.mInCall && st !== "ok" && st !== "wait"
-                    text: st === "hint" ? "no sound yet" : (st === "dead" ? "nothing from this mic" : (st === "osmuted" ? "muted in system" : "volume 0 %"))
+                    text: st === "hint" ? qsTr("no sound yet") : (st === "dead" ? qsTr("nothing from this mic") : (st === "osmuted" ? qsTr("muted in system") : qsTr("volume 0 %")))
                     color: st === "hint" ? Th.callbarPopoverHintFg : Th.callbarPopoverFgError
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 }
@@ -201,7 +201,7 @@ T.Popup {
             }
             Kirigami.Separator { Layout.fillWidth: true; opacity: 0.5 }
             ThCheckBox {
-                text: app.mEcDegraded ? "Echo cancellation — NOT ACTIVE" : "Echo cancellation"
+                text: app.mEcDegraded ? qsTr("Echo cancellation — NOT ACTIVE") : qsTr("Echo cancellation")
                 checked: app.mMicAec
                 onToggled: { ctl.applyMicAec(checked); checked = Qt.binding(() => app.mMicAec) }
                 labelColor: app.mEcDegraded ? Th.callbarPopoverFgError : Th.callbarPopoverFg
@@ -209,14 +209,15 @@ T.Popup {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 28
-                spacing: 8
+                spacing: Tokens.space4
                 ThButton {
                     app: pop.app;
                     text: "Speaker outputs" + (app.mEcOutputs.length > 0 ? " (" + app.mEcOutputs.length + ")" : "…")
                     enabled: app.mMicAec
                     onClicked: app.openEcOutputs()
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     Controls.ToolTip.visible: hovered
-                    Controls.ToolTip.text: "Pick every output that plays through your speakers — all of them get cancelled."
+                    Controls.ToolTip.text: qsTr("Pick every output that plays through your speakers — all of them get cancelled.")
                 }
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
@@ -234,34 +235,34 @@ T.Popup {
                 text: app.mEcNote
             }
             ThCheckBox {
-                text: "Auto gain control"
+                text: qsTr("Auto gain control")
                 checked: app.mMicAgc
                 onToggled: { ctl.applyMicAgc(checked); checked = Qt.binding(() => app.mMicAgc) }
             }
             ThCheckBox {
-                text: "Push to talk"
+                text: qsTr("Push to talk")
                 checked: ctl.pushToTalk
                 onToggled: ctl.applyPushToTalk(checked)
             }
             Flow {
                 Layout.fillWidth: true
-                spacing: 4
-                Controls.Label { text: "Noise suppression"; color: Th.callbarPopoverFg; height: nsOff.height; verticalAlignment: Text.AlignVCenter; rightPadding: 6 }
+                spacing: Tokens.space2
+                Controls.Label { text: qsTr("Noise suppression"); color: Th.callbarPopoverFg; height: nsOff.height; verticalAlignment: Text.AlignVCenter; rightPadding: Tokens.space3 }
                 ThRadioButton {
                     id: nsOff
-                    text: "Off"
+                    text: qsTr("Off")
                     checked: app.mMicNsMode === "off"
                     onClicked: { ctl.applyMicNsMode("off"); checked = Qt.binding(() => app.mMicNsMode === "off") }
                 }
                 ThRadioButton {
-                    text: "Standard"
+                    text: qsTr("Standard")
                     checked: app.mMicNsMode === "standard"
                     onClicked: { ctl.applyMicNsMode("standard"); checked = Qt.binding(() => app.mMicNsMode === "standard") }
                 }
                 ThRadioButton {
                     enabled: app.mNcAvailable
                     opacity: app.mNcAvailable ? 1.0 : 0.5
-                    text: app.mNcAvailable ? "Strong" : "Strong (not installed)"
+                    text: app.mNcAvailable ? qsTr("Strong") : qsTr("Strong (not installed)")
                     checked: app.mMicNsMode === "strong" && app.mNcAvailable
                     onClicked: { ctl.applyMicNsMode("strong"); checked = Qt.binding(() => app.mMicNsMode === "strong" && app.mNcAvailable) }
                 }
@@ -272,16 +273,16 @@ T.Popup {
         ColumnLayout {
             visible: pop.section === "speaker"
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Tokens.space4
             Head {
-                title: "Speaker"
+                title: qsTr("Speaker")
                 badge: app.mDeafened ? "DEAFENED" : ""
                 stateColor: Th.callbarPopoverBadgeFgMuted
             }
             ThComboBox {
                 Layout.fillWidth: true
                 textRole: "label"
-                model: [{ node: "", label: "System default" }].concat(app.mOutputs)
+                model: [{ node: "", label: qsTr("System default") }].concat(app.mOutputs)
                 currentIndex: {
                     for (var i = 0; i < model.length; i++) if (model[i].node === app.mOutputName) return i
                     return 0
@@ -290,39 +291,39 @@ T.Popup {
             }
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 10
-                Controls.Label { text: "Level"; color: Th.callbarPopoverHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                spacing: Tokens.space5
+                Controls.Label { text: qsTr("Level"); color: Th.callbarPopoverHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                 Meter { level: app.mOutputLevel }
                 Controls.Label {
                     visible: app.mOutputMissing
-                    text: "no output device"
+                    text: qsTr("no output device")
                     color: Th.callbarPopoverFgError
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 }
             }
             Kirigami.Separator { Layout.fillWidth: true; opacity: 0.5 }
             ThCheckBox {
-                text: "Deafen — mute everyone (Ctrl+Shift+D)"
+                text: qsTr("Deafen — mute everyone (Ctrl+Shift+D)")
                 checked: app.mDeafened
                 onToggled: { ctl.applyDeafen(checked); checked = Qt.binding(() => app.mDeafened) }
             }
-            Hint { text: "Someone too loud or too quiet? Right-click their tile (or their name in the left bar) for per-person volumes." }
+            Hint { text: qsTr("Someone too loud or too quiet? Right-click their tile (or their name in the left bar) for per-person volumes.") }
         }
 
         // ------------------------------------------------------------- camera
         ColumnLayout {
             visible: pop.section === "camera"
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Tokens.space4
             Head {
-                title: "Camera"
+                title: qsTr("Camera")
                 badge: app.mCameraOn ? "ON" : "OFF"
                 stateColor: app.mCameraOn ? Th.callbarPopoverBadgeFgLive : Th.callbarPopoverBadgeFg
             }
             ThComboBox {
                 Layout.fillWidth: true
                 textRole: "label"
-                model: [{ node: "", label: "Default (first camera)" }].concat(app.mCameras)
+                model: [{ node: "", label: qsTr("Default (first camera)") }].concat(app.mCameras)
                 currentIndex: {
                     for (var i = 0; i < model.length; i++) if (model[i].node === app.mCameraName) return i
                     return 0
@@ -333,31 +334,32 @@ T.Popup {
                 Layout.fillWidth: true
                 textRole: "label"
                 model: [
-                    { label: "720p 30fps (default)",             w: 1280, h: 720,  fps: 30, kbps: 2500 },
-                    { label: "1080p 30fps — needs a >1080p cam", w: 1920, h: 1080, fps: 30, kbps: 3000 }
+                    { label: qsTr("720p 30fps (default)"),             w: 1280, h: 720,  fps: 30, kbps: 2500 },
+                    { label: qsTr("1080p 30fps — needs a >1080p cam"), w: 1920, h: 1080, fps: 30, kbps: 3000 }
                 ]
                 currentIndex: app._cqW() === 1920 ? 1 : 0
                 onActivated: (idx) => ctl.applyCamQuality(model[idx].w, model[idx].h, model[idx].fps, model[idx].kbps)
             }
             ThCheckBox {
-                text: "Adaptive layers"
+                text: qsTr("Adaptive layers")
                 checked: app._cqSim()
                 onToggled: { ctl.applyCamSimulcast(checked); checked = Qt.binding(() => app._cqSim()) }
+                Controls.ToolTip.delay: Tokens.tipDelay
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.text: "Publish 3 quality rungs so each viewer's connection picks what fits (NVENC only)"
+                Controls.ToolTip.text: qsTr("Publish 3 quality rungs so each viewer's connection picks what fits (NVENC only)")
             }
-            Hint { text: "A device change applies to the next camera start; the quality applies live." }
+            Hint { text: qsTr("A device change applies to the next camera start; the quality applies live.") }
         }
 
         // ------------------------------------------------------------- footer
         RowLayout {
             Layout.fillWidth: true
-            Layout.topMargin: 2
+            Layout.topMargin: Tokens.space1
             Item { Layout.fillWidth: true }
             ThButton {
                 app: pop.app;
                 flat: true
-                text: "All settings…"
+                text: qsTr("All settings…")
                 onClicked: {
                     pop.close()
                     if (pop.section === "camera") app.openCallSettings()

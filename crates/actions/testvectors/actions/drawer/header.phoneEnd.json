@@ -457,6 +457,12 @@
                 "pick": false
               },
               {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
+                "pick": false
+              },
+              {
                 "a": "space.settings.open",
                 "icon": "configure-symbolic",
                 "label": "Space settings…",
@@ -1260,6 +1266,12 @@
                 "a": "room.info.toggle",
                 "icon": "documentinfo-symbolic",
                 "label": "Room info & members",
+                "pick": false
+              },
+              {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
                 "pick": false
               },
               {
@@ -2069,6 +2081,12 @@
                 "pick": false
               },
               {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
+                "pick": false
+              },
+              {
                 "a": "space.settings.open",
                 "icon": "configure-symbolic",
                 "label": "Space settings…",
@@ -2870,6 +2888,12 @@
                 "pick": false
               },
               {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
+                "pick": false
+              },
+              {
                 "a": "space.settings.open",
                 "icon": "configure-symbolic",
                 "label": "Space settings…",
@@ -3655,6 +3679,12 @@
                 "a": "room.info.toggle",
                 "icon": "documentinfo-symbolic",
                 "label": "Room info & members",
+                "pick": false
+              },
+              {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
                 "pick": false
               },
               {
@@ -4449,6 +4479,12 @@
                 "a": "room.info.toggle",
                 "icon": "documentinfo-symbolic",
                 "label": "Room info & members",
+                "pick": false
+              },
+              {
+                "a": "room.search",
+                "icon": "edit-find",
+                "label": "Search messages",
                 "pick": false
               },
               {

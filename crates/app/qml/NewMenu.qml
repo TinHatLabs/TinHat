@@ -22,13 +22,13 @@ KeyMenu {
     }
     Controls.MenuItem {
         objectName: "dm.new"
-        text: "New DM…"
+        text: qsTr("New DM…")
         icon.name: "document-edit-symbolic"
         onTriggered: menu.dmRequested()
     }
     Controls.MenuItem {
         objectName: "room.create"
-        text: "New room…"
+        text: qsTr("New room…")
         icon.name: "folder-new-symbolic"
         onTriggered: { var t = menu.roomTarget(); menu.roomRequested(t.spaceId, t.spaceName) }
     }

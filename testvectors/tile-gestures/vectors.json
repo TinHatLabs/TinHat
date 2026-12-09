@@ -1,0 +1,25 @@
+{
+  "about": "P9 (12.1.16): double-click (double-tap) a call tile. A share tile (someone else's, not the demo call) goes full screen, and back; any other tile resets its zoom and pan, as before. Pin and Full screen are also rows of the tile's menu (right-click, long-press, the ⋯ button), so small tiles have them too. Byte-identical in both repos: desktop crates/app/qml/AppCore.qml tileDoubleAction / tileViewItems (scripts/tile-gestures-test.qml), web src/features/callui/tileGestures.ts (tileGestures.test.ts).",
+  "words": {
+    "pin": "Pin as the main view",
+    "unpin": "Unpin",
+    "fullscreen": "Full screen",
+    "leaveFullscreen": "Leave full screen",
+    "layoutPinHint": "Pin: right-click a tile, or its ⋯ menu"
+  },
+  "doubleClick": [
+    { "name": "someone's share → full screen", "tile": { "share": true, "self": false, "fake": false }, "out": "fullscreen" },
+    { "name": "someone's camera → reset the view", "tile": { "share": false, "self": false, "fake": false }, "out": "reset" },
+    { "name": "my own share → nothing to fill (my own tile)", "tile": { "share": true, "self": true, "fake": false }, "out": "none" },
+    { "name": "my own camera → nothing", "tile": { "share": false, "self": true, "fake": false }, "out": "none" },
+    { "name": "the demo call's share → reset the view (no full screen in the demo)", "tile": { "share": true, "self": false, "fake": true }, "out": "reset" }
+  ],
+  "menu": [
+    { "name": "a camera, not pinned", "tile": { "share": false, "self": false, "fake": false, "pinned": false, "fullscreen": false }, "out": [["pin", "Pin as the main view"]] },
+    { "name": "a camera, pinned", "tile": { "share": false, "self": false, "fake": false, "pinned": true, "fullscreen": false }, "out": [["unpin", "Unpin"]] },
+    { "name": "a share", "tile": { "share": true, "self": false, "fake": false, "pinned": false, "fullscreen": false }, "out": [["pin", "Pin as the main view"], ["fullscreen", "Full screen"]] },
+    { "name": "a share, pinned and full screen", "tile": { "share": true, "self": false, "fake": false, "pinned": true, "fullscreen": true }, "out": [["unpin", "Unpin"], ["leaveFullscreen", "Leave full screen"]] },
+    { "name": "the demo call's share: pin only", "tile": { "share": true, "self": false, "fake": true, "pinned": false, "fullscreen": false }, "out": [["pin", "Pin as the main view"]] },
+    { "name": "my own tile: no menu rows", "tile": { "share": false, "self": true, "fake": false, "pinned": false, "fullscreen": false }, "out": [] }
+  ]
+}

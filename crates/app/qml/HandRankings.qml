@@ -35,7 +35,7 @@ Rectangle {
     color: Th.surfaceRaised
     border.width: 1
     border.color: Th.borderSubtle
-    radius: 10
+    radius: Tokens.radiusMd
     Accessible.role: Accessible.Dialog
     Accessible.name: String(hr.rw.hands_title || "")
     focus: true
@@ -45,8 +45,8 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 8
+        anchors.margins: Tokens.space6
+        spacing: Tokens.space4
         RowLayout {
             Layout.fillWidth: true
             Controls.Label {
@@ -73,11 +73,11 @@ Rectangle {
             clip: true
             contentHeight: rowsCol.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
-            Controls.ScrollBar.vertical: Controls.ScrollBar { policy: fl.contentHeight > fl.height ? Controls.ScrollBar.AsNeeded : Controls.ScrollBar.AlwaysOff }
+            Controls.ScrollBar.vertical: FoxScrollBar { policy: fl.contentHeight > fl.height ? Controls.ScrollBar.AsNeeded : Controls.ScrollBar.AlwaysOff }
             Column {
                 id: rowsCol
                 width: fl.width
-                spacing: 4
+                spacing: Tokens.space2
                 Repeater {
                     model: hr.rows
                     Rectangle {
@@ -88,7 +88,7 @@ Rectangle {
                         objectName: "rankRow-" + String(row.modelData.id)
                         width: rowsCol.width
                         height: rowCol.implicitHeight + 12
-                        radius: 8
+                        radius: Tokens.radius
                         color: row.lit ? Th.surfaceSelected : "transparent"
                         border.width: row.lit ? 1 : 0
                         border.color: Th.accentBright
@@ -99,10 +99,10 @@ Rectangle {
                             id: rowCol
                             x: 8; y: 6
                             width: row.width - 16
-                            spacing: 4
+                            spacing: Tokens.space2
                             RowLayout {
                                 width: parent.width
-                                spacing: 6
+                                spacing: Tokens.space3
                                 Controls.Label {
                                     text: String(row.index + 1)
                                     textFormat: Text.PlainText
@@ -167,6 +167,7 @@ Rectangle {
                     }
                 }
             }
+            FoxWheel {}
         }
         ColumnLayout {   // the players' switches (design2 14:53)
             visible: hr.toggles

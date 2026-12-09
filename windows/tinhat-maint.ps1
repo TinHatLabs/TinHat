@@ -484,7 +484,14 @@ function Close-TinHat {
     $dirs = @($procs | ForEach-Object { Split-Path -Parent $_.Path })
     $known = @($procs | ForEach-Object { $st = $null; try { $st = $_.StartTime } catch { }; [pscustomobject]@{ Id = $_.Id; Start = $st } })
     Write-Log "close: Tin Hat is running ($(($procs | ForEach-Object { "$($_.Id) $($_.Path)" }) -join ', ')) - asking it to close"
-    # WM_CLOSE runs the app's normal quit, which leaves a call cleanly.
+    # WM_CLOSE runs the app's normal quit, which leaves a call cleanly. Since the tray (UI audit ws05) the window's close
+    # may only hide Tin Hat to the tray, so first leave the quit request it looks for once a second next to its
+    # single-instance lock (tray_ctl.rs QUIT_REQUEST_FILE); an older Tin Hat ignores the file and quits on WM_CLOSE.
+    # Only in a real run folder (no junction or link on the way), only as a NEW file (never through an existing name).
+    $runDir = Join-Path $Root 'run'; $quitReq = Join-Path $runDir 'tinhat.quit'; $quitMade = $false
+    if ((Test-Path -LiteralPath $runDir -PathType Container) -and (Use-Native) -and (Test-Real $runDir)) {
+        try { ([System.IO.File]::Open($quitReq, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write)).Close(); $quitMade = $true } catch { }
+    }
     foreach ($p in $procs) { try { [void]$p.CloseMainWindow() } catch { } }
     $alive = { @($known | Where-Object { Test-StillThere $_ }) }
     $deadline = (Get-Date).AddSeconds(12)
@@ -504,6 +511,8 @@ function Close-TinHat {
     } else {
         Write-Log 'close: Tin Hat closed by itself'
     }
+    # not taken (nothing listened): take it back, so no later start quits (only our own new file, still a real one)
+    if ($quitMade -and (Test-Path -LiteralPath $quitReq -PathType Leaf) -and (Test-Real $quitReq)) { Remove-Item -LiteralPath $quitReq -Force -ErrorAction SilentlyContinue }
     # Its web-view helper processes (QtWebEngineProcess.exe from the same folder) go with it.
     $session = (Get-Process -Id $PID).SessionId
     foreach ($h in @(Get-Process -Name QtWebEngineProcess -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session })) {

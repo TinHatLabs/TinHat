@@ -1,0 +1,271 @@
+{
+  "about": "D08.2 (L1): which failed messages send themselves again when the connection comes back (the sync loop recovers: syncDown true -> false). Shared by Tin Hat desktop (crates/app/src/room.rs resendable / resend_after_reconnect) and Tin Hat Web (src/features/chat/lib/resend.ts resendable / actions.ts resendAfterReconnect); keep this file byte-identical in both repos. resendable(class, kind, tries): a message that failed for lack of connection (class 'network', the composer-draft failClass rules) is sent again by itself — when the sync comes back after an error, and on any later good sync while such a message waits — at most maxAutoTries times (tries = automatic resends so far; Retry is always there), oldest first, with the same transaction id (the server drops a duplicate); one the server refused (forbidden / too-large / rate / other) keeps its Retry and Delete. A voice note never resends here: its draft owns the retry (docs/VOICE-NOTES.md). networkText = what a network-failed message says while it waits.",
+  "networkText": "No connection — it will send when you're back online",
+  "maxAutoTries": 5,
+  "cases": [
+    {
+      "class": "network",
+      "kind": "text",
+      "tries": 0,
+      "resend": true
+    },
+    {
+      "class": "network",
+      "kind": "emote",
+      "tries": 0,
+      "resend": true
+    },
+    {
+      "class": "network",
+      "kind": "reply",
+      "tries": 0,
+      "resend": true
+    },
+    {
+      "class": "network",
+      "kind": "mentions",
+      "tries": 0,
+      "resend": true
+    },
+    {
+      "class": "network",
+      "kind": "attachment",
+      "tries": 0,
+      "resend": true
+    },
+    {
+      "class": "network",
+      "kind": "dice",
+      "tries": 0,
+      "resend": true
+    },
+    {
+      "class": "network",
+      "kind": "poll",
+      "tries": 0,
+      "resend": true
+    },
+    {
+      "class": "network",
+      "kind": "voice",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "forbidden",
+      "kind": "text",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "forbidden",
+      "kind": "emote",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "forbidden",
+      "kind": "reply",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "forbidden",
+      "kind": "mentions",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "forbidden",
+      "kind": "attachment",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "forbidden",
+      "kind": "dice",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "forbidden",
+      "kind": "poll",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "forbidden",
+      "kind": "voice",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "too-large",
+      "kind": "text",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "too-large",
+      "kind": "emote",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "too-large",
+      "kind": "reply",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "too-large",
+      "kind": "mentions",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "too-large",
+      "kind": "attachment",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "too-large",
+      "kind": "dice",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "too-large",
+      "kind": "poll",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "too-large",
+      "kind": "voice",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "rate",
+      "kind": "text",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "rate",
+      "kind": "emote",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "rate",
+      "kind": "reply",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "rate",
+      "kind": "mentions",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "rate",
+      "kind": "attachment",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "rate",
+      "kind": "dice",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "rate",
+      "kind": "poll",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "rate",
+      "kind": "voice",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "other",
+      "kind": "text",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "other",
+      "kind": "emote",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "other",
+      "kind": "reply",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "other",
+      "kind": "mentions",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "other",
+      "kind": "attachment",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "other",
+      "kind": "dice",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "other",
+      "kind": "poll",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "other",
+      "kind": "voice",
+      "tries": 0,
+      "resend": false
+    },
+    {
+      "class": "network",
+      "kind": "text",
+      "tries": 1,
+      "resend": true
+    },
+    {
+      "class": "network",
+      "kind": "text",
+      "tries": 4,
+      "resend": true
+    },
+    {
+      "class": "network",
+      "kind": "text",
+      "tries": 5,
+      "resend": false
+    },
+    {
+      "class": "network",
+      "kind": "text",
+      "tries": 9,
+      "resend": false
+    }
+  ]
+}

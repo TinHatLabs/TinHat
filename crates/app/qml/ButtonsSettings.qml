@@ -11,16 +11,16 @@ import dev.tinhat.app   // Th: the active theme (docs/MIGRATING-THEME.md)
 ColumnLayout {
     id: bs
     property var app: null
-    spacing: 24
+    spacing: Tokens.space12
 
     readonly property var store: bs.app && bs.app.layoutStore ? bs.app.layoutStore : null
     // the rows the list offers, in this order (the web's EDITABLE_ROWS)
     readonly property var rows: [
-        { island: "header", row: "main", title: "Room header", hint: "Game reel, calendar, Memories, the call, call settings, room info" },
-        { island: "composer", row: "start", title: "Message box — left", hint: "Attach" },
-        { island: "composer", row: "end", title: "Message box — right", hint: "Emoji, GIF, soundboard, pinned messages, Send" },
-        { island: "account", row: "main", title: "Your account card", hint: "Report a problem, tuck the nav away, the menu" },
-        { island: "call", row: "bar", title: "Call controls", hint: "Mute, deafen, camera, share, soundboard … Leave" }
+        { island: "header", row: "main", title: qsTr("Room header"), hint: qsTr("Game reel, calendar, Memories, the call, call settings, room info") },
+        { island: "composer", row: "start", title: qsTr("Message box — left"), hint: qsTr("Attach") },
+        { island: "composer", row: "end", title: qsTr("Message box — right"), hint: qsTr("Emoji, GIF, soundboard, pinned messages, Send") },
+        { island: "account", row: "main", title: qsTr("Your account card"), hint: qsTr("Report a problem, tuck the nav away, the menu") },
+        { island: "call", row: "bar", title: qsTr("Call controls"), hint: qsTr("Mute, deafen, camera, share, soundboard … Leave") }
     ]
     property int placeIndex: 0
     property string errorText: ""
@@ -34,9 +34,9 @@ ColumnLayout {
     }
 
     SettingsSection {
-        title: "Buttons"
+        title: qsTr("Buttons")
         anchorIds: ["appearance.buttons"]
-        hint: "Choose the buttons of the room header, the message box, your account card and the call controls — hide the ones you never use, reorder them, add others. You can also right-click any of these rows to edit it there."
+        hint: qsTr("Choose the buttons of the room header, the message box, your account card and the call controls — hide the ones you never use, reorder them, add others. You can also right-click any of these rows to edit it there.")
         Repeater {
             model: bs.rows
             delegate: SettingsRow {
@@ -48,15 +48,15 @@ ColumnLayout {
                 chip: line.changed ? "Changed" : ""
                 description: modelData.hint
                 trailing: [
-                    ThButton { visible: line.changed; app: bs.app; flat: true; text: "Reset"; onClicked: if (bs.store) bs.store.setRow(line.modelData.island, line.modelData.row, null) },
-                    ThButton { app: bs.app; text: "Edit…"; onClicked: bs.edit(line.modelData.island, line.modelData.row, line.modelData.title) }
+                    ThButton { visible: line.changed; app: bs.app; flat: true; text: qsTr("Reset"); onClicked: if (bs.store) bs.store.setRow(line.modelData.island, line.modelData.row, null) },
+                    ThButton { app: bs.app; text: qsTr("Edit…"); onClicked: bs.edit(line.modelData.island, line.modelData.row, line.modelData.title) }
                 ]
             }
         }
     }
     SettingsSection {
-        title: "Your button islands"
-        hint: "A row of buttons of your own, anywhere in the window — join a room's call, play a sound, set a status, switch theme… (up to 8)."
+        title: qsTr("Your button islands")
+        hint: qsTr("A row of buttons of your own, anywhere in the window — join a room's call, play a sound, set a status, switch theme… (up to 8).")
         Repeater {
             model: bs.islands
             delegate: SettingsRow {
@@ -65,15 +65,15 @@ ColumnLayout {
                 app: bs.app
                 label: bs.store ? bs.store.islandName(isl.modelData) : isl.modelData
                 trailing: [
-                    ThButton { app: bs.app; flat: true; text: "Remove"; onClicked: { bs.removing = isl.modelData; removeAsk.open() } },
-                    ThButton { app: bs.app; text: "Edit…"; onClicked: bs.edit(isl.modelData, "main", bs.store ? bs.store.islandName(isl.modelData) : "Button island") }
+                    ThButton { app: bs.app; flat: true; text: qsTr("Remove"); onClicked: { bs.removing = isl.modelData; removeAsk.open() } },
+                    ThButton { app: bs.app; text: qsTr("Edit…"); onClicked: bs.edit(isl.modelData, "main", bs.store ? bs.store.islandName(isl.modelData) : "Button island") }
                 ]
             }
         }
         SettingsRow {
             app: bs.app
-            label: "Add a button island"
-            description: bs.errorText.length > 0 ? bs.errorText : "Pick where it goes, then choose its buttons."
+            label: qsTr("Add a button island")
+            description: bs.errorText.length > 0 ? bs.errorText : qsTr("Pick where it goes, then choose its buttons.")
             descriptionColor: bs.errorText.length > 0 ? Th.settingsErrorFg : Th.settingsRowDescriptionFg
             trailing: [
                 ThComboBox {
@@ -96,7 +96,7 @@ ColumnLayout {
                         var pl = bs.store.placements[bs.placeIndex] || bs.store.placements[0]
                         var r = bs.store.addButtonIsland(pl.id, [])
                         if (!r.ok) {
-                            bs.errorText = r.error === "too-many" ? "You have 8 button islands already." : "That place has no room for it — try another."
+                            bs.errorText = r.error === "too-many" ? qsTr("You have 8 button islands already.") : qsTr("That place has no room for it — try another.")
                             return
                         }
                         bs.errorText = ""
@@ -110,8 +110,8 @@ ColumnLayout {
         id: removeAsk
         app: bs.app
         dialogTitle: bs.removing.length > 0 && bs.store ? "Remove " + bs.store.islandName(bs.removing) + "?" : ""
-        message: "Its buttons go with it."
-        confirmText: "Remove"
+        message: qsTr("Its buttons go with it.")
+        confirmText: qsTr("Remove")
         destructive: true
         onConfirmed: { if (bs.store && bs.removing.length > 0) bs.store.removeButtonIsland(bs.removing); bs.removing = "" }
         onCancelled: bs.removing = ""

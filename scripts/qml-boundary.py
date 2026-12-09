@@ -102,8 +102,11 @@ def check_duplicated_contracts():
             ("function calcNearBottom", "no calcNearBottom() — bottom test not shared"),
             # 0.8.21: Main.qml guards the recompute with a post-room-switch
             # settle window; the recompute-on-every-scroll contract still holds outside it.
+            # UI audit ws02: nor while TimelineAnchor holds the reader's row through a page landing (anchorKeeper.busy:
+            # the model is briefly empty/re-laid out and "near the bottom" would latch the pin); every other scroll recomputes.
             (("onContentYChanged: stickBottom = calcNearBottom()",
-              "onContentYChanged: if (!settling) stickBottom = calcNearBottom()"),
+              "onContentYChanged: if (!settling) stickBottom = calcNearBottom()",
+              "onContentYChanged: if (!settling && !anchorKeeper.busy) stickBottom = calcNearBottom()"),
              "stickBottom not recomputed on every scroll (the 2026-08-12 regression)"),
         ):
             alts = needle if isinstance(needle, tuple) else (needle,)

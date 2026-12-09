@@ -53,8 +53,8 @@ Item {
     readonly property bool live: false
     readonly property bool hasText: typeof w.note.text === "string" && w.note.text.length > 0
 
-    readonly property string summaryText: !w.note.space ? "No space" : !w.note.ready ? "…"
-        : (w.hasText ? String(noteCtl.firstLine(w.note.text)) : "No note yet")
+    readonly property string summaryText: !w.note.space ? qsTr("No space") : !w.note.ready ? "…"
+        : (w.hasText ? String(noteCtl.firstLine(w.note.text)) : qsTr("No note yet"))
     readonly property Component summaryComponent: Component { WidgetHeaderText { text: w.summaryText } }
     // M / L header: the space the note belongs to
     readonly property Component extraComponent: Component { WidgetHeaderText { text: w.note.space ? String(w.note.spaceName || "") : "" } }
@@ -117,7 +117,7 @@ Item {
             width: parent.width; height: visible ? 44 : 0
             horizontalAlignment: Text.AlignHCenter
             role: "meta"
-            text: "Pick a space to see its note"
+            text: qsTr("Pick a space to see its note")
             color: Th.widgetMutedFg
         }
         // reading
@@ -126,7 +126,7 @@ Item {
             width: parent.width; height: visible ? 44 : 0
             horizontalAlignment: Text.AlignHCenter
             role: "meta"
-            text: "Reading the note…"
+            text: qsTr("Reading the note…")
             color: Th.widgetMutedFg
         }
         // no note yet
@@ -136,14 +136,14 @@ Item {
             Column {
                 id: emptyCol
                 anchors.centerIn: parent
-                spacing: 4
-                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: "No note yet"; color: Th.widgetMetaFg }
+                spacing: Tokens.space2
+                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: qsTr("No note yet"); color: Th.widgetMetaFg }
                 ThButton {
                     visible: !!w.note.canEdit
                     anchors.horizontalCenter: parent.horizontalCenter
                     app: w.app
                     flat: true
-                    text: "Add a note"
+                    text: qsTr("Add a note")
                     icon.name: "list-add-symbolic"
                     implicitHeight: 26
                     enabled: !w.preview
@@ -162,7 +162,7 @@ Item {
             property real textH: 0
             function syncH() { Qt.callLater(function () { paper.textH = noteText.implicitHeight }) }
             height: visible && width > 24 && textH > 0 ? Math.ceil(textH) + 16 : 0
-            radius: 8
+            radius: Tokens.radius
             color: Th.widgetNotePaperBg
             Rectangle { x: 0; y: 8; width: 3; height: parent.height - 16; radius: 2; color: Th.widgetNotePaperEdge }
             HoverHandler { id: paperHover; enabled: !w.preview && !!w.note.canEdit; cursorShape: Qt.PointingHandCursor }
@@ -215,8 +215,8 @@ Item {
             width: parent.width; height: visible ? 26 : 0
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 4; anchors.rightMargin: 2
-                spacing: 6
+                anchors.leftMargin: Tokens.space2; anchors.rightMargin: Tokens.space1
+                spacing: Tokens.space3
                 Avatar {
                     Layout.preferredWidth: 16; Layout.preferredHeight: 16
                     Layout.alignment: Qt.AlignVCenter
@@ -232,9 +232,9 @@ Item {
                     visible: !!w.note.canEdit
                     app: w.app
                     flat: true
-                    text: "Edit"
+                    text: qsTr("Edit")
                     implicitHeight: 22
-                    leftPadding: 8; rightPadding: 8
+                    leftPadding: Tokens.space4; rightPadding: Tokens.space4
                     font.pointSize: ((Kirigami.Theme.defaultFont.pointSize > 0 ? Kirigami.Theme.defaultFont.pointSize : 10) * 0.85) * Th.textScale
                     enabled: !w.preview
                     onClicked: w.startEdit()
@@ -252,8 +252,8 @@ Item {
                 ThTextArea {
                     width: editor.width
                     text: w.draft
-                    placeholderText: "Tonight: bring potions…"
-                    padding: 8
+                    placeholderText: qsTr("Tonight: bring potions…")
+                    padding: Tokens.space4
                     readOnly: w.preview
                     onTextChanged: w.draft = text
                     Keys.onPressed: (e) => {
@@ -268,16 +268,16 @@ Item {
             width: parent.width; height: visible ? 34 : 0
             RowLayout {
                 anchors.fill: parent
-                anchors.topMargin: 6
-                spacing: 6
+                anchors.topMargin: Tokens.space3
+                spacing: Tokens.space3
                 WidgetText {
                     Layout.fillWidth: true
                     role: "num"
                     text: w.counter.count + " / " + w.counter.max
                     color: w.counter.near ? Th.widgetNoteCounterLimitFg : Th.widgetMutedFg
                 }
-                ThButton { app: w.app; flat: true; text: "Cancel"; implicitHeight: 26; enabled: !w.preview; onClicked: w.cancelEdit() }
-                ThButton { app: w.app; highlighted: true; text: "Save"; implicitHeight: 26; enabled: !w.preview && !w.counter.over && !noteCtl.saving; onClicked: w.saveEdit() }
+                ThButton { app: w.app; flat: true; text: qsTr("Cancel"); implicitHeight: 26; enabled: !w.preview; onClicked: w.cancelEdit() }
+                ThButton { app: w.app; highlighted: true; text: qsTr("Save"); implicitHeight: 26; enabled: !w.preview && !w.counter.over && !noteCtl.saving; onClicked: w.saveEdit() }
             }
         }
         // a failed Save
@@ -300,8 +300,8 @@ Item {
     function sampleNote(key) {
         // edited 2 h ago (fmtAgo floors to the hour: the line reads the same for the whole hour after any capture)
         var base = { ready: true, space: "!squad:sample.invalid", spaceName: "Squad chat", sender: "@ana:sample.invalid", name: "Ana", avatar: "", ts: Date.now() - 2 * 3600000 - 60000, canEdit: key !== "readonly" && key !== "emptyro" }
-        var shortText = "Tonight: bring potions 🧪\nRaid at 9 PM — Dee tanks, Bo heals.\nRoute: https://example.com/raid"
-        var longText = shortText + "\n\nAfter the raid: loot rolls in #loot, no ninja-ing.\nSaturday: Valheim night, bring your own mead.\nIf you're late, ping me and I'll hold the portal.\nLast one out turns off the lights."
+        var shortText = qsTr("Tonight: bring potions 🧪\nRaid at 9 PM — Dee tanks, Bo heals.\nRoute: https://example.com/raid")
+        var longText = shortText + "\n\n" + qsTr("After the raid: loot rolls in #loot, no ninja-ing.\nSaturday: Valheim night, bring your own mead.\nIf you're late, ping me and I'll hold the portal.\nLast one out turns off the lights.")
         if (key === "nospace") return { ready: true, space: "", text: null, canEdit: false }
         if (key === "empty" || key === "emptyro") { base.text = null; return base }
         base.text = key === "long" ? longText : shortText

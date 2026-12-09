@@ -67,10 +67,10 @@ RowLayout {
                 id: chipRow
                 anchors.verticalCenter: parent.verticalCenter
                 x: 10
-                spacing: 6
+                spacing: Tokens.space3
                 Rectangle {   // the glyph: ♠, or The Rig's gold ★ tile
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 16; height: 16; radius: 4
+                    width: 16; height: 16; radius: Tokens.radiusXs
                     color: "transparent"
                     border.width: chip.rig ? 1 : 0
                     border.color: chips.art.chip || Th.accentBase
@@ -92,7 +92,7 @@ RowLayout {
                 }
                 Rectangle {   // the Join pill
                     anchors.verticalCenter: parent.verticalCenter
-                    radius: 10
+                    radius: Tokens.radiusMd
                     color: Th.accentBase
                     implicitWidth: joinLabel.implicitWidth + 18   // 9 px each side (the web's .join: 2px 9px)
                     implicitHeight: joinLabel.implicitHeight + 4

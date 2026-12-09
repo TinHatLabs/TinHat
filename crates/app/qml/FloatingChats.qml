@@ -225,6 +225,7 @@ Item {
                 // 10.1 (TH-FLOAT-08): a photo or a toast from THIS chat used to land in the main window
                 // (behind the game). The bubble hosts its own lightbox and a small toast pill.
                 function openLightbox(url, w, h, alt) { bubbleLightbox.show(url, w, h, alt) }
+                function upgradeLightbox(fromUrl, toUrl) { bubbleLightbox.upgrade(fromUrl, toUrl) }   // ui-audit ws09
                 function showPassiveNotification(msg, t) { bubbleToast.text = String(msg); bubbleToast.shown = true; bubbleToastT.restart() }
                 Lightbox { id: bubbleLightbox }
                 Rectangle {
@@ -317,7 +318,7 @@ Item {
                                 Controls.Label {
                                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                     Layout.fillWidth: true
-                                    text: slot.meta.name.length > 0 ? slot.meta.name : "Chat"
+                                    text: slot.meta.name.length > 0 ? slot.meta.name : qsTr("Chat")
                                     color: Th.chatHeadTitleBarFg
                                     font.bold: true
                                     elide: Text.ElideRight
@@ -325,13 +326,13 @@ Item {
                                 HeaderIconButton {
                                     app: mgr.app
                                     iconName: "window-minimize-symbolic"
-                                    tip: "Minimize to chat-head"
+                                    tip: qsTr("Minimize to chat-head")
                                     onClicked: slot.minimized = true
                                 }
                                 HeaderIconButton {
                                     app: mgr.app
                                     iconName: "window-close-symbolic"
-                                    tip: "Close chat"
+                                    tip: qsTr("Close chat")
                                     onClicked: slot.dismiss()
                                 }
                             }

@@ -4,6 +4,13 @@
  "note": "SETTINGS-WINDOW.md §4 matcher over settings-index.json v1; operator=false hides operator entries",
  "cases": [
   {
+   "q": "spelling",
+   "operator": false,
+   "want": [
+    "appearance.spell-check"
+   ]
+  },
+  {
    "q": "text size",
    "operator": true,
    "want": [
@@ -397,6 +404,7 @@
     "notifications.notification-sound",
     "notifications.notify-mentions",
     "notifications.notify-calls",
+    "notifications.close-to-tray",
     "notifications.sound-open-room",
     "notifications.sound-send",
     "notifications.sound-join-leave",
@@ -411,6 +419,7 @@
     "notifications.notification-sound",
     "notifications.notify-mentions",
     "notifications.notify-calls",
+    "notifications.close-to-tray",
     "notifications.sound-open-room",
     "notifications.sound-send",
     "notifications.sound-join-leave",

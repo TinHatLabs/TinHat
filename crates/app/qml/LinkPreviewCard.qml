@@ -43,7 +43,7 @@ Item {
         id: box
         width: parent.width
         implicitHeight: content.implicitHeight + 16
-        radius: 8
+        radius: Tokens.radius
         color: card.onAccent ? Th.linkPreviewBgOwn : Th.linkPreviewBg
         border.width: 1
         border.color: Th.linkPreviewBorder
@@ -57,11 +57,11 @@ Item {
         RowLayout {
             id: content
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-            anchors.leftMargin: 12; anchors.rightMargin: 8; anchors.topMargin: 8
-            spacing: 10
+            anchors.leftMargin: Tokens.space6; anchors.rightMargin: Tokens.space4; anchors.topMargin: Tokens.space4
+            spacing: Tokens.space5
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: Tokens.space1
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     Layout.fillWidth: true
@@ -103,7 +103,7 @@ Item {
                 // Wide image below the text.
                 Image {
                     visible: card.image.length > 0 && !card.thumbStyle
-                    Layout.topMargin: 6
+                    Layout.topMargin: Tokens.space3
                     readonly property real capW: card.cardW - 24
                     readonly property real capH: 220
                     readonly property real natW: card.imgW > 0 ? card.imgW : implicitWidth

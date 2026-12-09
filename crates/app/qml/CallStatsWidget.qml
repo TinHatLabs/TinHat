@@ -189,8 +189,8 @@ Item {
 
     // ── the header: totals (open) / the one-line summary (folded, S) ──
     // the width of a space in W-num (the web's " " between the parts; Text drops trailing spaces)
-    WidgetText { id: spaceRef; visible: false; role: "num"; text: "a a" }
-    WidgetText { id: noSpaceRef; visible: false; role: "num"; text: "aa" }
+    WidgetText { id: spaceRef; visible: false; role: "num"; text: qsTr("a a") }
+    WidgetText { id: noSpaceRef; visible: false; role: "num"; text: qsTr("aa") }
     readonly property real spaceW: Math.max(1, spaceRef.implicitWidth - noSpaceRef.implicitWidth)
     readonly property Component extraComponent: w.showCall ? totalsC : null
     Component {
@@ -250,15 +250,15 @@ Item {
             visible: w.size === "L" && !w.preview && w.inCall
             width: parent.width
             height: visible ? youCol.implicitHeight + 12 : 0
-            radius: 8
+            radius: Tokens.radius
             color: Th.widgetChipBg
             Column {
                 id: youCol
                 x: 8; y: 6
                 width: parent.width - 16
-                spacing: 2
-                WidgetText { role: "strong"; text: "You"; color: Th.widgetFg }
-                WidgetText { visible: w.you.length === 0; width: parent.width; role: "num"; text: "Nothing published"; color: Th.widgetMetaFg }
+                spacing: Tokens.space1
+                WidgetText { role: "strong"; text: qsTr("You"); color: Th.widgetFg }
+                WidgetText { visible: w.you.length === 0; width: parent.width; role: "num"; text: qsTr("Nothing published"); color: Th.widgetMetaFg }
                 Repeater {
                     model: w.you
                     delegate: Row {
@@ -281,7 +281,7 @@ Item {
             width: parent.width; height: 40
             horizontalAlignment: Text.AlignHCenter
             role: "meta"
-            text: "Nobody else is here yet"
+            text: qsTr("Nobody else is here yet")
             color: Th.widgetMutedFg
         }
         Repeater {
@@ -301,7 +301,7 @@ Item {
         property var row
         readonly property bool open: details.opened && details.pid === pr.row.id
         height: pr.row.share ? 74 : 58   // (+ the share's sub-line, 16)
-        radius: 8
+        radius: Tokens.radius
         color: (prMa.containsMouse || pr.open) && !w.preview ? Th.widgetRowBgHover : "transparent"
         Behavior on color { enabled: !!w.hostRef && w.hostRef.dur > 0; ColorAnimation { duration: w.hostRef ? w.hostRef.dur : 0 } }
         MouseArea {
@@ -325,7 +325,7 @@ Item {
             x: 38; y: 6
             width: parent.width - 38 - 6
             height: 18
-            spacing: 4
+            spacing: Tokens.space2
             PrestigeToken { mxid: w.sample ? "" : String(pr.row.who.mxid || ""); roomId: w.app ? String(w.app.mCallRoomId || "") : ""; size: 12; gap: false }   // mini games v1
             WidgetText { Layout.fillWidth: true; role: "text"; text: pr.row.who.name; color: Th.widgetFg }
             Repeater {
@@ -334,7 +334,7 @@ Item {
                     required property var modelData
                     Layout.preferredHeight: 16
                     Layout.preferredWidth: chipT.implicitWidth + 10
-                    radius: 4
+                    radius: Tokens.radiusXs
                     color: Th.widgetChipBg
                     WidgetText { id: chipT; anchors.centerIn: parent; role: "chip"; text: String(modelData); color: Th.widgetChipFg }
                 }
@@ -352,7 +352,7 @@ Item {
             width: parent.width - 38 - 6 - 8 - 48
             arrow: "↑"
             lane: pr.row.out
-            tip: pr.row.never ? "No report from their app yet" : "How " + pr.row.who.name + " gets you"
+            tip: pr.row.never ? qsTr("No report from their app yet") : "How " + pr.row.who.name + " gets you"
         }
         // screen share P3: their phone's share as a sub-line (y 56): "Screen" + its chips + its incoming lane
         RowLayout {
@@ -360,14 +360,14 @@ Item {
             x: 38; y: 56
             width: parent.width - 38 - 6
             height: 14
-            spacing: 4
+            spacing: Tokens.space2
             Repeater {
                 model: pr.row.share ? ["Screen"].concat(pr.row.share.chips) : []
                 delegate: Rectangle {
                     required property var modelData
                     Layout.preferredHeight: 14
                     Layout.preferredWidth: shT.implicitWidth + 10
-                    radius: 4
+                    radius: Tokens.radiusXs
                     color: Th.widgetChipBg
                     WidgetText { id: shT; anchors.centerIn: parent; role: "chip"; text: String(modelData); color: Th.widgetChipFg }
                 }
@@ -442,7 +442,7 @@ Item {
         HoverHandler { id: laneHover; enabled: ln.tip.length > 0 && !w.preview }
         Controls.ToolTip.text: ln.tip
         Controls.ToolTip.visible: laneHover.hovered
-        Controls.ToolTip.delay: 500
+        Controls.ToolTip.delay: Tokens.tipDelay
     }
 
     // ── outside a call: LAST CALL + THIS WEEK (the web's OutsideBody) ──
@@ -459,30 +459,30 @@ Item {
             visible: !w.hist
             Row {
                 anchors.centerIn: parent
-                spacing: 6
+                spacing: Tokens.space3
                 WidgetBusyMark { anchors.verticalCenter: parent.verticalCenter; size: 16; animate: !!w.hostRef && w.hostRef.animate }
-                WidgetText { anchors.verticalCenter: parent.verticalCenter; role: "meta"; text: "Looking back through your calls…"; color: Th.widgetMutedFg }
+                WidgetText { anchors.verticalCenter: parent.verticalCenter; role: "meta"; text: qsTr("Looking back through your calls…"); color: Th.widgetMutedFg }
             }
         }
         // LAST CALL (18: the label on the bottom, padding 0 8 2) + its row (28)
         SectionLabel2 {
             visible: !!outside.last
-            text: "Last call"
-            rightText: outside.last ? (outside.last.ongoing ? "still going" : (w.wc ? String(w.wc.fmtAgo(w.now - outside.last.myEnd)) : "")) : ""
+            text: qsTr("Last call")
+            rightText: outside.last ? (outside.last.ongoing ? qsTr("still going") : (w.wc ? String(w.wc.fmtAgo(w.now - outside.last.myEnd)) : "")) : ""
         }
         Rectangle {
             id: lastRow
             visible: !!outside.last
             width: parent.width; height: visible ? 28 : 0
-            radius: 6
+            radius: Tokens.radiusSm
             color: lastMa.containsMouse ? Th.widgetRowBgHover : "transparent"
             readonly property var l: outside.last
             readonly property var withIds: lastRow.l && lastRow.l["with"] ? lastRow.l["with"].map(function (x) { return x.user }) : []
             MouseArea { id: lastMa; anchors.fill: parent; hoverEnabled: true; enabled: !w.preview; cursorShape: Qt.PointingHandCursor; onClicked: if (lastRow.l && w.app) w.app.openRoomId(lastRow.l.room) }
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 8; anchors.rightMargin: 8
-                spacing: 8
+                anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+                spacing: Tokens.space4
                 Row {
                     spacing: -4
                     Repeater {
@@ -514,7 +514,7 @@ Item {
         // THIS WEEK
         SectionLabel2 {
             visible: !!w.hist
-            text: "This week"
+            text: qsTr("This week")
             rightText: outside.week && outside.week.myCalls > 0 ? outside.week.myCalls + (outside.week.myCalls === 1 ? " call" : " calls") : ""
         }
         WidgetText {
@@ -522,7 +522,7 @@ Item {
             width: parent.width; height: 40
             horizontalAlignment: Text.AlignHCenter
             role: "meta"
-            text: "No calls yet this week"
+            text: qsTr("No calls yet this week")
             color: Th.widgetMutedFg
         }
         Repeater {
@@ -534,7 +534,7 @@ Item {
                 readonly property var who: w.histPerson(fr.f.user)
                 width: outside.width
                 height: 32
-                radius: 6
+                radius: Tokens.radiusSm
                 color: frMa.containsMouse ? Th.widgetRowBgHover : "transparent"
                 MouseArea {
                     id: frMa
@@ -546,11 +546,11 @@ Item {
                 }
                 Controls.ToolTip.text: "You started " + fr.f.started + " · joined " + fr.f.joined
                 Controls.ToolTip.visible: frMa.containsMouse
-                Controls.ToolTip.delay: 700
+                Controls.ToolTip.delay: Tokens.tipDelay
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 8; anchors.rightMargin: 8
-                    spacing: 8
+                    anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+                    spacing: Tokens.space4
                     Avatar { Layout.preferredWidth: 20; Layout.preferredHeight: 20; app: w.app; size: 20; seed: fr.f.user; name: fr.who.name; imageSource: fr.who.avatar }
                     Column {
                         Layout.fillWidth: true
@@ -581,7 +581,7 @@ Item {
         height: visible ? 18 : 0
         WidgetText { x: 8; y: sl.height - 2 - height; role: "label"; text: sl.text; color: Th.widgetMutedFg }
         WidgetText {
-            anchors.right: parent.right; anchors.rightMargin: 8
+            anchors.right: parent.right; anchors.rightMargin: Tokens.space4
             y: sl.height - 2 - height
             role: "num"
             text: sl.rightText
@@ -620,11 +620,11 @@ Item {
     ]
 
     // ── details (click a row): per track, both directions; live-updates while open (the house Popover) ──
-    Controls.Popup {
+    ThPopup {
         id: details
         parent: Controls.Overlay.overlay
         width: 340
-        padding: 12
+        padding: Tokens.space6
         modal: false
         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside
         property string pid: ""
@@ -650,10 +650,10 @@ Item {
             return ks.length > 0 ? ks : ["a"]
         }
         contentItem: Column {
-            spacing: 6
+            spacing: Tokens.space3
             RowLayout {
                 width: 316
-                spacing: 8
+                spacing: Tokens.space4
                 Avatar { Layout.preferredWidth: 20; Layout.preferredHeight: 20; app: w.app; size: 20; name: details.row ? details.row.who.name : ""; seed: details.row ? details.row.who.mxid : ""; imageSource: details.row ? (details.row.who.avatar || "") : "" }
                 PrestigeToken { mxid: details.row && !w.sample ? String(details.row.who.mxid || "") : ""; roomId: w.app ? String(w.app.mCallRoomId || "") : ""; size: 12; gap: false; Layout.rightMargin: -4 }   // mini games v1
                 WidgetText { Layout.fillWidth: true; role: "strong"; text: details.row ? details.row.who.name : ""; color: Th.widgetFg }
@@ -667,15 +667,15 @@ Item {
             DirHead { band: details.row ? details.row.inc.band : null; text: details.row ? "You get from " + details.row.who.name : "" }
             StatGrid { tracks: details.row ? details.row.incTracks : []; kinds: details.kinds }
             DirHead { band: details.row ? details.row.out.band : null; text: details.row ? details.row.who.name + " gets from you" : "" }
-            WidgetText { visible: !!details.row && details.row.never; x: 8; role: "meta"; text: "Needs Tin Hat 11 on their side"; color: Th.widgetMutedFg }
+            WidgetText { visible: !!details.row && details.row.never; x: 8; role: "meta"; text: qsTr("Needs Tin Hat 11 on their side"); color: Th.widgetMutedFg }
             StatGrid { visible: !!details.row && !details.row.never; tracks: details.row ? details.row.outTracks : []; kinds: details.kinds }
             WidgetText {
                 width: 316
-                leftPadding: 8; rightPadding: 8; topPadding: 4; bottomPadding: 2
+                leftPadding: Tokens.space4; rightPadding: Tokens.space4; topPadding: Tokens.space2; bottomPadding: Tokens.space1
                 role: "meta"
                 wrapMode: Text.Wrap
                 maximumLineCount: 2
-                text: "Updates every second while Tin Hat is focused, every 5 seconds otherwise."
+                text: qsTr("Updates every second while Tin Hat is focused, every 5 seconds otherwise.")
                 color: Th.widgetMutedFg
             }
         }
@@ -688,7 +688,7 @@ Item {
         width: 316; height: 4 + dhT.implicitHeight
         Row {
             y: 4
-            spacing: 6
+            spacing: Tokens.space3
             Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; radius: 3; color: w.bandColor(dh.band || "") }
             WidgetText { id: dhT; role: "label"; text: dh.text; color: Th.widgetMutedFg }
         }
@@ -701,8 +701,8 @@ Item {
         property var kinds: ["a"]
         width: 316
         columns: 1 + sg.kinds.length
-        columnSpacing: 12
-        rowSpacing: 2
+        columnSpacing: Tokens.space6
+        rowSpacing: Tokens.space1
         function trackOf(k) { for (var i = 0; i < sg.tracks.length; ++i) if (sg.tracks[i].k === k) return sg.tracks[i]; return null }
         function cell(r, k) {
             var t = sg.trackOf(k)
@@ -724,7 +724,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 role: "meta"; semibold: true
-                text: modelData === "a" ? "Voice" : (modelData === "v" ? "Camera" : "Screen")
+                text: modelData === "a" ? qsTr("Voice") : (modelData === "v" ? qsTr("Camera") : qsTr("Screen"))
                 color: Th.widgetMetaFg
             }
         }

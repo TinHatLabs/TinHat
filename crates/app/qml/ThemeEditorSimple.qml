@@ -31,7 +31,7 @@ Item {
     readonly property var handSet: simple.st.palette ? simple.st.palette.handSet : []
     readonly property bool hasPeople: simple.groups.some(g => g.id === "people" && g.swatches.length > 0)
     property bool more: false
-    readonly property var groupLabels: ({ backgrounds: "Backgrounds", text: "Text", accent: "Accent", status: "Status", people: "People" })
+    readonly property var groupLabels: ({ backgrounds: "Backgrounds", text: qsTr("Text"), accent: "Accent", status: qsTr("Status"), people: "People" })
     function groupLabel(id) { return simple.groupLabels[id] || id }
     /// How many OTHER colours follow a swatch (its own roles left out: Advanced's "used by" count; the web's usedCount).
     function usedCount(sw) { return sw.usedBy.length - sw.sources.filter(x => x.indexOf(".") >= 0).length }
@@ -73,7 +73,7 @@ Item {
         property alias label: rowLabel.text
         Layout.fillWidth: true
         Layout.minimumHeight: 32
-        spacing: 8
+        spacing: Tokens.space4
         Controls.Label {
             id: rowLabel
             Layout.preferredWidth: 112
@@ -96,7 +96,7 @@ Item {
         property int _g: 0
         Layout.fillWidth: true
         Layout.minimumHeight: 32
-        spacing: 8
+        spacing: Tokens.space4
         Controls.Label {
             id: srLabel
             Layout.preferredWidth: 112
@@ -154,14 +154,14 @@ Item {
         ColumnLayout {
             width: scroll.availableWidth - 22
             x: 11
-            spacing: 16
+            spacing: Tokens.space8
 
             // ---- 1. Name, Author ------------------------------------------------------------------------------------
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Tokens.space4
                 FieldRow {
-                    label: "Name"
+                    label: qsTr("Name")
                     EditField {
                         panel: simple.panel
                         docValue: String(simple.doc.name || "")
@@ -170,11 +170,11 @@ Item {
                     }
                 }
                 FieldRow {
-                    label: "Author"
+                    label: qsTr("Author")
                     EditField {
                         panel: simple.panel
                         docValue: typeof simple.doc.author === "string" ? simple.doc.author : ""
-                        placeholderText: "Optional"
+                        placeholderText: qsTr("Optional")
                         Accessible.name: "Author"
                         apply: (v, g) => simple.edit({ op: "author", value: v }, g)
                     }
@@ -184,12 +184,12 @@ Item {
             // ---- 2. Colours -----------------------------------------------------------------------------------------
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
-                SectionLabel { app: simple.app; text: "Colours" }
+                spacing: Tokens.space4
+                SectionLabel { app: simple.app; text: qsTr("Colours") }
                 HintLabel {
                     app: simple.app
                     Layout.fillWidth: true
-                    text: "Change a colour and everything made from it follows. The large swatch moves its whole group."
+                    text: qsTr("Change a colour and everything made from it follows. The large swatch moves its whole group.")
                 }
                 // THEME-SIMPLE (2026-10-31): the palette groups (tinhat_theme::palette; the web's Simple.tsx): a label,
                 // the lead swatch 36 (a link badge: it moves its group), the others 24
@@ -201,7 +201,7 @@ Item {
                         visible: grp.modelData.swatches.length > 0 && (grp.modelData.id !== "people" || simple.more)
                         Layout.fillWidth: true
                         Layout.minimumHeight: 40
-                        spacing: 8
+                        spacing: Tokens.space4
                         Accessible.role: Accessible.Grouping
                         Accessible.name: grp.modelData.label
                         Controls.Label {
@@ -214,7 +214,7 @@ Item {
                         }
                         Flow {
                             Layout.fillWidth: true
-                            spacing: 6
+                            spacing: Tokens.space3
                             Repeater {
                                 model: grp.modelData.swatches
                                 delegate: Controls.AbstractButton {
@@ -231,7 +231,7 @@ Item {
                                     Accessible.name: swb.tip
                                     Controls.ToolTip.text: swb.tip
                                     Controls.ToolTip.visible: swb.hovered
-                                    Controls.ToolTip.delay: 600
+                                    Controls.ToolTip.delay: Tokens.tipDelay
                                     onClicked: popover.openFor({ kind: "swatch", id: swb.modelData.id, group: grp.modelData.id, whole: swb.lead, label: swb.modelData.label }, swb,
                                                                { lead: swb.lead, members: grp.modelData.swatches.length, usedBy: simple.usedCount(swb.modelData),
                                                                  alsoIn: swb.modelData.alsoIn.map(simple.groupLabel) })
@@ -272,10 +272,10 @@ Item {
                     }
                 }
                 FieldRow {
-                    label: "Quick picks"
+                    label: qsTr("Quick picks")
                     Flow {
                         Layout.fillWidth: true
-                        spacing: 6
+                        spacing: Tokens.space3
                         Accessible.role: Accessible.RadioButton
                         Accessible.name: "Accent quick picks"
                         Repeater {
@@ -292,13 +292,13 @@ Item {
                                 Accessible.checked: chip.on
                                 Controls.ToolTip.text: modelData.label
                                 Controls.ToolTip.visible: chip.hovered
-                                Controls.ToolTip.delay: 600
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 hoverEnabled: true
                                 onClicked: simple.edit({ op: "accent", value: modelData.value })
                                 contentItem: Item {
                                     ThemeEditorSwatch {
                                         anchors.fill: parent
-                                        radius: 12
+                                        radius: Tokens.radiusLg
                                         colour: ThemeEditorLib.qmlColour(simple.panel.ctl.canonColour(chip.modelData.colour))
                                         ringWidth: chip.on ? 2 : 1
                                         ringColour: chip.on ? Th.settingsFg : Th.settingsThemeEditorSwatchBorder
@@ -327,13 +327,13 @@ Item {
                     app: simple.app
                     visible: simple.hasPeople
                     flat: true
-                    text: simple.more ? "Fewer colours" : "More colours (people)"
+                    text: simple.more ? qsTr("Fewer colours") : qsTr("More colours (people)")
                     onClicked: simple.more = !simple.more
                 }
                 RowLayout {
                     visible: simple.handSet.length > 0
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: Tokens.space3
                     Kirigami.Icon {
                         Layout.preferredWidth: 16; Layout.preferredHeight: 16
                         source: "help-about-symbolic"
@@ -351,14 +351,14 @@ Item {
                     ThButton {
                         app: simple.app
                         flat: true
-                        text: "Show in Advanced"
+                        text: qsTr("Show in Advanced")
                         onClicked: { simple.panel.query = ""; simple.panel.changedOnly = false; simple.panel.onlyIds = simple.handSet; simple.panel.mode = "advanced" }
                     }
                 }
                 // the palette theme's own readability adjustments (§3.2's note)
                 RowLayout {
                     visible: (simple.st.adjusted || 0) > 0
-                    spacing: 6
+                    spacing: Tokens.space3
                     Kirigami.Icon {
                         Layout.preferredWidth: 16; Layout.preferredHeight: 16
                         source: "help-about-symbolic"
@@ -380,8 +380,8 @@ Item {
             // ---- 3. Text --------------------------------------------------------------------------------------------
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
-                SectionLabel { app: simple.app; text: "Text" }
+                spacing: Tokens.space4
+                SectionLabel { app: simple.app; text: qsTr("Text") }
                 Repeater {
                     model: [["ui", "Interface font"], ["chat", "Chat font"], ["code", "Code font"]]
                     delegate: FieldRow {
@@ -405,7 +405,7 @@ Item {
                     Layout.fillWidth: true
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
-                    text: "Text size and density are your own settings, the same on every theme: Settings → Appearance."
+                    text: qsTr("Text size and density are your own settings, the same on every theme: Settings → Appearance.")
                     color: Th.settingsThemeNoteFg
                 }
             }
@@ -413,54 +413,55 @@ Item {
             // ---- 5. Islands -----------------------------------------------------------------------------------------
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
-                SectionLabel { app: simple.app; text: "Islands" }
+                spacing: Tokens.space4
+                SectionLabel { app: simple.app; text: qsTr("Islands") }
                 SliderRow {
                     panel: simple.panel
-                    label: "Corner radius"; from: 0; to: 24; stepSize: 1
+                    label: qsTr("Corner radius"); from: 0; to: 24; stepSize: 1
                     value: simple.shape.radius; valueText: simple.shape.radius + " px"
                     onMoved: (v, g) => simple.edit({ op: "shape", key: "radius", value: v }, g)
                 }
                 SliderRow {
                     panel: simple.panel
-                    label: "Gap"; from: 0; to: 24; stepSize: 1
+                    label: qsTr("Gap"); from: 0; to: 24; stepSize: 1
                     value: simple.shape.gap; valueText: simple.shape.gap + " px"
                     onMoved: (v, g) => simple.edit({ op: "shape", key: "gap", value: v }, g)
                 }
                 SliderRow {
                     panel: simple.panel
-                    label: "Margin"; from: 0; to: 24; stepSize: 1
+                    label: qsTr("Margin"); from: 0; to: 24; stepSize: 1
                     value: simple.shape.margin; valueText: simple.shape.margin + " px"
                     onMoved: (v, g) => simple.edit({ op: "shape", key: "margin", value: v }, g)
                 }
                 SliderRow {
                     panel: simple.panel
-                    label: "Border"; from: 0; to: 2; stepSize: 1
+                    label: qsTr("Border"); from: 0; to: 2; stepSize: 1
                     value: simple.shape.border; valueText: simple.shape.border + " px"
                     onMoved: (v, g) => simple.edit({ op: "shape", key: "border", value: v }, g)
                 }
                 SliderRow {
                     panel: simple.panel
-                    label: "Shadow"; from: 0; to: 24; stepSize: 1
-                    value: simple.look.shadow; valueText: simple.look.shadow === 0 ? "Off" : simple.look.shadow + " px"
+                    label: qsTr("Shadow"); from: 0; to: 24; stepSize: 1
+                    value: simple.look.shadow; valueText: simple.look.shadow === 0 ? qsTr("Off") : simple.look.shadow + " px"
                     onMoved: (v, g) => simple.edit({ op: "shape", key: "shadow", value: v === 0 ? null : v }, g)
                 }
                 SliderRow {
                     panel: simple.panel
                     readonly property bool mixed: simple.st.opacity === null || simple.st.opacity === undefined
-                    label: "Transparency"; from: 0; to: 60; stepSize: 5
+                    label: qsTr("Transparency"); from: 0; to: 60; stepSize: 5
                     value: mixed ? 0 : 100 - simple.st.opacity
-                    valueText: mixed ? "Mixed" : (100 - simple.st.opacity) + " %"
+                    valueText: mixed ? qsTr("Mixed") : (100 - simple.st.opacity) + " %"
                     onMoved: (v, g) => simple.edit({ op: "opacity", value: 100 - v }, g)
                 }
                 HintLabel {
                     app: simple.app
                     Layout.fillWidth: true
-                    text: "Transparency lets the window background show through the islands."
+                    text: qsTr("Transparency lets the window background show through the islands.")
                 }
             }
             Item { Layout.preferredHeight: 4 }
         }
+        FoxWheel {}
     }
 
     ThemeColourPopover {

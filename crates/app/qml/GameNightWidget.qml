@@ -95,8 +95,8 @@ Item {
     function dayWord(ms, brief) {
         var days = Math.round((w.dayStart(ms) - w.dayStart(w.clock)) / 86400000)
         var d = new Date(ms)
-        if (days === 0) return "Today"
-        if (days === 1) return brief ? "Tmrw" : "Tomorrow"
+        if (days === 0) return qsTr("Today")
+        if (days === 1) return brief ? qsTr("Tmrw") : qsTr("Tomorrow")
         if (days > 1 && days < 7) return brief ? w.dows[d.getDay()] + " " + d.getDate() : w.dows[d.getDay()]
         return brief ? w.dows[d.getDay()] + " " + d.getDate() : w.dows[d.getDay()] + " " + d.getDate() + " " + w.mons[d.getMonth()]
     }
@@ -116,7 +116,7 @@ Item {
         return e.start - w.clock < 86400000 ? base + " · " + w.until(e.start - w.clock) : base
     }
     readonly property string whenText: w.hero ? String(gnCtl.nightWhen(w.hero.start, w.hero.end, w.clock, w.dayWord(w.hero.start, false) + " " + w.timeOf(w.hero.start))) : ""
-    readonly property string summaryText: !w.ready ? "Catching up…" : String(gnCtl.nightSummary(!!w.hero, w.hero ? String(w.hero.game || "") : "", w.whenText))
+    readonly property string summaryText: !w.ready ? qsTr("Catching up…") : String(gnCtl.nightSummary(!!w.hero, w.hero ? String(w.hero.game || "") : "", w.whenText))
     readonly property bool live: !!w.hero && (w.heroRing.phase === "soon" || w.heroRing.phase === "live")
     readonly property Component summaryComponent: Component { WidgetHeaderText { text: w.summaryText } }
     readonly property Component extraComponent: Component { WidgetHeaderText { text: w.whenText } }
@@ -147,7 +147,7 @@ Item {
     readonly property string gsText: w.gsCtl ? String(w.gsCtl.statusJson) : ""
     readonly property var linked: {
         if (!w.wantServers || w.gsText.length === 0) return null
-        var id = String(w.gsCtl.linkServer(w.gsText, JSON.stringify({ game: w.hero.game || "", gameId: w.hero.gameId || "" })))
+        var id = String(w.gsCtl.linkServer(w.gsText, JSON.stringify({ game: w.hero.game || "", gameId: w.hero.gameId || "", container: w.hero.container || "" })))
         if (id.length === 0) return null
         var v = null
         try { v = JSON.parse(w.gsText) } catch (e) { return null }
@@ -168,7 +168,7 @@ Item {
         visible: !w.ready
         width: parent.width; height: 44
         horizontalAlignment: Text.AlignHCenter
-        role: "meta"; text: "Catching up…"; color: Th.widgetMutedFg
+        role: "meta"; text: qsTr("Catching up…"); color: Th.widgetMutedFg
     }
     // ── empty: "No game night planned" + New game night (the calendar's new-event path) ──
     Item {
@@ -177,8 +177,8 @@ Item {
         width: parent.width; height: 64
         Column {
             anchors.centerIn: parent
-            spacing: 4
-            WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: "No game night planned"; color: Th.widgetMetaFg }
+            spacing: Tokens.space2
+            WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: qsTr("No game night planned"); color: Th.widgetMetaFg }
             Controls.AbstractButton {
                 id: newBtn
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -187,7 +187,7 @@ Item {
                 opacity: w.preview ? 0.5 : 1   // the web's disabled button in the gallery's preview; a gate sample only swallows the click
                 hoverEnabled: true
                 focusPolicy: Qt.TabFocus
-                contentItem: WidgetText { id: newTxt; role: "meta"; semibold: true; text: "New game night"; color: Th.accentBright; font.underline: newBtn.hovered || newBtn.visualFocus }
+                contentItem: WidgetText { id: newTxt; role: "meta"; semibold: true; text: qsTr("New game night"); color: Th.accentBright; font.underline: newBtn.hovered || newBtn.visualFocus }
                 onClicked: if (w.app) w.app.openCalendarNew()
             }
         }
@@ -197,21 +197,21 @@ Item {
         id: col
         visible: w.ready && w.nights.length > 0
         x: 6; width: parent.width - 12
-        topPadding: 2   // the web's hero box: padding 2 2 0, gap 6 (hero · RSVP · credit)
-        spacing: 6
+        topPadding: Tokens.space1   // the web's hero box: padding 2 2 0, gap 6 (hero · RSVP · credit)
+        spacing: Tokens.space3
         // ── the hero (padding 6, radius 8, hover wash): cover 48 × 72 · gap 10 · the text column ──
         Rectangle {
             id: heroBox
             x: 2; width: parent.width - 4
             height: Math.max(72, heroText.implicitHeight) + 12
-            radius: 8
+            radius: Tokens.radius
             color: heroMa.containsMouse && !w.preview ? Th.widgetRowBgHover : "transparent"
             MouseArea { id: heroMa; anchors.fill: parent; hoverEnabled: true; enabled: !w.preview; cursorShape: Qt.PointingHandCursor; onClicked: w.openEvent(w.hero) }
             WidgetCover {
                 visible: !!w.hero && String(w.hero.cover || "").length > 0
                 x: 6; y: 6
                 width: 48; height: 72
-                radius: 4
+                radius: Tokens.radiusXs
                 source: visible ? w.hero.cover : ""
                 fadeDur: w.hostRef ? w.hostRef.durVeryLong : 0
                 behind: heroMa.containsMouse && !w.preview ? Qt.tint(Th.widgetBg, Th.widgetRowBgHover) : Th.widgetBg
@@ -221,7 +221,7 @@ Item {
                 visible: !!w.hero && String(w.hero.cover || "").length === 0 && !w.heroTbd
                 x: 6; y: 6
                 width: 48; height: 72
-                radius: 4
+                radius: Tokens.radiusXs
                 color: Th.widgetCoverBg
                 border.width: 1; border.color: Th.widgetCoverBorder
             }
@@ -234,20 +234,20 @@ Item {
                 hoverEnabled: true
                 enabled: !w.preview
                 focusPolicy: Qt.TabFocus
-                Controls.ToolTip.text: "Pick tonight's game — spin the Game Reel"
+                Controls.ToolTip.text: qsTr("Pick tonight's game — spin the Game Reel")
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.delay: 500
+                Controls.ToolTip.delay: Tokens.tipDelay
                 background: Rectangle {
-                    radius: 4
+                    radius: Tokens.radiusXs
                     color: tbdTile.hovered || tbdTile.visualFocus ? Th.widgetUpNextTbdBgHover : Th.widgetCoverBg
                     border.width: 1; border.color: Th.widgetCoverBorder
                 }
                 contentItem: Item {
                     Column {
                         anchors.centerIn: parent
-                        spacing: 4
+                        spacing: Tokens.space2
                         Text { anchors.horizontalCenter: parent.horizontalCenter; text: "🎲"; font.pixelSize: Th.px(18); color: Th.widgetUpNextTbdFg }
-                        WidgetText { anchors.horizontalCenter: parent.horizontalCenter; horizontalAlignment: Text.AlignHCenter; role: "chip"; text: "Game\nTBD"; maximumLineCount: 2; wrapMode: Text.Wrap; lineHeight: 0.85; color: Th.widgetUpNextTbdFg }
+                        WidgetText { anchors.horizontalCenter: parent.horizontalCenter; horizontalAlignment: Text.AlignHCenter; role: "chip"; text: qsTr("Game\nTBD"); maximumLineCount: 2; wrapMode: Text.Wrap; lineHeight: 0.85; color: Th.widgetUpNextTbdFg }
                     }
                 }
                 onClicked: w.openReel(w.hero)
@@ -274,12 +274,12 @@ Item {
                         focusPolicy: Qt.TabFocus
                         enabled: !w.preview
                         background: Rectangle {
-                            radius: 10
+                            radius: Tokens.radiusMd
                             color: (pickBtn.hovered || pickBtn.visualFocus) ? Th.widgetUpNextTbdBgHover : "transparent"
                             border.width: 1
                             border.color: Th.widgetUpNextTbdBorder
                         }
-                        contentItem: WidgetText { id: pickTxt; role: "meta"; semibold: true; text: "Pick / Spin"; color: Th.widgetUpNextTbdFg; horizontalAlignment: Text.AlignHCenter }
+                        contentItem: WidgetText { id: pickTxt; role: "meta"; semibold: true; text: qsTr("Pick / Spin"); color: Th.widgetUpNextTbdFg; horizontalAlignment: Text.AlignHCenter }
                         onClicked: w.openReel(w.hero)
                     }
                 }
@@ -305,10 +305,10 @@ Item {
                 role: "meta"
                 text: w.creditLine
                 color: Th.widgetMutedFg
-                Controls.ToolTip.text: "Credit raises your favourite's odds on the Game Reel after it loses."
+                Controls.ToolTip.text: qsTr("Credit raises your favourite's odds on the Game Reel after it loses.")
                 HoverHandler { id: creditHover }
                 Controls.ToolTip.visible: creditHover.hovered
-                Controls.ToolTip.delay: 500
+                Controls.ToolTip.delay: Tokens.tipDelay
             }
         }
         // ── L: a divider (margin 6 8 4) + the next two nights (28, padding 0 8, radius 6, no gap): day · title · game ·
@@ -332,13 +332,13 @@ Item {
         Component.onCompleted: if (w.isFresh(nr.key)) nrIn.play()
         SlideIn { id: nrIn; target: nr }
         height: 28
-        radius: 6
+        radius: Tokens.radiusSm
         color: nrMa.containsMouse ? Th.widgetRowBgHover : "transparent"
         MouseArea { id: nrMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: w.openEvent(nr.ev) }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 8
-            spacing: 8
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space4
             WidgetText { Layout.preferredWidth: 44; role: "meta"; text: nr.ev ? w.dayWord(nr.ev.start, true) : ""; color: Th.widgetMetaFg }
             WidgetText { Layout.fillWidth: true; role: "text"; text: nr.ev ? String(nr.ev.title) : ""; color: Th.widgetFg }
             WidgetText { Layout.maximumWidth: (nr.width - 16) * 0.34; role: "meta"; text: nr.ev ? String(nr.ev.game || "TBD") : ""; color: Th.widgetMetaFg }

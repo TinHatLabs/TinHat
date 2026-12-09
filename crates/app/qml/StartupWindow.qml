@@ -23,7 +23,7 @@ import dev.tinhat.app
 Window {
     id: splash
     // NOT "Tin Hat": qml-smoke / winsmoke assert the MAIN window by its exact title.
-    title: "Starting Tin Hat"
+    title: qsTr("Starting Tin Hat")
     flags: Qt.SplashScreen | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
     width: 320
     height: 440
@@ -120,7 +120,7 @@ Window {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: mascotBox.bottom
             anchors.topMargin: 18
-            text: "Tin Hat"
+            text: qsTr("Tin Hat")
             color: Th.startupFg
             font.family: splash.fontFamily
             font.pixelSize: 26
@@ -131,7 +131,7 @@ Window {
             id: versionText
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: wordmark.bottom
-            anchors.topMargin: 2
+            anchors.topMargin: Tokens.space1
             text: boot.version
             color: Th.startupHintFg
             font.family: splash.fontFamily
@@ -143,7 +143,7 @@ Window {
             visible: boot.safeMode
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: versionText.bottom
-            anchors.topMargin: 8
+            anchors.topMargin: Tokens.space4
             implicitWidth: safeLbl.implicitWidth + 14
             implicitHeight: 18
             radius: 9
@@ -151,7 +151,7 @@ Window {
             Text {
                 id: safeLbl
                 anchors.centerIn: parent
-                text: "SAFE MODE"
+                text: qsTr("SAFE MODE")
                 color: Th.startupSafeModeFg
                 font.family: splash.fontFamily
                 font.pixelSize: 10
@@ -197,10 +197,10 @@ Window {
             id: stageText
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: track.bottom
-            anchors.topMargin: 14
+            anchors.topMargin: Tokens.space7
             width: parent.width - 48
             horizontalAlignment: Text.AlignHCenter
-            text: boot.finished ? "Ready" : boot.stage
+            text: boot.finished ? qsTr("Ready") : boot.stage
             color: Th.startupFg
             font.family: splash.fontFamily
             font.pixelSize: 15
@@ -225,7 +225,7 @@ Window {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 16
+            anchors.bottomMargin: Tokens.space8
             text: boot.finished ? "" : (boot.percent + "%")
             color: Th.startupHintFg
             font.family: splash.fontFamily

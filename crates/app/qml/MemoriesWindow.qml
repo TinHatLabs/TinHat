@@ -128,8 +128,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         var md = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
         var mt = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime()
         var days = Math.round((mt - md) / 86400000)
-        if (days === 0) return "Today"
-        if (days === 1) return "Yesterday"
+        if (days === 0) return qsTr("Today")
+        if (days === 1) return qsTr("Yesterday")
         var base = d.toLocaleString(Qt.locale(), "dddd, MMMM d")
         return d.getFullYear() === t.getFullYear() ? base : base + ", " + d.getFullYear()
     }
@@ -196,7 +196,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     Shortcut { sequence: StandardKey.Paste; enabled: mem.keysHere && mem.sel === null && mem.vodctl !== null; onActivated: mem.addPhotoUrls(JSON.parse(String(mem.vodctl.clipboardAttachments() || "[]"))) }
     FileDialog {
         id: addPhotosDialog
-        title: "Add photos"
+        title: qsTr("Add photos")
         fileMode: FileDialog.OpenFiles
         nameFilters: ["Images (" + mem.photoExts.map(function(e) { return "*." + e }).join(" ") + ")"]
         onAccepted: { var l = []; for (var i = 0; i < selectedFiles.length; i++) l.push(String(selectedFiles[i])); mem.addPhotoUrls(l) }
@@ -204,9 +204,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     ConfirmDialog {
         id: unencryptedDlg
         app: mem.app
-        dialogTitle: "Add photos"
-        message: "This room isn't encrypted: the server can see these photos."
-        confirmText: "Add photos"
+        dialogTitle: qsTr("Add photos")
+        message: qsTr("This room isn't encrypted: the server can see these photos.")
+        confirmText: qsTr("Add photos")
         onConfirmed: {
             if (mem.vodctl && mem.pendingPhotoRoom === mem.roomId && mem.pendingPhotoUrls.length > 0) mem.vodctl.addMemoryPhotos(mem.pendingPhotoRoom, JSON.stringify(mem.pendingPhotoUrls))
             mem.pendingPhotoUrls = []
@@ -214,16 +214,16 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         onCancelled: mem.pendingPhotoUrls = []
     }
     // 12.1.17: a moderator's Delete of someone else's photo (memphotos::DELETE_TITLE / DELETE_TEXT)
-    Controls.Dialog {
+    ThDialog {
         id: deletePhotoDlg
         property string eventId: ""
-        title: "Delete this photo?"
+        title: qsTr("Delete this photo?")
         modal: true
         parent: Controls.Overlay.overlay
         anchors.centerIn: parent
         implicitWidth: Math.min(380, (parent ? parent.width : 380) - Kirigami.Units.gridUnit * 2)
         standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
-        onOpened: { var ok = deletePhotoDlg.standardButton(Controls.Dialog.Ok); if (ok) ok.text = "Delete" }
+        onOpened: { var ok = deletePhotoDlg.standardButton(Controls.Dialog.Ok); if (ok) ok.text = qsTr("Delete") }
         onAccepted: {
             if (!mem.vodctl) return
             mem.vodctl.deleteMemoryPhoto(mem.roomId, deletePhotoDlg.eventId)
@@ -231,19 +231,19 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         }
         // the dialog's constant width minus its paddings (as ConfirmDialog.qml: its negotiated / available width follows this
         // label's height through breeze's Dialog = a binding loop on implicitHeight at 150 % text)
-        Controls.Label { width: deletePhotoDlg.implicitWidth - deletePhotoDlg.leftPadding - deletePhotoDlg.rightPadding; textFormat: Text.PlainText; text: "It's deleted for everyone: from Memories and from the chat."; wrapMode: Text.Wrap }
+        Controls.Label { width: deletePhotoDlg.implicitWidth - deletePhotoDlg.leftPadding - deletePhotoDlg.rightPadding; textFormat: Text.PlainText; text: qsTr("It's deleted for everyone: from Memories and from the chat."); wrapMode: Text.Wrap }
     }
-    Controls.Dialog {
+    ThDialog {
         id: removePhotoDlg
         property string eventId: ""
         property bool mine: false
-        title: "Remove from Memories?"
+        title: qsTr("Remove from Memories?")
         modal: true
         parent: Controls.Overlay.overlay
         anchors.centerIn: parent
         implicitWidth: Math.min(380, (parent ? parent.width : 380) - Kirigami.Units.gridUnit * 2)
         standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
-        onOpened: { alsoDeleteBox.checked = false; var ok = removePhotoDlg.standardButton(Controls.Dialog.Ok); if (ok) ok.text = "Remove" }
+        onOpened: { alsoDeleteBox.checked = false; var ok = removePhotoDlg.standardButton(Controls.Dialog.Ok); if (ok) ok.text = qsTr("Remove") }
         onAccepted: {
             if (!mem.vodctl) return
             if (removePhotoDlg.mine) mem.vodctl.removeFromMemories(mem.roomId, removePhotoDlg.eventId, alsoDeleteBox.checked)
@@ -253,9 +253,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         ColumnLayout {
             width: removePhotoDlg.implicitWidth - removePhotoDlg.leftPadding - removePhotoDlg.rightPadding   // as deletePhotoDlg
             spacing: Kirigami.Units.largeSpacing
-            Controls.Label { textFormat: Text.PlainText; text: "It goes back into the chat."; wrapMode: Text.Wrap; Layout.fillWidth: true }   // 12.1.17 (memphotos::REMOVE_TEXT)
+            Controls.Label { textFormat: Text.PlainText; text: qsTr("It goes back into the chat."); wrapMode: Text.Wrap; Layout.fillWidth: true }   // 12.1.17 (memphotos::REMOVE_TEXT)
             // only my own message: the chat lets people delete only their own
-            Controls.CheckBox { id: alsoDeleteBox; visible: removePhotoDlg.mine; text: "Also delete it from the chat" }
+            Controls.CheckBox { id: alsoDeleteBox; visible: removePhotoDlg.mine; text: qsTr("Also delete it from the chat") }
         }
     }
     // the list's / photo viewer's toast (the player's own lives in its stage)
@@ -933,7 +933,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         mem._slotHint = hint
         mem.focusedFile = f
         var nt = mem.trackByFile(f)
-        mem.stageFlashText = nt ? ("▶ " + mem.povDescr(nt) + " on stage") : "🎧 voices only"
+        mem.stageFlashText = nt ? ("▶ " + mem.povDescr(nt) + " on stage") : qsTr("🎧 voices only")
         stageFlash.restart()
         if (mem.focusedTrack && !mem.focusWaiting) {
             // land the new master at the moment we were reliving — QUEUED until the
@@ -1107,7 +1107,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     minimumHeight: 420
     color: Th.memoriesBg
     title: mem.sel ? (mem.fmtDate(mem.sel.start_ms) + (mem.selRoomName.length > 0 ? " · " + mem.selRoomName : "") + " · Memories — Tin Hat")
-                   : "Memories 📼"
+                   : qsTr("Memories 📼")
     flags: Qt.Window
     objectName: "memories"
     visible: false
@@ -1350,20 +1350,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 z: 20
                 HoverHandler { id: stHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: if (st.track) mem.focusTrack(st.track.file) }
-                WheelHandler {
+                WheelHandler {   // 12.2.5: the rail's house wheel (FoxWheel) handles it, glide included
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                    onWheel: (event) => {
-                        var step = event.pixelDelta.y !== 0 ? event.pixelDelta.y
-                                                            : (event.angleDelta.y / 120) * tileCol.tileH * 0.6
-                        var maxY = Math.max(0, railFlick.contentHeight - railFlick.height)
-                        railFlick.contentY = Math.max(0, Math.min(maxY, railFlick.contentY - step))
-                        event.accepted = true
-                    }
+                    onWheel: (event) => railWheel.handle(event)
                 }
             }
             Controls.ToolTip.text: st.track ? ("Put " + mem.povDescr(st.track) + " on stage") : ""
             Controls.ToolTip.visible: stHover.hovered && st.track !== null
-            Controls.ToolTip.delay: 700
+            Controls.ToolTip.delay: Tokens.tipDelay
 
             // live surface (the sink item is created inside this container)
             Item {
@@ -1400,7 +1394,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 }
                 Controls.Label {
                     anchors.centerIn: parent
-                    text: st.created ? "syncing…" : "loading…"
+                    text: st.created ? qsTr("syncing…") : qsTr("loading…")
                     color: Th.memoriesTilePlaceholderFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     opacity: 0.8
@@ -1414,7 +1408,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 z: 3
                 ColumnLayout {
                     anchors.centerIn: parent
-                    spacing: 2
+                    spacing: Tokens.space1
                     Avatar {
                         Layout.alignment: Qt.AlignHCenter
                         app: mem.app
@@ -1443,8 +1437,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 }
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 7; anchors.rightMargin: 7; anchors.topMargin: 4
-                    spacing: 6
+                    anchors.leftMargin: 7; anchors.rightMargin: 7; anchors.topMargin: Tokens.space2
+                    spacing: Tokens.space3
                     Avatar {
                         app: mem.app
                         name: st.personName
@@ -1500,13 +1494,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     Controls.Label {
                         id: watchLbl
                         anchors.centerIn: parent
-                        text: "▶  Put on stage"
+                        text: qsTr("▶  Put on stage")
                         color: Th.memoriesTileStageButtonFg
                         font.bold: true
                     }
                 }
                 Kirigami.Icon {
-                    anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 6
+                    anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: Tokens.space3
                     source: "view-fullscreen-symbolic"
                     isMask: true
                     color: Th.memoriesTileIcon
@@ -1516,10 +1510,10 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             }
             // bottom-right tag: live motion vs snapshots
             Pill {
-                anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 6
+                anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: Tokens.space3
                 z: 4
                 visible: st.track !== null && !st.resting && !stHover.hovered
-                text: st.created ? "● live" : "snapshots"
+                text: st.created ? qsTr("● live") : qsTr("snapshots")
                 fg: st.created ? Th.memoriesTileTagLiveFg : Th.memoriesTileTagFg
                 bg: Th.memoriesTileTagBg
             }
@@ -1590,7 +1584,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     mem.loadPending = false
                     mem._loadTicks = 0
                     mem.pendingSeek = -1
-                    mem.showToast("Couldn't load this stream — try another point of view")
+                    mem.showToast(qsTr("Couldn't load this stream — try another point of view"))
                 }
             }
             // P3: resolve the audio-only load latch once audioMpv has a duration.
@@ -1906,17 +1900,17 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             }
         }
         Controls.ToolTip.text: pb.pov
-            ? ((pb.onStage ? "On stage now" : "Put this on stage (key " + pb.pov.key + ")")
+            ? ((pb.onStage ? qsTr("On stage now") : "Put this on stage (key " + pb.pov.key + ")")
                + (pb.upcoming ? " · joins at " + mem.fmtTime(pb.pov.off) : "")
                + (pb.gone ? " · left at " + mem.fmtTime(pb.pov.end) : "")
                + (pb.hidden ? " · hidden from the side rail" : ""))
             : ""
         Controls.ToolTip.visible: pbHover.hovered && pb.pov !== null
-        Controls.ToolTip.delay: 500
+        Controls.ToolTip.delay: Tokens.tipDelay
         Row {
             id: pbRow
             anchors.centerIn: parent
-            spacing: 6
+            spacing: Tokens.space3
             Controls.Label {
                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                 anchors.verticalCenter: parent.verticalCenter
@@ -1936,7 +1930,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                 anchors.verticalCenter: parent.verticalCenter
                 visible: pb.onStage || pb.upcoming || pb.gone
-                text: pb.onStage ? "· on stage" : (pb.upcoming ? "· joins " + mem.fmtTime(pb.pov.off) : "· left " + mem.fmtTime(pb.pov.end))
+                text: pb.onStage ? qsTr("· on stage") : (pb.upcoming ? "· joins " + mem.fmtTime(pb.pov.off) : "· left " + mem.fmtTime(pb.pov.end))
                 color: pb.onStage ? Th.memoriesPovMetaFgActive : Th.memoriesPovMetaFg
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 opacity: pb.onStage ? 0.9 : 1
@@ -1965,9 +1959,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     gesturePolicy: TapHandler.ReleaseWithinBounds
                     onTapped: if (pb.pov) mem.toggleHidden(pb.pov.file)
                 }
-                Controls.ToolTip.text: pb.hidden ? "Show in the side rail" : "Hide from the side rail"
+                Controls.ToolTip.text: pb.hidden ? qsTr("Show in the side rail") : qsTr("Hide from the side rail")
                 Controls.ToolTip.visible: eyeHover.hovered
-                Controls.ToolTip.delay: 400
+                Controls.ToolTip.delay: Tokens.tipDelay
             }
         }
     }
@@ -2009,14 +2003,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     visible: mem.sel !== null
                     app: mem.app
                     iconName: "go-previous-symbolic"
-                    tip: "All memories (Esc)"
+                    tip: qsTr("All memories (Esc)")
                     onClicked: mem.backToList()
                 }
                 ColumnLayout {
                     spacing: 0
                     ThHeading {
                         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                        text: mem.sel ? mem.fmtDateLong(mem.sel.start_ms) : "Memories"
+                        text: mem.sel ? mem.fmtDateLong(mem.sel.start_ms) : qsTr("Memories")
                         color: Th.memoriesTitleFg
                         elide: Text.ElideRight
                         Layout.fillWidth: true
@@ -2047,7 +2041,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 Item { Layout.fillWidth: true }
                 Pill {
                     visible: mem.synced
-                    text: "⟲ synced with the call"
+                    text: qsTr("⟲ synced with the call")
                     fg: Th.memoriesSyncPillFg
                     bg: Th.memoriesSyncPillBg
                 }
@@ -2069,10 +2063,10 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     RowLayout {
                         id: filterRow
                         anchors.centerIn: parent
-                        spacing: 2
+                        spacing: Tokens.space1
                         Repeater {
                             model: [{ k: "all", t: "All" }, { k: "recordings", t: "Recordings" }, { k: "photos", t: "Photos" }]
-                            delegate: Controls.ToolButton {
+                            delegate: ThToolButton {
                                 required property var modelData
                                 text: LinkGate.plain(modelData.t)
                                 checkable: true
@@ -2087,10 +2081,11 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 GlowButton {
                     visible: mem.sel === null && mem.viewing === null && mem.photosData.canAdd === true
                     app: mem.app
-                    text: "Add photos"
+                    text: qsTr("Add photos")
                     icon.name: "list-add-symbolic"
                     // 12.1.17 (memphotos::ADD_TIP): Memories photos stay out of the chat
-                    Controls.ToolTip.text: "Add photos or screenshots to this room's Memories. They stay out of the chat (older apps still show them there)."
+                    Controls.ToolTip.text: qsTr("Add photos or screenshots to this room's Memories. They stay out of the chat (older apps still show them there).")
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     Controls.ToolTip.visible: hovered
                     onClicked: addPhotosDialog.open()
                 }
@@ -2098,14 +2093,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     visible: mem.sel === null
                     app: mem.app
                     iconName: "view-refresh-symbolic"
-                    tip: "Refresh the list"
+                    tip: qsTr("Refresh the list")
                     onClicked: mem.refreshRequested()
                 }
                 HeaderIconButton {
                     visible: mem.sel !== null
                     app: mem.app
                     iconName: mem.theater ? "view-restore-symbolic" : "view-fullscreen-symbolic"
-                    tip: mem.theater ? "Leave fullscreen (F)" : "Fullscreen (F)"
+                    tip: mem.theater ? qsTr("Leave fullscreen (F)") : qsTr("Fullscreen (F)")
                     onClicked: mem.setTheater(!mem.theater)
                 }
             }
@@ -2145,6 +2140,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             // ============================ LIST VIEW ============================
             Controls.ScrollView {
                 id: libraryScroll
+                Controls.ScrollBar.vertical: FoxScrollBar {}
                 visible: mem.sel === null && mem.viewing === null
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -2164,7 +2160,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     anchors.fill: parent
                     app: mem.app
                     iconName: "network-disconnect-symbolic"
-                    title: "Couldn't load memories"
+                    title: qsTr("Couldn't load memories")
                     // 10.1 (TH-MEM-05): one short line of the error, never a whole HTML page.
                     explanation: "The recordings server didn't answer (" + mem.shortError(mem.memoriesError) + "). Your list is safe — try again in a moment."
                 }
@@ -2172,7 +2168,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     app: mem.app
-                    text: "Try again"
+                    text: qsTr("Try again")
                     icon.name: "view-refresh-symbolic"
                     onClicked: mem.refreshRequested()
                 }
@@ -2187,7 +2183,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     anchors.fill: parent
                     app: mem.app
                     loading: true
-                    title: "Loading memories…"
+                    title: qsTr("Loading memories…")
                 }
             }
             // nothing recorded yet
@@ -2296,7 +2292,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             RowLayout {
                                 spacing: Kirigami.Units.smallSpacing
                                 Controls.Label { textFormat: Text.PlainText; text: pcard.photo ? mem.fmtDate(pcard.photo.ts) : ""; font.bold: true; color: Th.memoriesFg }
-                                Pill { text: "📷 photo" }
+                                Pill { text: qsTr("📷 photo") }
                             }
                             Controls.Label { textFormat: Text.PlainText; text: pcard.photo ? "shared by " + pcard.photo.name : ""; color: Th.memoriesMetaFg; elide: Text.ElideRight; Layout.fillWidth: true }
                             Pill {
@@ -2407,7 +2403,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             id: cardCol
                             Layout.fillWidth: true
                             Layout.alignment: Qt.AlignVCenter
-                            spacing: 4
+                            spacing: Tokens.space2
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: Kirigami.Units.smallSpacing
@@ -2420,9 +2416,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     elide: Text.ElideRight
                                 }
                                 // 11.0 (GPU.md §2.2, R6): STATIC — shown lit (it blinked every 1.2 s for the length of the call)
-                                Pill { visible: card.live; text: "● LIVE"; fg: Th.memoriesCardLiveFg; bg: Th.memoriesCardLiveBg; bold: true }
-                                Pill { visible: card.processing; text: card.stuck ? "⏳ Processing — stuck?" : "⏳ Processing"; fg: card.stuck ? Th.memoriesCardProcessingFgError : Th.memoriesCardProcessingFg; bg: card.stuck ? Th.memoriesCardProcessingBgError : Th.memoriesCardProcessingBg }   // 10.1 (TH-MEM-04)
-                                Pill { visible: card.empty; text: "nothing captured"; fg: Th.memoriesPillFg; bg: Th.memoriesPillBg }
+                                Pill { visible: card.live; text: qsTr("● LIVE"); fg: Th.memoriesCardLiveFg; bg: Th.memoriesCardLiveBg; bold: true }
+                                Pill { visible: card.processing; text: card.stuck ? qsTr("⏳ Processing — stuck?") : qsTr("⏳ Processing"); fg: card.stuck ? Th.memoriesCardProcessingFgError : Th.memoriesCardProcessingFg; bg: card.stuck ? Th.memoriesCardProcessingBgError : Th.memoriesCardProcessingBg }   // 10.1 (TH-MEM-04)
+                                Pill { visible: card.empty; text: qsTr("nothing captured"); fg: Th.memoriesPillFg; bg: Th.memoriesPillBg }
                                 Item { Layout.fillWidth: true }
                             }
                             Controls.Label {
@@ -2498,6 +2494,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             }
 
                 }
+                FoxWheel {}
             }
 
             // ====================== PHOTO VIEWER (Memories photos) ======================
@@ -2508,15 +2505,15 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 spacing: Kirigami.Units.smallSpacing
                 RowLayout {
                     Layout.fillWidth: true
-                    HeaderIconButton { app: mem.app; iconName: "go-previous-symbolic"; tip: "Back to Memories"; Accessible.name: "Back to Memories"; onClicked: mem.selPhoto = "" }
+                    HeaderIconButton { app: mem.app; iconName: "go-previous-symbolic"; tip: qsTr("Back to Memories"); Accessible.name: "Back to Memories"; onClicked: mem.selPhoto = "" }
                     ColumnLayout {
                         spacing: 0
                         Layout.fillWidth: true
                         Controls.Label { textFormat: Text.PlainText; text: mem.viewing ? mem.fmtDateLong(mem.viewing.ts) : ""; font.bold: true; color: Th.memoriesFg; elide: Text.ElideRight; Layout.fillWidth: true }
                         Controls.Label { textFormat: Text.PlainText; text: mem.viewing ? "shared by " + mem.viewing.name : ""; color: Th.memoriesMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                     }
-                    HeaderIconButton { app: mem.app; iconName: "go-up-symbolic"; tip: "Previous photo"; Accessible.name: "Previous photo"; enabled: mem.prevPhoto.length > 0; onClicked: mem.selPhoto = mem.prevPhoto }
-                    HeaderIconButton { app: mem.app; iconName: "go-down-symbolic"; tip: "Next photo"; Accessible.name: "Next photo"; enabled: mem.nextPhoto.length > 0; onClicked: mem.selPhoto = mem.nextPhoto }
+                    HeaderIconButton { app: mem.app; iconName: "go-up-symbolic"; tip: qsTr("Previous photo"); Accessible.name: "Previous photo"; enabled: mem.prevPhoto.length > 0; onClicked: mem.selPhoto = mem.prevPhoto }
+                    HeaderIconButton { app: mem.app; iconName: "go-down-symbolic"; tip: qsTr("Next photo"); Accessible.name: "Next photo"; enabled: mem.nextPhoto.length > 0; onClicked: mem.selPhoto = mem.nextPhoto }
                 }
                 Rectangle {
                     Layout.fillWidth: true
@@ -2539,17 +2536,17 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         anchors.centerIn: parent
                         visible: mem.viewing !== null && (mem.viewing.mediaFailed === true || fullImg.status === Image.Error)
                         textFormat: Text.PlainText
-                        text: "Couldn't load this photo. Refresh to try again."
+                        text: qsTr("Couldn't load this photo. Refresh to try again.")
                         color: Th.memoriesMetaFg
                     }
-                    Controls.RoundButton {
+                    ThButton {
                         visible: mem.prevPhoto.length > 0
                         anchors.left: parent.left; anchors.leftMargin: Kirigami.Units.largeSpacing; anchors.verticalCenter: parent.verticalCenter
                         icon.name: "go-previous-symbolic"
                         Accessible.name: "Previous photo"
                         onClicked: mem.selPhoto = mem.prevPhoto
                     }
-                    Controls.RoundButton {
+                    ThButton {
                         visible: mem.nextPhoto.length > 0
                         anchors.right: parent.right; anchors.rightMargin: Kirigami.Units.largeSpacing; anchors.verticalCenter: parent.verticalCenter
                         icon.name: "go-next-symbolic"
@@ -2584,13 +2581,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     GlowButton {
                         visible: mem.viewing !== null && mem.viewing.owner !== mem.photosData.me && mem.photosData.iModerate === true
                         app: mem.app
-                        text: "Delete"
+                        text: qsTr("Delete")
                         icon.name: "edit-delete-symbolic"
                         onClicked: { deletePhotoDlg.eventId = mem.viewing.event_id; deletePhotoDlg.open() }
                     }
                     GlowButton {
                         app: mem.app
-                        text: "Save"
+                        text: qsTr("Save")
                         icon.name: "document-save-symbolic"
                         onClicked: if (mem.viewing) savePhotoDialog.open()
                     }
@@ -2598,7 +2595,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     GlowButton {
                         visible: mem.viewing !== null && (mem.viewing.owner === mem.photosData.me || mem.photosData.iModerate === true)
                         app: mem.app
-                        text: "Remove from Memories"
+                        text: qsTr("Remove from Memories")
                         icon.name: "delete-symbolic"
                         onClicked: {
                             removePhotoDlg.eventId = mem.viewing.event_id
@@ -2610,7 +2607,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             }
             FileDialog {
                 id: savePhotoDialog
-                title: "Save photo"
+                title: qsTr("Save photo")
                 fileMode: FileDialog.SaveFile
                 onAccepted: if (mem.viewing && mem.vodctl) mem.vodctl.saveMemoryPhoto(String(mem.viewing.media), String(selectedFile))
             }
@@ -2715,9 +2712,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 text: "starts at " + mem.fmtTime(mem.focusedOffset) + " · " + mem.fmtTime(Math.max(0, mem.focusedOffset - mem.globalPos)) + " to go"
                                 color: Th.memoriesStageMetaFg
                             }
-                            Controls.Button {
+                            ThButton {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: "Skip to it"
+                                text: qsTr("Skip to it")
                                 icon.name: "media-skip-forward"
                                 focusPolicy: Qt.NoFocus
                                 onClicked: mem.commitSeek(mem.focusedOffset)
@@ -2736,13 +2733,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         }
                         Controls.Label {
                             Layout.alignment: Qt.AlignHCenter
-                            text: "Audio only"
+                            text: qsTr("Audio only")
                             color: Th.memoriesStageFg
                             font.bold: true
                         }
                         Controls.Label {
                             Layout.alignment: Qt.AlignHCenter
-                            text: mem.videoTracks.length > 0 ? "pick a point of view below to see it" : "this memory has voices only"
+                            text: mem.videoTracks.length > 0 ? qsTr("pick a point of view below to see it") : qsTr("this memory has voices only")
                             color: Th.memoriesStageMetaFg
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                         }
@@ -2751,7 +2748,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     Rectangle {
                         anchors.left: parent.left
                         anchors.bottom: parent.bottom
-                        anchors.margins: 10
+                        anchors.margins: Tokens.space5
                         visible: mem.focusedTrack !== null && !mem.focusWaiting
                         radius: height / 2
                         color: Th.memoriesCaptionBg
@@ -2825,7 +2822,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 14
+                        anchors.bottomMargin: Tokens.space7
                         visible: mem.toast.length > 0
                         radius: height / 2
                         color: Th.memoriesToastBg
@@ -2845,7 +2842,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             spacing: Kirigami.Units.largeSpacing
                             Controls.Label {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: "That's the end of this one"
+                                text: qsTr("That's the end of this one")
                                 color: Th.memoriesStageFg
                                 font.pointSize: (Kirigami.Theme.defaultFont.pointSize + 4) * Th.textScale
                                 font.bold: true
@@ -2861,12 +2858,12 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 spacing: Kirigami.Units.largeSpacing
                                 GlowButton {
                                     app: mem.app
-                                    text: "Watch again"
+                                    text: qsTr("Watch again")
                                     icon.name: "view-refresh-symbolic"
                                     onClicked: mem.togglePlay()
                                 }
-                                Controls.Button {
-                                    text: "All memories"
+                                ThButton {
+                                    text: qsTr("All memories")
                                     icon.name: "go-previous-symbolic"
                                     focusPolicy: Qt.NoFocus
                                     onClicked: mem.backToList()
@@ -2895,18 +2892,10 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         // Explicit wheel scrolling (0.8.18): the Flickable's own wheel handling
                         // never fired in the field ("that side part is not scrollable") nor in
                         // the harness, while dragging worked — a pointer handler receives wheel
-                        // events directly. Two notches ≈ one card; trackpads use pixel deltas.
-                        WheelHandler {
-                            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                            onWheel: (event) => {
-                                var step = event.pixelDelta.y !== 0 ? event.pixelDelta.y
-                                                                    : (event.angleDelta.y / 120) * tileCol.tileH * 0.6
-                                var maxY = Math.max(0, railFlick.contentHeight - railFlick.height)
-                                railFlick.contentY = Math.max(0, Math.min(maxY, railFlick.contentY - step))
-                                event.accepted = true
-                            }
-                        }
-                        Controls.ScrollBar.vertical: Controls.ScrollBar { policy: Controls.ScrollBar.AsNeeded }
+                        // events directly. 12.2.5: the house wheel (FoxWheel, the timeline's
+                        // glide); the live tiles' wheel layer forwards to it.
+                        FoxWheel { id: railWheel }
+                        Controls.ScrollBar.vertical: FoxScrollBar { policy: Controls.ScrollBar.AsNeeded }
                         Item {
                             id: tileCol
                             width: parent.width
@@ -2949,7 +2938,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     anchors.margins: Kirigami.Units.largeSpacing / 2
                     anchors.leftMargin: Kirigami.Units.largeSpacing
                     anchors.rightMargin: Kirigami.Units.largeSpacing
-                    spacing: 2
+                    spacing: Tokens.space1
                     // timeline
                     Item {
                         Layout.fillWidth: true
@@ -2981,6 +2970,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 scale: tickHover.hovered ? 1.4 : 1
                                 Behavior on scale { NumberAnimation { duration: mem.theme.dur } }
                                 Controls.ToolTip.text: "🔖 " + mem.shortName(modelData.by) + " · " + mem.fmtTime(modelData.off)
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.visible: tickHover.hovered
                                 HoverHandler { id: tickHover; cursorShape: Qt.PointingHandCursor }
                                 TapHandler { onTapped: mem.commitSeek(mem.clipSeekOf(parent.modelData.off)) }
@@ -2994,7 +2984,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         HeaderIconButton {
                             app: mem.app
                             iconName: "media-skip-backward"
-                            tip: "Back 10s (←)"
+                            tip: qsTr("Back 10s (←)")
                             onClicked: mem.skipBy(-10)
                         }
                         Rectangle {
@@ -3013,15 +3003,15 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             }
                             HoverHandler { id: playHover; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: mem.togglePlay() }
-                            Controls.ToolTip.text: mem.synced ? (mem.playing ? "Pause for everyone" : "Play for everyone")
-                                                              : (mem.atEnd ? "Watch again" : (mem.playing ? "Pause (Space)" : "Play (Space)"))
+                            Controls.ToolTip.text: mem.synced ? (mem.playing ? qsTr("Pause for everyone") : qsTr("Play for everyone"))
+                                                              : (mem.atEnd ? qsTr("Watch again") : (mem.playing ? qsTr("Pause (Space)") : qsTr("Play (Space)")))
                             Controls.ToolTip.visible: playHover.hovered
-                            Controls.ToolTip.delay: 500
+                            Controls.ToolTip.delay: Tokens.tipDelay
                         }
                         HeaderIconButton {
                             app: mem.app
                             iconName: "media-skip-forward"
-                            tip: "Forward 10s (→)"
+                            tip: qsTr("Forward 10s (→)")
                             onClicked: mem.skipBy(10)
                         }
                         Controls.Label {
@@ -3037,7 +3027,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             app: mem.app
                             iconName: (mem.muted || mem.volume === 0) ? "audio-volume-muted-symbolic"
                                     : (mem.volume < 50 ? "audio-volume-low-symbolic" : "audio-volume-high-symbolic")
-                            tip: mem.muted ? "Unmute (M)" : "Mute (M)"
+                            tip: mem.muted ? qsTr("Unmute (M)") : qsTr("Mute (M)")
                             onClicked: mem.muted = !mem.muted
                         }
                         ThSlider {
@@ -3048,18 +3038,20 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             focusPolicy: Qt.NoFocus
                             onMoved: { mem.volume = value; if (mem.muted && value > 0) mem.muted = false }
                             Controls.ToolTip.text: Math.round(volSlider.value) + "%"
+                            Controls.ToolTip.delay: Tokens.tipDelay
                             Controls.ToolTip.visible: volSlider.pressed || volSlider.hovered
                         }
-                        Controls.Button {
-                            text: mem.synced ? "Stop sync" : "⟲ Sync with call"
+                        ThButton {
+                            text: mem.synced ? qsTr("Stop sync") : qsTr("⟲ Sync with call")
                             enabled: mem.inCall
                             highlighted: mem.synced
                             focusPolicy: Qt.NoFocus
                             hoverEnabled: true
                             Controls.ToolTip.text: !mem.inCall
-                                ? "Join the room's call to relive this together — everyone in the call who syncs follows one clock"
-                                : (mem.synced ? "Back to replaying on your own"
-                                              : "Everyone in the call who opens this memory follows the same clock")
+                                ? qsTr("Join the room's call to relive this together — everyone in the call who syncs follows one clock")
+                                : (mem.synced ? qsTr("Back to replaying on your own")
+                                              : qsTr("Everyone in the call who opens this memory follows the same clock"))
+                            Controls.ToolTip.delay: Tokens.tipDelay
                             Controls.ToolTip.visible: hovered
                             onClicked: mem.synced ? mem.syncStop() : mem.syncStart(mem.memUrl)
                         }
@@ -3071,23 +3063,23 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             ColumnLayout {
                 visible: mem.sel !== null && mem.videoTracks.length > 0 && !mem.theater
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: Tokens.space3
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Kirigami.Units.smallSpacing
                     Controls.Label {
-                        text: "Points of view"
+                        text: qsTr("Points of view")
                         color: Th.memoriesFg
                         font.bold: true
                     }
                     Controls.Label {
-                        text: "· click one to put it on stage, or press its number"
+                        text: qsTr("· click one to put it on stage, or press its number")
                         color: Th.memoriesMetaFg
                         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                     }
-                    Controls.Button {
+                    ThButton {
                         visible: mem.hiddenCount > 0
                         text: LinkGate.plain("Show all (" + mem.hiddenCount + " hidden)")
                         flat: true
@@ -3103,7 +3095,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         delegate: Row {
                             id: povGroup
                             required property var modelData
-                            spacing: 6
+                            spacing: Tokens.space3
                             Avatar {
                                 anchors.verticalCenter: parent.verticalCenter
                                 app: mem.app
@@ -3125,7 +3117,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 text: povGroup.modelData.name
                                 color: Th.memoriesFg
                                 font.bold: true
-                                rightPadding: 2
+                                rightPadding: Tokens.space1
                             }
                             Repeater {
                                 model: povGroup.modelData.povs
@@ -3158,9 +3150,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         }
                         HoverHandler { id: aoHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: mem.focusTrack("") }
-                        Controls.ToolTip.text: "Just the voices — no video on stage (key 0)"
+                        Controls.ToolTip.text: qsTr("Just the voices — no video on stage (key 0)")
                         Controls.ToolTip.visible: aoHover.hovered
-                        Controls.ToolTip.delay: 500
+                        Controls.ToolTip.delay: Tokens.tipDelay
                     }
                 }
             }
@@ -3170,9 +3162,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 visible: mem.sel !== null && mem.sessionClips.length > 0 && !mem.theater
                 Layout.fillWidth: true
                 Layout.bottomMargin: Kirigami.Units.largeSpacing
-                spacing: 4
+                spacing: Tokens.space2
                 Controls.Label {
-                    text: "Clips"
+                    text: qsTr("Clips")
                     color: Th.memoriesMetaFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     font.bold: true
@@ -3213,7 +3205,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 color: Th.memoriesMetaFg
                 opacity: 0.7
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
-                text: "Space play/pause · ← → 10s · Shift+← → 1 min · 1-9 put a point of view on stage · 0 voices only · M mute · F fullscreen · Esc back"
+                text: qsTr("Space play/pause · ← → 10s · Shift+← → 1 min · 1-9 put a point of view on stage · 0 voices only · M mute · F fullscreen · Esc back")
             }
         }
     }

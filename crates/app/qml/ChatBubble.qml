@@ -103,9 +103,12 @@ Item {
     property bool voiceProbe: false     // TINHAT_GUI_VOICEPROBE=1 (gate): log this voice note's player load
     property real fileSize: 0
     property string media: ""           // decrypted file:// path for an m.image (else "")
+    // ui-audit ws09: false = `media` is a thumbnail at this bubble's size (inline_image.rs); a click asks for the full file
+    property bool mediaFull: true
     property int imageW: 0              // event-provided pixel width  (0 = unknown → use decoded size)
     property int imageH: 0              // event-provided pixel height (0 = unknown)
     signal imageClicked(string url, int w, int h, string alt) // open the zoomable lightbox
+    signal fullImageWanted(string eventId, string shownUrl)   // ui-audit ws09: the lightbox opened on a thumbnail
     signal mediaClicked(string eventId)
     signal saveRequested(string eventId, string suggestedName)
     signal videoPlayRequested(string eventId)
@@ -356,7 +359,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: -Kirigami.Units.smallSpacing
         anchors.rightMargin: -Kirigami.Units.smallSpacing
-        radius: 6
+        radius: Tokens.radiusSm
         visible: bubble.mentionsMe || bubble.flash || bubble.kbCurrent
         // themes: the tokens carry the wash's alpha; it stays the item's opacity (docs/MIGRATING-THEME.md §3.8 — an
         // alpha colour would move anti-aliased pixels), so the colour is the token at full alpha.
@@ -415,7 +418,7 @@ Item {
             Layout.fillWidth: true
             Layout.maximumWidth: bubble.maxBubble + bubble.gutter
             Layout.topMargin: bubble.grouped ? 1 : Kirigami.Units.smallSpacing
-            spacing: 2
+            spacing: Tokens.space1
 
             // Sender name (colored), only for incoming + ungrouped. 10.4: the name wears the
             // sender's space role — its colour, and a RoleBadge tag right after it.
@@ -424,7 +427,7 @@ Item {
                 Layout.maximumWidth: bubble.maxBubble
                 Layout.fillWidth: false   // a nested layout fills by default — the tag would be justified to the far edge
                 visible: !bubble.grouped && !bubble.mine && !bubble.isEmote
-                spacing: 6
+                spacing: Tokens.space3
                 PrestigeToken {   // mini games v1 (GAMES-V1-SPEC §3.2): 4 px before the name (the row's 6 less 2)
                     id: senderTok
                     mxid: bubble.sender
@@ -497,7 +500,7 @@ Item {
                     anchors.bottom: bubble.barAbove ? parent.top : undefined
                     anchors.top: bubble.barAbove ? undefined : parent.top
                     anchors.bottomMargin: -12
-                    anchors.topMargin: 4
+                    anchors.topMargin: Tokens.space2
                     // Grows INTO the free side of the row: rightwards from an incoming bubble's
                     // left edge, leftwards from my own bubble's right edge — so a two-word bubble
                     // never pushes the bar off the edge of the timeline.
@@ -515,7 +518,7 @@ Item {
                     Row {
                         id: barRow
                         anchors.centerIn: parent
-                        spacing: 2
+                        spacing: Tokens.space1
                         Repeater {
                             model: ["👍", "❤️", "😂"]
                             delegate: Rectangle {
@@ -525,7 +528,7 @@ Item {
                                 // QOL A07.2: by the grouping form (❤ = ❤️), so the quick ❤️ finds a ❤ chip of mine
                                 readonly property var chip: { var r = bubble.reactions || []; for (var i = 0; i < r.length; i++) if (bubble.reactNorm(r[i].key) === bubble.reactNorm(modelData)) return r[i]; return null }
                                 readonly property bool mineAlready: chip !== null && chip.mine === true
-                                width: 26; height: 24; radius: 6
+                                width: 26; height: 24; radius: Tokens.radiusSm
                                 color: mineAlready ? Th.bubbleHoverBarButtonBgChecked : (qrMa.containsMouse ? Th.bubbleHoverBarButtonBgHover : "transparent")
                                 Controls.Label { textFormat: Text.PlainText; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: Th.px(15) }
                                 MouseArea {
@@ -535,18 +538,18 @@ Item {
                                         else if (!parent.mineAlready) bubble.react(parent.modelData)
                                     }
                                 }
-                                Controls.ToolTip.text: (mineAlready ? "Take back your " : "React ") + modelData
+                                Controls.ToolTip.text: (mineAlready ? qsTr("Take back your ") : "React ") + modelData
                                 Controls.ToolTip.visible: qrMa.containsMouse
-                                Controls.ToolTip.delay: 500
+                                Controls.ToolTip.delay: Tokens.tipDelay
                             }
                         }
                         Repeater {
                             model: [
-                                { icon: "face-smile-symbolic", tip: "More reactions", act: "react" },
-                                { icon: "mail-reply-sender-symbolic", tip: "Reply", act: "reply" },
-                                { icon: "dialog-messages-symbolic", tip: "Reply in thread", act: "thread", threadOnly: true },
-                                { icon: "document-edit-symbolic", tip: "Edit", act: "edit", mineOnly: true, textOnly: true },
-                                { icon: "overflow-menu-symbolic", tip: "More", act: "more" }
+                                { icon: "face-smile-symbolic", tip: qsTr("More reactions"), act: "react" },
+                                { icon: "mail-reply-sender-symbolic", tip: qsTr("Reply"), act: "reply" },
+                                { icon: "dialog-messages-symbolic", tip: qsTr("Reply in thread"), act: "thread", threadOnly: true },
+                                { icon: "document-edit-symbolic", tip: qsTr("Edit"), act: "edit", mineOnly: true, textOnly: true },
+                                { icon: "overflow-menu-symbolic", tip: qsTr("More"), act: "more" }
                             ]
                             delegate: Rectangle {
                                 required property var modelData
@@ -554,7 +557,7 @@ Item {
                                 // sends m.text and REPLACES the attachment with its filename, for everyone.
                                 visible: (!(modelData.mineOnly === true) || bubble.mine) && !(modelData.textOnly === true && (bubble.isMedia || bubble.hasDiceCard || bubble.hasPollCard))
                                          && (!(modelData.threadOnly === true) || bubble.canThread)
-                                width: visible ? 26 : 0; height: 24; radius: 6
+                                width: visible ? 26 : 0; height: 24; radius: Tokens.radiusSm
                                 color: abMa.containsMouse ? Th.bubbleHoverBarButtonBgHover : "transparent"
                                 Kirigami.Icon {
                                     anchors.centerIn: parent
@@ -578,7 +581,7 @@ Item {
                                 }
                                 Controls.ToolTip.text: modelData.tip
                                 Controls.ToolTip.visible: abMa.containsMouse
-                                Controls.ToolTip.delay: 500
+                                Controls.ToolTip.delay: Tokens.tipDelay
                             }
                         }
                     }
@@ -617,17 +620,17 @@ Item {
                     id: content
                     anchors.left: parent.left
                     anchors.top: parent.top
-                    anchors.leftMargin: 12
-                    anchors.topMargin: 8
-                    anchors.rightMargin: 12
-                    spacing: 2
+                    anchors.leftMargin: Tokens.space6
+                    anchors.topMargin: Tokens.space4
+                    anchors.rightMargin: Tokens.space6
+                    spacing: Tokens.space1
 
                     // Quoted reply parent (when this message replies to another).
                     Rectangle {
                         // 10.1 (TH-TL-05): a parent that is not loaded still gets a quote (placeholder + jump).
                         visible: (bubble.replyToSender.length > 0 || bubble.replyToId.length > 0) && !bubble.redacted
                         Layout.maximumWidth: bubble.maxBubble - 24
-                        radius: 6
+                        radius: Tokens.radiusSm
                         color: bubble.mine ? (quoteHover.hovered ? Th.bubbleOwnQuoteBgHover : Th.bubbleOwnQuoteBg)
                                            : (quoteHover.hovered ? Th.bubbleOtherQuoteBgHover : Th.bubbleOtherQuoteBg)
                         // 9.3: click the quote to jump to the message it answers.
@@ -643,7 +646,7 @@ Item {
                         ColumnLayout {
                             id: replyCol
                             anchors.left: parent.left
-                            anchors.leftMargin: 10
+                            anchors.leftMargin: Tokens.space5
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 0
                             RowLayout {   // mini games v1: the quoted author's prestige token
@@ -654,7 +657,7 @@ Item {
                                 }
                                 Controls.Label {
                                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                                    text: bubble.replyToSender.length > 0 ? bubble.replyToSender : "Replying to an earlier message"
+                                    text: bubble.replyToSender.length > 0 ? bubble.replyToSender : qsTr("Replying to an earlier message")
                                     color: bubble.mine ? Th.bubbleOwnQuoteFg : (bubble.replyToSender.length > 0 ? bubble.theme.senderColor(bubble.replyToSender) : Th.bubbleOtherQuoteFg)
                                     font.bold: true
                                     font.pixelSize: Math.round(Kirigami.Theme.smallFont.pixelSize * 0.95 * Th.textScale)
@@ -663,7 +666,7 @@ Item {
                             Controls.Label {
                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                 Layout.maximumWidth: bubble.maxBubble - 44
-                                text: bubble.replyToBody.length > 0 ? bubble.replyToBody : (bubble.replyToSender.length > 0 ? "" : "Older than what's loaded — click to look for it")
+                                text: bubble.replyToBody.length > 0 ? bubble.replyToBody : (bubble.replyToSender.length > 0 ? "" : qsTr("Older than what's loaded — click to look for it"))
                                 color: bubble.mine ? Th.bubbleOwnQuoteFg : Th.bubbleOtherQuoteFg
                                 elide: Text.ElideRight
                                 maximumLineCount: 1
@@ -676,7 +679,7 @@ Item {
                     // Redacted placeholder (replaces all content for deleted messages).
                     Controls.Label {
                         visible: bubble.redacted
-                        text: "Message deleted"
+                        text: qsTr("Message deleted")
                         color: bubble.mine ? Th.bubbleOwnMetaFg : Th.bubbleOtherMetaFg
                         font.italic: true
                         opacity: 0.8
@@ -684,7 +687,7 @@ Item {
                     // 10.1 (TH-MSG-12): a locked row reads as a marker, not as something the sender typed.
                     RowLayout {
                         visible: bubble.undecryptable
-                        spacing: 6
+                        spacing: Tokens.space3
                         ThIcon {
                             app: bubble.app
                             name: "lock-symbolic"
@@ -694,13 +697,13 @@ Item {
                             isMask: true
                         }
                         ColumnLayout {
-                            spacing: 2
+                            spacing: Tokens.space1
                             Controls.Label {
                                 id: lockedText
                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                 Layout.maximumWidth: bubble.maxBubble - 70
                                 // selfhost/firstrun §3: why it can't be read, in the web's words (the row's body, utd.rs)
-                                text: bubble.body.length > 0 ? bubble.body : "Can't read this message yet — its key hasn't reached this device."
+                                text: bubble.body.length > 0 ? bubble.body : qsTr("Can't read this message yet — its key hasn't reached this device.")
                                 color: bubble.mine ? Th.bubbleOwnMetaFg : Th.bubbleOtherMetaFg
                                 font.italic: true
                                 opacity: 0.8
@@ -784,7 +787,7 @@ Item {
                         }
                         Controls.ToolTip.visible: bodyText.hoveredLink.length > 0 && bubble.mentionTarget(bodyText.hoveredLink).length === 0
                         Controls.ToolTip.text: bodyText.hoveredLink.length === 0 ? "" : (LinkGate.describe(bodyText.hoveredLink).length > 0 ? "Opens " + LinkGate.describe(bodyText.hoveredLink) : "Tin Hat won't open this link")
-                        Controls.ToolTip.delay: 300
+                        Controls.ToolTip.delay: Tokens.tipDelay
                         TapHandler {
                             acceptedButtons: Qt.RightButton
                             onTapped: bodyMenu.popup()
@@ -792,12 +795,12 @@ Item {
                         KeyMenu {
                             id: bodyMenu
                             Controls.MenuItem {
-                                text: "Copy selection"
+                                text: qsTr("Copy selection")
                                 enabled: bodyText.selectedText.length > 0
                                 onTriggered: bodyText.copy()
                             }
                             Controls.MenuItem {
-                                text: "Copy message"
+                                text: qsTr("Copy message")
                                 onTriggered: {
                                     bodyText.selectAll()
                                     bodyText.copy()
@@ -822,7 +825,7 @@ Item {
                         maxW: bubble.maxBubble - 24
                         Layout.preferredWidth: implicitWidth
                         Layout.preferredHeight: implicitHeight
-                        Layout.topMargin: 2
+                        Layout.topMargin: Tokens.space1
                         onOpenRequested: bubble.calendarClicked(bubble.calContainer, bubble.calEvent)
                         onAnswered: (status) => bubble.calendarRsvp(bubble.calContainer, bubble.calEvent, status)
                     }
@@ -833,8 +836,8 @@ Item {
                         visible: active
                         Layout.preferredWidth: item ? item.implicitWidth : 0
                         Layout.preferredHeight: item ? item.implicitHeight : 0
-                        Layout.topMargin: 4
-                        Layout.bottomMargin: 4
+                        Layout.topMargin: Tokens.space2
+                        Layout.bottomMargin: Tokens.space2
                         sourceComponent: ThemeShareCard {
                             app: bubble.app
                             row: bubble.themeShare
@@ -852,8 +855,8 @@ Item {
                         visible: active
                         Layout.preferredWidth: item ? item.implicitWidth : 0
                         Layout.preferredHeight: item ? item.implicitHeight : 0
-                        Layout.topMargin: 2
-                        Layout.bottomMargin: 2
+                        Layout.topMargin: Tokens.space1
+                        Layout.bottomMargin: Tokens.space1
                         sourceComponent: PollCard {
                             app: bubble.app
                             c: bubble.poll
@@ -887,8 +890,8 @@ Item {
                         visible: active
                         Layout.preferredWidth: item ? item.implicitWidth : 0
                         Layout.preferredHeight: item ? item.implicitHeight : 0
-                        Layout.topMargin: 2
-                        Layout.bottomMargin: 2
+                        Layout.topMargin: Tokens.space1
+                        Layout.bottomMargin: Tokens.space1
                         sourceComponent: DiceCard {
                             app: bubble.app
                             r: bubble.dice
@@ -905,11 +908,19 @@ Item {
                     // through history doesn't shove the viewport. Click opens the zoomable lightbox.
                     Image {
                         id: inlineImg
+                        // ui-audit ws09: opens the lightbox on what the bubble shows; a thumbnail also asks for the full file
+                        function open() {
+                            // the natural size: the event's, else the decode's when it was not scaled down (a small picture)
+                            var nw = bubble.imageW > 0 ? natW : ((implicitWidth < sourceSize.width && implicitHeight < sourceSize.height) ? implicitWidth : 0)
+                            var nh = bubble.imageH > 0 ? natH : ((implicitWidth < sourceSize.width && implicitHeight < sourceSize.height) ? implicitHeight : 0)
+                            bubble.imageClicked(bubble.media, nw, nh, bubble.body)
+                            if (!bubble.mediaFull && bubble.eventId.length > 0) bubble.fullImageWanted(bubble.eventId, bubble.media)
+                        }
                         // Static images only — GIFs go to the AnimatedImage below, because
                         // Image renders just their first frame.
                         visible: bubble.msgtype === "m.image" && bubble.media.length > 0
                                  && !bubble.redacted && !bubble.isGif
-                        Layout.topMargin: 2
+                        Layout.topMargin: Tokens.space1
                         readonly property real capW: bubble.maxBubble - 24
                         readonly property real capH: 360
                         // Natural size: event w/h when known (stable, no decode needed), else the
@@ -925,7 +936,14 @@ Item {
                         fillMode: Image.PreserveAspectFit
                         source: visible ? bubble.media : ""
                         asynchronous: true
-                        cache: true
+                        cache: true   // Qt's pixmap cache keys on the url AND sourceSize
+                        // ui-audit ws09: decode at the size shown, in device pixels (a 12 MP photo was decoded whole:
+                        // 46 MB of pixels for a 360 px bubble). Known size: the display box × the screen's ratio (no
+                        // blur on high-DPI); unknown: the cap box (a constant, so no binding loop through implicitWidth).
+                        readonly property real dpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
+                        sourceSize: (bubble.imageW > 0 && bubble.imageH > 0)
+                            ? Qt.size(Math.ceil(Layout.preferredWidth * dpr), Math.ceil(Layout.preferredHeight * dpr))
+                            : Qt.size(Math.ceil(capW * dpr), Math.ceil(capH * dpr))
                         // Honour the EXIF orientation tag. Without this a photo taken in
                         // portrait on a phone displays on its side, which reads as "the app
                         // rotated my picture".
@@ -935,14 +953,14 @@ Item {
                         // nothing at all — safe mode keeps square photos rather than no photos.
                         layer.enabled: GraphicsInfo.api !== GraphicsInfo.Software && status === Image.Ready
                         layer.effect: OpacityMask {
-                            maskSource: Rectangle { width: inlineImg.width; height: inlineImg.height; radius: 8 }
+                            maskSource: Rectangle { width: inlineImg.width; height: inlineImg.height; radius: Tokens.radius }
                         }
                         // Subtle reserved-box fill while the image downloads/decrypts/decodes.
                         // 10.1 (TH-MSG-26): loading and failed are two different things now.
                         Rectangle {
                             anchors.fill: parent
                             visible: inlineImg.status !== Image.Ready
-                            radius: 6
+                            radius: Tokens.radiusSm
                             color: Th.bubbleImageLoadingBg
                             ThBusyIndicator {   // 11.0 (GPU.md §2.5): still
                                 anchors.centerIn: parent
@@ -954,7 +972,7 @@ Item {
                                 anchors.centerIn: parent
                                 width: Math.min(parent.width - 16, implicitWidth)
                                 visible: inlineImg.status === Image.Error
-                                spacing: 6
+                                spacing: Tokens.space3
                                 ThIcon {
                                     Layout.preferredWidth: 16; Layout.preferredHeight: 16
                                     app: bubble.app
@@ -964,7 +982,7 @@ Item {
                                 }
                                 Controls.Label {
                                     Layout.fillWidth: true
-                                    text: "Couldn't load this image — click to try again"
+                                    text: qsTr("Couldn't load this image — click to try again")
                                     elide: Text.ElideRight
                                     color: bubble.mine ? Th.bubbleOwnMetaFg : Th.bubbleOtherMetaFg
                                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
@@ -983,15 +1001,15 @@ Item {
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: bubble.imageClicked(bubble.media, inlineImg.natW, inlineImg.natH, bubble.body)
+                            onClicked: inlineImg.open()
                             // QOL A08.7: opens from the keyboard too (Tab, Enter / Space)
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
                             Accessible.name: "Open image"
-                            Accessible.onPressAction: bubble.imageClicked(bubble.media, inlineImg.natW, inlineImg.natH, bubble.body)
-                            Keys.onReturnPressed: bubble.imageClicked(bubble.media, inlineImg.natW, inlineImg.natH, bubble.body)
-                            Keys.onEnterPressed: bubble.imageClicked(bubble.media, inlineImg.natW, inlineImg.natH, bubble.body)
-                            Keys.onSpacePressed: bubble.imageClicked(bubble.media, inlineImg.natW, inlineImg.natH, bubble.body)
+                            Accessible.onPressAction: inlineImg.open()
+                            Keys.onReturnPressed: inlineImg.open()
+                            Keys.onEnterPressed: inlineImg.open()
+                            Keys.onSpacePressed: inlineImg.open()
                             Rectangle { anchors.fill: parent; color: "transparent"; border.width: 2; border.color: Kirigami.Theme.focusColor; visible: inlineImgOpen.activeFocus }
                         }
                     }
@@ -1000,7 +1018,7 @@ Item {
                     // type opens on click (Rust checks its bytes first), anything else is Save as (right-click).
                     RowLayout {   // 0.8.30: pack glyph (was a typeset 🖼)
                         visible: bubble.msgtype === "m.image" && bubble.media.length === 0 && !bubble.redacted
-                        spacing: 6
+                        spacing: Tokens.space3
                         HoverHandler { id: imgPlaceHover; enabled: bubble.canOpen; cursorShape: Qt.PointingHandCursor }
                         TapHandler { enabled: bubble.canOpen; onTapped: bubble.mediaClicked(bubble.eventId) }
                         ThIcon {
@@ -1012,7 +1030,7 @@ Item {
                         }
                         Controls.Label {
                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                            text: bubble.body.length > 0 ? bubble.body : "image"
+                            text: bubble.body.length > 0 ? bubble.body : qsTr("image")
                             color: bubble.mine ? Th.bubbleOwnMetaFg : Th.bubbleOtherMetaFg
                         }
                     }
@@ -1021,7 +1039,7 @@ Item {
                     // click downloads+decrypts to the media cache and opens it.
                     RowLayout {   // 0.8.30: pack glyph (was a typeset 🎵)
                         visible: !bubble.redacted && bubble.msgtype === "m.audio" && bubble.media.length === 0
-                        spacing: 6
+                        spacing: Tokens.space3
                         ThIcon {
                             Layout.preferredWidth: 16; Layout.preferredHeight: 16
                             app: bubble.app
@@ -1034,9 +1052,9 @@ Item {
                             text: (bubble.body.length > 0 ? bubble.body : "file") + (bubble.opening ? "  — opening…" : "")   // 10.1 (TH-MSG-13)
                             color: bubble.mine ? Th.bubbleOwnLinkFg : Th.bubbleOtherLinkFg
                             font.underline: true
-                            Controls.ToolTip.text: bubble.opening ? bubble.busyWithSize("Opening", bubble.fileSize) : "Download & open"   // QOL A29.5
+                            Controls.ToolTip.text: bubble.opening ? bubble.busyWithSize("Opening", bubble.fileSize) : qsTr("Download & open")   // QOL A29.5
                             Controls.ToolTip.visible: chipTap.containsMouse
-                            Controls.ToolTip.delay: 400
+                            Controls.ToolTip.delay: Tokens.tipDelay
                             MouseArea {
                                 id: chipTap
                                 anchors.fill: parent
@@ -1055,7 +1073,7 @@ Item {
                         id: inlineGif
                         visible: bubble.msgtype === "m.image" && bubble.media.length > 0
                                  && !bubble.redacted && bubble.isGif
-                        Layout.topMargin: 2
+                        Layout.topMargin: Tokens.space1
                         readonly property real capW: bubble.maxBubble - 24
                         readonly property real capH: 360
                         readonly property real natW: bubble.imageW > 0 ? bubble.imageW : implicitWidth
@@ -1074,7 +1092,7 @@ Item {
                         // Rounded corners: four static bites in the bubble's own colour at this height (my bubble's
                         // gradient included). 11.0 (GPU.md §2.6): the OpacityMask layer re-rendered on every GIF frame.
                         CornerMask {
-                            radius: 8
+                            radius: Tokens.radius
                             visible: inlineGif.status === Image.Ready
                             readonly property real t0: bubbleRect.height > 0 ? (content.y + inlineGif.y) / bubbleRect.height : 0
                             readonly property real t1: bubbleRect.height > 0 ? (content.y + inlineGif.y + inlineGif.height) / bubbleRect.height : 1
@@ -1115,7 +1133,7 @@ Item {
                         Layout.preferredHeight: bubble.videoUrl.length > 0 && !bubble.videoFailed
                             ? ((bubble.imageW > 0 && bubble.imageH > 0) ? Math.max(120, Math.min(360, Math.round((bubble.maxBubble - 24) * bubble.imageH / bubble.imageW))) : 220)
                             : bubble.videoFailed ? Math.max(96, videoPoster.implicitHeight + 20) : 96
-                        radius: 8
+                        radius: Tokens.radius
                         color: Th.bubbleVideoBg
                         border.width: 1
                         border.color: Th.bubbleVideoBorder
@@ -1125,8 +1143,8 @@ Item {
                         RowLayout {
                             id: videoPoster
                             anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 10
+                            anchors.margins: Tokens.space5
+                            spacing: Tokens.space5
                             visible: bubble.videoUrl.length === 0 || bubble.videoFailed
                             Kirigami.Icon {
                                 source: "video-x-generic"
@@ -1138,7 +1156,7 @@ Item {
                                 Layout.fillWidth: true
                                 Controls.Label {
                                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                                    text: bubble.body.length > 0 ? bubble.body : "video"
+                                    text: bubble.body.length > 0 ? bubble.body : qsTr("video")
                                     elide: Text.ElideMiddle
                                     Layout.fillWidth: true
                                     color: Th.bubbleVideoFg
@@ -1159,17 +1177,19 @@ Item {
                                     Layout.fillWidth: bubble.videoFailed
                                 }
                             }
-                            Controls.ToolButton {
+                            ThToolButton {
                                 icon.name: "media-playback-start"
                                 visible: !bubble.videoFailed
                                 enabled: !bubble.videoLoading
-                                Controls.ToolTip.text: "Play here"
+                                Controls.ToolTip.text: qsTr("Play here")
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.visible: hovered
                                 onClicked: bubble.videoPlayRequested(bubble.eventId)
                             }
-                            Controls.ToolButton {
+                            ThToolButton {
                                 icon.name: "document-save-symbolic"
-                                Controls.ToolTip.text: "Save as…"
+                                Controls.ToolTip.text: qsTr("Save as…")
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.visible: hovered
                                 onClicked: bubble.saveRequested(bubble.eventId,
                                                                 bubble.body.length > 0 ? bubble.body : "video")
@@ -1193,7 +1213,7 @@ Item {
                         Layout.preferredWidth: bubble.maxBubble - 24   // 10.1 (TH-MSG-06)
                         Layout.minimumWidth: 220
                         Layout.preferredHeight: fileRow.implicitHeight + 16
-                        radius: 8
+                        radius: Tokens.radius
                         color: bubble.mine ? Th.bubbleOwnFileBg : Th.bubbleOtherFileBg
                         border.width: 1
                         border.color: Th.bubbleFileBorder
@@ -1201,8 +1221,8 @@ Item {
                         RowLayout {
                             id: fileRow
                             anchors.fill: parent
-                            anchors.margins: 8
-                            spacing: 10
+                            anchors.margins: Tokens.space4
+                            spacing: Tokens.space5
 
                             Kirigami.Icon {
                                 source: bubble.fileIconName(bubble.body, bubble.mimetype)
@@ -1214,7 +1234,7 @@ Item {
                                 Layout.fillWidth: true
                                 Controls.Label {
                                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                                    text: bubble.body.length > 0 ? bubble.body : "file"
+                                    text: bubble.body.length > 0 ? bubble.body : qsTr("file")
                                     elide: Text.ElideMiddle
                                     Layout.fillWidth: true
                                     color: bubble.mine ? Th.bubbleOwnFg : Th.bubbleOtherFg
@@ -1233,17 +1253,19 @@ Item {
                                 running: visible
                                 size: 18
                             }
-                            Controls.ToolButton {
+                            ThToolButton {
                                 icon.name: "document-open-symbolic"
                                 visible: bubble.canOpen   // security review 2026-10-26: other kinds are Save as only
                                 enabled: !bubble.opening
-                                Controls.ToolTip.text: bubble.opening ? "Opening…" : "Open"
+                                Controls.ToolTip.text: bubble.opening ? qsTr("Opening…") : qsTr("Open")
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.visible: hovered
                                 onClicked: bubble.mediaClicked(bubble.eventId)
                             }
-                            Controls.ToolButton {
+                            ThToolButton {
                                 icon.name: "document-save-symbolic"
-                                Controls.ToolTip.text: "Save as…"
+                                Controls.ToolTip.text: qsTr("Save as…")
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.visible: hovered
                                 onClicked: bubble.saveRequested(bubble.eventId,
                                                                 bubble.body.length > 0 ? bubble.body : "file")
@@ -1258,7 +1280,7 @@ Item {
                     // a room.
                     ColumnLayout {
                         visible: !bubble.redacted && bubble.msgtype === "m.audio" && bubble.media.length > 0
-                        spacing: 2
+                        spacing: Tokens.space1
                         Layout.fillWidth: true
                         Layout.preferredWidth: bubble.maxBubble - 24   // 10.1 (TH-MSG-06)
                         Layout.minimumWidth: 220
@@ -1287,9 +1309,9 @@ Item {
                         }
 
                         RowLayout {
-                            spacing: 8
+                            spacing: Tokens.space4
                             Layout.fillWidth: true
-                            Controls.ToolButton {
+                            ThToolButton {
                                 icon.name: audioPlayer.playbackState === MediaPlayer.PlayingState
                                            ? "media-playback-pause" : "media-playback-start"
                                 onClicked: audioPlayer.playbackState === MediaPlayer.PlayingState
@@ -1298,7 +1320,7 @@ Item {
                                 Accessible.name: audioPlayer.playbackState === MediaPlayer.PlayingState ? "Pause" : "Play"
                                 Controls.ToolTip.text: Accessible.name
                                 Controls.ToolTip.visible: hovered
-                                Controls.ToolTip.delay: 500
+                                Controls.ToolTip.delay: Tokens.tipDelay
                             }
                             ThSlider {
                                 id: audioSeek
@@ -1322,7 +1344,7 @@ Item {
                         }
                         Controls.Label {
                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                            text: bubble.body.length > 0 ? bubble.body : "audio"
+                            text: bubble.body.length > 0 ? bubble.body : qsTr("audio")
                             color: bubble.mine ? Th.bubbleOwnMetaFg : Th.bubbleOtherMetaFg
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                             elide: Text.ElideRight
@@ -1343,7 +1365,7 @@ Item {
                             roomId: (bubble.room && bubble.room.roomId) ? String(bubble.room.roomId) : ""   // Media Party 11.4
                             embed: modelData
                             maxW: bubble.maxBubble - 24
-                            Layout.topMargin: 4
+                            Layout.topMargin: Tokens.space2
                             Layout.preferredWidth: implicitWidth
                             Layout.preferredHeight: implicitHeight
                         }
@@ -1356,7 +1378,7 @@ Item {
                         preview: bubble.preview
                         maxW: bubble.maxBubble - 24
                         onAccent: bubble.mine
-                        Layout.topMargin: 4
+                        Layout.topMargin: Tokens.space2
                         Layout.preferredWidth: implicitWidth
                         Layout.preferredHeight: visible ? implicitHeight : 0
                     }
@@ -1367,8 +1389,8 @@ Item {
                         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                         id: stampLabel
                         Layout.fillWidth: true
-                        text: bubble.failed ? "Not sent"
-                            : (bubble.pending ? "Sending…"
+                        text: bubble.failed ? qsTr("Not sent")
+                            : (bubble.pending ? qsTr("Sending…")
                             : ((bubble.pinned ? "📌 " : "") + (bubble.edited ? "(edited) " : "") + (bubble.theme.fmtClock ? bubble.theme.fmtClock(bubble.ts) : Qt.formatTime(new Date(bubble.ts), Locale.ShortFormat))))   // 10.1 (TL-19 / TH-PREF-11): the app's clock setting, else the system's
                         horizontalAlignment: Text.AlignRight
                         font.pixelSize: Math.round(Kirigami.Theme.smallFont.pixelSize * 0.92 * Th.textScale)
@@ -1377,7 +1399,7 @@ Item {
                         HoverHandler { id: stampHover }
                         Controls.ToolTip.text: bubble.theme.fmtFull ? bubble.theme.fmtFull(bubble.ts) : Qt.formatDateTime(new Date(bubble.ts), Locale.LongFormat)   // A05.5: the app's clock setting
                         Controls.ToolTip.visible: stampHover.hovered && !bubble.pending && !bubble.failed
-                        Controls.ToolTip.delay: 600
+                        Controls.ToolTip.delay: Tokens.tipDelay
                     }
                 }
             }
@@ -1386,10 +1408,10 @@ Item {
             RowLayout {
                 Layout.alignment: bubble.mine ? Qt.AlignRight : Qt.AlignLeft
                 visible: bubble.failed
-                spacing: 8
+                spacing: Tokens.space4
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                    text: bubble.sendError.length > 0 ? bubble.sendError : "Couldn't send"
+                    text: bubble.sendError.length > 0 ? bubble.sendError : qsTr("Couldn't send")
                     color: Th.bubbleFgError
                     font.pixelSize: Math.round(Kirigami.Theme.smallFont.pixelSize * Th.textScale)
                 }
@@ -1431,7 +1453,7 @@ Item {
                 // the chips used to land at the far left of the row.
                 layoutDirection: bubble.mine ? Qt.RightToLeft : Qt.LeftToRight
                 visible: bubble.reactions && bubble.reactions.length > 0
-                spacing: 4
+                spacing: Tokens.space2
                 Repeater {
                     model: bubble.reactions
                     delegate: Rectangle {
@@ -1484,7 +1506,7 @@ Item {
                         // 9.3: who reacted, on hover (and on keyboard focus).
                         Controls.ToolTip.text: bubble.reactWho(modelData)
                         Controls.ToolTip.visible: chipMa.containsMouse || activeFocus
-                        Controls.ToolTip.delay: 450
+                        Controls.ToolTip.delay: Tokens.tipDelay
                         RowLayout {
                             id: reactRow
                             anchors.centerIn: parent
@@ -1535,7 +1557,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     x: 4
                     width: Math.min(implicitWidth, threadSum.width - 12)
-                    spacing: 6
+                    spacing: Tokens.space3
                     Row {
                         spacing: -6 // overlap the faces
                         Repeater {
@@ -1590,7 +1612,7 @@ Item {
                     return "Seen by " + names.join(", ")
                 }
                 Controls.ToolTip.visible: seenHover.hovered
-                Controls.ToolTip.delay: 450
+                Controls.ToolTip.delay: Tokens.tipDelay
                 Row {
                     spacing: -6 // overlap the avatars
                     Repeater {
@@ -1629,10 +1651,10 @@ Item {
         sourceComponent: Component {
             ConfirmDialog {
                 app: bubble.app
-                dialogTitle: "Open this link?"
+                dialogTitle: qsTr("Open this link?")
                 message: "The text says " + maskedLink.claimed + ", but this link opens " + maskedLink.real + "."
                 confirmText: "Open " + maskedLink.real
-                cancelText: "Cancel"
+                cancelText: qsTr("Cancel")
                 onConfirmed: LinkGate.open(maskedLink.url)
             }
         }

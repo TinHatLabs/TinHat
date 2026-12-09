@@ -38,7 +38,7 @@ Rectangle {
     onLoChanged: tu.guess = Math.round((tu.lo + tu.hi) / 2)
     onHiChanged: tu.guess = Math.round((tu.lo + tu.hi) / 2)
 
-    // a contract op id (16–32 url-safe chars) from Rust: the server refuses anything else (lab7, round 2)
+    // a contract op id (16–32 url-safe chars) from Rust: the server refuses anything else (review round 2)
     function opId() { return tu.play ? String(tu.play.newOpId()) : "" }
     function start() {
         if (!tu.play || tu.busy) return
@@ -74,7 +74,7 @@ Rectangle {
 
     objectName: "tuneIn"
     color: Th.surfaceRaised
-    radius: 12
+    radius: Tokens.radiusLg
     border.width: 1
     border.color: Th.borderSubtle
     implicitWidth: 420
@@ -96,13 +96,13 @@ Rectangle {
     ColumnLayout {
         id: col
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 10
+        anchors.margins: Tokens.space8
+        spacing: Tokens.space5
         RowLayout {
             Layout.fillWidth: true
             Controls.Label { text: tu.say("tune_title"); textFormat: Text.PlainText; font.bold: true; font.pointSize: tu.fBody * 1.15; color: Th.textPrimary; Layout.fillWidth: true }
             Row {   // the tries: 7 antenna pips, lit = left
-                spacing: 4
+                spacing: Tokens.space2
                 Accessible.role: Accessible.StaticText
                 Accessible.name: tu.say("tune_tries", { n: tu.triesLeft })
                 Repeater {
@@ -201,7 +201,7 @@ Rectangle {
         }
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 8
+            spacing: Tokens.space4
             visible: !tu.over
             Controls.SpinBox {
                 id: field
@@ -224,7 +224,7 @@ Rectangle {
         }
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 8
+            spacing: Tokens.space4
             ThButton {
                 objectName: "tuneAgain"
                 app: tu.app

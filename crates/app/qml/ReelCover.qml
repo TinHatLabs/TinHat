@@ -35,8 +35,8 @@ Item {
     }
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 8
-        spacing: 6
+        anchors.margins: Tokens.space4
+        spacing: Tokens.space3
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -55,8 +55,8 @@ Item {
             }
             // badges (top-left)
             Column {
-                anchors { left: parent.left; top: parent.top; margins: 6 }
-                spacing: 4
+                anchors { left: parent.left; top: parent.top; margins: Tokens.space3 }
+                spacing: Tokens.space2
                 Repeater {
                     model: cover.badges
                     delegate: Rectangle {
@@ -71,7 +71,7 @@ Item {
         Text { textFormat: Text.PlainText; text: cover.game.name || cover.game.id || ""; color: Th.reelFg; font.pixelSize: Th.px(12); font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: Tokens.space3
             Rectangle {
                 Layout.fillWidth: true; height: 6; radius: 3; color: Th.reelOddsTrack
                 Rectangle { width: parent.width * Math.min(1, cover.game.odds || 0); height: parent.height; radius: 3; color: Th.reelOddsFill; Behavior on width { NumberAnimation { duration: Motion.durLong } } }
@@ -82,11 +82,11 @@ Item {
     // explain on hover
     Rectangle {
         visible: hov.hovered && (cover.game.explain || []).length > 0
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 6 }
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Tokens.space3 }
         height: ex.implicitHeight + 12
         radius: app.radiusSm
         color: Th.reelCoverExplainBg
         z: 5
-        Text { id: ex; anchors { fill: parent; margins: 6 } text: (cover.game.explain || []).join("\n"); color: Th.reelCoverExplainFg; font.pixelSize: Th.px(11); wrapMode: Text.WordWrap }
+        Text { id: ex; anchors { fill: parent; margins: Tokens.space3 } text: (cover.game.explain || []).join("\n"); color: Th.reelCoverExplainFg; font.pixelSize: Th.px(11); wrapMode: Text.WordWrap }
     }
 }

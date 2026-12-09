@@ -1,0 +1,40 @@
+{
+  "about": "Settings > Privacy > Create report (QOL sweep A34.3): each report gets its own file name, stamped with the local date and time, so a new report never overwrites the last one. localMs = the epoch time shifted by the local UTC offset (web: Date.getTimezoneOffset; desktop: Qt's system time zone, Windows included). A name already taken on the desktop gets -2, -3, … before .txt (the browser renames a duplicate download itself). Desktop: crates/app/src/diagnostics.rs report_file_name (cargo test diagnostics::); web: src/features/settings/reportName.ts (reportName.test.ts). Byte-identical in both repos.",
+  "cases": [
+    {
+      "name": "an ordinary afternoon",
+      "localMs": 1794664953000,
+      "file": "tinhat-diagnostics-2026-11-14-140233.txt"
+    },
+    {
+      "name": "the epoch",
+      "localMs": 0,
+      "file": "tinhat-diagnostics-1970-01-01-000000.txt"
+    },
+    {
+      "name": "milliseconds are dropped, not rounded",
+      "localMs": 1794664953999,
+      "file": "tinhat-diagnostics-2026-11-14-140233.txt"
+    },
+    {
+      "name": "a leap day",
+      "localMs": 1709251199000,
+      "file": "tinhat-diagnostics-2024-02-29-235959.txt"
+    },
+    {
+      "name": "new year's midnight",
+      "localMs": 1798761600000,
+      "file": "tinhat-diagnostics-2027-01-01-000000.txt"
+    },
+    {
+      "name": "single digits are padded",
+      "localMs": 1772935445000,
+      "file": "tinhat-diagnostics-2026-03-08-020405.txt"
+    },
+    {
+      "name": "a pre-1970 clock (offset west of UTC at the epoch)",
+      "localMs": -36000000,
+      "file": "tinhat-diagnostics-1969-12-31-140000.txt"
+    }
+  ]
+}

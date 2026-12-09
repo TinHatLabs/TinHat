@@ -44,8 +44,11 @@ Item {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             textFormat: Text.RichText
-            text: (card.inviter.length > 0 ? "<b>" + card.esc(card.inviter) + "</b> invited you to " : "You're invited to ")
-                  + "<b>" + card.esc(card.spaceName.length > 0 ? card.spaceName : "a space") + "</b>"
+            // one sentence per case, names as %1/%2 (docs/I18N.md): a translator may need another word order
+            readonly property string spaceShown: card.esc(card.spaceName.length > 0 ? card.spaceName : qsTr("a space"))
+            text: card.inviter.length > 0
+                  ? I18n.fmt(qsTr("<b>%1</b> invited you to <b>%2</b>"), [card.esc(card.inviter), spaceShown])
+                  : I18n.fmt(qsTr("You're invited to <b>%1</b>"), [spaceShown])
             color: Th.roomsInviteCardFg
             wrapMode: Text.WordWrap
             // mini games v1: the inviter's prestige token left of the centred line (first line); the label keeps its geometry
@@ -60,7 +63,7 @@ Item {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
             Layout.alignment: Qt.AlignHCenter
             visible: card.memberCount > 0 || card.inviterMxid.length > 0
-            text: (card.memberCount > 0 ? (card.memberCount + (card.memberCount === 1 ? " member" : " members")) : "")
+            text: (card.memberCount > 0 ? qsTr("%n member(s)", "", card.memberCount) : "")
                   + (card.memberCount > 0 && card.inviterMxid.length > 0 ? "  ·  " : "")
                   + card.inviterMxid
             color: Th.roomsInviteCardHintFg
@@ -72,7 +75,7 @@ Item {
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.smallSpacing
             app: card.theme
-            text: "Join space"
+            text: qsTr("Join space")
             busy: card.busy
             enabled: !card.busy
             onClicked: card.join()
@@ -81,7 +84,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             app: card.theme
             flat: true
-            text: "Decline"
+            text: qsTr("Decline")
             enabled: !card.busy
             onClicked: card.decline()
         }
@@ -89,7 +92,7 @@ Item {
             Layout.fillWidth: true
             app: card.theme
             horizontalAlignment: Text.AlignHCenter
-            text: "You'll see its rooms after you join."
+            text: qsTr("You'll see its rooms after you join.")
         }
     }
 }

@@ -26,7 +26,7 @@ import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the pad.* / soundboard.* / callConnBanner.* / callVolume.* tokens
 
-Controls.Popup {
+ThPopup {
     id: pad
     required property var app
     parent: Controls.Overlay.overlay
@@ -170,7 +170,7 @@ Controls.Popup {
     }
     // my row's controls: what each shows, whether it takes a press, and the press (one place: the buttons below and
     // the --tinhat-paddrive gate hook run the same functions)
-    readonly property string micCaption: pad.mic === "ptt" ? "Push to talk" : pad.mic === "server" ? "Muted for all" : (pad.micMuted ? "Unmute" : "Mute")
+    readonly property string micCaption: pad.mic === "ptt" ? qsTr("Push to talk") : pad.mic === "server" ? qsTr("Muted for all") : (pad.micMuted ? qsTr("Unmute") : qsTr("Mute"))
     readonly property bool micUsable: pad.live && pad.has("mic") && pad.mic !== "ptt" && pad.mic !== "server"
     readonly property bool deafUsable: pad.live && pad.has("deafen")
     readonly property bool brbUsable: pad.live && pad.has("brb")
@@ -288,7 +288,7 @@ Controls.Popup {
 
     background: Rectangle {
         color: Th.padPanelBg
-        radius: 16
+        radius: Tokens.radiusXl
         border.width: 1
         border.color: Th.padPanelBorder
     }
@@ -299,11 +299,11 @@ Controls.Popup {
         // ---- header: ● Pad · room / on device ▾ · status ----
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: 16; Layout.rightMargin: 10; Layout.topMargin: 12; Layout.bottomMargin: 8
-            spacing: 10
+            Layout.leftMargin: Tokens.space8; Layout.rightMargin: Tokens.space5; Layout.topMargin: Tokens.space6; Layout.bottomMargin: Tokens.space4
+            spacing: Tokens.space5
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: Tokens.space1
                 RowLayout {
                     spacing: 7
                     Rectangle {
@@ -312,12 +312,13 @@ Controls.Popup {
                         color: pad.link === "open" ? Th.padDotLive : Th.padDot
                         Behavior on color { ColorAnimation { duration: Motion.dur } }
                         HoverHandler { id: dotHover }
+                        Controls.ToolTip.delay: Tokens.tipDelay
                         Controls.ToolTip.visible: dotHover.hovered
-                        Controls.ToolTip.text: pad.link === "open" ? "Connected" : pad.link === "opening" ? "Connecting to " + pad.deviceName + "…"
+                        Controls.ToolTip.text: pad.link === "open" ? qsTr("Connected") : pad.link === "opening" ? "Connecting to " + pad.deviceName + "…"
                                              : pad.link === "unreachable" ? "Not reaching " + pad.deviceName : "Not connected"
                     }
                     Controls.Label {
-                        text: "Pad"
+                        text: qsTr("Pad")
                         color: Th.soundboardTitleFg; font.bold: true
                         font.pointSize: (Kirigami.Theme.defaultFont.pointSize + 2) * Th.textScale
                     }
@@ -335,11 +336,11 @@ Controls.Popup {
                         TapHandler { onTapped: if (pad.roomId.length > 0 && !pad.isDemo) pad.app.openRoomId(pad.roomId) }
                         Controls.ToolTip.visible: roomHover.hovered
                         Controls.ToolTip.text: "Open " + pad.roomName
-                        Controls.ToolTip.delay: 500
+                        Controls.ToolTip.delay: Tokens.tipDelay
                     }
                 }
                 RowLayout {
-                    spacing: 8
+                    spacing: Tokens.space4
                     Controls.AbstractButton {
                         id: chooser
                         readonly property bool several: pad.targets.length > 1
@@ -359,7 +360,7 @@ Controls.Popup {
                         onClicked: deviceMenu.popup(chooser, 0, chooser.height + 4)
                         ThMenu {
                             id: deviceMenu
-                            MenuSectionLabel { app: pad.app; text: "Control the call on…" }
+                            MenuSectionLabel { app: pad.app; text: qsTr("Control the call on…") }
                             Repeater {
                                 // ready devices first (padTargetsIn sorts them), the rest with why they can't
                                 model: pad.targets
@@ -377,7 +378,7 @@ Controls.Popup {
                     Rectangle { visible: pad.link !== "open"; implicitWidth: 1; implicitHeight: 14; color: Th.callStatusBarBorder }
                     Controls.Label {
                         visible: pad.link !== "open"
-                        text: pad.link === "opening" ? "Connecting…" : pad.link === "unreachable" ? "Not reaching it" : "Not connected"
+                        text: pad.link === "opening" ? qsTr("Connecting…") : pad.link === "unreachable" ? qsTr("Not reaching it") : qsTr("Not connected")
                         color: pad.link === "unreachable" ? Th.callConnBannerTitleFg : Th.soundboardSectionHintFg
                         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     }
@@ -387,7 +388,7 @@ Controls.Popup {
                 Layout.alignment: Qt.AlignTop
                 app: pad.app
                 iconName: "window-close-symbolic"
-                tip: "Close the Pad (Esc)"
+                tip: qsTr("Close the Pad (Esc)")
                 onClicked: pad.close()
             }
         }
@@ -395,7 +396,7 @@ Controls.Popup {
         Rectangle {
             id: noticeBar
             Layout.fillWidth: true
-            Layout.leftMargin: 14; Layout.rightMargin: 14; Layout.bottomMargin: 8
+            Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7; Layout.bottomMargin: Tokens.space4
             visible: pad.view !== null && pad.noticeText.length > 0
             implicitHeight: noticeRow.implicitHeight + 14
             radius: pad.app.radiusSm
@@ -406,8 +407,8 @@ Controls.Popup {
             RowLayout {
                 id: noticeRow
                 anchors.fill: parent
-                anchors.leftMargin: 12; anchors.rightMargin: 6
-                spacing: 8
+                anchors.leftMargin: Tokens.space6; anchors.rightMargin: Tokens.space3
+                spacing: Tokens.space4
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     Layout.fillWidth: true
@@ -418,7 +419,7 @@ Controls.Popup {
                 ThButton {
                     visible: pad.link === "unreachable"
                     app: pad.app
-                    text: "Try again"
+                    text: qsTr("Try again")
                     onClicked: pad.retry()
                 }
                 ThToolButton {
@@ -426,7 +427,7 @@ Controls.Popup {
                     app: pad.app
                     iconName: "window-close-symbolic"
                     iconColor: Th.callConnBannerTitleFg
-                    tip: "Dismiss"
+                    tip: qsTr("Dismiss")
                     onClicked: pad.say("", "")
                 }
             }
@@ -436,8 +437,8 @@ Controls.Popup {
         ColumnLayout {
             visible: pad.view === null
             Layout.fillWidth: true
-            Layout.topMargin: 24; Layout.bottomMargin: 28
-            spacing: 12
+            Layout.topMargin: Tokens.space12; Layout.bottomMargin: 28
+            spacing: Tokens.space6
             ThBusyIndicator {
                 Layout.alignment: Qt.AlignHCenter
                 visible: pad.link === "opening"
@@ -456,7 +457,7 @@ Controls.Popup {
             Controls.Label {
                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                 Layout.fillWidth: true
-                Layout.leftMargin: 24; Layout.rightMargin: 24
+                Layout.leftMargin: Tokens.space12; Layout.rightMargin: Tokens.space12
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 text: pad.link === "opening" ? "Connecting to " + pad.deviceName + "…"
@@ -470,25 +471,25 @@ Controls.Popup {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: "It may be asleep, offline, or not running Tin Hat any more."
+                text: qsTr("It may be asleep, offline, or not running Tin Hat any more.")
                 color: Th.soundboardSectionHintFg
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
             }
             RowLayout {
                 Layout.alignment: Qt.AlignHCenter
                 visible: pad.link !== "opening"
-                spacing: 8
+                spacing: Tokens.space4
                 ThButton {
                     visible: pad.link === "unreachable" || pad.noticeCode === "replaced"
                     app: pad.app
                     highlighted: true
-                    text: pad.noticeCode === "replaced" ? "Take it back" : "Try again"
+                    text: pad.noticeCode === "replaced" ? qsTr("Take it back") : qsTr("Try again")
                     onClicked: pad.retry()
                 }
                 ThButton {
                     visible: pad.link !== "unreachable"
                     app: pad.app
-                    text: "Close"
+                    text: qsTr("Close")
                     onClicked: pad.close()
                 }
             }
@@ -496,6 +497,7 @@ Controls.Popup {
 
         Controls.ScrollView {
             id: scroller
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             visible: pad.view !== null
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -505,14 +507,14 @@ Controls.Popup {
             ColumnLayout {
                 id: body
                 width: scroller.availableWidth
-                spacing: 6
+                spacing: Tokens.space3
                 opacity: pad.live ? 1 : 0.6
                 readonly property int count: pad.view ? pad.view.people.length + (pad.view.more || 0) : 0
 
                 // ---- my row: the call bar's buttons in the call bar's frame ----
                 Controls.Label {
                     textFormat: Text.PlainText
-                    Layout.leftMargin: 18; Layout.topMargin: 4
+                    Layout.leftMargin: 18; Layout.topMargin: Tokens.space2
                     text: "On " + pad.deviceName
                     color: Th.soundboardSectionHintFg
                     font.bold: true
@@ -520,9 +522,9 @@ Controls.Popup {
                 }
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.leftMargin: 14; Layout.rightMargin: 14; Layout.topMargin: 4
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7; Layout.topMargin: Tokens.space2
                     implicitHeight: myRow.implicitHeight + 22
-                    radius: 16
+                    radius: Tokens.radiusXl
                     color: Th.padMyRowBg
                     border.width: 1
                     border.color: Th.padMyRowBorder
@@ -544,32 +546,32 @@ Controls.Popup {
                         }
                         PadAction {
                             glyph: pad.deaf ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
-                            caption: pad.deaf ? "Undeafen" : "Deafen"
+                            caption: pad.deaf ? qsTr("Undeafen") : qsTr("Deafen")
                             danger: pad.deaf
                             pending: pad.pendingKey("deaf")
                             usable: pad.deafUsable
-                            tip: pad.deaf ? "Undeafen" : "Deafen — mute everything for you"
+                            tip: pad.deaf ? qsTr("Undeafen") : qsTr("Deafen — mute everything for you")
                             onActivated: pad.pressDeafen()
                         }
                         PadAction {
                             glyph: "appointment-missed-symbolic"
-                            caption: pad.brb ? "I'm back" : "BRB"
+                            caption: pad.brb ? qsTr("I'm back") : "BRB"
                             lit: pad.brb
                             pending: pad.pendingKey("brb")
                             usable: pad.brbUsable
-                            tip: pad.brb ? "I'm back" : "Be right back"
+                            tip: pad.brb ? qsTr("I'm back") : qsTr("Be right back")
                             onActivated: pad.pressBrb()
                         }
                         PadAction {
                             glyph: "media-playback-stop"
-                            caption: "Stop sound"
+                            caption: qsTr("Stop sound")
                             usable: pad.stopUsable
-                            tip: "Stop the sound (for everyone)"
+                            tip: qsTr("Stop the sound (for everyone)")
                             onActivated: pad.pressStop()
                         }
                         PadAction {
                             glyph: "call-stop-symbolic"
-                            caption: "Leave"
+                            caption: qsTr("Leave")
                             danger: true
                             wide: true
                             usable: pad.leaveUsable
@@ -581,7 +583,7 @@ Controls.Popup {
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     Layout.fillWidth: true
-                    Layout.leftMargin: 16; Layout.rightMargin: 16
+                    Layout.leftMargin: Tokens.space8; Layout.rightMargin: Tokens.space8
                     // why the mic can't be pressed, in plain sight: push to talk, or muted for everyone (12.1.16 QOL D06.6:
                     // Tin Hat Web's phones have no tooltip; both apps show the same line)
                     objectName: "padMyNote"
@@ -600,18 +602,18 @@ Controls.Popup {
                     // and only on a server that mints subscribe-only Watch tokens (WATCH-LEASE/DESIGN.md §1.5)
                     visible: watchAvailable && pad.padWatchOk && !pad.watchingHere && pad.sharers.length > 0
                     Layout.fillWidth: true
-                    Layout.leftMargin: 14; Layout.rightMargin: 14; Layout.topMargin: 6
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7; Layout.topMargin: Tokens.space3
                     implicitHeight: watchCol.implicitHeight + 20
-                    radius: 12
+                    radius: Tokens.radiusLg
                     color: Th.padListBarBg
                     border.width: 1
                     border.color: Th.padListBarBorder
                     ColumnLayout {
                         id: watchCol
-                        anchors.fill: parent; anchors.margins: 10
-                        spacing: 4
+                        anchors.fill: parent; anchors.margins: Tokens.space5
+                        spacing: Tokens.space2
                         RowLayout {
-                            spacing: 10
+                            spacing: Tokens.space5
                             ThIcon { app: pad.app; name: "video-display-symbolic"; color: Th.padListBarFg; isMask: true; Layout.preferredWidth: 20; Layout.preferredHeight: 20 }
                             // mini games v1: the (first) sharer's prestige token, 4 px before the name the line starts with
                             PrestigeToken {
@@ -629,13 +631,13 @@ Controls.Popup {
                                 text: pad.sharers.length > 1 ? pad.personName(pad.sharers[0]) + " and " + (pad.sharers.length - 1) + " more are sharing"
                                                              : (pad.sharers.length ? pad.personName(pad.sharers[0]) + " is sharing" : "")
                             }
-                            ThButton { app: pad.app; text: "Watch"; enabled: !pad.inOtherCall; onClicked: pad.app.callctl.watchCall(pad.roomId) }
+                            ThButton { app: pad.app; text: qsTr("Watch"); enabled: !pad.inOtherCall; onClicked: pad.app.callctl.watchCall(pad.roomId) }
                         }
                         // 12.1.16 QOL A21.3: the note says why Watch is greyed, and "Leave that call" next to it does it
                         // (Tin Hat Web's PadExtras.tsx LeaveFirst; words in testvectors/pad-words)
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 10
+                            spacing: Tokens.space5
                             Controls.Label {
                                 textFormat: Text.PlainText
                                 Layout.fillWidth: true
@@ -657,36 +659,36 @@ Controls.Popup {
                 }
                 SectionHead {
                     visible: pad.watchingHere
-                    Layout.topMargin: 8
-                    title: pad.app.callctl && pad.app.callctl.inCall !== true ? "Joining to watch…" : "Watching"
-                    hint: pad.sharers.length === 0 ? "nobody is sharing right now" : "the share is on the call screen"
+                    Layout.topMargin: Tokens.space4
+                    title: pad.app.callctl && pad.app.callctl.inCall !== true ? qsTr("Joining to watch…") : qsTr("Watching")
+                    hint: pad.sharers.length === 0 ? qsTr("nobody is sharing right now") : qsTr("the share is on the call screen")
                 }
                 Rectangle {
                     visible: pad.watchingHere
                     Layout.fillWidth: true
-                    Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     implicitHeight: phoneRow.implicitHeight + 20
-                    radius: 16
+                    radius: Tokens.radiusXl
                     color: Th.padMyRowBg
                     border.width: 1
                     border.color: Th.padMyRowBorder
                     Flow {
                         id: phoneRow
-                        anchors.fill: parent; anchors.margins: 10
-                        spacing: 14
+                        anchors.fill: parent; anchors.margins: Tokens.space5
+                        spacing: Tokens.space7
                         Controls.Label { textFormat: Text.PlainText; width: phoneRow.width; text: "This computer"; color: Th.soundboardSectionHintFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                         ThSwitch {
-                            text: "Hear here"
+                            text: qsTr("Hear here")
                             checked: !!pad.app.callctl && pad.app.callctl.deafened !== true
                             onToggled: pad.app.callctl.watchHear(checked)
                         }
                         ThSwitch {
                             readonly property bool talking: !!pad.app.callctl && pad.app.callctl.noCapture !== true && pad.app.callctl.micMuted !== true
-                            text: talking ? "Talk here · live" : "Talk here"
+                            text: talking ? qsTr("Talk here · live") : qsTr("Talk here")
                             checked: talking
                             onToggled: pad.app.callctl.watchTalk(checked)
                         }
-                        ThButton { app: pad.app; text: "Stop watching"; onClicked: pad.app.callctl.leaveCall() }
+                        ThButton { app: pad.app; text: qsTr("Stop watching"); onClicked: pad.app.callctl.leaveCall() }
                     }
                 }
                 Controls.Label {
@@ -699,14 +701,14 @@ Controls.Popup {
                 }
 
                 // ---- the soundboard ----
-                SectionHead { title: "Soundboard"; hint: "plays on " + pad.deviceName + ", into the call"; Layout.topMargin: 8 }
-                SubHead { title: "Favourites" }
+                SectionHead { title: qsTr("Soundboard"); hint: "plays on " + pad.deviceName + ", into the call"; Layout.topMargin: Tokens.space4 }
+                SubHead { title: qsTr("Favourites") }
                 SoundGrid { sounds: pad.favourites; visible: pad.favourites.length > 0 }
                 Controls.Label {
                     visible: pad.favourites.length === 0
-                    Layout.fillWidth: true; Layout.leftMargin: 16; Layout.rightMargin: 16
+                    Layout.fillWidth: true; Layout.leftMargin: Tokens.space8; Layout.rightMargin: Tokens.space8
                     textFormat: Text.StyledText
-                    text: "Star sounds in the soundboard to pin them here, or <a href=\"search\">search sounds</a>."
+                    text: qsTr("Star sounds in the soundboard to pin them here, or <a href=\"search\">search sounds</a>.")
                     linkColor: Th.soundboardSectionFg
                     onLinkActivated: webField.forceActiveFocus()
                     color: Th.soundboardEmptyFg
@@ -716,20 +718,20 @@ Controls.Popup {
                 Kirigami.SearchField {
                     id: webField
                     Layout.fillWidth: true
-                    Layout.leftMargin: 14; Layout.rightMargin: 14; Layout.topMargin: 2
-                    placeholderText: "Search sounds on the web…"
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7; Layout.topMargin: Tokens.space1
+                    placeholderText: qsTr("Search sounds on the web…")
                     onTextChanged: { pad.webQuery = text; if (pad.app.soundboardCtl) pad.app.soundboardCtl.search(text.trim().length >= 2 ? text.trim() : "") }
                 }
                 SectionHead {
                     visible: pad.webQuery.trim().length >= 2
                     title: "From the web" + (pad.webResults.length ? " · " + pad.webResults.length : "")
-                    hint: pad.app.soundboardCtl && pad.app.soundboardCtl.searching ? "searching…"
+                    hint: pad.app.soundboardCtl && pad.app.soundboardCtl.searching ? qsTr("searching…")
                         : (pad.has("sound.play.web") ? "tap plays on " + pad.deviceName + " · ☆ adds to your board" : "☆ adds it to your board")
                 }
                 Controls.Label {
                     textFormat: Text.PlainText
                     visible: pad.webQuery.trim().length >= 2 && pad.live && !pad.has("sound.play.web")
-                    Layout.fillWidth: true; Layout.leftMargin: 16; Layout.rightMargin: 16
+                    Layout.fillWidth: true; Layout.leftMargin: Tokens.space8; Layout.rightMargin: Tokens.space8
                     wrapMode: Text.WordWrap
                     text: pad.why("old-op", "") + " To play a result there now, ☆ it first."
                     color: Th.soundboardEmptyFg
@@ -738,7 +740,7 @@ Controls.Popup {
                 Controls.Label {
                     textFormat: Text.PlainText
                     visible: pad.webQuery.trim().length >= 2 && !!pad.app.soundboardCtl && !pad.app.soundboardCtl.searching && pad.webResults.length === 0
-                    Layout.leftMargin: 16
+                    Layout.leftMargin: Tokens.space8
                     text: "No sounds found for “" + pad.webQuery.trim() + "”."
                     color: Th.soundboardEmptyFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
@@ -747,10 +749,10 @@ Controls.Popup {
                     id: webGrid
                     visible: pad.webResults.length > 0
                     Layout.fillWidth: true
-                    Layout.leftMargin: 14; Layout.rightMargin: 14
+                    Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
                     columns: 4
-                    columnSpacing: 8
-                    rowSpacing: 8
+                    columnSpacing: Tokens.space4
+                    rowSpacing: Tokens.space4
                     Repeater {
                         model: pad.webResults
                         delegate: Item {
@@ -772,13 +774,13 @@ Controls.Popup {
                                 onClicked: pad.tapWeb(wc.modelData.url, wc.modelData.name)
                             }
                             ThToolButton {
-                                anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 2
+                                anchors.top: parent.top; anchors.right: parent.right; anchors.margins: Tokens.space1
                                 app: pad.app
                                 iconName: wc.fav ? "starred-symbolic" : "non-starred-symbolic"
                                 iconColor: wc.fav ? Th.soundboardSectionFg : Th.soundboardSectionHintFg
                                 iconSize: 16
                                 enabled: !wc.fav
-                                tip: wc.fav ? "On your board" : "Add to your board"
+                                tip: wc.fav ? qsTr("On your board") : qsTr("Add to your board")
                                 onClicked: pad.starWeb(wc.modelData.name, wc.modelData.url)
                             }
                         }
@@ -786,20 +788,20 @@ Controls.Popup {
                 }
                 Controls.Label {
                     visible: pad.webQuery.trim().length >= 2
-                    Layout.leftMargin: 16
+                    Layout.leftMargin: Tokens.space8
                     textFormat: Text.PlainText
-                    text: "web results by myinstants"
+                    text: qsTr("web results by myinstants")
                     color: Th.soundboardFooterFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 }
-                SubHead { visible: pad.roomSounds.length > 0; title: "This room" }
+                SubHead { visible: pad.roomSounds.length > 0; title: qsTr("This room") }
                 SoundGrid { sounds: pad.roomSounds; visible: pad.roomSounds.length > 0 }
                 SubHead { visible: pad.recent.length > 0; title: "Recent on " + pad.deviceName }
                 SoundGrid { sounds: pad.recent; visible: pad.recent.length > 0 }
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     visible: !!pad.me && !pad.gateOk
-                    Layout.fillWidth: true; Layout.leftMargin: 16; Layout.rightMargin: 16
+                    Layout.fillWidth: true; Layout.leftMargin: Tokens.space8; Layout.rightMargin: Tokens.space8
                     text: pad.me && pad.me.gate && String(pad.me.gate.hint || "").length > 0 ? String(pad.me.gate.hint) : pad.why("off-role", "")
                     color: Th.soundboardStatusFgError
                     wrapMode: Text.WordWrap
@@ -807,17 +809,17 @@ Controls.Popup {
                 }
 
                 // ---- Media Party (the call room's, on {device}) ----
-                SectionHead { visible: !!pad.party; Layout.topMargin: 8; title: "Media Party"; hint: pad.party && pad.party.in !== true ? "on in this room" : "on " + pad.deviceName }
+                SectionHead { visible: !!pad.party; Layout.topMargin: Tokens.space4; title: qsTr("Media Party"); hint: pad.party && pad.party.in !== true ? qsTr("on in this room") : "on " + pad.deviceName }
                 RowLayout {
                     visible: !!pad.party && pad.party.in !== true
-                    Layout.leftMargin: 16
-                    spacing: 8
+                    Layout.leftMargin: Tokens.space8
+                    spacing: Tokens.space4
                     ThButton { app: pad.app; text: "Join on " + pad.deviceName; enabled: pad.live && pad.has("party.join"); onClicked: pad.send("party:in", true, { op: "party.join" }) }
                     ThButton { app: pad.app; text: "Watch on this computer"; onClicked: pad.watchPartyHere() }
                 }
                 ThButton {
                     visible: !!pad.party && pad.party.in === true
-                    Layout.leftMargin: 16
+                    Layout.leftMargin: Tokens.space8
                     app: pad.app
                     text: "Watch on this computer"
                     onClicked: pad.watchPartyHere()
@@ -825,20 +827,20 @@ Controls.Popup {
                 ColumnLayout {
                     visible: !!pad.party && pad.party.in === true
                     Layout.fillWidth: true
-                    Layout.leftMargin: 16; Layout.rightMargin: 16
-                    spacing: 6
+                    Layout.leftMargin: Tokens.space8; Layout.rightMargin: Tokens.space8
+                    spacing: Tokens.space3
                     Controls.Label {
                         textFormat: Text.PlainText
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                         font.weight: Font.DemiBold
                         color: Th.soundboardSectionFg
-                        text: pad.party ? (String(pad.party.url).length ? (String(pad.party.title || "").length ? String(pad.party.title) : String(pad.party.url)) : "Nothing playing") : ""
+                        text: pad.party ? (String(pad.party.url).length ? (String(pad.party.title || "").length ? String(pad.party.title) : String(pad.party.url)) : qsTr("Nothing playing")) : ""
                     }
                     RowLayout {
                         visible: !!pad.party && String(pad.party.url).length > 0
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: Tokens.space4
                         Controls.Label { textFormat: Text.PlainText; text: pad.fmt(pad.partyPos()); color: Th.soundboardSectionHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                         Rectangle {
                             Layout.fillWidth: true; implicitHeight: 4; radius: 2
@@ -853,19 +855,19 @@ Controls.Popup {
                     }
                     RowLayout {
                         Layout.alignment: Qt.AlignHCenter
-                        spacing: 12
+                        spacing: Tokens.space6
                         readonly property bool hasUrl: !!pad.party && String(pad.party.url).length > 0
-                        ThToolButton { app: pad.app; label: "−10 s"; tip: "Back 10 s"; enabled: pad.partyDrive && parent.hasUrl; onClicked: pad.partySeek(pad.partyPos() - 10) }
+                        ThToolButton { app: pad.app; label: qsTr("−10 s"); tip: qsTr("Back 10 s"); enabled: pad.partyDrive && parent.hasUrl; onClicked: pad.partySeek(pad.partyPos() - 10) }
                         ThToolButton {
                             app: pad.app
                             readonly property bool on: pad.opt("party:play", !!pad.party && pad.party.playing === true)
                             iconName: on ? "media-playback-pause" : "media-playback-start"
-                            tip: on ? "Pause" : "Play"
+                            tip: on ? qsTr("Pause") : qsTr("Play")
                             enabled: pad.partyDrive && parent.hasUrl
                             onClicked: pad.partyPlay(!on)
                         }
-                        ThToolButton { app: pad.app; label: "+10 s"; tip: "Forward 10 s"; enabled: pad.partyDrive && parent.hasUrl; onClicked: pad.partySeek(pad.party.dur > 0 ? Math.min(pad.party.dur, pad.partyPos() + 10) : pad.partyPos() + 10) }
-                        ThToolButton { app: pad.app; iconName: "media-skip-forward"; tip: "Play next in queue"; enabled: pad.partyDrive && !!pad.party && pad.party.next.length > 0; onClicked: pad.partyNext() }
+                        ThToolButton { app: pad.app; label: "+10 s"; tip: qsTr("Forward 10 s"); enabled: pad.partyDrive && parent.hasUrl; onClicked: pad.partySeek(pad.party.dur > 0 ? Math.min(pad.party.dur, pad.partyPos() + 10) : pad.partyPos() + 10) }
+                        ThToolButton { app: pad.app; iconName: "media-skip-forward"; tip: qsTr("Play next in queue"); enabled: pad.partyDrive && !!pad.party && pad.party.next.length > 0; onClicked: pad.partyNext() }
                     }
                     Controls.Label {
                         textFormat: Text.PlainText
@@ -876,7 +878,7 @@ Controls.Popup {
                         color: Th.soundboardEmptyFg
                         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     }
-                    SubHead { visible: !!pad.party && pad.party.next.length > 0; title: "Up next"; Layout.leftMargin: 0 }
+                    SubHead { visible: !!pad.party && pad.party.next.length > 0; title: qsTr("Up next"); Layout.leftMargin: 0 }
                     Repeater {
                         model: pad.party ? pad.party.next : []
                         delegate: Controls.Label {
@@ -892,11 +894,11 @@ Controls.Popup {
                     RowLayout {
                         visible: pad.live && pad.has("party.add")
                         Layout.fillWidth: true
-                        spacing: 8
+                        spacing: Tokens.space4
                         ThTextField {
                             id: linkField
                             Layout.fillWidth: true
-                            placeholderText: "Add a link (YouTube, Spotify…)"
+                            placeholderText: qsTr("Add a link (YouTube, Spotify…)")
                             onAccepted: addBtn.clicked()
                         }
                         ThButton {
@@ -909,7 +911,7 @@ Controls.Popup {
                         ThButton {
                             app: pad.app
                             visible: !!pad.party && pad.party.host === true
-                            text: "Play now"
+                            text: qsTr("Play now")
                             enabled: linkField.text.trim().length > 0
                             onClicked: { if (!pad.partyLinkOk(linkField.text.trim())) { linkErr.visible = true; return } linkErr.visible = false; if (pad.partyAdd(linkField.text.trim(), true) > 0) linkField.text = "" }
                         }
@@ -918,7 +920,7 @@ Controls.Popup {
                         id: linkErr
                         visible: false
                         textFormat: Text.PlainText
-                        text: "Paste a YouTube, YouTube Music, Spotify or Apple Music link."
+                        text: qsTr("Paste a YouTube, YouTube Music, Spotify or Apple Music link.")
                         color: Th.soundboardStatusFgError
                         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     }
@@ -926,23 +928,23 @@ Controls.Popup {
 
                 // ---- people ----
                 SectionHead {
-                    Layout.topMargin: 8
+                    Layout.topMargin: Tokens.space4
                     title: body.count > 0 ? "In the call · " + body.count : "In the call"
-                    hint: body.count > 0 ? "tap someone for their volumes" : ""
+                    hint: body.count > 0 ? qsTr("tap someone for their volumes") : ""
                 }
                 Controls.Label {
                     visible: body.count === 0
-                    Layout.leftMargin: 16
-                    text: "Nobody else is in the call yet."
+                    Layout.leftMargin: Tokens.space8
+                    text: qsTr("Nobody else is in the call yet.")
                     color: Th.soundboardEmptyFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 }
                 GridLayout {
                     Layout.fillWidth: true
-                    Layout.leftMargin: 10; Layout.rightMargin: 10
+                    Layout.leftMargin: Tokens.space5; Layout.rightMargin: Tokens.space5
                     columns: 2
-                    columnSpacing: 6
-                    rowSpacing: 2
+                    columnSpacing: Tokens.space3
+                    rowSpacing: Tokens.space1
                     Repeater {
                         model: pad.view ? pad.view.people : []
                         delegate: PersonRow { required property var modelData; who: modelData }
@@ -951,13 +953,14 @@ Controls.Popup {
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     visible: !!pad.view && (pad.view.more || 0) > 0
-                    Layout.leftMargin: 16
+                    Layout.leftMargin: Tokens.space8
                     text: "+" + (pad.view ? pad.view.more : 0) + " more"
                     color: Th.soundboardSectionHintFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 }
                 Item { Layout.preferredHeight: 10 }
             }
+            FoxWheel {}
         }
     }
 
@@ -966,17 +969,17 @@ Controls.Popup {
         property string title: ""
         property string hint: ""
         Layout.fillWidth: true
-        Layout.leftMargin: 16; Layout.rightMargin: 16
-        Layout.topMargin: 4
-        spacing: 8
+        Layout.leftMargin: Tokens.space8; Layout.rightMargin: Tokens.space8
+        Layout.topMargin: Tokens.space2
+        spacing: Tokens.space4
         Controls.Label { textFormat: Text.PlainText; text: parent.title; color: Th.soundboardSectionFg; font.bold: true }
         Controls.Label { textFormat: Text.PlainText; text: parent.hint; color: Th.soundboardSectionHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; Layout.fillWidth: true; elide: Text.ElideRight }
     }
     component SubHead: Controls.Label {
         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
         property string title: ""
-        Layout.leftMargin: 16
-        Layout.topMargin: 2
+        Layout.leftMargin: Tokens.space8
+        Layout.topMargin: Tokens.space1
         text: title
         color: Th.soundboardSectionFg
         font.weight: Font.DemiBold
@@ -985,10 +988,10 @@ Controls.Popup {
         id: grid
         property var sounds: []
         Layout.fillWidth: true
-        Layout.leftMargin: 14; Layout.rightMargin: 14
+        Layout.leftMargin: Tokens.space7; Layout.rightMargin: Tokens.space7
         columns: 4
-        columnSpacing: 8
-        rowSpacing: 8
+        columnSpacing: Tokens.space4
+        rowSpacing: Tokens.space4
         Repeater {
             model: grid.sounds
             delegate: PadSoundButton {
@@ -1063,7 +1066,7 @@ Controls.Popup {
         // (the margins 10 + 10 and the 6 between), never the grid's (see SoundGrid)
         Layout.maximumWidth: Math.max(120, (pad.width - 26) / 2)
         implicitHeight: 52
-        radius: 12
+        radius: Tokens.radiusLg
         // the web's .person: hover → pad.person.bg.hover, pressed → pad.person.bg.pressed
         color: !pad.live ? "transparent" : (prMa.pressed ? Th.padPersonBgPressed : (prMa.containsMouse ? Th.padPersonBgHover : "transparent"))
         Behavior on color { ColorAnimation { duration: Motion.dur } }
@@ -1084,8 +1087,8 @@ Controls.Popup {
         Accessible.name: pr.name + " — volumes"
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 6; anchors.rightMargin: 10
-            spacing: 10
+            anchors.leftMargin: Tokens.space3; anchors.rightMargin: Tokens.space5
+            spacing: Tokens.space5
             Item {
                 Layout.preferredWidth: 42; Layout.preferredHeight: 42
                 Rectangle {   // the talking ring (≈ 0.5 s behind the receiver's speakers)
@@ -1175,8 +1178,8 @@ Controls.Popup {
         parent: Controls.Overlay.overlay
         dialogTitle: "Leave the call on " + pad.deviceName + "?"
         message: pad.deviceName + " hangs up. You can join again from there, or with Join here."
-        confirmText: "Leave"
-        cancelText: "Cancel"
+        confirmText: qsTr("Leave")
+        cancelText: qsTr("Cancel")
         destructive: true
         onConfirmed: pad.confirmLeave()
     }

@@ -129,7 +129,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         return ""
     }
     function whenLine(ev) {
-        if (!ev || !ev.effStart) return "Time to be decided"
+        if (!ev || !ev.effStart) return qsTr("Time to be decided")
         if (ev.kind === "focus") return fmtDay(ev.effStart) + " – " + fmtDay(ev.end || ev.effStart)
         var s = ev.effStart, e = ev.end || 0
         var line = fmtDay(s) + " · " + fmtTime(s)
@@ -250,18 +250,18 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         return a
     }
     readonly property var durations: [
-        { label: "30 min", m: 30 }, { label: "1 hour", m: 60 }, { label: "1½ hours", m: 90 },
-        { label: "2 hours", m: 120 }, { label: "3 hours", m: 180 }, { label: "4 hours", m: 240 },
-        { label: "5 hours", m: 300 }, { label: "Open-ended", m: 0 }
+        { label: qsTr("30 min"), m: 30 }, { label: qsTr("1 hour"), m: 60 }, { label: qsTr("1½ hours"), m: 90 },
+        { label: qsTr("2 hours"), m: 120 }, { label: qsTr("3 hours"), m: 180 }, { label: qsTr("4 hours"), m: 240 },
+        { label: qsTr("5 hours"), m: 300 }, { label: qsTr("Open-ended"), m: 0 }
     ]
     function durationIndex(mins) {
         for (var i = 0; i < durations.length; ++i) if (durations[i].m === mins) return i
         return 4
     }
     readonly property var kinds: [
-        { k: "session", label: "Group session" }, { k: "milestone", label: "Progression" },
-        { k: "freeplay", label: "Free play" }, { k: "proposal", label: "Proposal" }, { k: "cooloff", label: "Cool-off" },
-        { k: "focus", label: "Main game" }
+        { k: "session", label: qsTr("Group session") }, { k: "milestone", label: qsTr("Progression") },
+        { k: "freeplay", label: qsTr("Free play") }, { k: "proposal", label: qsTr("Proposal") }, { k: "cooloff", label: qsTr("Cool-off") },
+        { k: "focus", label: qsTr("Main game") }
     ]
     readonly property var gameNames: (cal.games || []).map(function (g) { return g.name })
     readonly property var colorChoices: ["#7cc4ff", "#ffb347", "#8ee08e", "#ff7c9c", "#c39bff", "#ffd75e", "#5ee0d0", "#ff9e6b"]
@@ -475,9 +475,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         id: deleteConfirm
         app: cal.app
         property string targetId: ""
-        dialogTitle: "Remove this event?"
-        message: "It disappears from everyone's calendar. RSVPs go with it."
-        confirmText: "Remove"
+        dialogTitle: qsTr("Remove this event?")
+        message: qsTr("It disappears from everyone's calendar. RSVPs go with it.")
+        confirmText: qsTr("Remove")
         destructive: true
         onConfirmed: { cal.deleteEvent(targetId, cal.whenTextFor(cal.eventById(targetId))); cal.selectedId = "" }
     }
@@ -485,19 +485,19 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         id: callOffConfirm
         app: cal.app
         property var targetEv: null
-        dialogTitle: "Call it off?"
-        message: "It stays on the calendar, struck through, with everyone's RSVPs kept — so it can go back on. The chat card will say CANCELLED."
-        confirmText: "Call it off"
+        dialogTitle: qsTr("Call it off?")
+        message: qsTr("It stays on the calendar, struck through, with everyone's RSVPs kept — so it can go back on. The chat card will say CANCELLED.")
+        confirmText: qsTr("Call it off")
         destructive: true
         onConfirmed: cal.setCanceled(targetEv, true)
     }
     ConfirmDialog {
         id: discardConfirm
         app: cal.app
-        dialogTitle: "Discard this event?"
-        message: "You have unsaved changes. Keep editing, or throw them away?"
-        confirmText: "Discard"
-        cancelText: "Keep editing"
+        dialogTitle: qsTr("Discard this event?")
+        message: qsTr("You have unsaved changes. Keep editing, or throw them away?")
+        confirmText: qsTr("Discard")
+        cancelText: qsTr("Keep editing")
         destructive: true
         onConfirmed: cal.closeEditor(true)
     }
@@ -505,9 +505,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         id: deleteGameConfirm
         app: cal.app
         property string targetSlug: ""
-        dialogTitle: "Remove this game?"
-        message: "Its rules go too. Events that mention it stay."
-        confirmText: "Remove"
+        dialogTitle: qsTr("Remove this game?")
+        message: qsTr("Its rules go too. Events that mention it stay.")
+        confirmText: qsTr("Remove")
         destructive: true
         onConfirmed: cal.deleteGame(targetSlug)
     }
@@ -539,7 +539,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     level: 2
                     visible: cal.containers.length <= 1   // 10.1 (TH-VIS-19): the picker already names the room
-                    text: cal.containerLabel.length > 0 ? cal.containerLabel : "Calendar"
+                    text: cal.containerLabel.length > 0 ? cal.containerLabel : qsTr("Calendar")
                     color: Th.calendarFg
                     elide: Text.ElideRight
                     Layout.maximumWidth: 320
@@ -554,14 +554,15 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         return -1
                     }
                     onActivated: (i) => { if (cal.containers[i]) cal.openContainer(cal.containers[i].id) }
-                    Controls.ToolTip.text: "Which space's calendar to show"
+                    Controls.ToolTip.text: qsTr("Which space's calendar to show")
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     Controls.ToolTip.visible: hovered
                 }
                 Item { Layout.fillWidth: true }
 
                 // tabs
                 Row {
-                    spacing: 2
+                    spacing: Tokens.space1
                     Repeater {
                         model: [ { k: "month", l: "Month", i: "view-calendar-month-symbolic" },
                                  { k: "upcoming", l: "Upcoming", i: "view-calendar-list-symbolic" },
@@ -578,13 +579,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 radius: 17
                                 color: tabBtn.on ? Th.calendarTabBgActive
                                      : (tabBtn.hovered ? Th.calendarTabBgHover : "transparent")
-                                border.width: tabBtn.on ? 1 : 0
-                                border.color: Th.calendarTabBorderActive
+                                border.width: tabBtn.visualFocus ? Tokens.focusRingWidth : (tabBtn.on ? 1 : 0)
+                                border.color: tabBtn.visualFocus ? Th.borderFocus : Th.calendarTabBorderActive
                             }
                             contentItem: Item {
                                 Row {
                                     id: tabRow
-                                    spacing: 6
+                                    spacing: Tokens.space3
                                     anchors.centerIn: parent
                                     ThIcon {
                                         anchors.verticalCenter: parent.verticalCenter
@@ -607,13 +608,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 }
                 Item { Layout.fillWidth: true }
 
-                Controls.ToolButton {
+                ThToolButton {
                     icon.name: cal.reminders ? "notifications" : "notifications-disabled-symbolic"
                     checkable: true
                     checked: cal.reminders
                     onToggled: cal.setReminders(checked)
-                    Controls.ToolTip.text: cal.reminders ? "Reminders on — 30 min before events you're going to"
-                                                         : "Reminders off"
+                    Controls.ToolTip.text: cal.reminders ? qsTr("Reminders on — 30 min before events you're going to")
+                                                         : qsTr("Reminders off")
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     Controls.ToolTip.visible: hovered
                 }
                 // 10.1 (TH-CAL-20): only a refresh that takes a while shows a spinner — the background
@@ -621,7 +623,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 ThBusyIndicator { running: cal.busy && cal.busyLong; visible: running; size: 22; color: Th.loaderSpinnerFg }   // 11.0: still
                 GlowButton {
                     app: cal.app
-                    text: "New event"
+                    text: qsTr("New event")
                     icon.name: "appointment-new-symbolic"
                     enabled: cal.containerId.length > 0
                     onClicked: cal.startNew(cal.selectedDay)
@@ -642,7 +644,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 width: parent.width - 24
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
-                text: "This room belongs to a space you haven't joined, so this is the room's own calendar. The squad calendar lives in the space — ask an admin to invite you (right-click the space → Invite people)."
+                text: qsTr("This room belongs to a space you haven't joined, so this is the room's own calendar. The squad calendar lives in the space — ask an admin to invite you (right-click the space → Invite people).")
                 color: Th.calendarBannerFg
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
             }
@@ -656,9 +658,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             RowLayout {
                 id: missingRow
                 anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                spacing: 10
+                anchors.leftMargin: Tokens.space6
+                anchors.rightMargin: Tokens.space6
+                spacing: Tokens.space5
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     Layout.fillWidth: true
@@ -686,7 +688,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             color: Th.calendarBannerHintBg
             Controls.Label {
                 anchors.centerIn: parent
-                text: "Scheduling here unlocks the first time a space admin opens this space in Tin Hat 10 — ask an admin to open it once."
+                text: qsTr("Scheduling here unlocks the first time a space admin opens this space in Tin Hat 10 — ask an admin to open it once.")
                 color: Th.calendarBannerFg
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
             }
@@ -716,7 +718,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     spacing: Kirigami.Units.smallSpacing
                     RowLayout {
                         Layout.fillWidth: true
-                        Controls.ToolButton { icon.name: "go-previous-symbolic"; onClicked: cal.shiftMonth(-1); Controls.ToolTip.text: "Previous month"; Controls.ToolTip.visible: hovered; Accessible.name: "Previous month" }
+                        ThToolButton { icon.name: "go-previous-symbolic"; onClicked: cal.shiftMonth(-1); Controls.ToolTip.text: qsTr("Previous month"); Controls.ToolTip.delay: Tokens.tipDelay; Controls.ToolTip.visible: hovered; Accessible.name: "Previous month" }
                         ThHeading {
                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                             level: 3
@@ -725,8 +727,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             Layout.preferredWidth: 200
                             horizontalAlignment: Text.AlignHCenter
                         }
-                        Controls.ToolButton { icon.name: "go-next-symbolic"; onClicked: cal.shiftMonth(1); Controls.ToolTip.text: "Next month"; Controls.ToolTip.visible: hovered; Accessible.name: "Next month" }
-                        Controls.ToolButton { text: "Today"; onClicked: cal.goToday() }
+                        ThToolButton { icon.name: "go-next-symbolic"; onClicked: cal.shiftMonth(1); Controls.ToolTip.text: qsTr("Next month"); Controls.ToolTip.delay: Tokens.tipDelay; Controls.ToolTip.visible: hovered; Accessible.name: "Next month" }
+                        ThToolButton { text: qsTr("Today"); onClicked: cal.goToday() }
                         Item { Layout.fillWidth: true }
                         // 12.0: the two hints give way (elide, like the web's) instead of holding the row at their full
                         // width — a fixed-width label made the month column ~580 px wide at least, so at the window's
@@ -749,7 +751,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             Layout.preferredWidth: Math.ceil(implicitWidth)   // whole px: a fractional width elided the last letters
                             Layout.maximumWidth: Math.ceil(implicitWidth)
                             elide: Text.ElideRight
-                            text: "Double-click a day to schedule"
+                            text: qsTr("Double-click a day to schedule")
                             color: Th.calendarMetaFg
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                         }
@@ -799,8 +801,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             readonly property bool mainGameStart: mainGame !== null && (cellDate.getDay() === grid.locale.firstDayOfWeek || cal.dayKey(new Date(mainGame.effStart)) === key || model.day === 1)   // 10.1 (TH-CAL-19): the locale's week start, not Monday
                             Rectangle {
                                 anchors.fill: parent
-                                anchors.margins: 2
-                                radius: 10
+                                anchors.margins: Tokens.space1
+                                radius: Tokens.radiusMd
                                 // 10.1 (TH-CAL-17 / TH-VIS-20): hover blends over selection; out-of-month days keep a cell;
                                 // today is a filled day-number pill (below) so selection alone owns the outline.
                                 color: cell.sel ? (cellMa.containsMouse ? Th.calendarDaySelectedBgHover : Th.calendarDayBgSelected)
@@ -835,15 +837,15 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         required property var modelData
                                         width: parent.width
                                         height: 18
-                                        radius: 5
+                                        radius: Tokens.radiusSm
                                         color: cal.tint(cal.chipColor(modelData), modelData.canceled ? 0.10 : 0.26)
                                         border.width: cal.selectedId === modelData.id ? 1 : 0
                                         border.color: cal.chipColor(modelData)
                                         Row {
                                             anchors.fill: parent
                                             anchors.leftMargin: 5
-                                            anchors.rightMargin: 4
-                                            spacing: 4
+                                            anchors.rightMargin: Tokens.space2
+                                            spacing: Tokens.space2
                                             Rectangle {
                                                 width: 6; height: 6; radius: 3
                                                 anchors.verticalCenter: parent.verticalCenter
@@ -890,7 +892,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                 visible: cell.mainGameStart && cell.inMonth
                                 anchors.left: parent.left; anchors.bottom: parent.bottom
-                                anchors.leftMargin: 8; anchors.bottomMargin: 6
+                                anchors.leftMargin: Tokens.space4; anchors.bottomMargin: Tokens.space3
                                 text: cell.mainGame ? ((cell.mainGame.game && cell.mainGame.game.length > 0) ? cell.mainGame.game : cell.mainGame.title) : ""
                                 color: cell.mainGame ? cal.chipColor(cell.mainGame) : "transparent"
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.9 * Th.textScale
@@ -918,26 +920,27 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 // ===== UPCOMING =====
                 ColumnLayout {
                     spacing: Kirigami.Units.smallSpacing
-                    ThHeading { level: 3; text: "Coming up"; color: Th.calendarFg }
+                    ThHeading { level: 3; text: qsTr("Coming up"); color: Th.calendarFg }
                     Controls.ScrollView {
+                        Controls.ScrollBar.vertical: FoxScrollBar {}
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
                         ColumnLayout {
                             width: parent.width
-                            spacing: 6
+                            spacing: Tokens.space3
                             Repeater {
                                 model: cal.upcomingFocus
                                 delegate: Rectangle {
                                     required property var modelData
                                     Layout.fillWidth: true
                                     implicitHeight: 40
-                                    radius: 10
+                                    radius: Tokens.radiusMd
                                     color: cal.tint(cal.chipColor(modelData), 0.18)
                                     border.width: 1; border.color: cal.tint(cal.chipColor(modelData), 0.6)
                                     RowLayout {
-                                        anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 10
-                                        Controls.Label { text: "Main game"; color: cal.chipColor(modelData); font.bold: true }
+                                        anchors.fill: parent; anchors.leftMargin: Tokens.space6; anchors.rightMargin: Tokens.space6; spacing: Tokens.space5
+                                        Controls.Label { text: qsTr("Main game"); color: cal.chipColor(modelData); font.bold: true }
                                         Controls.Label { textFormat: Text.PlainText; Layout.fillWidth: true; text: ((modelData.game && modelData.game.length > 0) ? modelData.game : modelData.title) + "  ·  " + cal.whenLine(modelData); color: Th.calendarFg; elide: Text.ElideRight }
                                     }
                                     MouseArea { anchors.fill: parent; onClicked: { cal.selectedId = modelData.id; cal.editing = false } }
@@ -948,8 +951,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 Layout.fillWidth: true
                                 app: cal.app
                                 iconName: "view-calendar-upcoming-events-symbolic"
-                                title: "Nothing scheduled yet"
-                                explanation: cal.canEdit ? "Hit New event — a game night, a boss run, or a proposal to find a time." : "Nothing on the calendar right now."
+                                title: qsTr("Nothing scheduled yet")
+                                explanation: cal.canEdit ? qsTr("Hit New event — a game night, a boss run, or a proposal to find a time.") : qsTr("Nothing on the calendar right now.")
                             }
                             Repeater {
                                 model: cal.upcoming
@@ -958,7 +961,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     required property int index
                                     Layout.fillWidth: true
                                     implicitHeight: upRow.implicitHeight + 20
-                                    radius: 10
+                                    radius: Tokens.radiusMd
                                     color: cal.selectedId === modelData.id ? Th.calendarUpcomingRowBgSelected
                                          : (upMa.containsMouse ? Th.calendarUpcomingRowBgHover : Th.calendarUpcomingRowBg)
                                     border.width: 1
@@ -966,28 +969,28 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     RowLayout {
                                         id: upRow
                                         anchors.fill: parent
-                                        anchors.margins: 10
-                                        spacing: 12
+                                        anchors.margins: Tokens.space5
+                                        spacing: Tokens.space6
                                         Rectangle { Layout.preferredWidth: 5; Layout.fillHeight: true; radius: 3; color: cal.chipColor(modelData) }
                                         ColumnLayout {
                                             Layout.preferredWidth: 130
                                             spacing: 0
                                             Controls.Label {
                                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                                                text: modelData.effStart ? (cal.relDay(modelData.effStart) || Qt.formatDate(new Date(modelData.effStart), "ddd")) : "Vote"
+                                                text: modelData.effStart ? (cal.relDay(modelData.effStart) || Qt.formatDate(new Date(modelData.effStart), "ddd")) : qsTr("Vote")
                                                 color: Th.calendarEmphasisFg
                                                 font.bold: true
                                             }
                                             Controls.Label {
                                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                                                text: modelData.effStart ? (cal.fmtDay(modelData.effStart) + "\n" + cal.fmtTime(modelData.effStart)) : "time to be decided"
+                                                text: modelData.effStart ? (cal.fmtDay(modelData.effStart) + "\n" + cal.fmtTime(modelData.effStart)) : qsTr("time to be decided")
                                                 color: Th.calendarMetaFg
                                                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                             }
                                         }
                                         ColumnLayout {
                                             Layout.fillWidth: true
-                                            spacing: 2
+                                            spacing: Tokens.space1
                                             Controls.Label { textFormat: Text.PlainText; text: modelData.title; color: Th.calendarFg; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
                                             Controls.Label {
                                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
@@ -1024,7 +1027,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             color: (cal.myStatus(modelData) === "yes" ? Th.calendarStatusYesBg : (cal.myStatus(modelData) === "maybe" ? Th.calendarStatusMaybeBg : Th.calendarStatusNoBg))
                                             Controls.Label {
                                                 id: myLbl; anchors.centerIn: parent
-                                                text: cal.myStatus(modelData) === "yes" ? "you're in" : (cal.myStatus(modelData) === "maybe" ? "maybe" : "can't")
+                                                text: cal.myStatus(modelData) === "yes" ? qsTr("you're in") : (cal.myStatus(modelData) === "maybe" ? qsTr("maybe") : qsTr("can't"))
                                                 color: Th.calendarFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.9 * Th.textScale
                                             }
                                         }
@@ -1037,7 +1040,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     }
                                 }
                             }
-                            ThHeading { visible: cal.pastEvents.length > 0; level: 4; text: "Past"; color: Th.calendarMetaFg; Layout.topMargin: 12 }
+                            ThHeading { visible: cal.pastEvents.length > 0; level: 4; text: qsTr("Past"); color: Th.calendarMetaFg; Layout.topMargin: Tokens.space6 }
                             Repeater {
                                 model: cal.pastEvents.slice(0, 12)
                                 delegate: Controls.ItemDelegate {
@@ -1048,6 +1051,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 }
                             }
                         }
+                        FoxWheel {}
                     }
                 }
 
@@ -1056,11 +1060,11 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     spacing: Kirigami.Units.smallSpacing
                     RowLayout {
                         Layout.fillWidth: true
-                        ThHeading { level: 3; text: "Games & standing rules"; color: Th.calendarFg }
+                        ThHeading { level: 3; text: qsTr("Games & standing rules"); color: Th.calendarFg }
                         Item { Layout.fillWidth: true }
                         ThButton {
                             app: cal.app;
-                            text: "Add game"
+                            text: qsTr("Add game")
                             icon.name: "list-add-symbolic"
                             visible: cal.canEdit && !cal.gameEditing
                             onClicked: cal.startGameEdit(null)
@@ -1070,24 +1074,24 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         color: Th.calendarMetaFg
-                        text: "House rules that apply every time a game comes up (free play, progression etiquette, join address). Sessions can add their own notes on top."
+                        text: qsTr("House rules that apply every time a game comes up (free play, progression etiquette, join address). Sessions can add their own notes on top.")
                     }
                     Rectangle {
                         visible: cal.gameEditing
                         Layout.fillWidth: true
                         implicitHeight: gEdit.implicitHeight + 24
-                        radius: 10
+                        radius: Tokens.radiusMd
                         color: Th.calendarGameFormBg
                         border.width: 1; border.color: Th.calendarGameFormBorder
                         ColumnLayout {
                             id: gEdit
                             anchors.fill: parent
-                            anchors.margins: 12
-                            spacing: 8
+                            anchors.margins: Tokens.space6
+                            spacing: Tokens.space4
                             RowLayout {
                                 Layout.fillWidth: true
                                 ThTextField {
-                                    id: gName; Layout.fillWidth: true; placeholderText: "Game name" }
+                                    id: gName; Layout.fillWidth: true; placeholderText: qsTr("Game name") }
                                 ThComboBox {
                                     id: gColor
                                     Layout.preferredWidth: 120
@@ -1097,50 +1101,51 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         required property int index
                                         width: gColor.width
                                         contentItem: Row {
-                                            spacing: 8
+                                            spacing: Tokens.space4
                                             Rectangle { width: 14; height: 14; radius: 7; color: modelData; anchors.verticalCenter: parent.verticalCenter }
                                             Controls.Label { textFormat: Text.PlainText; text: "Colour " + (index + 1); anchors.verticalCenter: parent.verticalCenter }
                                         }
                                     }
                                     contentItem: Row {
-                                        spacing: 8
-                                        leftPadding: 6
+                                        spacing: Tokens.space4
+                                        leftPadding: Tokens.space3
                                         Rectangle { width: 14; height: 14; radius: 7; color: cal.colorChoices[gColor.currentIndex]; anchors.verticalCenter: parent.verticalCenter }
-                                        Controls.Label { text: "Colour"; anchors.verticalCenter: parent.verticalCenter }
+                                        Controls.Label { text: qsTr("Colour"); anchors.verticalCenter: parent.verticalCenter }
                                     }
                                 }
                             }
                             ThTextField {
-                                id: gServer; Layout.fillWidth: true; placeholderText: "Join address (e.g. play.example.com:2456) — optional" }
+                                id: gServer; Layout.fillWidth: true; placeholderText: qsTr("Join address (e.g. play.example.com:2456) — optional") }
                             ThTextArea {
                                 id: gRules
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 120
-                                placeholderText: "Standing rules — free play allowed? boss progression only as a group? what to bring…"
+                                placeholderText: qsTr("Standing rules — free play allowed? boss progression only as a group? what to bring…")
                                 wrapMode: TextEdit.Wrap
                             }
                             RowLayout {
                                 Item { Layout.fillWidth: true }
                                 ThButton {
-                                    app: cal.app; text: "Cancel"; onClicked: cal.gameEditing = false }
-                                GlowButton { app: cal.app; text: "Save game"; onClicked: cal.commitGame() }
+                                    app: cal.app; text: qsTr("Cancel"); onClicked: cal.gameEditing = false }
+                                GlowButton { app: cal.app; text: qsTr("Save game"); onClicked: cal.commitGame() }
                             }
                         }
                     }
                     Controls.ScrollView {
+                        Controls.ScrollBar.vertical: FoxScrollBar {}
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
                         ColumnLayout {
                             width: parent.width
-                            spacing: 8
+                            spacing: Tokens.space4
                             EmptyState {
                                 visible: cal.games.length === 0 && !cal.gameEditing
                                 Layout.fillWidth: true
                                 app: cal.app
                                 iconName: "applications-games-symbolic"
-                                title: "No games yet"
-                                explanation: "Games are added here automatically the first time an event mentions them. Add rules when you have them."
+                                title: qsTr("No games yet")
+                                explanation: qsTr("Games are added here automatically the first time an event mentions them. Add rules when you have them.")
                             }
                             Repeater {
                                 model: cal.games
@@ -1148,14 +1153,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     required property var modelData
                                     Layout.fillWidth: true
                                     implicitHeight: gCol.implicitHeight + 24
-                                    radius: 10
+                                    radius: Tokens.radiusMd
                                     color: Th.calendarGameCardBg
                                     border.width: 1; border.color: Th.calendarGameCardBorder
                                     ColumnLayout {
                                         id: gCol
                                         anchors.fill: parent
-                                        anchors.margins: 12
-                                        spacing: 4
+                                        anchors.margins: Tokens.space6
+                                        spacing: Tokens.space2
                                         RowLayout {
                                             Layout.fillWidth: true
                                             Rectangle { Layout.preferredWidth: 12; Layout.preferredHeight: 12; radius: 6; color: modelData.color }   // 10.1 (TH-CAL-09): a layout child sizes from Layout.*, so this drew 0×0
@@ -1167,19 +1172,20 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                                 color: Th.calendarEmphasisFg
                                                 font.family: Th.fontMono
                                             }
-                                            Controls.ToolButton {
+                                            ThToolButton {
                                                 visible: !!(modelData.server && modelData.server.length > 0)
                                                 icon.name: "edit-copy-symbolic"
-                                                Controls.ToolTip.text: "Copy the join address"
+                                                Controls.ToolTip.text: qsTr("Copy the join address")
+                                                Controls.ToolTip.delay: Tokens.tipDelay
                                                 Controls.ToolTip.visible: hovered
                                                 onClicked: { clipHelper.text = modelData.server; clipHelper.selectAll(); clipHelper.copy() }
                                             }
                                             Item { Layout.fillWidth: true }
-                                            Controls.ToolButton { visible: cal.canEdit; icon.name: "document-edit-symbolic"; onClicked: cal.startGameEdit(modelData); Controls.ToolTip.text: "Edit this game's rules"; Controls.ToolTip.visible: hovered; Accessible.name: "Edit game" }
-                                            Controls.ToolButton {
+                                            ThToolButton { visible: cal.canEdit; icon.name: "document-edit-symbolic"; onClicked: cal.startGameEdit(modelData); Controls.ToolTip.text: qsTr("Edit this game's rules"); Controls.ToolTip.delay: Tokens.tipDelay; Controls.ToolTip.visible: hovered; Accessible.name: "Edit game" }
+                                            ThToolButton {
                                                 visible: cal.isMod
                                                 icon.name: "edit-delete-symbolic"
-                                                Controls.ToolTip.text: "Remove this game and its rules"; Controls.ToolTip.visible: hovered; Accessible.name: "Remove game"
+                                                Controls.ToolTip.text: qsTr("Remove this game and its rules"); Controls.ToolTip.delay: Tokens.tipDelay; Controls.ToolTip.visible: hovered; Accessible.name: "Remove game"
                                                 onClicked: { deleteGameConfirm.targetSlug = modelData.slug; deleteGameConfirm.open() }
                                             }
                                         }
@@ -1187,13 +1193,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                             Layout.fillWidth: true
                                             wrapMode: Text.WordWrap
-                                            text: (modelData.rules && modelData.rules.length > 0) ? modelData.rules : "No standing rules yet."
+                                            text: (modelData.rules && modelData.rules.length > 0) ? modelData.rules : qsTr("No standing rules yet.")
                                             color: (modelData.rules && modelData.rules.length > 0) ? Th.calendarFg : Th.calendarMetaFg
                                         }
                                     }
                                 }
                             }
                         }
+                        FoxWheel {}
                     }
                 }
             }
@@ -1203,36 +1210,37 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 visible: cal.tab !== "games"
                 Layout.preferredWidth: 400
                 Layout.fillHeight: true
-                radius: 12
+                radius: Tokens.radiusLg
                 color: Th.calendarSideBg
                 border.width: 1
                 border.color: Th.calendarSideBorder
 
                 Controls.ScrollView {
                     id: sideScroll
+                    Controls.ScrollBar.vertical: FoxScrollBar {}
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: parent.top
                     anchors.bottom: editorFooter.top   // 10.1 (TH-CAL-15): the Save row lives below the scroll
-                    anchors.margins: 2
+                    anchors.margins: Tokens.space1
                     clip: true
                     contentWidth: availableWidth
 
                     ColumnLayout {
                         width: sideScroll.availableWidth
-                        spacing: 10
+                        spacing: Tokens.space5
 
                         // ===== EDITOR =====
                         ColumnLayout {
                             visible: cal.editing
                             Layout.fillWidth: true
-                            Layout.margins: 12
-                            spacing: 8
-                            ThHeading { level: 3; text: cal.dId.length > 0 ? "Edit event" : "New event"; color: Th.calendarFg }
+                            Layout.margins: Tokens.space6
+                            spacing: Tokens.space4
+                            ThHeading { level: 3; text: cal.dId.length > 0 ? qsTr("Edit event") : qsTr("New event"); color: Th.calendarFg }
                             ThTextField {
                                 id: titleField
                                 Layout.fillWidth: true
-                                placeholderText: "Title — e.g. Valheim 1.0 launch night"
+                                placeholderText: qsTr("Title — e.g. Valheim 1.0 launch night")
                                 text: cal.dTitle
                                 onTextEdited: cal.dTitle = text
                                 onAccepted: cal.commitDraft()
@@ -1248,13 +1256,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 onEditTextChanged: if (editText !== cal.dGame) cal.dGame = editText
                                 onActivated: (i) => { cal.dGame = cal.gameNames[i] || ""; if (editText !== cal.dGame) editText = cal.dGame }
                                 Component.onCompleted: cal.syncGameCombo()
-                                Controls.ToolTip.text: "Which game — pick one or type a new one"
+                                Controls.ToolTip.text: qsTr("Which game — pick one or type a new one")
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.visible: hovered
                             }
-                            Controls.Label { text: "What kind of night"; color: Th.calendarMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                            Controls.Label { text: qsTr("What kind of night"); color: Th.calendarMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                             Flow {
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 Repeater {
                                     model: cal.kinds
                                     delegate: ThButton {
@@ -1266,7 +1275,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         onClicked: cal.dKind = modelData.k
                                         Controls.ToolTip.text: cal.kindHint(modelData.k)
                                         Controls.ToolTip.visible: hovered
-                                        Controls.ToolTip.delay: 300
+                                        Controls.ToolTip.delay: Tokens.tipDelay
                                     }
                                 }
                             }
@@ -1282,26 +1291,26 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             RowLayout {
                                 visible: cal.dKind === "focus"
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 ThTextField {
                                     Layout.preferredWidth: 120
                                     text: cal.dDate
-                                    placeholderText: "first day"
+                                    placeholderText: qsTr("first day")
                                     onTextEdited: cal.dDate = text
                                     color: cal.validKey(text) ? Th.inputFg : Th.calendarDateFieldFgError
                                 }
-                                Controls.Label { text: "to"; color: Th.calendarMetaFg }
+                                Controls.Label { text: qsTr("to"); color: Th.calendarMetaFg }
                                 ThTextField {
                                     id: endDateField
                                     Layout.preferredWidth: 120
                                     text: cal.dEndDate
-                                    placeholderText: "last day"
+                                    placeholderText: qsTr("last day")
                                     onTextEdited: cal.dEndDate = text
                                     color: cal.validKey(text) ? Th.inputFg : Th.calendarDateFieldFgError
                                 }
                                 Controls.Label {
                                     Layout.fillWidth: true
-                                    text: "Click days in the grid to set the first day"
+                                    text: qsTr("Click days in the grid to set the first day")
                                     color: Th.calendarMetaFg
                                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                     elide: Text.ElideRight
@@ -1310,15 +1319,16 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             RowLayout {
                                 visible: cal.dKind !== "focus"
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 ThTextField {
                                     id: dateField
                                     Layout.preferredWidth: 120
                                     text: cal.dDate
-                                    placeholderText: "YYYY-MM-DD"
+                                    placeholderText: qsTr("YYYY-MM-DD")
                                     onTextEdited: cal.dDate = text
                                     color: cal.validKey(text) ? Th.inputFg : Th.calendarDateFieldFgError
-                                    Controls.ToolTip.text: "Or click a day in the grid"
+                                    Controls.ToolTip.text: qsTr("Or click a day in the grid")
+                                    Controls.ToolTip.delay: Tokens.tipDelay
                                     Controls.ToolTip.visible: hovered
                                 }
                                 ThComboBox {
@@ -1337,7 +1347,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             Controls.Label {
                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                 visible: cal.dKind !== "focus"
-                                text: cal.validKey(cal.dDate) ? (cal.fmtDayLong(cal.keyToDate(cal.dDate).getTime()) + " · " + cal.timeSlots[Math.floor(cal.dTime / 15)] + " " + cal.tz()) : "Pick a valid date"
+                                text: cal.validKey(cal.dDate) ? (cal.fmtDayLong(cal.keyToDate(cal.dDate).getTime()) + " · " + cal.timeSlots[Math.floor(cal.dTime / 15)] + " " + cal.tz()) : qsTr("Pick a valid date")
                                 color: Th.calendarMetaFg
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                             }
@@ -1345,8 +1355,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             ColumnLayout {
                                 visible: cal.dKind === "proposal"
                                 Layout.fillWidth: true
-                                spacing: 4
-                                Controls.Label { text: "Proposed times (people vote, you lock one in)"; color: Th.calendarMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                                spacing: Tokens.space2
+                                Controls.Label { text: qsTr("Proposed times (people vote, you lock one in)"); color: Th.calendarMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                                 Repeater {
                                     model: cal.dOptions
                                     delegate: RowLayout {
@@ -1359,22 +1369,22 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             text: (index + 1) + ".  " + cal.fmtDay(cal.keyToDate(modelData.date, modelData.time).getTime()) + " · " + cal.timeSlots[Math.floor(modelData.time / 15)]
                                             color: Th.calendarFg
                                         }
-                                        Controls.ToolButton {
+                                        ThToolButton {
                                             icon.name: "list-remove-symbolic"
                                             // 10.1 (TH-CAL-04): votes are stored by option INDEX, so removing a time
                                             // people have voted on would silently move their answer onto the next
                                             // one. Add a new time instead.
                                             enabled: !(modelData.voted > 0)
-                                            Controls.ToolTip.text: modelData.voted > 0 ? "People have voted on this time — add a new one instead" : "Remove this option"
+                                            Controls.ToolTip.text: modelData.voted > 0 ? qsTr("People have voted on this time — add a new one instead") : qsTr("Remove this option")
                                             Controls.ToolTip.visible: hovered
-                                            Controls.ToolTip.delay: 400
+                                            Controls.ToolTip.delay: Tokens.tipDelay
                                             onClicked: cal.removeOption(index)
                                         }
                                     }
                                 }
                                 ThButton {
                                     app: cal.app;
-                                    text: "Add the date + time above as an option"
+                                    text: qsTr("Add the date + time above as an option")
                                     icon.name: "list-add-symbolic"
                                     enabled: cal.validKey(cal.dDate)
                                     onClicked: cal.addOption()
@@ -1382,20 +1392,20 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             }
                             ThCheckBox {
                                 visible: cal.dKind !== "freeplay" && cal.dKind !== "focus"
-                                text: "Free play is allowed outside this"
+                                text: qsTr("Free play is allowed outside this")
                                 checked: cal.dFreePlay
                                 onToggled: cal.dFreePlay = checked
                             }
                             ThCheckBox {
                                 visible: cal.dKind !== "focus"
-                                text: "Join if you can (no pressure)"
+                                text: qsTr("Join if you can (no pressure)")
                                 checked: cal.dJoin
                                 onToggled: cal.dJoin = checked
                             }
                             ThTextArea {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 90
-                                placeholderText: "Notes — what we're doing, what to bring, voice channel…"
+                                placeholderText: qsTr("Notes — what we're doing, what to bring, voice channel…")
                                 wrapMode: TextEdit.Wrap
                                 text: cal.dNotes
                                 onTextChanged: if (text !== cal.dNotes) cal.dNotes = text
@@ -1403,14 +1413,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             ThTextArea {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 70
-                                placeholderText: "Rules for this one (the game's standing rules apply anyway)"
+                                placeholderText: qsTr("Rules for this one (the game's standing rules apply anyway)")
                                 wrapMode: TextEdit.Wrap
                                 text: cal.dRules
                                 onTextChanged: if (text !== cal.dRules) cal.dRules = text
                             }
                             ThCheckBox {
                                 visible: cal.roomId.length > 0
-                                text: (cal.dId.length === 0 ? "Post it in " : "Post a fresh card in ") + (cal.roomName.length > 0 ? cal.roomName : "this room")
+                                text: (cal.dId.length === 0 ? qsTr("Post it in ") : "Post a fresh card in ") + (cal.roomName.length > 0 ? cal.roomName : "this room")
                                 checked: cal.dAnnounce
                                 onToggled: cal.dAnnounce = checked
                             }
@@ -1420,8 +1430,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         ColumnLayout {
                             visible: !cal.editing && cal.selected !== null
                             Layout.fillWidth: true
-                            Layout.margins: 12
-                            spacing: 8
+                            Layout.margins: Tokens.space6
+                            spacing: Tokens.space4
                             readonly property var ev: cal.selected || ({})
                             id: detail
 
@@ -1446,48 +1456,49 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     implicitHeight: 18; implicitWidth: pickLbl.implicitWidth + 16
                                     hoverEnabled: true
                                     onClicked: cal.pickGame(detail.ev.id)
-                                    background: Rectangle { radius: 9; color: (pickBtn.hovered ? Th.calendarPickGameBgHover : Th.calendarPickGameBg); border.width: 1; border.color: Th.calendarPickGameBorder }
-                                    contentItem: Controls.Label { id: pickLbl; text: "🎲 Game TBD · pick tonight's game"; color: Th.calendarPickGameFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.9 * Th.textScale; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                    background: Rectangle { radius: 9; color: (pickBtn.hovered ? Th.calendarPickGameBgHover : Th.calendarPickGameBg); border.width: pickBtn.visualFocus ? Tokens.focusRingWidth : 1; border.color: pickBtn.visualFocus ? Th.borderFocus : Th.calendarPickGameBorder }
+                                    contentItem: Controls.Label { id: pickLbl; text: qsTr("🎲 Game TBD · pick tonight's game"); color: Th.calendarPickGameFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.9 * Th.textScale; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                                 }
                                 Rectangle {
                                     visible: detail.ev.canceled === true
                                     radius: 9; implicitHeight: 18; implicitWidth: canLbl.implicitWidth + 14
                                     color: Th.calendarCanceledBg
-                                    Controls.Label { id: canLbl; anchors.centerIn: parent; text: "Canceled"; color: Th.calendarFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.9 * Th.textScale }
+                                    Controls.Label { id: canLbl; anchors.centerIn: parent; text: qsTr("Canceled"); color: Th.calendarFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.9 * Th.textScale }
                                 }
                                 Item { Layout.fillWidth: true }
-                                Controls.ToolButton { visible: detail.ev.canEdit === true; icon.name: "document-edit-symbolic"; Controls.ToolTip.text: "Edit"; Controls.ToolTip.visible: hovered; onClicked: cal.startEdit(detail.ev) }
-                                Controls.ToolButton {
+                                ThToolButton { visible: detail.ev.canEdit === true; icon.name: "document-edit-symbolic"; Controls.ToolTip.text: qsTr("Edit"); Controls.ToolTip.delay: Tokens.tipDelay; Controls.ToolTip.visible: hovered; onClicked: cal.startEdit(detail.ev) }
+                                ThToolButton {
                                     visible: detail.ev.canEdit === true && detail.ev.kind !== "focus"
                                     icon.name: detail.ev.canceled === true ? "edit-undo-symbolic" : "dialog-cancel-symbolic"
-                                    Controls.ToolTip.text: detail.ev.canceled === true ? "Put it back on" : "Call it off — keeps the event and everyone's RSVPs"
+                                    Controls.ToolTip.text: detail.ev.canceled === true ? qsTr("Put it back on") : qsTr("Call it off — keeps the event and everyone's RSVPs")
+                                    Controls.ToolTip.delay: Tokens.tipDelay
                                     Controls.ToolTip.visible: hovered
                                     onClicked: {
                                         if (detail.ev.canceled === true) cal.setCanceled(detail.ev, false)
                                         else { callOffConfirm.targetEv = detail.ev; callOffConfirm.open() }
                                     }
                                 }
-                                Controls.ToolButton {
+                                ThToolButton {
                                     visible: detail.ev.canEdit === true
                                     icon.name: "edit-delete-symbolic"
-                                    Controls.ToolTip.text: "Remove for good"; Controls.ToolTip.visible: hovered
+                                    Controls.ToolTip.text: qsTr("Remove for good"); Controls.ToolTip.delay: Tokens.tipDelay; Controls.ToolTip.visible: hovered
                                     onClicked: { deleteConfirm.targetId = detail.ev.id; deleteConfirm.open() }
                                 }
                             }
                             ThHeading { textFormat: Text.PlainText; Layout.fillWidth: true; level: 2; text: detail.ev.title || ""; color: Th.calendarFg; wrapMode: Text.WordWrap }
                             RowLayout {
-                                spacing: 8
+                                spacing: Tokens.space4
                                 ThIcon { app: cal.app; name: "view-calendar-upcoming-events-symbolic"; width: 18; height: 18; color: Th.calendarDetailWhenIcon }
                                 Controls.Label { textFormat: Text.PlainText; Layout.fillWidth: true; text: cal.whenLine(detail.ev) + (detail.ev.effStart ? "  " + cal.tz() : ""); color: Th.calendarFg; font.bold: true; wrapMode: Text.WordWrap }
                             }
                             Flow {
                                 Layout.fillWidth: true
-                                spacing: 6
-                                Controls.Label { visible: detail.ev.freePlay === true && detail.ev.kind !== "freeplay"; text: "✓ free play allowed"; color: Th.calendarDetailFreePlayFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
-                                Controls.Label { visible: detail.ev.joinIfYouCan === true; text: "✓ join if you can"; color: Th.calendarDetailJoinIfYouCanFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                                spacing: Tokens.space3
+                                Controls.Label { visible: detail.ev.freePlay === true && detail.ev.kind !== "freeplay"; text: qsTr("✓ free play allowed"); color: Th.calendarDetailFreePlayFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                                Controls.Label { visible: detail.ev.joinIfYouCan === true; text: qsTr("✓ join if you can"); color: Th.calendarDetailJoinIfYouCanFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                             }
                             RowLayout {
-                                spacing: 6
+                                spacing: Tokens.space3
                                 Avatar { app: cal.app; size: 20; name: detail.ev.creator ? detail.ev.creator.name : ""; seed: detail.ev.createdBy || ""; imageSource: detail.ev.creator ? detail.ev.creator.avatar : "" }
                                 // (no prestige token: "Organised by <name>" is a sentence — GAMES-V1-SPEC §3.2)
                                 Controls.Label { textFormat: Text.PlainText; text: "Organised by " + (detail.ev.creator ? detail.ev.creator.name : ""); color: Th.calendarMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
@@ -1503,9 +1514,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             // rules: the session's own + the game's standing rules
                             ColumnLayout {
                                 Layout.fillWidth: true
-                                spacing: 2
+                                spacing: Tokens.space1
                                 visible: !!((detail.ev.rules && detail.ev.rules.length > 0) || (cal.gameFor(detail.ev) && cal.gameFor(detail.ev).rules && cal.gameFor(detail.ev).rules.length > 0))
-                                Controls.Label { text: "Rules"; color: Th.calendarMetaFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                                Controls.Label { text: qsTr("Rules"); color: Th.calendarMetaFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                                 Controls.Label { textFormat: Text.PlainText; visible: !!(detail.ev.rules && detail.ev.rules.length > 0); Layout.fillWidth: true; text: detail.ev.rules || ""; color: Th.calendarFg; wrapMode: Text.WordWrap }
                                 Controls.Label {
                                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
@@ -1529,9 +1540,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             ColumnLayout {
                                 visible: detail.ev.kind === "proposal" && detail.ev.options && detail.ev.options.length > 0
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 Controls.Label {
-                                    text: detail.ev.chosen >= 0 ? "Time locked in" : "When can you make it? (tick every time that works)"
+                                    text: detail.ev.chosen >= 0 ? qsTr("Time locked in") : qsTr("When can you make it? (tick every time that works)")
                                     color: Th.calendarMetaFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                 }
                                 Repeater {
@@ -1541,7 +1552,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         required property int index
                                         Layout.fillWidth: true
                                         implicitHeight: optRow.implicitHeight + 14
-                                        radius: 8
+                                        radius: Tokens.radius
                                         color: detail.ev.chosen === index ? Th.calendarOptionBgSelected : Th.calendarOptionBg
                                         border.width: detail.ev.chosen === index ? 1 : 0
                                         border.color: Th.calendarOptionBorderSelected
@@ -1549,7 +1560,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             id: optRow
                                             anchors.fill: parent
                                             anchors.margins: 7
-                                            spacing: 8
+                                            spacing: Tokens.space4
                                             ThCheckBox {
                                                 enabled: cal.canEdit && detail.ev.chosen < 0
                                                 checked: cal.myOptions(detail.ev).indexOf(index) >= 0
@@ -1571,26 +1582,26 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             ThButton {
                                                 app: cal.app;
                                                 visible: detail.ev.canEdit === true && detail.ev.chosen < 0
-                                                text: "Lock in"
+                                                text: qsTr("Lock in")
                                                 onClicked: cal.lockOption(detail.ev.id, index, cal.whenTextFor(detail.ev, index))
                                             }
-                                            Controls.Label { visible: detail.ev.chosen === index; text: "✓ locked"; color: Th.calendarOptionLockedFg; font.bold: true }
+                                            Controls.Label { visible: detail.ev.chosen === index; text: qsTr("✓ locked"); color: Th.calendarOptionLockedFg; font.bold: true }
                                         }
                                     }
                                 }
                                 ThButton {
                                     app: cal.app;
                                     visible: detail.ev.canEdit === true && detail.ev.chosen >= 0
-                                    text: "Unlock — vote again"
+                                    text: qsTr("Unlock — vote again")
                                     onClicked: cal.lockOption(detail.ev.id, -1, cal.whenTextFor(detail.ev, -1))
                                 }
                             }
 
                             // RSVP
-                            Controls.Label { text: detail.ev.past === true ? "This one already happened" : "Are you in?"; color: Th.calendarMetaFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }   // 10.1 (TH-CAL-18)
+                            Controls.Label { text: detail.ev.past === true ? qsTr("This one already happened") : qsTr("Are you in?"); color: Th.calendarMetaFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }   // 10.1 (TH-CAL-18)
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 Repeater {
                                     model: [ { s: "yes", l: "Going", c: Th.calendarRsvpYesFill }, { s: "maybe", l: "Maybe", c: Th.calendarRsvpMaybeFill }, { s: "no", l: "Can't", c: Th.calendarRsvpNoFill } ]
                                     delegate: Controls.AbstractButton {
@@ -1606,8 +1617,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         background: Rectangle {
                                             radius: 17
                                             color: rsvpBtn.on ? cal.tint(rsvpBtn.modelData.c, 0.35) : (rsvpBtn.hovered ? Th.calendarRsvpBgHover : Th.calendarRsvpBg)
-                                            border.width: rsvpBtn.on ? 2 : 1
-                                            border.color: rsvpBtn.on ? rsvpBtn.modelData.c : Th.calendarRsvpBorder
+                                            border.width: rsvpBtn.visualFocus ? Tokens.focusRingWidth : (rsvpBtn.on ? 2 : 1)
+                                            border.color: rsvpBtn.visualFocus ? Th.borderFocus : (rsvpBtn.on ? rsvpBtn.modelData.c : Th.calendarRsvpBorder)
                                         }
                                         contentItem: Controls.Label {
                                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
@@ -1622,22 +1633,22 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             }
                             Controls.Label {
                                 visible: !cal.canEdit
-                                text: "RSVPs open once a space admin has opened this calendar."
+                                text: qsTr("RSVPs open once a space admin has opened this calendar.")
                                 color: Th.calendarMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                             }
                             // who's in
                             ColumnLayout {
                                 Layout.fillWidth: true
-                                spacing: 4
-                                Controls.Label { text: "Who's in"; color: Th.calendarMetaFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                                spacing: Tokens.space2
+                                Controls.Label { text: qsTr("Who's in"); color: Th.calendarMetaFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                                 Controls.Label {
                                     visible: !!(!detail.ev.rsvp || (detail.ev.rsvp.yes.length === 0 && detail.ev.rsvp.maybe.length === 0))
-                                    text: "Nobody yet — be the first."
+                                    text: qsTr("Nobody yet — be the first.")
                                     color: Th.calendarMetaFg
                                 }
                                 Flow {
                                     Layout.fillWidth: true
-                                    spacing: 6
+                                    spacing: Tokens.space3
                                     Repeater {
                                         model: detail.ev.rsvp ? detail.ev.rsvp.yes : []
                                         delegate: Rectangle {
@@ -1686,8 +1697,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         ColumnLayout {
                             visible: !cal.editing && cal.selected === null
                             Layout.fillWidth: true
-                            Layout.margins: 12
-                            spacing: 8
+                            Layout.margins: Tokens.space6
+                            spacing: Tokens.space4
                             ThHeading {
                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                 level: 3
@@ -1715,8 +1726,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 Layout.fillWidth: true
                                 app: cal.app
                                 iconName: "view-calendar-symbolic"
-                                title: "Nothing on this day"
-                                explanation: cal.canEdit ? "Pick another day, or add something below." : "Pick another day."
+                                title: qsTr("Nothing on this day")
+                                explanation: cal.canEdit ? qsTr("Pick another day, or add something below.") : qsTr("Pick another day.")
                             }
                             Repeater {
                                 model: cal.dayEvents
@@ -1724,14 +1735,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     required property var modelData
                                     Layout.fillWidth: true
                                     implicitHeight: dayRow.implicitHeight + 18
-                                    radius: 10
+                                    radius: Tokens.radiusMd
                                     color: dayMa.containsMouse ? Th.calendarAgendaRowBgHover : Th.calendarAgendaRowBg
                                     border.width: 1; border.color: cal.tint(cal.chipColor(modelData), 0.6)
                                     RowLayout {
                                         id: dayRow
                                         anchors.fill: parent
                                         anchors.margins: 9
-                                        spacing: 10
+                                        spacing: Tokens.space5
                                         Rectangle { Layout.preferredWidth: 5; Layout.fillHeight: true; radius: 3; color: cal.chipColor(modelData) }
                                         ColumnLayout {
                                             Layout.fillWidth: true
@@ -1758,21 +1769,22 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             ThButton {
                                 app: cal.app;
                                 visible: cal.canEdit
-                                text: "New event on this day"
+                                text: qsTr("New event on this day")
                                 icon.name: "appointment-new-symbolic"
                                 onClicked: cal.startNew(cal.selectedDay)
                             }
                             Controls.Label {
                                 Layout.fillWidth: true
-                                Layout.topMargin: 8
+                                Layout.topMargin: Tokens.space4
                                 wrapMode: Text.WordWrap
-                                text: cal.reminders ? "You get a desktop reminder 30 minutes before anything you're going to, and a heads-up when someone schedules something new."
-                                                    : "Reminders are off (bell in the header)."
+                                text: cal.reminders ? qsTr("You get a desktop reminder 30 minutes before anything you're going to, and a heads-up when someone schedules something new.")
+                                                    : qsTr("Reminders are off (bell in the header).")
                                 color: Th.calendarMetaFg
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                             }
                         }
                     }
+                    FoxWheel {}
                 }
                 // 10.1 (TH-CAL-15): Cancel / Save is a fixed footer under the scroll, not the last
                 // row inside it — at the window's minimum height it used to sit below the fold.
@@ -1781,23 +1793,23 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    anchors.margins: 2
+                    anchors.margins: Tokens.space1
                     visible: cal.editing
                     height: visible ? footerRow.implicitHeight + 16 : 0
-                    radius: 10
+                    radius: Tokens.radiusMd
                     color: Th.calendarFooterBg
                     Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 1; color: Th.calendarFooterDivider }
                     RowLayout {
                         id: footerRow
                         anchors.fill: parent
-                        anchors.margins: 8
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
+                        anchors.margins: Tokens.space4
+                        anchors.leftMargin: Tokens.space6
+                        anchors.rightMargin: Tokens.space6
                         Item { Layout.fillWidth: true }
-                        ThButton { app: cal.app; text: "Cancel"; onClicked: cal.closeEditor(false) }
+                        ThButton { app: cal.app; text: qsTr("Cancel"); onClicked: cal.closeEditor(false) }
                         GlowButton {
                             app: cal.app
-                            text: cal.dId.length > 0 ? "Save changes" : "Schedule it"
+                            text: cal.dId.length > 0 ? qsTr("Save changes") : qsTr("Schedule it")
                             enabled: cal.dTitle.trim().length > 0 && (cal.dKind === "proposal" ? (cal.dOptions.length > 0 || cal.validKey(cal.dDate)) : (cal.dKind === "focus" ? (cal.validKey(cal.dDate) && cal.validKey(cal.dEndDate)) : cal.validKey(cal.dDate)))
                             onClicked: cal.commitDraft()
                         }

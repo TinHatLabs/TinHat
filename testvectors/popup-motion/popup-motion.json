@@ -1,0 +1,14 @@
+{
+  "_about": "ui-audit ws06: the enter / exit of every menu, popup and dialog, shared by the desktop (crates/app/qml/Motion.qml popup*) and the web (src/ui/tokens.css --th-popup-*). Both repos carry this file byte-identical; each side's test checks its values against it. Durations are steps of the duration token (dur 120, short 100), 0 while motion is off.",
+  "enterStep": "dur",
+  "enterMs": 120,
+  "exitStep": "short",
+  "exitMs": 100,
+  "enterEasing": "OutCubic",
+  "enterCubicBezier": [0.215, 0.61, 0.355, 1],
+  "exitEasing": "InCubic",
+  "exitCubicBezier": [0.55, 0.055, 0.675, 0.19],
+  "popupEnterScale": 0.97,
+  "popupExitScale": 0.98,
+  "dialogEnterScale": 0.95
+}

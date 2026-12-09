@@ -44,8 +44,6 @@
 #include <QDir>
 #include <QFile>
 #include <QStandardPaths>
-// QQuickStyle: force the QQC2 style before the engine loads (tinhat_force_quick_style).
-#include <QQuickStyle>
 // Breeze icon theme registration (tinhat_icon_theme): rcc icon bundles + QIcon theme.
 #include <QIcon>
 #include <QResource>
@@ -55,6 +53,9 @@
 #include <QWindow>
 #include <dwmapi.h>
 #endif
+// QQuickStyle on every platform: Windows forces the style (tinhat_force_quick_style); every platform reports the running
+// one to QML (tinhat_quick_style_name, the house veil). Linux: Qt6QuickControls2 is probed in build.rs.
+#include <QQuickStyle>
 // Video tiles via QtMultimedia — BOTH platforms since 0.8.19: a pipeline whose tail is
 // a plain appsink gets each I420 buffer copied into a QVideoFrame for a QML
 // VideoOutput's QVideoSink (queued to the GUI thread). Windows always used this path
@@ -1316,8 +1317,23 @@ extern "C" void tinhat_caret_set_reduced(int reduced) {
 }
 
 // 11.0 (GPU.md §1, R2): the OS asks for no animations. Windows: Settings → Accessibility → Animation effects
-// (SPI_GETCLIENTAREAANIMATION — what Chromium's prefers-reduced-motion reads there). Elsewhere 0: Linux QML reads KDE's
-// animation speed through Kirigami.Units (0 = "Instant").
+// (SPI_GETCLIENTAREAANIMATION — what Chromium's prefers-reduced-motion reads there); 12.3: re-read on every change
+// (tinhat_os_a11y_watch_install below). Elsewhere 0: Linux reads the desktop settings portal (os_a11y.rs), and the
+// QML still reads KDE's animation speed through Kirigami.Units (0 = "Instant").
+// UI audit integration (ws06 question 1): the Qt Quick Controls style that is running — "Basic" on Windows (forced
+// above), usually "org.kde.desktop" on Linux; a developer's QT_QUICK_CONTROLS_STYLE wins. LowGpuController carries it to
+// QML (Motion.quickStyle) so the house veil (ThVeil.qml) can draw the style's own modal dim WITH a fade: Basic's has
+// none and darkened the whole window in one frame. Copies at most len-1 bytes + NUL; returns the name's length.
+extern "C" int tinhat_quick_style_name(char *buf, int len) {
+    const QByteArray n = QQuickStyle::name().toUtf8();
+    if (buf && len > 0) {
+        const int k = n.size() < len - 1 ? int(n.size()) : len - 1;
+        memcpy(buf, n.constData(), size_t(k));
+        buf[k] = 0;
+    }
+    return int(n.size());
+}
+
 extern "C" int tinhat_platform_reduced_motion(void) {
 #ifdef _WIN32
     BOOL on = TRUE;
@@ -1326,6 +1342,72 @@ extern "C" int tinhat_platform_reduced_motion(void) {
     return on ? 0 : 1;
 #else
     return 0;
+#endif
+}
+
+// 12.3 (UI audit ws11): Windows high contrast (Settings → Accessibility → Contrast themes; SPI_GETHIGHCONTRAST, what
+// Chromium's forced-colors reads there): 0 off, 1 on with a dark window colour ("Night sky", "Aquatic"), 2 on with a
+// light one ("Desert", "Dusk" … by the theme's own window colour). Elsewhere 0: Linux reads the desktop settings
+// portal (os_a11y.rs).
+extern "C" int tinhat_platform_high_contrast(void) {
+#ifdef _WIN32
+    HIGHCONTRASTW hc;
+    ZeroMemory(&hc, sizeof(hc));
+    hc.cbSize = sizeof(hc);
+    if (!SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(hc), &hc, 0))
+        return 0;
+    if (!(hc.dwFlags & HCF_HIGHCONTRASTON))
+        return 0;
+    const COLORREF w = GetSysColor(COLOR_WINDOW);
+    const int luma = (299 * GetRValue(w) + 587 * GetGValue(w) + 114 * GetBValue(w)) / 1000;
+    return luma >= 128 ? 2 : 1;
+#else
+    return 0;
+#endif
+}
+
+// 12.3 (UI audit ws11): follow "Animation effects" and the contrast themes LIVE on Windows. Windows broadcasts
+// WM_SETTINGCHANGE (wParam = the SPI_SET… action: SPI_SETCLIENTAREAANIMATION, SPI_SETHIGHCONTRAST) and
+// WM_SYSCOLORCHANGE / WM_THEMECHANGED to every top-level window when either changes; a native event filter on the app
+// sees them for any of our windows. Every such message (coalesced to one per event-loop turn) makes Rust re-read both
+// settings (os_a11y.rs tinhat_os_a11y_changed); Rust only acts on a real change. Elsewhere a no-op.
+#ifdef _WIN32
+#include <QAbstractNativeEventFilter>
+extern "C" void tinhat_os_a11y_changed(void); // os_a11y.rs
+namespace {
+class ThA11yFilter : public QAbstractNativeEventFilter {
+public:
+    bool nativeEventFilter(const QByteArray &type, void *message, qintptr *) override {
+        if (type != "windows_generic_MSG" || !message)
+            return false;
+        const MSG *m = static_cast<const MSG *>(message);
+        if (m->message == WM_SETTINGCHANGE || m->message == WM_SYSCOLORCHANGE || m->message == WM_THEMECHANGED)
+            schedule();
+        return false; // never eaten: Qt's own theme handling still sees it
+    }
+
+private:
+    void schedule() {
+        if (m_pending)
+            return;
+        m_pending = true;
+        QTimer::singleShot(0, qGuiApp, [this]() {
+            m_pending = false;
+            tinhat_os_a11y_changed();
+        });
+    }
+    bool m_pending = false;
+};
+} // namespace
+#endif
+
+extern "C" void tinhat_os_a11y_watch_install(void) {
+#ifdef _WIN32
+    static ThA11yFilter *filter = nullptr;
+    if (filter || !qGuiApp)
+        return;
+    filter = new ThA11yFilter();
+    qGuiApp->installNativeEventFilter(filter);
 #endif
 }
 

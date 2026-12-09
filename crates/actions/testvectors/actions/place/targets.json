@@ -13086,6 +13086,22 @@
     },
     {
       "expect": {
+        "error": "not-targetable",
+        "ok": false
+      },
+      "input": {
+        "item": {
+          "a": "room.search",
+          "target": {
+            "room": "!room:example.com"
+          }
+        },
+        "row": "buttons.main"
+      },
+      "name": "room.search: target on a targetless action"
+    },
+    {
+      "expect": {
         "item": {
           "a": "room.status.clear",
           "target": {

@@ -25,7 +25,7 @@ Item {
         visible: ppl.list.length === 0
         height: 20
         role: "meta"
-        text: "No replies yet"
+        text: qsTr("No replies yet")
         color: Th.widgetMutedFg
     }
     Row {
@@ -62,7 +62,7 @@ Item {
         Rectangle {
             visible: ppl.list.length > 5
             anchors.verticalCenter: parent.verticalCenter
-            height: 16; radius: 4
+            height: 16; radius: Tokens.radiusXs
             width: plusN.implicitWidth + 10
             color: Th.widgetChipBg
             WidgetText { id: plusN; anchors.centerIn: parent; role: "chip"; text: "+" + (ppl.list.length - 5); color: Th.widgetChipFg }

@@ -7,7 +7,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the emoji.* tokens
 
-Controls.Popup {
+ThPopup {
     id: picker
     property var app
     signal picked(string emoji)
@@ -115,7 +115,7 @@ Controls.Popup {
             placeholderTextColor: Th.emojiSearchPlaceholder
             id: searchField
             Layout.fillWidth: true
-            placeholderText: "Search emoji…"
+            placeholderText: qsTr("Search emoji…")
             onTextChanged: picker.query = text
             Keys.onReturnPressed: {
                 if (picker.filtered.length > 0) { picker.picked(picker.filtered[0].e); if (!picker.stayOpen) picker.close() }
@@ -133,7 +133,7 @@ Controls.Popup {
             Controls.Label {
                 anchors.centerIn: parent
                 visible: picker.filtered.length === 0
-                text: "No emoji found — try another word"
+                text: qsTr("No emoji found — try another word")
                 color: Th.emojiEmptyFg
             }
             delegate: Item {
@@ -142,7 +142,7 @@ Controls.Popup {
                 height: grid.cellHeight
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 2
+                    anchors.margins: Tokens.space1
                     radius: picker.theme.radiusSm
                     color: ema.containsMouse ? Th.emojiCellBgHover : "transparent"
                     Controls.Label {
@@ -161,6 +161,7 @@ Controls.Popup {
                 }
             }
             Controls.ScrollBar.vertical: FoxScrollBar { app: picker.app }   // 10.1 (TH-DS-05): the house scrollbar everywhere
+            FoxWheel {}
         }
     }
 }

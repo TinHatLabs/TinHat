@@ -43,7 +43,7 @@ Controls.AbstractButton {
         Rectangle {
             anchors.fill: parent
             visible: tile.visualFocus
-            radius: 8
+            radius: Tokens.radius
             color: tile.hovered ? Th.settingsThemeTileBgHover : "transparent"
             border.width: 2
             border.color: Th.settingsThemeCardBorderFocus
@@ -53,7 +53,7 @@ Controls.AbstractButton {
         Column {
             anchors.centerIn: parent
             width: parent.width - 16
-            spacing: 4
+            spacing: Tokens.space2
             Kirigami.Icon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 22; height: 22

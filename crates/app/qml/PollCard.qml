@@ -32,7 +32,7 @@ Rectangle {
 
     implicitWidth: Math.max(260, Math.min(card.maxW, 360))
     implicitHeight: col.implicitHeight + 20
-    radius: 10
+    radius: Tokens.radiusMd
     color: Th.widgetPollsCardBg
     border.width: 1
     border.color: Th.widgetPollsCardBorder
@@ -43,7 +43,7 @@ Rectangle {
         id: col
         x: 12; y: 10
         width: card.width - 24
-        spacing: 6
+        spacing: Tokens.space3
         // head: the glyph · POLL · the state
         RowLayout {
             Layout.fillWidth: true
@@ -88,7 +88,7 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             Layout.minimumHeight: 22
-            spacing: 8
+            spacing: Tokens.space4
             WidgetText {
                 Layout.fillWidth: true
                 role: "meta"
@@ -105,13 +105,13 @@ Rectangle {
                 focusPolicy: Qt.TabFocus
                 Accessible.name: "End poll"
                 background: Rectangle {
-                    radius: 6
+                    radius: Tokens.radiusSm
                     color: endBtn.hovered || endBtn.down ? Th.widgetPollsEndBgHover : "transparent"
                     border.width: endBtn.visualFocus ? 1 : 0
                     border.color: Th.widgetRingFocus
                 }
                 contentItem: Item {
-                    WidgetText { id: endLabel; anchors.centerIn: parent; role: "meta"; semibold: true; text: "End poll"; color: Th.widgetPollsEndFg }
+                    WidgetText { id: endLabel; anchors.centerIn: parent; role: "meta"; semibold: true; text: qsTr("End poll"); color: Th.widgetPollsEndFg }
                 }
                 onClicked: confirmEnd.open()
             }
@@ -121,9 +121,9 @@ Rectangle {
     ConfirmDialog {
         id: confirmEnd
         app: card.app
-        dialogTitle: "End this poll?"
-        message: "Everyone sees the final result, and no more votes are counted."
-        confirmText: "End poll"
+        dialogTitle: qsTr("End this poll?")
+        message: qsTr("Everyone sees the final result, and no more votes are counted.")
+        confirmText: qsTr("End poll")
         onConfirmed: card.endRequested()
     }
 
@@ -135,7 +135,7 @@ Rectangle {
         readonly property bool winner: !!ar.a && ar.a.winner === true
         readonly property bool clickable: card.canVote && card.open && !!ar.a && ar.a.next !== null && ar.a.next !== undefined
         implicitHeight: Math.max(32, arCol.implicitHeight + 12)
-        radius: 8
+        radius: Tokens.radius
         color: arMa.containsMouse && card.canVote && card.open ? Th.widgetPollsOptionBgHover : Th.widgetPollsOptionBg
         border.width: arMa.activeFocus ? 1 : 0
         border.color: Th.widgetRingFocus
@@ -159,7 +159,7 @@ Rectangle {
             spacing: 5
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Tokens.space4
                 // the mark: a radio circle / a check square — chosen = accent (a dot / a filled square with a tick)
                 Rectangle {
                     Layout.preferredWidth: 16; Layout.preferredHeight: 16
@@ -213,7 +213,7 @@ Rectangle {
             Rectangle {
                 visible: card.results
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
+                Layout.leftMargin: Tokens.space12
                 Layout.preferredHeight: 4
                 radius: 2
                 color: Th.widgetPollsBarTrack

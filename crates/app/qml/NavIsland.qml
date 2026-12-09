@@ -26,7 +26,7 @@ Item {
         id: col
         anchors.fill: parent
         visible: !island.horizontal
-        spacing: 4
+        spacing: Tokens.space2
         Repeater {
             model: island.horizontal ? [] : island.railRef._meta
             delegate: SpaceBubble {
@@ -55,7 +55,7 @@ Item {
                 }
                 Controls.ToolTip.text: modelData.label
                 Controls.ToolTip.visible: metaMa.containsMouse
-                Controls.ToolTip.delay: 400
+                Controls.ToolTip.delay: Tokens.tipDelay
             }
         }
     }
@@ -64,7 +64,7 @@ Item {
         visible: island.horizontal
         anchors.verticalCenter: parent.verticalCenter
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: 4
+        spacing: Tokens.space2
         Repeater {
             model: island.horizontal ? island.railRef._meta : []
             delegate: SpaceBubble {
@@ -93,7 +93,7 @@ Item {
                 }
                 Controls.ToolTip.text: modelData.label
                 Controls.ToolTip.visible: hMa.containsMouse
-                Controls.ToolTip.delay: 400
+                Controls.ToolTip.delay: Tokens.tipDelay
             }
         }
     }

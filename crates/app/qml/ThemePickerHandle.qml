@@ -8,8 +8,8 @@ Item {
     id: h
     property color fill: "transparent"
     width: 14; height: 14
-    Rectangle { anchors.fill: parent; anchors.margins: -1; radius: 8; color: Th.settingsThemeEditorPickerRingOutline }
+    Rectangle { anchors.fill: parent; anchors.margins: -1; radius: Tokens.radius; color: Th.settingsThemeEditorPickerRingOutline }
     Rectangle { anchors.fill: parent; radius: 7; color: Th.settingsThemeEditorPickerRing }
-    Rectangle { anchors.fill: parent; anchors.margins: 2; radius: 5; color: Th.settingsThemeEditorPickerRingOutline }
-    Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 4; color: h.fill }
+    Rectangle { anchors.fill: parent; anchors.margins: Tokens.space1; radius: Tokens.radiusSm; color: Th.settingsThemeEditorPickerRingOutline }
+    Rectangle { anchors.fill: parent; anchors.margins: 3; radius: Tokens.radiusXs; color: h.fill }
 }

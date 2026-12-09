@@ -25,9 +25,9 @@ Item {
     implicitWidth: rs.mini ? 3 * 20 + 8 : (rs.iconOnly ? 3 * 24 + 8 : 0)
     implicitHeight: rs.mini ? 20 : 24
     Row {
-    spacing: 4
+    spacing: Tokens.space2
     Repeater {
-        model: [{ v: "yes", label: "Going", icon: "checkmark-symbolic" }, { v: "maybe", label: "Maybe", icon: "" }, { v: "no", label: "Can't", icon: "window-close-symbolic" }]
+        model: [{ v: "yes", label: qsTr("Going"), icon: "checkmark-symbolic" }, { v: "maybe", label: qsTr("Maybe"), icon: "" }, { v: "no", label: qsTr("Can't"), icon: "window-close-symbolic" }]
         delegate: Controls.AbstractButton {
             id: seg
             required property var modelData
@@ -46,7 +46,7 @@ Item {
             Accessible.name: seg.modelData.label
             Controls.ToolTip.text: seg.modelData.label
             Controls.ToolTip.visible: (rs.iconOnly || rs.mini) && seg.hovered
-            Controls.ToolTip.delay: 500
+            Controls.ToolTip.delay: Tokens.tipDelay
             background: Rectangle {
                 radius: rs.mini ? 5 : 6
                 color: seg.on ? seg.bgOn : ((seg.hovered || seg.visualFocus) && rs.can ? Th.widgetUpNextRsvpBgHover : Th.widgetUpNextRsvpBg)

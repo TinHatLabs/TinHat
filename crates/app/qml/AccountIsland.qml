@@ -18,7 +18,7 @@ Rectangle {
     property bool framed: true
     implicitHeight: island.panelRef.footerH - (island.framed ? 0 : 8)
     implicitWidth: 280
-    radius: 12
+    radius: Tokens.radiusLg
     color: island.framed ? Th.accountBg : "transparent"
     border.width: island.framed ? 1 : 0
     border.color: Th.accountBorder
@@ -44,7 +44,7 @@ Rectangle {
     KeyMenu {
         id: accountMenu
         Controls.MenuItem {
-            text: "Edit buttons…"
+            text: qsTr("Edit buttons…")
             icon.name: "document-edit-symbolic"
             onTriggered: arow.edit("Your account card")
         }
@@ -71,7 +71,7 @@ Rectangle {
             Rectangle {
                 anchors.fill: parent
                 anchors.topMargin: 5; anchors.bottomMargin: 5; anchors.leftMargin: -4
-                radius: 8
+                radius: Tokens.radius
                 color: (meMa.containsMouse || island.statusPopRef.opened) ? Th.accountMeBgHover : "transparent"
                 Behavior on color { ColorAnimation { duration: island.panelRef._a.dur } }
             }
@@ -125,9 +125,9 @@ Rectangle {
                 // the press that closed the popup (outside it) must not reopen it
                 onClicked: { if (!meBtn.reach) return; if (island.statusPopRef.opened) island.statusPopRef.close(); else if (Date.now() - island.panelRef._statusPopClosedAt > 250) island.statusPopRef.open() }
             }
-            Controls.ToolTip.text: "Your status"
+            Controls.ToolTip.text: qsTr("Your status")
             Controls.ToolTip.visible: meBtn.reach && meMa.containsMouse && !island.statusPopRef.opened
-            Controls.ToolTip.delay: 500
+            Controls.ToolTip.delay: Tokens.tipDelay
         }
         // 0.8.30: the three footer buttons draw through the icon pack (hover stories),
         // like the header and call bar — they were the style's static glyphs.
@@ -140,7 +140,7 @@ Rectangle {
             app: island.panelRef._a
             iconName: "tools-report-bug-symbolic"
             iconColor: Th.buttonToolFg
-            tip: "Report a problem (sends your note + current session log)"
+            tip: qsTr("Report a problem (sends your note + current session log)")
             onClicked: island.panelRef.bugReportRequested()
         }
         ThToolButton {
@@ -154,7 +154,7 @@ Rectangle {
             iconColor: Th.buttonToolFg
             active: island.panelRef.sidebarCollapsed
             // paired with the app menu's "Tuck nav into corner (OLED)" wording
-            tip: island.panelRef.sidebarCollapsed ? "Pin nav as sidebar" : "Tuck nav into corner"
+            tip: island.panelRef.sidebarCollapsed ? qsTr("Pin nav as sidebar") : qsTr("Tuck nav into corner")
             onClicked: island.panelRef.toggleNavRequested()
         }
         ThToolButton {
@@ -166,7 +166,7 @@ Rectangle {
             app: island.panelRef._a
             iconName: "settings-configure-symbolic"
             iconColor: Th.buttonToolFg
-            tip: "Menu — settings, theme, sign out…  (Ctrl+, opens Settings)"
+            tip: qsTr("Menu — settings, theme, sign out…  (Ctrl+, opens Settings)")
             onClicked: island.panelRef.menuRequested(gearBtn)
         }
         // the row's other buttons (added from the editor, or all of them in another look / size) and its dividers
@@ -214,7 +214,7 @@ Rectangle {
         anchors.leftMargin: island.framed ? 0 : -4; anchors.rightMargin: island.framed ? 0 : -4
         anchors.bottom: island.top; anchors.bottomMargin: island.framed ? 8 : 12
         height: askCol.implicitHeight + 24
-        radius: 12
+        radius: Tokens.radiusLg
         color: Th.accountAskBg
         border.width: 1
         border.color: Th.accountAskBorder
@@ -222,14 +222,14 @@ Rectangle {
         ColumnLayout {
             id: askCol
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-            anchors.margins: 12
-            spacing: 10
+            anchors.margins: Tokens.space6
+            spacing: Tokens.space5
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Tokens.space4
                 Rectangle {   // the green of "Online" — what this card is about
                     Layout.alignment: Qt.AlignTop
-                    Layout.topMargin: 4
+                    Layout.topMargin: Tokens.space2
                     implicitWidth: 10; implicitHeight: 10; radius: 5
                     color: Th.accountAskDot
                 }
@@ -237,23 +237,23 @@ Rectangle {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     color: Th.accountAskFg
-                    text: "Let others see when you're online? Only Online, Away or In a call — you can turn it off any time."
+                    text: qsTr("Let others see when you're online? Only Online, Away or In a call — you can turn it off any time.")
                 }
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight
-                spacing: 6
+                spacing: Tokens.space3
                 ThButton {
                     app: island.panelRef._a
                     flat: true
-                    text: "No thanks"
+                    text: qsTr("No thanks")
                     implicitHeight: 30
                     onClicked: if (island.panelRef.app && island.panelRef.app.presenceCtl) island.panelRef.app.presenceCtl.answerAsk(false)
                 }
                 ThButton {
                     app: island.panelRef._a
                     highlighted: true
-                    text: "Turn on"
+                    text: qsTr("Turn on")
                     implicitHeight: 30
                     onClicked: if (island.panelRef.app && island.panelRef.app.presenceCtl) island.panelRef.app.presenceCtl.answerAsk(true)
                 }

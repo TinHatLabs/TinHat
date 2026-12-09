@@ -10,7 +10,7 @@
 //! * **mic check** — is the capture device producing anything? Judged on the RAW capture, before
 //!   noise suppression and the canceller: a device that has produced real signal in this call is
 //!   alive for the rest of it (a gate closing between words is normal); one that has produced
-//!   nothing but a flat line (digital zero, or one constant value — the Legion's dead DMIC sent a
+//!   nothing but a flat line (digital zero, or one constant value — a handheld's dead DMIC sent a
 //!   constant −1.0, which a plain level reads as LOUD) gets a neutral hint at 15 s and a red one
 //!   after a minute unmuted. Plus the system's own mute / 0 % volume on the input (Linux, pactl).
 //! * **talking while muted** — the capture keeps running while muted, so we can hear it.
@@ -23,7 +23,7 @@
 //!   or the key is missing, or our output for X is stalled.
 //! * **echo** — X's audio carries OUR voice back at one fixed delay: X's speakers into X's mic.
 //!   10 ms loudness envelopes, the method validated offline on 8 recorded game nights
-//!   (share: claude/tinhat-hear-me/). X is told (`tinhat.echo`) and gets one pill with the fix.
+//!   (the hear-me design). X is told (`tinhat.echo`) and gets one pill with the fix.
 //! * **local echo** — OUR mic carries what OUR speakers play: the call (known exactly, it is what
 //!   we decode) or system audio (sniffed from the output's monitor). The pill that recommends echo
 //!   cancellation before anyone has to complain.
@@ -142,7 +142,7 @@ impl Env {
     }
 }
 
-// ── the correlation core (pure; the offline method of claude/tinhat-hear-me/scripts) ────────
+// ── the correlation core (pure; the hear-me offline method) ────────
 
 /// Is `a` a stretch of real talking (not silence, not a steady drone)? ≥ 15 % of frames above
 /// −45 dBFS and ≥ 6 dB of variation.

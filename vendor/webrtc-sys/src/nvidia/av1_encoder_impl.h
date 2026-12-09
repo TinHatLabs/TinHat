@@ -70,7 +70,7 @@ class NvidiaAv1EncoderImpl : public VideoEncoder {
   CUcontext cu_context_;
   CUmemorytype cu_memory_type_;
   NV_ENC_BUFFER_FORMAT nv_format_;
-  // PATCH (Tin Hat 12.2.3, win-share-1223): the input this encoder runs on. Windows prefers a D3D11-mode session
+  // PATCH (Tin Hat 12.2.3): the input this encoder runs on. Windows prefers a D3D11-mode session
   // (nvenc_d3d11_input.h: no CUDA context); `cuda_ref_` = this encoder holds a CudaContext reference (taken by the
   // factory, or here when the D3D11 session could not open); `in_format_` = the buffer format the session was opened with.
   bool EnsureCudaContext();

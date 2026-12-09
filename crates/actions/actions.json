@@ -5199,6 +5199,33 @@
         "desktop",
         "web"
       ],
+      "group": "rooms",
+      "icon": "edit-find",
+      "id": "room.search",
+      "keywords": [
+        "search",
+        "find",
+        "messages"
+      ],
+      "label": "Search messages",
+      "notes": "ws10a (docs/SEARCH.md): the right panel's Search tab for the open room, the field focused. Ctrl+Shift+F: Ctrl+F stays the room filter (11-14 QOL L3).",
+      "shortcut": [
+        {
+          "keys": [
+            "Ctrl+Shift+F"
+          ],
+          "scope": "main",
+          "typing": true
+        }
+      ],
+      "since": "11.0",
+      "when": "ui.roomOpen"
+    },
+    {
+      "apps": [
+        "desktop",
+        "web"
+      ],
       "group": "you",
       "icon": "dialog-cancel-symbolic",
       "id": "room.status.clear",

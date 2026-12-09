@@ -93,7 +93,7 @@ Item {
 
     FallbackTheme { id: fallbackTheme }
     readonly property var _a: app || fallbackTheme   // sizes and motion; colours are Th's panel.* / members.* / profile.card.*
-    property int tab: 1   // 0 = Info, 1 = Members, 2 = Threads (docs/THREADS.md)
+    property int tab: 1   // 0 = Info, 1 = Members, 2 = Threads (docs/THREADS.md), 3 = Search (docs/SEARCH.md)
     // threads: the main view's RoomController (the list's threadsJson) and the GIF controller for a thread's composer
     property var roomCtl: null
     property var gif: null
@@ -105,6 +105,13 @@ Item {
         else threadsPane.openRoot = ""
     }
     readonly property bool threadsShown: panel.shown && panel.tab === 2
+    /// message search (docs/SEARCH.md): the Search tab, its field focused (the header's Search button, room.search's key)
+    function openSearch() {
+        panel.tab = 3
+        panel.shown = true
+        Qt.callLater(searchPane.focusField)
+    }
+    readonly property bool searchShown: panel.shown && panel.tab === 3
     // Info pane: whether the name/topic inline editor is open.
     property bool editingInfo: false
     onTabChanged: if (tab !== 0) editingInfo = false
@@ -136,7 +143,7 @@ Item {
 
     // Who someone is: their photo, their words, their colour — the things the rest of
     // this release made settable (QOL 1.5.3).
-    Controls.Popup {
+    ThPopup {
         id: profileCard
         modal: true
         parent: Controls.Overlay.overlay
@@ -152,9 +159,9 @@ Item {
         }
         ColumnLayout {
             anchors.fill: parent
-            spacing: 12
+            spacing: Tokens.space6
             RowLayout {
-                spacing: 12
+                spacing: Tokens.space6
                 Avatar {
                     app: panel._a
                     size: 64
@@ -163,7 +170,7 @@ Item {
                     imageSource: panel.cardAvatar
                 }
                 ColumnLayout {
-                    spacing: 2
+                    spacing: Tokens.space1
                     RowLayout {   // mini games v1: the person's prestige token (this room's server)
                         spacing: 0
                     PrestigeToken { mxid: panel.cardMxid; roomId: panel.roomId }
@@ -182,7 +189,7 @@ Item {
                     }
                     // 10.6 (REACH §2.6 item 4 + A4.5): "● Online" / "● In a call · <room>" / the chip.
                     PresenceLine {
-                        Layout.topMargin: 2
+                        Layout.topMargin: Tokens.space1
                         Layout.maximumWidth: 220
                         app: panel.app
                         pres: panel.cardPres
@@ -211,13 +218,13 @@ Item {
             }
             Controls.Label {
                 visible: !!(panel.cardData && panel.cardData.loading === true)
-                text: "Loading…"
+                text: qsTr("Loading…")
                 color: Th.profileCardHintFg
             }
             Controls.Label {
                 visible: !!(panel.cardData && panel.cardData.loading === false
                          && (!panel.cardData.bio || panel.cardData.bio.length === 0))
-                text: "No profile set yet."
+                text: qsTr("No profile set yet.")
                 color: Th.profileCardHintFg
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
             }
@@ -225,20 +232,20 @@ Item {
             RowLayout {
                 visible: panel.cardMxid.length > 0 && panel.cardMxid !== String(panel.app.mUserId || "") && !!panel.app.safety
                 Layout.alignment: Qt.AlignHCenter
-                Controls.Button {
+                ThButton {
                     icon.name: "dialog-cancel-symbolic"
                     text: LinkGate.plain(parent.visible ? (panel.app.safety.isIgnored(panel.cardMxid) ? String(panel.app.safety.w.unignore) : String(panel.app.safety.w.ignore)) : "")
                     onClicked: { var m = panel.cardMxid, n = panel.cardName || panel.cardMxid; profileCard.close(); panel.app.safety.openIgnore(m, n) }
                 }
-                Controls.Button {
+                ThButton {
                     icon.name: "dialog-warning"
                     text: LinkGate.plain(parent.visible ? String(panel.app.safety.w.report) : "")
                     onClicked: { var m = panel.cardMxid, n = panel.cardName || panel.cardMxid; profileCard.close(); panel.app.safety.openReport(m, panel.roomId, "", n) }
                 }
             }
             RowLayout {
-                Controls.Button {
-                    text: "Play join sound"
+                ThButton {
+                    text: qsTr("Play join sound")
                     icon.name: "media-playback-start"
                     visible: !!(panel.cardData && panel.cardData.joinSound && panel.cardData.joinSound.length > 0)
                     // Local preview only: playSound is a no-op outside a call, so this
@@ -246,7 +253,7 @@ Item {
                     onClicked: panel.playJoinSound(panel.cardData.joinSound)
                 }
                 Item { Layout.fillWidth: true }
-                Controls.Button { text: "Close"; onClicked: profileCard.close() }
+                ThButton { text: qsTr("Close"); onClicked: profileCard.close() }
             }
         }
     }
@@ -271,9 +278,9 @@ Item {
         return panel.roleColor(section)
     }
     function groupLabel(section) {
-        if (section === "Admin") return "Admins"
-        if (section === "Mod") return "Moderators"
-        if (section === "" || section === "Member") return "Members"
+        if (section === "Admin") return qsTr("Admins")
+        if (section === "Mod") return qsTr("Moderators")
+        if (section === "" || section === "Member") return qsTr("Members")
         return section     // Invited / Banned / a space role's own name
     }
 
@@ -294,35 +301,53 @@ Item {
         width: panel.implicitWidth   // laid out at full width even mid-animation (the host clips)
         spacing: Kirigami.Units.smallSpacing
 
-        // ---- Info | Members toggle ----
+        // ---- Info | Members | Threads | Search ----
+        // ws10a (message search): the tabs are as wide as their words (the Basic style's 100 px minimum per button made
+        // three tabs already overrun the 18-gridUnit panel; a fourth pushed the whole column past its edge). The web's
+        // RightPanel.module.css .tabBtn does the same.
         RowLayout {
             Layout.fillWidth: true
             Layout.margins: Kirigami.Units.largeSpacing
             spacing: Kirigami.Units.smallSpacing
-            Controls.Button {
-                text: "Info"
+            ThButton {
+                text: qsTr("Info")
+                implicitWidth: implicitContentWidth + leftPadding + rightPadding
+                leftPadding: Kirigami.Units.largeSpacing; rightPadding: Kirigami.Units.largeSpacing
                 checkable: true; autoExclusive: true
                 checked: panel.tab === 0
                 onClicked: panel.tab = 0
             }
-            Controls.Button {
+            ThButton {
                 text: LinkGate.plain("Members" + (panel.joinedCount > 0 ? " · " + panel.joinedCount : ""))
+                implicitWidth: implicitContentWidth + leftPadding + rightPadding
+                leftPadding: Kirigami.Units.largeSpacing; rightPadding: Kirigami.Units.largeSpacing
                 checkable: true; autoExclusive: true
                 checked: panel.tab === 1
                 onClicked: panel.tab = 1
             }
-            Controls.Button {
-                text: "Threads"
+            ThButton {
+                text: qsTr("Threads")
+                implicitWidth: implicitContentWidth + leftPadding + rightPadding
+                leftPadding: Kirigami.Units.largeSpacing; rightPadding: Kirigami.Units.largeSpacing
                 checkable: true; autoExclusive: true
                 checked: panel.tab === 2
                 onClicked: panel.tab = 2
             }
+            ThButton {
+                text: qsTr("Search")
+                implicitWidth: implicitContentWidth + leftPadding + rightPadding
+                leftPadding: Kirigami.Units.largeSpacing; rightPadding: Kirigami.Units.largeSpacing
+                checkable: true; autoExclusive: true
+                checked: panel.tab === 3
+                onClicked: panel.openSearch()
+            }
             Item { Layout.fillWidth: true }
             // Edit room name/topic (Info tab; only if we may change either).
-            Controls.ToolButton {
+            ThToolButton {
                 icon.name: panel.editingInfo ? "dialog-cancel-symbolic" : "document-edit-symbolic"
                 visible: panel.tab === 0 && (panel.canChangeName || panel.canChangeTopic)
-                Controls.ToolTip.text: panel.editingInfo ? "Cancel editing" : "Edit room info"
+                Controls.ToolTip.text: panel.editingInfo ? qsTr("Cancel editing") : qsTr("Edit room info")
+                Controls.ToolTip.delay: Tokens.tipDelay
                 Controls.ToolTip.visible: hovered
                 onClicked: panel.editingInfo = !panel.editingInfo
             }
@@ -331,7 +356,7 @@ Item {
                 visible: panel.tab === 1 && panel.inSpace
                 app: panel.app
                 iconName: "configure-symbolic"
-                tip: "Space settings — roles and who's in the space"
+                tip: qsTr("Space settings — roles and who's in the space")
                 onClicked: panel.openSpaceSettings()
             }
         }
@@ -395,20 +420,20 @@ Item {
                     else if (panel.canChangeTopic) topicField.forceActiveFocus()
                 }
                 Controls.Label {
-                    text: "Room name"
+                    text: qsTr("Room name")
                     visible: panel.canChangeName
                     color: Th.panelSectionFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     font.bold: true
                 }
-                Controls.TextField {
+                ThTextField {
                     id: nameField
                     Layout.fillWidth: true
                     visible: panel.canChangeName
-                    placeholderText: "Room name"
+                    placeholderText: qsTr("Room name")
                 }
                 Controls.Label {
-                    text: "Topic"
+                    text: qsTr("Topic")
                     visible: panel.canChangeTopic
                     color: Th.panelSectionFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
@@ -419,18 +444,18 @@ Item {
                     Layout.fillWidth: true
                     visible: panel.canChangeTopic
                     wrapMode: Text.WordWrap
-                    placeholderText: "Topic"
+                    placeholderText: qsTr("Topic")
                 }
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Kirigami.Units.smallSpacing
                     Item { Layout.fillWidth: true }
-                    Controls.Button {
-                        text: "Cancel"
+                    ThButton {
+                        text: qsTr("Cancel")
                         onClicked: panel.editingInfo = false
                     }
-                    Controls.Button {
-                        text: "Save"
+                    ThButton {
+                        text: qsTr("Save")
                         icon.name: "dialog-ok-apply-symbolic"
                         onClicked: {
                             if (panel.canChangeName && nameField.text !== (panel.summary.name || ""))
@@ -458,11 +483,12 @@ Item {
                     spacing: Kirigami.Units.smallSpacing
                     Kirigami.Icon {
                         source: panel.summary.encrypted ? "channel-secure-symbolic" : "channel-insecure-symbolic"
+                        isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                         implicitWidth: 16; implicitHeight: 16
                         color: panel.summary.encrypted ? Th.panelEncryptionFgActive : Th.panelEncryptionFg
                     }
                     Controls.Label {
-                        text: panel.summary.encrypted ? "Encrypted" : "Not encrypted"
+                        text: panel.summary.encrypted ? qsTr("Encrypted") : qsTr("Not encrypted")
                         color: panel.summary.encrypted ? Th.panelEncryptionFgActive : Th.panelEncryptionFg
                         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     }
@@ -485,7 +511,7 @@ Item {
             // "What we're playing" — the room activity (dev.tinhat.activity).
             Kirigami.Separator { Layout.fillWidth: true }
             Controls.Label {
-                text: "Now playing"
+                text: qsTr("Now playing")
                 color: Th.panelSectionFg
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 font.bold: true
@@ -498,6 +524,7 @@ Item {
                 Kirigami.Icon {
                     visible: !(panel.activity && panel.activity.emoji && panel.activity.emoji.length > 0)
                     source: "applications-games-symbolic"
+                    isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                     Layout.preferredWidth: 16; Layout.preferredHeight: 16
                     Layout.alignment: Qt.AlignTop
                     color: Th.panelActivityFg
@@ -516,22 +543,24 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
-                Controls.TextField {
+                ThTextField {
                     id: activityField
                     Layout.fillWidth: true
-                    placeholderText: "What are you playing?"
+                    placeholderText: qsTr("What are you playing?")
                     onAccepted: { if (text.length > 0) { panel.setActivity(text); text = "" } }
                 }
-                Controls.ToolButton {
+                ThToolButton {
                     icon.name: "dialog-cancel-symbolic"
                     visible: !!(panel.activity && panel.activity.game)
-                    Controls.ToolTip.text: "Clear now playing"
+                    Controls.ToolTip.text: qsTr("Clear now playing")
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     Controls.ToolTip.visible: hovered
                     onClicked: panel.setActivity("")
                 }
             }
             Item { Layout.fillHeight: true }
         }
+            FoxWheel {}
         }
 
         // ---- My status editor (Members tab, non-DM rooms only) ----
@@ -539,10 +568,10 @@ Item {
             Layout.fillWidth: true
             Layout.leftMargin: Kirigami.Units.largeSpacing
             Layout.rightMargin: Kirigami.Units.largeSpacing
-            spacing: 2
+            spacing: Tokens.space1
             visible: panel.tab === 1 && !panel.statusIsDm && panel.members.length > 0
             Controls.Label {
-                text: "Your status"
+                text: qsTr("Your status")
                 color: Th.panelSectionFg
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 font.bold: true
@@ -550,10 +579,10 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
-                Controls.TextField {
+                ThTextField {
                     id: statusField
                     Layout.fillWidth: true
-                    placeholderText: panel.myStatus.length > 0 ? panel.myStatus : "Looking to play…"
+                    placeholderText: panel.myStatus.length > 0 ? panel.myStatus : qsTr("Looking to play…")
                     onAccepted: { if (text.length > 0) { panel.postStatus(text, ttlCombo.currentValue); text = "" } }
                 }
                 Controls.ComboBox {
@@ -564,10 +593,11 @@ Item {
                     model: [{t:"15m",v:15}, {t:"30m",v:30}, {t:"1h",v:60}, {t:"3h",v:180}, {t:"∞",v:0}]
                     Component.onCompleted: currentIndex = 1   // default 30m
                 }
-                Controls.ToolButton {
+                ThToolButton {
                     icon.name: "dialog-cancel-symbolic"
                     visible: panel.myStatus.length > 0
-                    Controls.ToolTip.text: "Clear your status"
+                    Controls.ToolTip.text: qsTr("Clear your status")
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     Controls.ToolTip.visible: hovered
                     onClicked: panel.postStatus("", 0)
                 }
@@ -581,18 +611,19 @@ Item {
             Layout.rightMargin: Kirigami.Units.largeSpacing
             visible: panel.tab === 1 && panel.canInvite && panel.members.length > 0
             spacing: Kirigami.Units.smallSpacing
-            Controls.TextField {
+            ThTextField {
                 id: inviteField
                 Layout.fillWidth: true
-                placeholderText: "Invite by username or address…"
+                placeholderText: qsTr("Invite by username or address…")
                 onAccepted: {
                     if (text.trim().length > 0) { panel.inviteUser(text.trim()); text = "" }
                 }
             }
-            Controls.ToolButton {
+            ThToolButton {
                 icon.name: "list-add-user"   // 10.1 (TH-ICON-06): the same invite glyph as everywhere else
                 enabled: inviteField.text.trim().length > 0
-                Controls.ToolTip.text: "Invite"
+                Controls.ToolTip.text: qsTr("Invite")
+                Controls.ToolTip.delay: Tokens.tipDelay
                 Controls.ToolTip.visible: hovered
                 onClicked: {
                     if (inviteField.text.trim().length > 0) {
@@ -610,7 +641,7 @@ Item {
             clip: true
             visible: panel.tab === 1 && panel.members.length > 0
             model: panel.members
-            spacing: 2
+            spacing: Tokens.space1
             // Rows arrive sorted by power level, so identical roles are already
             // contiguous; the header just marks where each run starts. Counting is done
             // here rather than in Rust because it is a presentation question, and the
@@ -626,7 +657,7 @@ Item {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     anchors.left: parent.left
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 2
+                    anchors.bottomMargin: Tokens.space1
                     text: {
                         var n = 0
                         for (var i = 0; i < panel.members.length; i++)
@@ -716,7 +747,7 @@ Item {
                                 HoverHandler { id: nameHover }
                                 Controls.ToolTip.text: row.modelData.mxid || ""
                                 Controls.ToolTip.visible: nameHover.hovered && (row.modelData.mxid || "").length > 0
-                                Controls.ToolTip.delay: 500
+                                Controls.ToolTip.delay: Tokens.tipDelay
                             }
                             }
                             // 10.6 (A4.5): a custom status is the member row's secondary line, as a chip.
@@ -760,7 +791,7 @@ Item {
                         }
                         // Per-member moderation overflow (kick / ban / change power),
                         // gated on our power level vs the target.
-                        Controls.ToolButton {
+                        ThToolButton {
                             id: modBtn
                             Layout.alignment: Qt.AlignVCenter
                             icon.name: "view-more-symbolic"
@@ -780,6 +811,7 @@ Item {
                 }
             }
             Controls.ScrollBar.vertical: FoxScrollBar { app: panel._a }   // 10.1 (TH-DS-05): the house scrollbar everywhere
+            FoxWheel {}
         }
 
         // ---- Threads pane (docs/THREADS.md) ----
@@ -794,6 +826,23 @@ Item {
             roomId: panel.roomId
             gif: panel.gif
             onAvatarActivated: (mxid) => panel.avatarClicked(mxid)
+        }
+
+        // ---- Search pane (docs/SEARCH.md): this room's messages ----
+        SearchPane {
+            id: searchPane
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: panel.tab === 3
+            active: panel.shown && panel.tab === 3
+            app: panel.app
+            roomId: panel.roomId
+            // a thread reply opens its thread (the Threads tab, centred on it); the rest jump in the room's timeline
+            onOpenRequested: (eventId, thread) => {
+                if (thread.length > 0) panel.openThread(thread, null, eventId)
+                else if (panel.app && typeof panel.app.jumpToEvent === "function") panel.app.jumpToEvent(panel.roomId, eventId)
+            }
+            onCloseRequested: panel.close()
         }
 
         // Loading state — shown before the live member sync lands. The disk cache makes
@@ -822,7 +871,7 @@ Item {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: rpLoading.slow ? "Still loading — the server may be slow or unreachable. Close and reopen this panel to try again."
+                text: rpLoading.slow ? qsTr("Still loading — the server may be slow or unreachable. Close and reopen this panel to try again.")
                     : (panel.tab === 1 ? "Loading members…" : "Loading room info…")
                 color: Th.panelHintFg
             }
@@ -836,7 +885,7 @@ Item {
         id: memberMenu
         modal: true
         Controls.MenuItem {
-            text: "View profile"
+            text: qsTr("View profile")
             icon.name: "user-identity"
             onTriggered: {
                 panel.cardMxid = panel.actorMxid
@@ -864,7 +913,7 @@ Item {
         }
         Controls.MenuSeparator {}
         Controls.MenuItem {
-            text: "Change role…"
+            text: qsTr("Change role…")
             icon.name: "system-users-symbolic"
             visible: panel.canChangePower && panel.actorMembership === "join"
             height: visible ? implicitHeight : 0
@@ -872,14 +921,14 @@ Item {
         }
         Controls.MenuSeparator { visible: panel.canChangePower && (panel.canKick || panel.canBan) }
         Controls.MenuItem {
-            text: panel.actorMembership === "invite" ? "Withdraw invite…" : "Kick…"   // 10.1 (TH-GAP-12): a kick on an invitee revokes the invite
+            text: panel.actorMembership === "invite" ? qsTr("Withdraw invite…") : qsTr("Kick…")   // 10.1 (TH-GAP-12): a kick on an invitee revokes the invite
             icon.name: "im-kick-user-symbolic"
             visible: panel.canKick && panel.actorMembership !== "ban"
             height: visible ? implicitHeight : 0
             onTriggered: kickConfirm.open()
         }
         Controls.MenuItem {
-            text: "Ban…"
+            text: qsTr("Ban…")
             icon.name: "im-ban-user-symbolic"
             visible: panel.canBan && panel.actorMembership !== "ban"
             height: visible ? implicitHeight : 0
@@ -887,7 +936,7 @@ Item {
         }
         // 10.1 (TH-RP-03): the unban that Rust always had and nothing called.
         Controls.MenuItem {
-            text: "Unban"
+            text: qsTr("Unban")
             icon.name: "checkmark-symbolic"
             visible: panel.canBan && panel.actorMembership === "ban"
             height: visible ? implicitHeight : 0
@@ -896,7 +945,7 @@ Item {
         // RBAC §7.5: roles are a space thing — hand over to the space's Members tab.
         Controls.MenuSeparator { visible: panel.inSpace && panel.canChangePower; height: visible ? implicitHeight : 0 }
         Controls.MenuItem {
-            text: "Manage roles…"
+            text: qsTr("Manage roles…")
             icon.name: "configure-symbolic"
             visible: panel.inSpace && panel.canChangePower
             height: visible ? implicitHeight : 0
@@ -939,8 +988,8 @@ Item {
     ConfirmDialog {
         id: kickConfirm
         app: panel.app
-        dialogTitle: panel.actorMembership === "invite" ? "Withdraw invite?" : "Kick member?"
-        confirmText: panel.actorMembership === "invite" ? "Withdraw" : "Kick"
+        dialogTitle: panel.actorMembership === "invite" ? qsTr("Withdraw invite?") : qsTr("Kick member?")
+        confirmText: panel.actorMembership === "invite" ? qsTr("Withdraw") : qsTr("Kick")
         destructive: true
         askReason: panel.actorMembership !== "invite"   // A30.2: like the space confirms (they see the reason)
         message: panel.actorMembership === "invite"
@@ -964,8 +1013,8 @@ Item {
     ConfirmDialog {
         id: banConfirm
         app: panel.app
-        dialogTitle: "Ban member?"
-        confirmText: "Ban"
+        dialogTitle: qsTr("Ban member?")
+        confirmText: qsTr("Ban")
         destructive: true
         askReason: true
         message: "Ban " + panel.actorName + " from this room? They won't be able to rejoin until unbanned."

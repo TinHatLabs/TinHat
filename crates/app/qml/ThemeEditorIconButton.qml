@@ -16,16 +16,16 @@ Controls.AbstractButton {
     implicitHeight: 32
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
-    opacity: enabled ? 1.0 : 0.4
+    opacity: enabled ? 1 : Tokens.disabledOpacity
     Accessible.role: Accessible.Button
     Accessible.name: b.tip
     Accessible.checkable: b.pressedOn
     Controls.ToolTip.text: b.tip
     Controls.ToolTip.visible: b.hovered && b.tip.length > 0
-    Controls.ToolTip.delay: 600
+    Controls.ToolTip.delay: Tokens.tipDelay
 
     background: Rectangle {
-        radius: 5
+        radius: Tokens.radiusSm
         color: b.pressedOn ? Th.settingsThemeEditorRowBgSelected
              : (b.hovered && b.enabled ? Th.settingsThemeEditorRowBgHover : "transparent")
         border.width: b.visualFocus ? 2 : 0

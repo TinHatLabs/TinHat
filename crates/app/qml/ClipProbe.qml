@@ -95,8 +95,8 @@ Item {
     }
     // what controls that size nothing themselves get in this window (they inherit the window's font, if the window passes
     // one): a Button, and a Label (under KDE's org.kde.desktop style its Label binds Kirigami.Theme.defaultFont instead)
-    Component { id: fontProbeLabelC; Controls.Label { visible: false; text: "probe" } }
-    Component { id: fontProbeButtonC; Controls.Button { visible: false; text: "probe" } }
+    Component { id: fontProbeLabelC; Controls.Label { visible: false; text: qsTr("probe") } }
+    Component { id: fontProbeButtonC; Controls.Button { visible: false; text: qsTr("probe") } }
     function fontCheck(content, name) {
         var l = fontProbeLabelC.createObject(content), b = fontProbeButtonC.createObject(content)
         if (!l || !b) {

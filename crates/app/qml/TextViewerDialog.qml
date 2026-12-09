@@ -8,7 +8,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // LinkGate
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property string fileName: ""
     property string body: ""
@@ -22,7 +22,7 @@ Controls.Dialog {
         dlg.open()
     }
 
-    title: LinkGate.plain(dlg.fileName.length > 0 ? dlg.fileName : "Text file")
+    title: LinkGate.plain(dlg.fileName.length > 0 ? dlg.fileName : qsTr("Text file"))
     modal: true
     parent: Controls.Overlay.overlay
     anchors.centerIn: parent
@@ -33,6 +33,7 @@ Controls.Dialog {
     onClosed: dlg.body = ""   // don't keep someone's file in memory
 
     Controls.ScrollView {
+        Controls.ScrollBar.vertical: FoxScrollBar {}
         anchors.fill: parent
         clip: true
         Controls.TextArea {
@@ -44,5 +45,6 @@ Controls.Dialog {
             text: dlg.body
             Accessible.name: "Contents of " + dlg.fileName
         }
+        FoxWheel {}
     }
 }

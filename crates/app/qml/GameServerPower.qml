@@ -31,7 +31,7 @@ Item {
         if (action === "start") {
             var p = {}
             try { p = JSON.parse(String(pw.ctl.planStart(pw.viewText, id))) } catch (e) { p = { kind: "unknown" } }
-            if (p.kind === "unknown") { pw.toast("No such game server"); return }
+            if (p.kind === "unknown") { pw.toast(qsTr("No such game server")); return }
             if (p.kind === "refused" || p.kind === "memory") { pw.toast(String(p.text)); return }
             if (p.kind === "cap") { switchDlg.openFor(id, p.running || []); return }
         }
@@ -54,13 +54,13 @@ Item {
     }
 
     // "Two games are already running": one button per running game — "Stop X and start Y" (+ its players line)
-    Controls.Dialog {
+    ThDialog {
         id: switchDlg
         property string target: ""
         property var running: []
         readonly property var tsv: pw.serverOf(switchDlg.target)
         function openFor(id, list) { switchDlg.target = id; switchDlg.running = list; switchDlg.open() }
-        title: "Two games are already running"
+        title: qsTr("Two games are already running")
         modal: true
         parent: Controls.Overlay.overlay
         anchors.centerIn: parent
@@ -68,7 +68,7 @@ Item {
         implicitWidth: switchDlg.boxWidth
         standardButtons: Controls.Dialog.Cancel
         contentItem: ColumnLayout {
-            spacing: 10
+            spacing: Tokens.space5
             Controls.Label {
                 Layout.fillWidth: true
                 text: switchDlg.tsv ? "Stop one to start " + switchDlg.tsv.name + ":" : ""
@@ -110,7 +110,7 @@ Item {
                 wrapMode: Text.Wrap
                 maximumLineCount: 3
                 elide: Text.ElideNone
-                text: "Ports closed — LAN only: people outside this network can't join (ask the server's owner to open them)."
+                text: qsTr("Ports closed — LAN only: people outside this network can't join (ask the server's owner to open them).")
                 color: Th.widgetMutedFg
             }
         }

@@ -8,7 +8,7 @@ import dev.tinhat.app   // Th: the active theme (docs/MIGRATING-THEME.md)
 
 T.TextArea {
     id: area
-    property real radius: 8
+    property real radius: Tokens.radius
 
     // The Basic-style sizing rules, so layouts measure exactly as they did.
     implicitWidth: Math.max(contentWidth + leftPadding + rightPadding,
@@ -17,7 +17,7 @@ T.TextArea {
     implicitHeight: Math.max(contentHeight + topPadding + bottomPadding,
                              implicitBackgroundHeight + topInset + bottomInset,
                              placeholder.implicitHeight + topPadding + bottomPadding)
-    padding: 10
+    padding: Tokens.space5
     hoverEnabled: true
     font.pointSize: Kirigami.Theme.defaultFont.pointSize * Th.textScale   // ENGINE.md §10: the theme's text size
     color: Th.inputFg
@@ -43,7 +43,7 @@ T.TextArea {
         renderType: area.renderType
     }
     background: Rectangle {
-        opacity: parent && parent.enabled === false ? 0.5 : 1.0   // 10.1 (TH-DS-09): a disabled field looks disabled
+        opacity: parent && parent.enabled === false ? Tokens.disabledOpacity : 1   // 10.1 (TH-DS-09): a disabled field looks disabled
         radius: area.radius
         color: area.activeFocus ? Th.inputBgFocus : (area.hovered ? Th.inputBgHover : Th.inputBg)
         border.width: area.activeFocus ? 2 : 1

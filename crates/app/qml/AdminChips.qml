@@ -52,7 +52,7 @@ Rectangle {
     property string okLine: ""
     property var pending: ({})        // request id → kind
 
-    // a contract op id (16–32 url-safe chars) from Rust: the server refuses anything else (lab7, round 2)
+    // a contract op id (16–32 url-safe chars) from Rust: the server refuses anything else (review round 2)
     function opId() { return ad.play ? String(ad.play.newOpId()) : "" }
     function req(kind, method, path, body) {
         if (!ad.play) return
@@ -134,7 +134,7 @@ Rectangle {
 
     objectName: "adminChips"
     color: ad.embedded ? "transparent" : Th.surfaceRaised
-    radius: 12
+    radius: Tokens.radiusLg
     border.width: ad.embedded ? 0 : 1
     border.color: Th.borderSubtle
     MouseArea { anchors.fill: parent; z: -1; acceptedButtons: Qt.AllButtons; onWheel: function (w) { w.accepted = false } }
@@ -145,15 +145,15 @@ Rectangle {
         property string title: ""
         Layout.fillWidth: true
         implicitHeight: cardCol.implicitHeight + 24
-        radius: 10
+        radius: Tokens.radiusMd
         color: Th.surfaceOverlay
         border.width: 1
         border.color: Th.borderSubtle
         ColumnLayout {
             id: cardCol
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-            anchors.margins: 12
-            spacing: 8
+            anchors.margins: Tokens.space6
+            spacing: Tokens.space4
             Controls.Label { text: parent.parent.title; textFormat: Text.PlainText; font.bold: true; color: Th.textPrimary; font.pointSize: ad.fBody }
         }
     }
@@ -161,8 +161,8 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 14
-        spacing: 10
+        anchors.margins: Tokens.space7
+        spacing: Tokens.space5
         RowLayout {
             Layout.fillWidth: true
             Controls.Label { text: ad.say("admin_title", { space: ad.spaceName }); textFormat: Text.PlainText; font.bold: true; font.pointSize: ad.fBody * 1.15; color: Th.textPrimary; Layout.fillWidth: true; elide: Text.ElideRight }
@@ -173,13 +173,14 @@ Rectangle {
         Small { visible: !!ad.info && !ad.isAdmin; text: ad.say("admin_not_admin"); Layout.fillWidth: true }
         Controls.ScrollView {
             id: sv
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             visible: ad.isAdmin
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: availableWidth
             ColumnLayout {
                 width: sv.availableWidth
-                spacing: 10
+                spacing: Tokens.space5
                 // ── 1. Economy ──
                 Card {
                     title: ad.say("admin_economy")
@@ -197,7 +198,7 @@ Rectangle {
                             readonly property var cur: ad.econ[er.k] || ({})
                             readonly property string src: ad.resets[er.k] ? "default" : (ad.edits[er.k] !== undefined ? "space" : String(er.cur.source || "default"))
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Tokens.space4
                             Controls.Label { text: ad.say("admin_key_" + er.k); textFormat: Text.PlainText; color: Th.textPrimary; font.pointSize: ad.fBody * 0.92; Layout.fillWidth: true }
                             Controls.SpinBox {
                                 visible: !er.modelData.bool
@@ -208,7 +209,7 @@ Rectangle {
                                 onValueModified: { var e = Object.assign({}, ad.edits); e[er.k] = value; ad.edits = e; var r = Object.assign({}, ad.resets); delete r[er.k]; ad.resets = r }
                                 Accessible.name: ad.say("admin_key_" + er.k)
                             }
-                            Controls.Switch {
+                            ThSwitch {
                                 visible: !!er.modelData.bool
                                 checked: ad.valueOf(er.k) === true
                                 onToggled: { var e = Object.assign({}, ad.edits); e[er.k] = checked; ad.edits = e; var r = Object.assign({}, ad.resets); delete r[er.k]; ad.resets = r }
@@ -244,7 +245,7 @@ Rectangle {
                     title: ad.say("admin_people")
                     RowLayout {
                         Layout.fillWidth: true
-                        Controls.TextField {
+                        ThTextField {
                             Layout.fillWidth: true
                             placeholderText: ad.say("admin_search")
                             onTextChanged: ad.filter = text
@@ -263,7 +264,7 @@ Rectangle {
                             id: pr
                             required property var modelData
                             Layout.fillWidth: true
-                            spacing: 6
+                            spacing: Tokens.space3
                             opacity: ad.everyone ? 0.6 : 1
                             Controls.CheckBox {
                                 enabled: !ad.everyone
@@ -289,7 +290,7 @@ Rectangle {
                     }
                     RowLayout {   // the action bar
                         Layout.fillWidth: true
-                        spacing: 6
+                        spacing: Tokens.space3
                         Repeater {
                             model: ["grant", "remove", "set", "reset", "rank"]
                             ThButton {
@@ -316,7 +317,7 @@ Rectangle {
                     }
                     RowLayout {
                         Layout.fillWidth: true
-                        Controls.TextField {
+                        ThTextField {
                             Layout.fillWidth: true
                             maximumLength: 140
                             placeholderText: ad.say("admin_reason")
@@ -349,6 +350,7 @@ Rectangle {
                     }
                 }
             }
+            FoxWheel {}
         }
     }
     // the confirm sheet: exactly what will happen, then Do it / Cancel
@@ -364,14 +366,14 @@ Rectangle {
             anchors.centerIn: parent
             width: Math.min(420, parent.width - 40)
             height: cc.implicitHeight + 28
-            radius: 10
+            radius: Tokens.radiusMd
             color: Th.surfaceRaised
             border.width: 1; border.color: Th.borderSubtle
             MouseArea { anchors.fill: parent }
             ColumnLayout {
                 id: cc
-                anchors.fill: parent; anchors.margins: 14
-                spacing: 10
+                anchors.fill: parent; anchors.margins: Tokens.space7
+                spacing: Tokens.space5
                 Controls.Label { objectName: "adminConfirmLine"; Layout.fillWidth: true; wrapMode: Text.WordWrap; textFormat: Text.PlainText; color: Th.textPrimary; font.pointSize: ad.fBody; text: ad.confirmLine }
                 RowLayout {
                     Layout.alignment: Qt.AlignRight

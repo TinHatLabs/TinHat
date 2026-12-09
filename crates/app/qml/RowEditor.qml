@@ -15,7 +15,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the active theme (docs/MIGRATING-THEME.md)
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app: null
     property var req: null                 // {island, row, form, title}
@@ -160,14 +160,14 @@ Controls.Dialog {
     // the button box: Reset to default · Cancel · Done (the style's own buttons, relabelled)
     function _labelButtons() {
         var ok = dlg.standardButton(Controls.Dialog.Ok)
-        if (ok) ok.text = "Done"
+        if (ok) ok.text = qsTr("Done")
         var rs = dlg.standardButton(Controls.Dialog.Reset)
-        if (rs) { rs.text = "Reset to default"; rs.enabled = Qt.binding(function () { return !dlg.isDefault }) }
+        if (rs) { rs.text = qsTr("Reset to default"); rs.enabled = Qt.binding(function () { return !dlg.isDefault }) }
     }
     Component.onCompleted: dlg._labelButtons()
     onAboutToShow: dlg._labelButtons()
 
-    readonly property var lookLabels: ({ icon: "Icons", iconLabel: "Icons and labels", label: "Labels" })
+    readonly property var lookLabels: ({ icon: "Icons", iconLabel: qsTr("Icons and labels"), label: qsTr("Labels") })
     readonly property var sizeLabels: ({ S: "Small", M: "Medium" })
 
     // ONE content child, filling the content item: the dialog places that item between its title and its buttons
@@ -175,13 +175,13 @@ Controls.Dialog {
     ColumnLayout {
         id: body
         anchors.fill: parent
-        spacing: 10
+        spacing: Tokens.space5
 
         // ---- the preview: the row as it will look (clicks do nothing) ----
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: Math.max(58, preview.implicitHeight + 16)
-            radius: 8
+            radius: Tokens.radius
             color: Th.surfaceSunken
             border.width: 1
             border.color: Th.dialogBorder
@@ -201,7 +201,7 @@ Controls.Dialog {
                 visible: dlg.work.length === 0
                 x: 8
                 anchors.verticalCenter: parent.verticalCenter
-                text: "No buttons in this row"
+                text: qsTr("No buttons in this row")
                 color: Th.dialogHintFg
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
             }
@@ -210,10 +210,10 @@ Controls.Dialog {
         // ---- Look and Size ----
         Flow {
             Layout.fillWidth: true
-            spacing: 24
+            spacing: Tokens.space12
             RowLayout {
-                spacing: 12
-                Controls.Label { text: "Look"; color: Th.dialogHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; Layout.minimumWidth: 36 }
+                spacing: Tokens.space6
+                Controls.Label { text: qsTr("Look"); color: Th.dialogHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; Layout.minimumWidth: 36 }
                 Repeater {
                     model: ["icon", "iconLabel", "label"]
                     delegate: ThRadioButton {
@@ -225,8 +225,8 @@ Controls.Dialog {
                 }
             }
             RowLayout {
-                spacing: 12
-                Controls.Label { text: "Size"; color: Th.dialogHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; Layout.minimumWidth: 36 }
+                spacing: Tokens.space6
+                Controls.Label { text: qsTr("Size"); color: Th.dialogHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; Layout.minimumWidth: 36 }
                 Repeater {
                     model: ["S", "M"]
                     delegate: ThRadioButton {
@@ -243,7 +243,7 @@ Controls.Dialog {
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 16
+            spacing: Tokens.space8
 
             // In this row
             ColumnLayout {
@@ -251,9 +251,9 @@ Controls.Dialog {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 Layout.alignment: Qt.AlignTop
-                spacing: 6
-                SectionLabel { text: "In this row" }
-                HintLabel { visible: dlg.work.length === 0; Layout.fillWidth: true; text: "Nothing yet — add buttons from the list." }
+                spacing: Tokens.space3
+                SectionLabel { text: qsTr("In this row") }
+                HintLabel { visible: dlg.work.length === 0; Layout.fillWidth: true; text: qsTr("Nothing yet — add buttons from the list.") }
                 Flickable {
                     id: itemsFlick
                     Layout.fillWidth: true
@@ -265,7 +265,7 @@ Controls.Dialog {
                     Column {
                         id: itemsCol
                         width: itemsFlick.width
-                        spacing: 2
+                        spacing: Tokens.space1
                         Repeater {
                             model: dlg.work.length
                             delegate: Rectangle {
@@ -276,14 +276,14 @@ Controls.Dialog {
                                 readonly property bool known: !!itemRow.face && itemRow.face.known === true
                                 width: itemsCol.width
                                 implicitHeight: Math.max(40, itemLine.implicitHeight + 4)
-                                radius: 5
+                                radius: Tokens.radiusSm
                                 color: Th.surfaceRaised
                                 RowLayout {
                                     id: itemLine
                                     anchors.fill: parent
-                                    anchors.leftMargin: 8
-                                    anchors.rightMargin: 4
-                                    spacing: 8
+                                    anchors.leftMargin: Tokens.space4
+                                    anchors.rightMargin: Tokens.space2
+                                    spacing: Tokens.space4
                                     // the glyph: an emoji (a status preset's), else the icon (the target's)
                                     Item {
                                         Layout.preferredWidth: 22
@@ -310,20 +310,20 @@ Controls.Dialog {
                                         // the leftover width only (preferred 0): the three tool buttons always fit
                                         Layout.fillWidth: true
                                         Layout.preferredWidth: 0
-                                        Layout.topMargin: 4
-                                        Layout.bottomMargin: 4
-                                        spacing: 2
+                                        Layout.topMargin: Tokens.space2
+                                        Layout.bottomMargin: Tokens.space2
+                                        spacing: Tokens.space1
                                         Controls.Label {
                                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                             Layout.fillWidth: true
-                                            text: !itemRow.face ? "" : (itemRow.known ? (itemRow.face.label || "") : (itemRow.face.label || "Needs a newer Tin Hat"))
+                                            text: !itemRow.face ? "" : (itemRow.known ? (itemRow.face.label || "") : (itemRow.face.label || qsTr("Needs a newer Tin Hat")))
                                             color: Th.dialogFg
                                             elide: Text.ElideRight
                                         }
                                         ThCheckBox {
                                             Layout.fillWidth: true
                                             visible: itemRow.known
-                                            text: "Hide when it doesn't apply"
+                                            text: qsTr("Hide when it doesn't apply")
                                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                             checked: itemRow.x0.hideWhenOff === true
                                             onToggled: dlg.setFlag(itemRow.index, "hideWhenOff", checked)
@@ -332,7 +332,7 @@ Controls.Dialog {
                                             Layout.fillWidth: true
                                             wrapMode: Text.Wrap
                                             visible: !!itemRow.face && !itemRow.known
-                                            text: "Made by a newer Tin Hat — kept as it is"
+                                            text: qsTr("Made by a newer Tin Hat — kept as it is")
                                             color: Th.dialogHintFg
                                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                         }
@@ -340,27 +340,28 @@ Controls.Dialog {
                                     ThToolButton {
                                         app: dlg.app
                                         iconName: "go-up-symbolic"
-                                        tip: "Move left / up"
+                                        tip: qsTr("Move left / up")
                                         enabled: itemRow.index > 0
                                         onClicked: dlg.moveItem(itemRow.index, -1)
                                     }
                                     ThToolButton {
                                         app: dlg.app
                                         iconName: "go-down-symbolic"
-                                        tip: "Move right / down"
+                                        tip: qsTr("Move right / down")
                                         enabled: itemRow.index < dlg.work.length - 1
                                         onClicked: dlg.moveItem(itemRow.index, 1)
                                     }
                                     ThToolButton {
                                         app: dlg.app
                                         iconName: "list-remove-symbolic"
-                                        tip: "Take it out of the row"
+                                        tip: qsTr("Take it out of the row")
                                         onClicked: dlg.removeItem(itemRow.index)
                                     }
                                 }
                             }
                         }
                     }
+                    FoxWheel {}
                 }
             }
 
@@ -370,14 +371,14 @@ Controls.Dialog {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
                 Layout.alignment: Qt.AlignTop
-                spacing: 6
+                spacing: Tokens.space3
                 RowLayout {
-                    spacing: 4
+                    spacing: Tokens.space2
                     ThToolButton {
                         visible: dlg.picking !== null
                         app: dlg.app
                         iconName: "go-previous-symbolic"
-                        tip: "Back to every action"
+                        tip: qsTr("Back to every action")
                         onClicked: { dlg.picking = null; dlg.query = ""; searchField.text = "" }
                     }
                     SectionLabel { text: dlg.picking ? dlg.picking.label + " — pick one" : "Add a button" }
@@ -385,7 +386,7 @@ Controls.Dialog {
                 ThTextField {
                     id: searchField
                     Layout.fillWidth: true
-                    placeholderText: dlg.picking ? "Search…" : "Search actions…"
+                    placeholderText: dlg.picking ? qsTr("Search…") : qsTr("Search actions…")
                     onTextChanged: dlg.query = text
                 }
                 HintLabel { visible: dlg.full && !dlg.picking; Layout.fillWidth: true; text: "This row is full (" + dlg.maxItems + " buttons)." }
@@ -406,7 +407,7 @@ Controls.Dialog {
                             app: dlg.app
                             visible: dlg.picking !== null
                             iconName: "view-more-symbolic"
-                            label: "Ask every time"
+                            label: qsTr("Ask every time")
                             enabled: !dlg.full
                             onPicked: { dlg.addItem(dlg.picking.a, null); dlg.picking = null; dlg.query = ""; searchField.text = "" }
                         }
@@ -433,12 +434,12 @@ Controls.Dialog {
                                 visible: grp.shownItems.length > 0
                                 width: drawerCol.width
                                 spacing: 1
-                                bottomPadding: 6
+                                bottomPadding: Tokens.space3
                                 Controls.Label {
                                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                                    leftPadding: 8
-                                    topPadding: 4
-                                    bottomPadding: 2
+                                    leftPadding: Tokens.space4
+                                    topPadding: Tokens.space2
+                                    bottomPadding: Tokens.space1
                                     text: grp.modelData.label
                                     color: Th.dialogHintFg
                                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
@@ -460,6 +461,7 @@ Controls.Dialog {
                             }
                         }
                     }
+                    FoxWheel {}
                 }
             }
         }
@@ -476,9 +478,9 @@ Controls.Dialog {
         signal picked()
         width: parent ? parent.width : 200
         implicitHeight: 32
-        radius: 5
+        radius: Tokens.radiusSm
         color: drHover.hovered && dr.enabled ? Th.surfaceHover : "transparent"
-        opacity: dr.enabled ? 1 : 0.5
+        opacity: dr.enabled ? 1 : Tokens.disabledOpacity
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: dr.label
@@ -496,9 +498,9 @@ Controls.Dialog {
         }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            spacing: 8
+            anchors.leftMargin: Tokens.space4
+            anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space4
             Controls.Label {
                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                 visible: dr.emoji.length > 0

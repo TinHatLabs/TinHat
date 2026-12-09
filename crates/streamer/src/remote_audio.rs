@@ -1,4 +1,4 @@
-//! Pad Watch round 13 (launch-gate, share claude/tinhat-pad/WATCH-LEASE/ "ROUND 13"): the TYPE proof that the
+//! Pad Watch round 13 (launch-gate review, round 13): the TYPE proof that the
 //! remote-track taps (the per-track playback level `call::set_track_level`, the "can they hear me" receive tap
 //! `hear::note_recv`) are fed only by RECEIVED tracks. They take a [`RemoteAudioFrame`], and the only way to get one is
 //! [`RemoteAudioStream::next`], which only [`RemoteAudioStream::new`] makes, from a `livekit::track::RemoteAudioTrack`:

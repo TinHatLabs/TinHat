@@ -24,7 +24,7 @@ Controls.AbstractButton {
     implicitWidth: size
     implicitHeight: size
     hoverEnabled: true
-    opacity: enabled ? 1.0 : 0.5
+    opacity: enabled ? 1 : Tokens.disabledOpacity
 
     // a11y pass (TH-A11Y-13): an icon-only button — its tooltip is its name for a screen reader (the web's aria-label)
     Accessible.role: Accessible.Button
@@ -33,7 +33,7 @@ Controls.AbstractButton {
 
     Controls.ToolTip.text: btn.tip
     Controls.ToolTip.visible: btn.hovered && btn.tip.length > 0
-    Controls.ToolTip.delay: 400
+    Controls.ToolTip.delay: Tokens.tipDelay
 
     background: Item {
         // Soft circular hover wash + glow.

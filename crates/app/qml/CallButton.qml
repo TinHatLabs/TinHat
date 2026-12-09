@@ -176,7 +176,7 @@ Item {
         visible: cb.badge.length > 0 && !cb.busy
         text: cb.badge
         anchors.right: parent.right; anchors.bottom: parent.bottom
-        anchors.rightMargin: 4; anchors.bottomMargin: 3
+        anchors.rightMargin: Tokens.space2; anchors.bottomMargin: 3
         font.pixelSize: Th.px(13)
         color: Th.callbarButtonBadgeFg
         style: Text.Outline; styleColor: Th.callbarButtonBadgeShadow
@@ -240,9 +240,9 @@ Item {
         }
         Controls.ToolTip.text: cb.menuName
         Controls.ToolTip.visible: chevMa.containsMouse || chev.activeFocus
-        Controls.ToolTip.delay: 400
+        Controls.ToolTip.delay: Tokens.tipDelay
     }
     Controls.ToolTip.text: cb.tip
     Controls.ToolTip.visible: cbMa.containsMouse && cb.tip.length > 0
-    Controls.ToolTip.delay: 400
+    Controls.ToolTip.delay: Tokens.tipDelay
 }

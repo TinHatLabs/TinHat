@@ -1,0 +1,2183 @@
+{
+ "bundle_of": [
+  {
+   "event": {
+    "event_id": "$r",
+    "unsigned": {
+     "m.relations": {
+      "m.thread": {
+       "count": 3,
+       "current_user_participated": true,
+       "latest_event": {
+        "content": {
+         "algorithm": "m.megolm.v1.aes-sha2",
+         "ciphertext": "AAA"
+        },
+        "event_id": "$l",
+        "origin_server_ts": 42,
+        "sender": "@a:x",
+        "type": "m.room.encrypted"
+       }
+      }
+     }
+    }
+   },
+   "name": "encrypted latest",
+   "out": {
+    "count": 3,
+    "latest": {
+     "id": "$l",
+     "sender": "@a:x",
+     "ts": 42
+    },
+    "participated": true
+   }
+  },
+  {
+   "event": {
+    "event_id": "$r",
+    "unsigned": {
+     "m.relations": {
+      "m.thread": {
+       "count": 1,
+       "latest_event": {
+        "content": {
+         "algorithm": "m.megolm.v1.aes-sha2",
+         "ciphertext": "AAA"
+        },
+        "event_id": "$l",
+        "origin_server_ts": 42,
+        "sender": "@a:x",
+        "type": "m.room.encrypted"
+       }
+      }
+     }
+    }
+   },
+   "name": "no participated flag",
+   "out": {
+    "count": 1,
+    "latest": {
+     "id": "$l",
+     "sender": "@a:x",
+     "ts": 42
+    },
+    "participated": false
+   }
+  },
+  {
+   "event": {
+    "event_id": "$r"
+   },
+   "name": "no unsigned",
+   "out": null
+  },
+  {
+   "event": {
+    "event_id": "$r",
+    "unsigned": {
+     "m.relations": {
+      "m.replace": {
+       "event_id": "$e"
+      }
+     }
+    }
+   },
+   "name": "other relations only",
+   "out": null
+  },
+  {
+   "event": {
+    "event_id": "$r",
+    "unsigned": {
+     "m.relations": {
+      "m.thread": {
+       "count": 2
+      }
+     }
+    }
+   },
+   "name": "no latest_event",
+   "out": null
+  },
+  {
+   "event": {
+    "event_id": "$r",
+    "unsigned": {
+     "m.relations": {
+      "m.thread": {
+       "count": "2",
+       "current_user_participated": "yes",
+       "latest_event": {
+        "event_id": 7
+       }
+      }
+     }
+    }
+   },
+   "name": "odd types",
+   "out": {
+    "count": 0,
+    "latest": {
+     "id": "",
+     "sender": "",
+     "ts": 0
+    },
+    "participated": false
+   }
+  }
+ ],
+ "constants": {
+  "sep": " · ",
+  "thread": "m.thread",
+  "thread_unstable": "io.element.thread"
+ },
+ "main_receipt_target": [
+  {
+   "events": [
+    {
+     "content": {
+      "body": "root here",
+      "msgtype": "m.text"
+     },
+     "event_id": "$a",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "first in thread",
+      "m.relates_to": {
+       "event_id": "$a",
+       "is_falling_back": true,
+       "m.in_reply_to": {
+        "event_id": "$a"
+       },
+       "rel_type": "m.thread"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$b",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "main chatter",
+      "msgtype": "m.text"
+     },
+     "event_id": "$c",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "second in thread",
+      "m.relates_to": {
+       "event_id": "$a",
+       "is_falling_back": true,
+       "m.in_reply_to": {
+        "event_id": "$b"
+       },
+       "rel_type": "m.thread"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$d",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$d",
+       "key": "👍",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$e",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$c",
+       "key": "👍",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$f",
+     "type": "m.reaction"
+    }
+   ],
+   "name": "newest main event skips thread replies and their reactions",
+   "out": "$f"
+  },
+  {
+   "events": [
+    {
+     "content": {
+      "body": "root here",
+      "msgtype": "m.text"
+     },
+     "event_id": "$a",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "first in thread",
+      "m.relates_to": {
+       "event_id": "$a",
+       "is_falling_back": true,
+       "m.in_reply_to": {
+        "event_id": "$a"
+       },
+       "rel_type": "m.thread"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$b",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "main chatter",
+      "msgtype": "m.text"
+     },
+     "event_id": "$c",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "second in thread",
+      "m.relates_to": {
+       "event_id": "$a",
+       "is_falling_back": true,
+       "m.in_reply_to": {
+        "event_id": "$b"
+       },
+       "rel_type": "m.thread"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$d",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$d",
+       "key": "👍",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$e",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$c",
+       "key": "👍",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$f",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "body": "* fixed",
+      "m.new_content": {
+       "body": "fixed",
+       "msgtype": "m.text"
+      },
+      "m.relates_to": {
+       "event_id": "$b",
+       "rel_type": "m.replace"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$g",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$a",
+       "key": "x",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$h",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "body": "plain reply to a thread msg (old client)",
+      "m.relates_to": {
+       "m.in_reply_to": {
+        "event_id": "$d"
+       }
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$i",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$zz",
+       "key": "x",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$j",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "redacts": "$b"
+     },
+     "event_id": "$k",
+     "type": "m.room.redaction"
+    }
+   ],
+   "name": "whole mixed timeline",
+   "out": "$k"
+  },
+  {
+   "events": [
+    {
+     "content": {
+      "body": "first in thread",
+      "m.relates_to": {
+       "event_id": "$a",
+       "is_falling_back": true,
+       "m.in_reply_to": {
+        "event_id": "$a"
+       },
+       "rel_type": "m.thread"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$b",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "second in thread",
+      "m.relates_to": {
+       "event_id": "$a",
+       "is_falling_back": true,
+       "m.in_reply_to": {
+        "event_id": "$b"
+       },
+       "rel_type": "m.thread"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$d",
+     "type": "m.room.message"
+    }
+   ],
+   "name": "only thread events",
+   "out": ""
+  },
+  {
+   "events": [
+    {
+     "content": {
+      "body": "root here",
+      "msgtype": "m.text"
+     },
+     "event_id": "$a",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "first in thread",
+      "m.relates_to": {
+       "event_id": "$a",
+       "is_falling_back": true,
+       "m.in_reply_to": {
+        "event_id": "$a"
+       },
+       "rel_type": "m.thread"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$b",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "main chatter",
+      "msgtype": "m.text"
+     },
+     "event_id": "$c",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "second in thread",
+      "m.relates_to": {
+       "event_id": "$a",
+       "is_falling_back": true,
+       "m.in_reply_to": {
+        "event_id": "$b"
+       },
+       "rel_type": "m.thread"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$d",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$d",
+       "key": "👍",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$e",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$c",
+       "key": "👍",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$f",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "body": "* fixed",
+      "m.new_content": {
+       "body": "fixed",
+       "msgtype": "m.text"
+      },
+      "m.relates_to": {
+       "event_id": "$b",
+       "rel_type": "m.replace"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$g",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$a",
+       "key": "x",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$h",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "body": "plain reply to a thread msg (old client)",
+      "m.relates_to": {
+       "m.in_reply_to": {
+        "event_id": "$d"
+       }
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$i",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$zz",
+       "key": "x",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$j",
+     "type": "m.reaction"
+    }
+   ],
+   "name": "a reaction whose target is not loaded is skipped (it may be in a thread)",
+   "out": "$i"
+  },
+  {
+   "events": [],
+   "name": "empty",
+   "out": ""
+  }
+ ],
+ "note_text": [
+  {
+   "inThread": false,
+   "isDm": false,
+   "name": "group",
+   "out": "Ana: see you there",
+   "sender": "Ana",
+   "text": "see you there"
+  },
+  {
+   "inThread": true,
+   "isDm": false,
+   "name": "group in thread",
+   "out": "Ana (in thread): see you there",
+   "sender": "Ana",
+   "text": "see you there"
+  },
+  {
+   "inThread": false,
+   "isDm": true,
+   "name": "dm",
+   "out": "see you there",
+   "sender": "Ana",
+   "text": "see you there"
+  },
+  {
+   "inThread": true,
+   "isDm": true,
+   "name": "dm in thread",
+   "out": "In thread: see you there",
+   "sender": "Ana",
+   "text": "see you there"
+  }
+ ],
+ "reply_relation": [
+  {
+   "name": "parent in main",
+   "out": {
+    "m.in_reply_to": {
+     "event_id": "$p"
+    }
+   },
+   "parent": "$p",
+   "parentThread": ""
+  },
+  {
+   "name": "A07.3 parent in a thread",
+   "out": {
+    "event_id": "$a",
+    "is_falling_back": false,
+    "m.in_reply_to": {
+     "event_id": "$d"
+    },
+    "rel_type": "m.thread"
+   },
+   "parent": "$d",
+   "parentThread": "$a"
+  },
+  {
+   "name": "reply to a thread root from main stays in main",
+   "out": {
+    "m.in_reply_to": {
+     "event_id": "$a"
+    }
+   },
+   "parent": "$a",
+   "parentThread": ""
+  }
+ ],
+ "seen_on_attend": [
+  {
+   "mentions": [
+    {
+     "e": "$main1",
+     "t": 100,
+     "thread": ""
+    },
+    {
+     "e": "$inA",
+     "t": 200,
+     "thread": "$rootA"
+    },
+    {
+     "e": "$inB",
+     "t": 300,
+     "thread": "$rootB"
+    },
+    {
+     "e": "$main2",
+     "t": 400,
+     "thread": ""
+    }
+   ],
+   "name": "the main timeline shown: not the thread mentions",
+   "out": [
+    "$main1",
+    "$main2"
+   ],
+   "shown": [
+    ""
+   ],
+   "upTo": 1000
+  },
+  {
+   "mentions": [
+    {
+     "e": "$main1",
+     "t": 100,
+     "thread": ""
+    },
+    {
+     "e": "$inA",
+     "t": 200,
+     "thread": "$rootA"
+    },
+    {
+     "e": "$inB",
+     "t": 300,
+     "thread": "$rootB"
+    },
+    {
+     "e": "$main2",
+     "t": 400,
+     "thread": ""
+    }
+   ],
+   "name": "a thread shown: only its own mentions",
+   "out": [
+    "$inA"
+   ],
+   "shown": [
+    "$rootA"
+   ],
+   "upTo": 1000
+  },
+  {
+   "mentions": [
+    {
+     "e": "$main1",
+     "t": 100,
+     "thread": ""
+    },
+    {
+     "e": "$inA",
+     "t": 200,
+     "thread": "$rootA"
+    },
+    {
+     "e": "$inB",
+     "t": 300,
+     "thread": "$rootB"
+    },
+    {
+     "e": "$main2",
+     "t": 400,
+     "thread": ""
+    }
+   ],
+   "name": "main + a thread (two views)",
+   "out": [
+    "$main1",
+    "$inB",
+    "$main2"
+   ],
+   "shown": [
+    "",
+    "$rootB"
+   ],
+   "upTo": 1000
+  },
+  {
+   "mentions": [
+    {
+     "e": "$main1",
+     "t": 100,
+     "thread": ""
+    },
+    {
+     "e": "$inA",
+     "t": 200,
+     "thread": "$rootA"
+    },
+    {
+     "e": "$inB",
+     "t": 300,
+     "thread": "$rootB"
+    },
+    {
+     "e": "$main2",
+     "t": 400,
+     "thread": ""
+    }
+   ],
+   "name": "nothing shown",
+   "out": [],
+   "shown": [],
+   "upTo": 1000
+  },
+  {
+   "mentions": [
+    {
+     "e": "$main1",
+     "t": 100,
+     "thread": ""
+    },
+    {
+     "e": "$inA",
+     "t": 200,
+     "thread": "$rootA"
+    },
+    {
+     "e": "$inB",
+     "t": 300,
+     "thread": "$rootB"
+    },
+    {
+     "e": "$main2",
+     "t": 400,
+     "thread": ""
+    }
+   ],
+   "name": "only what had arrived by then",
+   "out": [
+    "$main1"
+   ],
+   "shown": [
+    ""
+   ],
+   "upTo": 150
+  }
+ ],
+ "summarize": [
+  {
+   "bundle": {
+    "count": 4,
+    "latest": {
+     "id": "$l4",
+     "sender": "@ana:x",
+     "ts": 4000
+    },
+    "participated": false
+   },
+   "me": "@me:x",
+   "name": "bundle only",
+   "out": {
+    "count": 4,
+    "lastId": "$l4",
+    "lastSender": "@ana:x",
+    "lastTs": 4000,
+    "mine": false,
+    "repliers": [
+     "@ana:x"
+    ]
+   },
+   "seen": []
+  },
+  {
+   "bundle": {
+    "count": 4,
+    "latest": {
+     "id": "$l4",
+     "sender": "@ana:x",
+     "ts": 4000
+    },
+    "participated": false
+   },
+   "me": "@me:x",
+   "name": "bundle + the same latest seen",
+   "out": {
+    "count": 4,
+    "lastId": "$l4",
+    "lastSender": "@ana:x",
+    "lastTs": 4000,
+    "mine": false,
+    "repliers": [
+     "@ana:x"
+    ]
+   },
+   "seen": [
+    {
+     "id": "$l4",
+     "sender": "@ana:x",
+     "ts": 4000
+    }
+   ]
+  },
+  {
+   "bundle": {
+    "count": 4,
+    "latest": {
+     "id": "$l4",
+     "sender": "@ana:x",
+     "ts": 4000
+    },
+    "participated": false
+   },
+   "me": "@me:x",
+   "name": "bundle + two newer live replies",
+   "out": {
+    "count": 6,
+    "lastId": "$l6",
+    "lastSender": "@me:x",
+    "lastTs": 6000,
+    "mine": true,
+    "repliers": [
+     "@me:x",
+     "@bo:x",
+     "@ana:x"
+    ]
+   },
+   "seen": [
+    {
+     "id": "$l5",
+     "sender": "@bo:x",
+     "ts": 5000
+    },
+    {
+     "id": "$l6",
+     "sender": "@me:x",
+     "ts": 6000
+    }
+   ]
+  },
+  {
+   "bundle": {
+    "count": 1,
+    "latest": {
+     "id": "$l1",
+     "sender": "@ana:x",
+     "ts": 1000
+    },
+    "participated": false
+   },
+   "me": "@me:x",
+   "name": "seen more than the bundle counts",
+   "out": {
+    "count": 3,
+    "lastId": "$l1",
+    "lastSender": "@ana:x",
+    "lastTs": 1000,
+    "mine": false,
+    "repliers": [
+     "@ana:x",
+     "@bo:x",
+     "@cy:x"
+    ]
+   },
+   "seen": [
+    {
+     "id": "$l1",
+     "sender": "@ana:x",
+     "ts": 1000
+    },
+    {
+     "id": "$l2",
+     "sender": "@bo:x",
+     "ts": 900
+    },
+    {
+     "id": "$l3",
+     "sender": "@cy:x",
+     "ts": 800
+    }
+   ]
+  },
+  {
+   "bundle": null,
+   "me": "@me:x",
+   "name": "no bundle, local replies only",
+   "out": {
+    "count": 3,
+    "lastId": "$x2",
+    "lastSender": "@cy:x",
+    "lastTs": 30,
+    "mine": false,
+    "repliers": [
+     "@cy:x",
+     "@bo:x"
+    ]
+   },
+   "seen": [
+    {
+     "id": "$x1",
+     "sender": "@bo:x",
+     "ts": 10
+    },
+    {
+     "id": "$x2",
+     "sender": "@cy:x",
+     "ts": 30
+    },
+    {
+     "id": "$x3",
+     "sender": "@bo:x",
+     "ts": 20
+    }
+   ]
+  },
+  {
+   "bundle": null,
+   "me": "@me:x",
+   "name": "duplicates and a redacted reply",
+   "out": {
+    "count": 1,
+    "lastId": "$x1",
+    "lastSender": "@bo:x",
+    "lastTs": 10,
+    "mine": false,
+    "repliers": [
+     "@bo:x"
+    ]
+   },
+   "seen": [
+    {
+     "id": "$x1",
+     "sender": "@bo:x",
+     "ts": 10
+    },
+    {
+     "id": "$x1",
+     "sender": "@bo:x",
+     "ts": 10
+    },
+    {
+     "id": "$x2",
+     "redacted": true,
+     "sender": "@cy:x",
+     "ts": 30
+    }
+   ]
+  },
+  {
+   "bundle": null,
+   "me": "@me:x",
+   "name": "nothing",
+   "out": null,
+   "seen": []
+  },
+  {
+   "bundle": null,
+   "me": "@me:x",
+   "name": "everything redacted",
+   "out": null,
+   "seen": [
+    {
+     "id": "$x2",
+     "redacted": true,
+     "sender": "@cy:x",
+     "ts": 30
+    }
+   ]
+  },
+  {
+   "bundle": {
+    "count": 2,
+    "latest": {
+     "id": "$q",
+     "sender": "@ana:x",
+     "ts": 7
+    },
+    "participated": true
+   },
+   "me": "@me:x",
+   "name": "participated flag from the server",
+   "out": {
+    "count": 2,
+    "lastId": "$q",
+    "lastSender": "@ana:x",
+    "lastTs": 7,
+    "mine": true,
+    "repliers": [
+     "@ana:x"
+    ]
+   },
+   "seen": []
+  },
+  {
+   "bundle": null,
+   "me": "@me:x",
+   "name": "ts tie broken by id",
+   "out": {
+    "count": 2,
+    "lastId": "$b",
+    "lastSender": "@bo:x",
+    "lastTs": 5,
+    "mine": false,
+    "repliers": [
+     "@ana:x",
+     "@bo:x"
+    ]
+   },
+   "seen": [
+    {
+     "id": "$b",
+     "sender": "@bo:x",
+     "ts": 5
+    },
+    {
+     "id": "$a",
+     "sender": "@ana:x",
+     "ts": 5
+    }
+   ]
+  },
+  {
+   "bundle": {
+    "count": 2,
+    "latest": {
+     "id": "$l2",
+     "sender": "@bo:x",
+     "ts": 20
+    },
+    "participated": false
+   },
+   "me": "@me:x",
+   "name": "the bundle's latest reply was deleted since",
+   "out": {
+    "count": 1,
+    "lastId": "$l1",
+    "lastSender": "@ana:x",
+    "lastTs": 10,
+    "mine": false,
+    "repliers": [
+     "@ana:x"
+    ]
+   },
+   "seen": [
+    {
+     "id": "$l1",
+     "sender": "@ana:x",
+     "ts": 10
+    },
+    {
+     "id": "$l2",
+     "redacted": true,
+     "sender": "@bo:x",
+     "ts": 20
+    }
+   ]
+  },
+  {
+   "bundle": {
+    "count": 1,
+    "latest": {
+     "id": "$l1",
+     "sender": "@bo:x",
+     "ts": 20
+    },
+    "participated": false
+   },
+   "me": "@me:x",
+   "name": "the only reply was deleted",
+   "out": null,
+   "seen": [
+    {
+     "id": "$l1",
+     "redacted": true,
+     "sender": "@bo:x",
+     "ts": 20
+    }
+   ]
+  },
+  {
+   "bundle": null,
+   "me": "@me:x",
+   "name": "four repliers keep the newest three",
+   "out": {
+    "count": 5,
+    "lastId": "$5",
+    "lastSender": "@b:x",
+    "lastTs": 5,
+    "mine": false,
+    "repliers": [
+     "@b:x",
+     "@d:x",
+     "@c:x"
+    ]
+   },
+   "seen": [
+    {
+     "id": "$1",
+     "sender": "@a:x",
+     "ts": 1
+    },
+    {
+     "id": "$2",
+     "sender": "@b:x",
+     "ts": 2
+    },
+    {
+     "id": "$3",
+     "sender": "@c:x",
+     "ts": 3
+    },
+    {
+     "id": "$4",
+     "sender": "@d:x",
+     "ts": 4
+    },
+    {
+     "id": "$5",
+     "sender": "@b:x",
+     "ts": 5
+    }
+   ]
+  }
+ ],
+ "summary_text": [
+  {
+   "count": 1,
+   "label": "1 reply, last from Ana just now. Open thread",
+   "name": "Ana",
+   "now": 1800000000000,
+   "text": "1 reply · Ana · just now",
+   "ts": 1800000000000
+  },
+  {
+   "count": 2,
+   "label": "2 replies, last from Ana just now. Open thread",
+   "name": "Ana",
+   "now": 1800000000000,
+   "text": "2 replies · Ana · just now",
+   "ts": 1799999940001
+  },
+  {
+   "count": 3,
+   "label": "3 replies, last from Bo 1 min ago. Open thread",
+   "name": "Bo",
+   "now": 1800000000000,
+   "text": "3 replies · Bo · 1 min ago",
+   "ts": 1799999940000
+  },
+  {
+   "count": 12,
+   "label": "12 replies, last from Bo 59 min ago. Open thread",
+   "name": "Bo",
+   "now": 1800000000000,
+   "text": "12 replies · Bo · 59 min ago",
+   "ts": 1799996400001
+  },
+  {
+   "count": 5,
+   "label": "5 replies, last from Cy 1 h ago. Open thread",
+   "name": "Cy",
+   "now": 1800000000000,
+   "text": "5 replies · Cy · 1 h ago",
+   "ts": 1799996400000
+  },
+  {
+   "count": 5,
+   "label": "5 replies, last from Cy 23 h ago. Open thread",
+   "name": "Cy",
+   "now": 1800000000000,
+   "text": "5 replies · Cy · 23 h ago",
+   "ts": 1799913600001
+  },
+  {
+   "count": 7,
+   "label": "7 replies, last from Ana yesterday. Open thread",
+   "name": "Ana",
+   "now": 1800000000000,
+   "text": "7 replies · Ana · yesterday",
+   "ts": 1799913600000
+  },
+  {
+   "count": 7,
+   "label": "7 replies, last from Ana yesterday. Open thread",
+   "name": "Ana",
+   "now": 1800000000000,
+   "text": "7 replies · Ana · yesterday",
+   "ts": 1799827200001
+  },
+  {
+   "count": 8,
+   "label": "8 replies, last from Ana 2 days ago. Open thread",
+   "name": "Ana",
+   "now": 1800000000000,
+   "text": "8 replies · Ana · 2 days ago",
+   "ts": 1799827200000
+  },
+  {
+   "count": 9,
+   "label": "9 replies, last from Bo 6 days ago. Open thread",
+   "name": "Bo",
+   "now": 1800000000000,
+   "text": "9 replies · Bo · 6 days ago",
+   "ts": 1799395200001
+  },
+  {
+   "count": 9,
+   "label": "9 replies, last from Bo 1 wk ago. Open thread",
+   "name": "Bo",
+   "now": 1800000000000,
+   "text": "9 replies · Bo · 1 wk ago",
+   "ts": 1799395200000
+  },
+  {
+   "count": 10,
+   "label": "10 replies, last from Bo 52 wk ago. Open thread",
+   "name": "Bo",
+   "now": 1800000000000,
+   "text": "10 replies · Bo · 52 wk ago",
+   "ts": 1768550400000
+  },
+  {
+   "count": 11,
+   "label": "11 replies, last from Zoë Ünï 1 yr ago. Open thread",
+   "name": "Zoë Ünï",
+   "now": 1800000000000,
+   "text": "11 replies · Zoë Ünï · 1 yr ago",
+   "ts": 1768464000000
+  },
+  {
+   "count": 100,
+   "label": "100 replies, last from Bo 3 yr ago. Open thread",
+   "name": "Bo",
+   "now": 1800000000000,
+   "text": "100 replies · Bo · 3 yr ago",
+   "ts": 1705392000000
+  },
+  {
+   "count": 1,
+   "label": "1 reply, last from Ana just now. Open thread",
+   "name": "Ana",
+   "now": 1800000000000,
+   "text": "1 reply · Ana · just now",
+   "ts": 1800000005000
+  }
+ ],
+ "thread_ids": [
+  {
+   "events": [
+    {
+     "content": {
+      "body": "root here",
+      "msgtype": "m.text"
+     },
+     "event_id": "$a",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "first in thread",
+      "m.relates_to": {
+       "event_id": "$a",
+       "is_falling_back": true,
+       "m.in_reply_to": {
+        "event_id": "$a"
+       },
+       "rel_type": "m.thread"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$b",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "main chatter",
+      "msgtype": "m.text"
+     },
+     "event_id": "$c",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "second in thread",
+      "m.relates_to": {
+       "event_id": "$a",
+       "is_falling_back": true,
+       "m.in_reply_to": {
+        "event_id": "$b"
+       },
+       "rel_type": "m.thread"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$d",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$d",
+       "key": "👍",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$e",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$c",
+       "key": "👍",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$f",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "body": "* fixed",
+      "m.new_content": {
+       "body": "fixed",
+       "msgtype": "m.text"
+      },
+      "m.relates_to": {
+       "event_id": "$b",
+       "rel_type": "m.replace"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$g",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$a",
+       "key": "x",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$h",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "body": "plain reply to a thread msg (old client)",
+      "m.relates_to": {
+       "m.in_reply_to": {
+        "event_id": "$d"
+       }
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$i",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "m.relates_to": {
+       "event_id": "$zz",
+       "key": "x",
+       "rel_type": "m.annotation"
+      }
+     },
+     "event_id": "$j",
+     "type": "m.reaction"
+    },
+    {
+     "content": {
+      "redacts": "$b"
+     },
+     "event_id": "$k",
+     "type": "m.room.redaction"
+    }
+   ],
+   "name": "mixed timeline",
+   "out": [
+    "",
+    "$a",
+    "",
+    "$a",
+    "$a",
+    "",
+    "$a",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "events": [
+    {
+     "content": {
+      "body": "* fixed",
+      "m.new_content": {
+       "body": "fixed",
+       "msgtype": "m.text"
+      },
+      "m.relates_to": {
+       "event_id": "$b",
+       "rel_type": "m.replace"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$g",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "first in thread",
+      "m.relates_to": {
+       "event_id": "$a",
+       "is_falling_back": true,
+       "m.in_reply_to": {
+        "event_id": "$a"
+       },
+       "rel_type": "m.thread"
+      },
+      "msgtype": "m.text"
+     },
+     "event_id": "$b",
+     "type": "m.room.message"
+    },
+    {
+     "content": {
+      "body": "root here",
+      "msgtype": "m.text"
+     },
+     "event_id": "$a",
+     "type": "m.room.message"
+    }
+   ],
+   "name": "edit seen before its target (backwards page)",
+   "out": [
+    "$a",
+    "$a",
+    ""
+   ]
+  },
+  {
+   "events": [],
+   "name": "empty",
+   "out": []
+  }
+ ],
+ "thread_link": [
+  {
+   "event": "",
+   "name": "a thread",
+   "out": "#/room/!abc%3Aexample.com?thread=%24root1",
+   "room": "!abc:example.com",
+   "root": "$root1"
+  },
+  {
+   "event": "$reply9",
+   "name": "a thread, centred on a reply",
+   "out": "#/room/!abc%3Aexample.com/%24reply9?thread=%24root1",
+   "room": "!abc:example.com",
+   "root": "$root1"
+  },
+  {
+   "event": "$root1",
+   "name": "the root as the event: left out",
+   "out": "#/room/!abc%3Aexample.com?thread=%24root1",
+   "room": "!abc:example.com",
+   "root": "$root1"
+  },
+  {
+   "event": "$Ef+/=gh",
+   "name": "a v12 room id (no server part)",
+   "out": "#/room/!aBcD_123-x/%24Ef%2B%2F%3Dgh?thread=%24Ab%2B%2F%3Dcd",
+   "room": "!aBcD_123-x",
+   "root": "$Ab+/=cd"
+  },
+  {
+   "event": "",
+   "name": "non-ASCII",
+   "out": "#/room/!r%C3%A4um%3Aexample.com?thread=%24wurzel%C3%A9",
+   "room": "!räum:example.com",
+   "root": "$wurzelé"
+  }
+ ],
+ "thread_list": [
+  {
+   "filter": "all",
+   "me": "@me:x",
+   "name": "all",
+   "out": [
+    "$t3",
+    "$t0",
+    "$t1",
+    "$t2"
+   ],
+   "threads": [
+    {
+     "lastTs": 50,
+     "mine": false,
+     "root": "$t1",
+     "rootSender": "@ana:x"
+    },
+    {
+     "lastTs": 10,
+     "mine": false,
+     "root": "$t2",
+     "rootSender": "@me:x"
+    },
+    {
+     "lastTs": 90,
+     "mine": true,
+     "root": "$t3",
+     "rootSender": "@bo:x"
+    },
+    {
+     "lastTs": 50,
+     "mine": false,
+     "root": "$t0",
+     "rootSender": "@bo:x"
+    }
+   ]
+  },
+  {
+   "filter": "mine",
+   "me": "@me:x",
+   "name": "mine",
+   "out": [
+    "$t3",
+    "$t2"
+   ],
+   "threads": [
+    {
+     "lastTs": 50,
+     "mine": false,
+     "root": "$t1",
+     "rootSender": "@ana:x"
+    },
+    {
+     "lastTs": 10,
+     "mine": false,
+     "root": "$t2",
+     "rootSender": "@me:x"
+    },
+    {
+     "lastTs": 90,
+     "mine": true,
+     "root": "$t3",
+     "rootSender": "@bo:x"
+    },
+    {
+     "lastTs": 50,
+     "mine": false,
+     "root": "$t0",
+     "rootSender": "@bo:x"
+    }
+   ]
+  },
+  {
+   "filter": "all",
+   "me": "@me:x",
+   "name": "empty",
+   "out": [],
+   "threads": []
+  }
+ ],
+ "thread_of": [
+  {
+   "content": {
+    "body": "hi",
+    "msgtype": "m.text"
+   },
+   "name": "plain message",
+   "out": ""
+  },
+  {
+   "content": {
+    "body": "in t",
+    "m.relates_to": {
+     "event_id": "$root",
+     "is_falling_back": true,
+     "m.in_reply_to": {
+      "event_id": "$prev"
+     },
+     "rel_type": "m.thread"
+    },
+    "msgtype": "m.text"
+   },
+   "name": "stable thread reply (Element shape)",
+   "out": "$root"
+  },
+  {
+   "content": {
+    "body": "x",
+    "m.relates_to": {
+     "event_id": "$r2",
+     "rel_type": "io.element.thread"
+    },
+    "msgtype": "m.text"
+   },
+   "name": "unstable prefix (old Element)",
+   "out": "$r2"
+  },
+  {
+   "content": {
+    "body": "re",
+    "m.relates_to": {
+     "m.in_reply_to": {
+      "event_id": "$p"
+     }
+    },
+    "msgtype": "m.text"
+   },
+   "name": "plain reply",
+   "out": ""
+  },
+  {
+   "content": {
+    "m.new_content": {},
+    "m.relates_to": {
+     "event_id": "$e",
+     "rel_type": "m.replace"
+    }
+   },
+   "name": "edit",
+   "out": ""
+  },
+  {
+   "content": {
+    "body": "x",
+    "m.relates_to": {
+     "rel_type": "m.thread"
+    },
+    "msgtype": "m.text"
+   },
+   "name": "thread without event_id",
+   "out": ""
+  },
+  {
+   "content": {
+    "body": "x",
+    "m.relates_to": {
+     "event_id": 5,
+     "rel_type": "m.thread"
+    },
+    "msgtype": "m.text"
+   },
+   "name": "event_id not a string",
+   "out": ""
+  },
+  {
+   "content": {
+    "body": "x",
+    "m.relates_to": "nope"
+   },
+   "name": "relates_to not an object",
+   "out": ""
+  },
+  {
+   "content": null,
+   "name": "no content",
+   "out": ""
+  },
+  {
+   "content": {
+    "algorithm": "m.megolm.v1.aes-sha2",
+    "ciphertext": "AAA",
+    "m.relates_to": {
+     "event_id": "$root",
+     "is_falling_back": true,
+     "m.in_reply_to": {
+      "event_id": "$root"
+     },
+     "rel_type": "m.thread"
+    }
+   },
+   "name": "encrypted envelope keeps the relation in the clear",
+   "out": "$root"
+  }
+ ],
+ "thread_relation": [
+  {
+   "latest": "$a",
+   "name": "first reply",
+   "out": {
+    "event_id": "$a",
+    "is_falling_back": true,
+    "m.in_reply_to": {
+     "event_id": "$a"
+    },
+    "rel_type": "m.thread"
+   },
+   "root": "$a"
+  },
+  {
+   "latest": "$d",
+   "name": "later reply",
+   "out": {
+    "event_id": "$a",
+    "is_falling_back": true,
+    "m.in_reply_to": {
+     "event_id": "$d"
+    },
+    "rel_type": "m.thread"
+   },
+   "root": "$a"
+  },
+  {
+   "latest": "",
+   "name": "latest unknown",
+   "out": {
+    "event_id": "$a",
+    "is_falling_back": true,
+    "m.in_reply_to": {
+     "event_id": "$a"
+    },
+    "rel_type": "m.thread"
+   },
+   "root": "$a"
+  }
+ ],
+ "thread_unread": [
+  {
+   "known": [
+    {
+     "id": "$r",
+     "ts": 100
+    },
+    {
+     "id": "$1",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "ts": 400
+    }
+   ],
+   "me": "@me:x",
+   "name": "no receipts, my reply in the middle",
+   "out": 1,
+   "receipts": [],
+   "replies": [
+    {
+     "id": "$1",
+     "sender": "@ana:x",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "sender": "@me:x",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "sender": "@bo:x",
+     "ts": 400
+    }
+   ],
+   "root": "$r"
+  },
+  {
+   "known": [
+    {
+     "id": "$r",
+     "ts": 100
+    },
+    {
+     "id": "$1",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "ts": 400
+    }
+   ],
+   "me": "@me:x",
+   "name": "threaded receipt on the last reply",
+   "out": 0,
+   "receipts": [
+    {
+     "eventId": "$3",
+     "thread": "$r",
+     "ts": 999
+    }
+   ],
+   "replies": [
+    {
+     "id": "$1",
+     "sender": "@ana:x",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "sender": "@me:x",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "sender": "@bo:x",
+     "ts": 400
+    }
+   ],
+   "root": "$r"
+  },
+  {
+   "known": [
+    {
+     "id": "$r",
+     "ts": 100
+    },
+    {
+     "id": "$1",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "ts": 400
+    }
+   ],
+   "me": "@me:x",
+   "name": "threaded receipt on the root only",
+   "out": 1,
+   "receipts": [
+    {
+     "eventId": "$r",
+     "thread": "$r",
+     "ts": 150
+    }
+   ],
+   "replies": [
+    {
+     "id": "$1",
+     "sender": "@ana:x",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "sender": "@me:x",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "sender": "@bo:x",
+     "ts": 400
+    }
+   ],
+   "root": "$r"
+  },
+  {
+   "known": [
+    {
+     "id": "$r",
+     "ts": 100
+    },
+    {
+     "id": "$1",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "ts": 400
+    }
+   ],
+   "me": "@me:x",
+   "name": "main receipt does not clear the thread",
+   "out": 1,
+   "receipts": [
+    {
+     "eventId": "$m",
+     "thread": "main",
+     "ts": 5000
+    }
+   ],
+   "replies": [
+    {
+     "id": "$1",
+     "sender": "@ana:x",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "sender": "@me:x",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "sender": "@bo:x",
+     "ts": 400
+    }
+   ],
+   "root": "$r"
+  },
+  {
+   "known": [
+    {
+     "id": "$r",
+     "ts": 100
+    },
+    {
+     "id": "$1",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "ts": 400
+    }
+   ],
+   "me": "@me:x",
+   "name": "an unthreaded receipt on the newest loaded event clears it",
+   "out": 0,
+   "receipts": [
+    {
+     "eventId": "$3",
+     "thread": "",
+     "ts": 5000
+    }
+   ],
+   "replies": [
+    {
+     "id": "$1",
+     "sender": "@ana:x",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "sender": "@me:x",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "sender": "@bo:x",
+     "ts": 400
+    }
+   ],
+   "root": "$r"
+  },
+  {
+   "known": [
+    {
+     "id": "$r",
+     "ts": 100
+    },
+    {
+     "id": "$1",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "ts": 400
+    }
+   ],
+   "me": "@me:x",
+   "name": "unknown event: the thread receipt ts counts",
+   "out": 1,
+   "receipts": [
+    {
+     "eventId": "$zz",
+     "thread": "$r",
+     "ts": 350
+    }
+   ],
+   "replies": [
+    {
+     "id": "$1",
+     "sender": "@ana:x",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "sender": "@me:x",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "sender": "@bo:x",
+     "ts": 400
+    }
+   ],
+   "root": "$r"
+  },
+  {
+   "known": [
+    {
+     "id": "$r",
+     "ts": 100
+    },
+    {
+     "id": "$1",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "ts": 400
+    }
+   ],
+   "me": "@me:x",
+   "name": "unknown event: an unthreaded receipt says nothing",
+   "out": 1,
+   "receipts": [
+    {
+     "eventId": "$zz",
+     "thread": "",
+     "ts": 9999
+    }
+   ],
+   "replies": [
+    {
+     "id": "$1",
+     "sender": "@ana:x",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "sender": "@me:x",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "sender": "@bo:x",
+     "ts": 400
+    }
+   ],
+   "root": "$r"
+  },
+  {
+   "known": [
+    {
+     "id": "$r",
+     "ts": 100
+    },
+    {
+     "id": "$1",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "ts": 400
+    }
+   ],
+   "me": "@me:x",
+   "name": "another thread's receipt is ignored",
+   "out": 1,
+   "receipts": [
+    {
+     "eventId": "$3",
+     "thread": "$other",
+     "ts": 999
+    }
+   ],
+   "replies": [
+    {
+     "id": "$1",
+     "sender": "@ana:x",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "sender": "@me:x",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "sender": "@bo:x",
+     "ts": 400
+    }
+   ],
+   "root": "$r"
+  },
+  {
+   "known": [
+    {
+     "id": "$r",
+     "ts": 100
+    },
+    {
+     "id": "$1",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "ts": 400
+    }
+   ],
+   "me": "@me:x",
+   "name": "redacted replies never count",
+   "out": 0,
+   "receipts": [
+    {
+     "eventId": "$1",
+     "thread": "$r",
+     "ts": 1
+    }
+   ],
+   "replies": [
+    {
+     "id": "$1",
+     "sender": "@ana:x",
+     "ts": 200
+    },
+    {
+     "id": "$3",
+     "redacted": true,
+     "sender": "@bo:x",
+     "ts": 400
+    }
+   ],
+   "root": "$r"
+  },
+  {
+   "known": [
+    {
+     "id": "$r",
+     "ts": 100
+    },
+    {
+     "id": "$1",
+     "ts": 200
+    },
+    {
+     "id": "$2",
+     "ts": 300
+    },
+    {
+     "id": "$3",
+     "ts": 400
+    }
+   ],
+   "me": "@me:x",
+   "name": "all by others, nothing read",
+   "out": 2,
+   "receipts": [],
+   "replies": [
+    {
+     "id": "$1",
+     "sender": "@ana:x",
+     "ts": 200
+    },
+    {
+     "id": "$3",
+     "sender": "@bo:x",
+     "ts": 400
+    }
+   ],
+   "root": "$r"
+  }
+ ]
+}

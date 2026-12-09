@@ -98,18 +98,18 @@ Item {
         spacing: 0
         RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: 10; Layout.rightMargin: 10; Layout.topMargin: 8; Layout.bottomMargin: 6
-            spacing: 6
+            Layout.leftMargin: Tokens.space5; Layout.rightMargin: Tokens.space5; Layout.topMargin: Tokens.space4; Layout.bottomMargin: Tokens.space3
+            spacing: Tokens.space3
             Accessible.role: Accessible.Grouping
             Accessible.name: "Which threads"
-            Controls.Button {
-                text: "All threads"
+            ThButton {
+                text: qsTr("All threads")
                 checkable: true; autoExclusive: true
                 checked: tp.filter === "all"
                 onClicked: tp.filter = "all"
             }
-            Controls.Button {
-                text: "My threads"
+            ThButton {
+                text: qsTr("My threads")
                 checkable: true; autoExclusive: true
                 checked: tp.filter === "mine"
                 onClicked: tp.filter = "mine"
@@ -136,11 +136,11 @@ Item {
                 }
             }
             // "Load more threads" while the server has older ones (Tin Hat Web's list button)
-            footer: Controls.ToolButton {
+            footer: ThToolButton {
                 width: list.width
                 visible: tp.listData.more === true
                 height: visible ? implicitHeight : 0
-                text: "Load more threads"
+                text: qsTr("Load more threads")
                 onClicked: if (tp.roomCtl) tp.roomCtl.loadMoreThreads()
             }
             delegate: Rectangle {
@@ -154,7 +154,7 @@ Item {
                 width: list.width
                 implicitHeight: rowCol.implicitHeight + 16
                 color: (rowMa.containsMouse || (list.activeFocus && list.currentIndex === index)) ? Th.membersRowBgHover : "transparent"
-                radius: 8
+                radius: Tokens.radius
                 activeFocusOnTab: false
                 Accessible.role: Accessible.Button
                 Accessible.name: (it.rootName || "") + ": " + (it.snippet || "") + ". " + sumText + (unread > 0 ? ". Unread replies" : "")
@@ -163,8 +163,8 @@ Item {
                 border.color: Th.bubbleReactionOwnBorder
                 RowLayout {
                     id: rowCol
-                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
-                    spacing: 8
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: Tokens.space4 }
+                    spacing: Tokens.space4
                     Avatar {
                         Layout.alignment: Qt.AlignTop
                         app: tp.app
@@ -175,7 +175,7 @@ Item {
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 2
+                        spacing: Tokens.space1
                         Controls.Label {
                             Layout.fillWidth: true
                             textFormat: Text.PlainText
@@ -205,7 +205,7 @@ Item {
                     }
                     Rectangle {
                         Layout.alignment: Qt.AlignTop
-                        Layout.topMargin: 6
+                        Layout.topMargin: Tokens.space3
                         visible: row.unread > 0
                         implicitWidth: 8; implicitHeight: 8; radius: 4
                         color: Th.bubbleReactionOwnBorder
@@ -227,12 +227,13 @@ Item {
                 wrapMode: Text.WordWrap
                 textFormat: Text.PlainText
                 // Tin Hat Web's words (ThreadsPane.tsx): loading (nothing answered yet) / failed / empty
-                text: tp._lastJson.length === 0 ? "Loading threads…"
-                    : (tp.listData.error === true ? "Couldn't load the threads"
-                    : (tp.filter === "mine" ? "You're not in any threads here yet" : "No threads here yet"))
+                text: tp._lastJson.length === 0 ? qsTr("Loading threads…")
+                    : (tp.listData.error === true ? qsTr("Couldn't load the threads")
+                    : (tp.filter === "mine" ? qsTr("You're not in any threads here yet") : qsTr("No threads here yet")))
                 color: Th.panelHintFg
                 font.pixelSize: Math.round(Kirigami.Theme.smallFont.pixelSize * Th.textScale)
             }
+            FoxWheel {}
         }
     }
 
@@ -247,11 +248,11 @@ Item {
             spacing: 0
             RowLayout {
                 Layout.fillWidth: true
-                Layout.margins: 6
-                Controls.ToolButton {
+                Layout.margins: Tokens.space3
+                ThToolButton {
                     id: backBtn
                     icon.name: "go-previous-symbolic"
-                    text: "Threads"
+                    text: qsTr("Threads")
                     display: Controls.AbstractButton.TextBesideIcon
                     Accessible.name: "Back to threads"
                     onClicked: tp.closeThread()

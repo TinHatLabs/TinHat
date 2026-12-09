@@ -1,0 +1,17 @@
+{
+  "about": "A screen share that ended on its own (the shared window or screen is gone; on the Linux desktop also a share that could not follow its window's new size). Never a frozen picture: the share stops, the call status says so in these words, and the notice carries one button that opens the share picker again. Shared by Tin Hat desktop (crates/app call_ctl.rs + qml/AppCore.qml) and Tin Hat Web (src/features/calls/shareStopped.ts); keep this file byte-identical in both repos.",
+  "prefix": "Your share stopped",
+  "action": "Share again",
+  "noticeMs": 12000,
+  "gone": "Your share stopped: the shared window or screen is gone",
+  "rejoined": "Your share stopped: the call reconnected",
+  "viewerEnded": "{name} stopped sharing their screen",
+  "viewerGraceMs": 800,
+  "viewerAbout": "12.1.16 (D02.7): everyone else in the call is told when someone's screen share ends (a share they stopped, or one whose window closed), after viewerGraceMs and only if that person is still in the call (leaving has its own cue); {name} = their display name, else the user id's localpart; never for the recorder.",
+  "rejoinedAbout": "12.1.16 (D02.2): after an automatic rejoin. Tin Hat Web always (a browser capture can't outlive its call without a new click: its notice's Share again is that click); the desktop only when it could not bring the share back on the same source itself (desktopOnly.back otherwise).",
+  "desktopOnly": {
+    "back": "Sharing screen again",
+    "resizeFailed": "Your share stopped: it could not restart after the window changed size",
+    "resizeGaveUp": "Your share stopped: the shared window kept changing size"
+  }
+}

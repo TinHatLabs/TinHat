@@ -23,7 +23,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         visible: sec.title.length > 0 || headRight.implicitWidth > 0
-        spacing: 8
+        spacing: Tokens.space4
         Controls.Label {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
             Layout.fillWidth: true
@@ -33,12 +33,12 @@ ColumnLayout {
             font.weight: Font.DemiBold
             elide: Text.ElideRight
         }
-        RowLayout { id: headRight; spacing: 4 }
+        RowLayout { id: headRight; spacing: Tokens.space2 }
     }
     Controls.Label {
         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
         Layout.fillWidth: true
-        Layout.topMargin: 2
+        Layout.topMargin: Tokens.space1
         visible: sec.hint.length > 0
         text: sec.hint
         color: Th.settingsSectionHintFg

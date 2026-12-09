@@ -513,7 +513,7 @@ pub(crate) fn cuda_perf_boost_plan(user_value: Option<&std::ffi::OsStr>, keep: O
 /// 12.1.9: turn off NVIDIA's CUDA performance boost for this process (Linux driver env CUDA_DISABLE_PERF_BOOST=1).
 /// By default the driver lifts the GPU to a higher performance state whenever a process does ANY CUDA work: every
 /// NVENC encode (the camera, a share) and every CUDA scale here is CUDA work. Measured on an NVIDIA laptop GPU with a
-/// GPU-bound game at its power limit (share claude/tinhat-desktop/SHARE-GAME-LAG/, stream-perf 2026-11-03): a 4 KB
+/// GPU-bound game at its power limit (stream-perf measurements 2026-11-03): a 4 KB
 /// CUDA memset 30 times a second, an NVENC camera, or a share each cost the game 23-27 % of its frame rate, because the
 /// lifted state (P1, higher memory clock) spends the power budget the game's clocks needed; light titles that don't
 /// use the whole GPU kept their rate. With the boost off the same encodes cost 0-4 % and the GPU stayed in the game's

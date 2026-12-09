@@ -47,7 +47,7 @@ Item {
         : ({ check: w.liveCheck, at: w.liveCheck ? w.liveCheck.at : null, running: !!w.ctl && w.ctl.running, history: w.liveHistory })
     readonly property var rows: w.model.check ? w.model.check.rows.concat([w.model.check.ping]) : w.waitingRows
     readonly property var waitingRows: ["Chat", "Calls", "Media", "Extras", "Your ping"].map(function (n, i) {
-        return { id: ["chat", "calls", "media", "tinhat", "ping"][i], name: n, band: "", reason: "checking…" }
+        return { id: ["chat", "calls", "media", "tinhat", "ping"][i], name: n, band: "", reason: qsTr("checking…") }
     })
     readonly property bool live: false
 
@@ -111,16 +111,16 @@ Item {
             width: parent.width
             height: 24
             WidgetText {
-                anchors.left: parent.left; anchors.leftMargin: 8
-                anchors.right: again.left; anchors.rightMargin: 8
+                anchors.left: parent.left; anchors.leftMargin: Tokens.space4
+                anchors.right: again.left; anchors.rightMargin: Tokens.space4
                 anchors.verticalCenter: parent.verticalCenter
                 role: "meta"
-                text: w.model.running ? "Checking…" : (w.model.at !== null && w.model.at !== undefined ? "Checked " + w.timeOf(w.model.at) : "")
+                text: w.model.running ? qsTr("Checking…") : (w.model.at !== null && w.model.at !== undefined ? "Checked " + w.timeOf(w.model.at) : "")
                 color: Th.widgetMutedFg
             }
             Controls.AbstractButton {
                 id: again
-                anchors.right: parent.right; anchors.rightMargin: 8
+                anchors.right: parent.right; anchors.rightMargin: Tokens.space4
                 anchors.verticalCenter: parent.verticalCenter
                 implicitWidth: againTxt.implicitWidth; implicitHeight: againTxt.implicitHeight
                 enabled: !w.preview && !w.sample && !w.model.running
@@ -130,7 +130,7 @@ Item {
                 hoverEnabled: true
                 focusPolicy: Qt.TabFocus
                 Accessible.name: "Check again"
-                contentItem: WidgetText { id: againTxt; role: "meta"; semibold: true; text: "Check again"; color: Th.accentBright; font.underline: again.hovered || again.visualFocus }
+                contentItem: WidgetText { id: againTxt; role: "meta"; semibold: true; text: qsTr("Check again"); color: Th.accentBright; font.underline: again.hovered || again.visualFocus }
                 onClicked: if (w.ctl) w.ctl.checkNow()
             }
         }
@@ -148,10 +148,10 @@ Item {
         HoverHandler { id: lrHover }
         Controls.ToolTip.visible: lrHover.hovered && !lr.waiting
         Controls.ToolTip.text: lr.r.name + " · " + lr.r.reason
-        Controls.ToolTip.delay: 500
+        Controls.ToolTip.delay: Tokens.tipDelay
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 8
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
             spacing: 0
             Rectangle {
                 Layout.preferredWidth: 8; Layout.preferredHeight: 8
@@ -162,7 +162,7 @@ Item {
             }
             WidgetText {
                 id: nameTxt
-                Layout.leftMargin: 8
+                Layout.leftMargin: Tokens.space4
                 Layout.alignment: Qt.AlignBaseline
                 role: "text"
                 elide: Text.ElideNone
@@ -179,10 +179,10 @@ Item {
             // L: the last 10 minutes, one bar per minute (bottom-aligned, 4 wide, 2 apart; an empty minute = a 2 px tick)
             Row {
                 visible: w.large
-                Layout.leftMargin: 8
+                Layout.leftMargin: Tokens.space4
                 Layout.preferredWidth: 58; Layout.preferredHeight: 14
                 Layout.alignment: Qt.AlignVCenter
-                spacing: 2
+                spacing: Tokens.space1
                 Repeater {
                     model: w.large ? w.slotsOf(lr.r.id) : []
                     delegate: Item {
@@ -218,7 +218,7 @@ Item {
             x: parent.has ? 11 : 0
             width: parent.width - x
             anchors.verticalCenter: parent.verticalCenter
-            text: parent.has ? String(w.model.check.verdict.text) : "Checking…"
+            text: parent.has ? String(w.model.check.verdict.text) : qsTr("Checking…")
         }
     }
 

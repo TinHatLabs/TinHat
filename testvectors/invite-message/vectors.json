@@ -1,0 +1,45 @@
+{
+ "_about": "A14.0 invite message + one-tap link. Byte-identical in the desktop (tools/invite-link-test.mjs runs crates/app/qml/InviteLink.qml) and Tin Hat Web (src/features/spaces/inviteMessage.test.ts runs invitesModel.ts). Each link, pasted into the sign-in screen, gives back the code without TH- (codeFromPaste / web codeFromPaste).",
+ "cases": [
+  {
+   "name": "tin hat server, never expires",
+   "server": "maplehouse.tinhat.me",
+   "webUrl": "https://maplehouse.tinhat.me/",
+   "code": "TH-AB12-CD34",
+   "until": "",
+   "installUrl": "",
+   "link": "https://maplehouse.tinhat.me/#/register?token=TH-AB12-CD34",
+   "want": "You're invited to maplehouse.tinhat.me on Tin Hat.\nJoin here: https://maplehouse.tinhat.me/#/register?token=TH-AB12-CD34\nOr set it up by hand:\n1. Open https://maplehouse.tinhat.me/ in your browser (or install the Tin Hat app).\n2. Pick \"Create an account\" under the sign-in button.\n3. Server: maplehouse.tinhat.me — invite code: AB12-CD34."
+  },
+  {
+   "name": "expiry day, web address on another host",
+   "server": "example.org",
+   "webUrl": "https://chat.example.org/",
+   "code": "TH-ZZ99-YY88",
+   "until": "December 1",
+   "installUrl": "",
+   "link": "https://chat.example.org/#/register?token=TH-ZZ99-YY88",
+   "want": "You're invited to example.org on Tin Hat.\nJoin here: https://chat.example.org/#/register?token=TH-ZZ99-YY88\nOr set it up by hand:\n1. Open https://chat.example.org/ in your browser (or install the Tin Hat app).\n2. Pick \"Create an account\" under the sign-in button.\n3. Server: example.org — invite code: ZZ99-YY88. It's good until December 1."
+  },
+  {
+   "name": "web address without its slash, code without TH-, needs escaping",
+   "server": "example.org",
+   "webUrl": "https://example.org:8443",
+   "code": "a b&c",
+   "until": "",
+   "installUrl": "",
+   "link": "https://example.org:8443/#/register?token=a%20b%26c",
+   "want": "You're invited to example.org on Tin Hat.\nJoin here: https://example.org:8443/#/register?token=a%20b%26c\nOr set it up by hand:\n1. Open https://example.org:8443 in your browser (or install the Tin Hat app).\n2. Pick \"Create an account\" under the sign-in button.\n3. Server: example.org — invite code: a b&c."
+  },
+  {
+   "name": "with a download site",
+   "server": "example.org",
+   "webUrl": "https://example.org/",
+   "code": "TH-AB12-CD34",
+   "until": "March 3",
+   "installUrl": "https://example.com/get",
+   "link": "https://example.org/#/register?token=TH-AB12-CD34",
+   "want": "You're invited to example.org on Tin Hat.\nJoin here: https://example.org/#/register?token=TH-AB12-CD34\nOr set it up by hand:\n1. Install Tin Hat: https://example.com/get\n2. Open it and pick \"Create an account\" under the sign-in button.\n3. Server: example.org — invite code: AB12-CD34. It's good until March 3.\nOr open it in your browser: https://example.org/"
+  }
+ ]
+}

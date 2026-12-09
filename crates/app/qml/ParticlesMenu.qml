@@ -6,7 +6,7 @@
 import QtQuick
 import QtQuick.Controls as Controls
 
-Controls.Menu {
+ThMenuBase {
     id: menu
     /// the app root (Main.qml): ambience, settings, mUserId, mChatBackgrounds, mChatEffects, mChatEffectsPause,
     /// mCallUnfocusedSaver

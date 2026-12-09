@@ -1,0 +1,876 @@
+{
+ "about": "Inline pictures in the timeline (ui-audit ws09): which bytes a bubble shows and whether a thumbnail is sharp enough. Desktop crates/app/src/inline_image.rs and Tin Hat Web src/features/chat/lib/inlineImage.ts run every case; this file is byte-identical in both repos.",
+ "rules": [
+  "box(capW, capH, dpr): the device-pixel box a picture is decoded/fetched for. dpr <= 0 or missing = 1, held to 1..4. Each side = max(128, ceil(max(0, side) * dpr / 128) * 128).",
+  "animated: the type is empty, or its lower case contains gif, webp or apng (a thumbnail would not move).",
+  "need(natural, box): natural size fitted into the box, never enlarged (f = min(1, box.w/w, box.h/h); each side = max(1, floor(side * f + 0.5))). Unknown natural size = no need.",
+  "covers(natural, box, got): got (a thumbnail's real size) is sharp enough. Empty got = no. Unknown natural = got fills the box on one side (got.w + 2 >= box.w or got.h + 2 >= box.h). Else max(got.w, got.h) + 2 >= max(need.w, need.h) (orientation-agnostic: a thumbnail may be EXIF-rotated).",
+  "display(natural, cap): the picture's size in the bubble (logical px) = need(natural, cap); unknown natural = the cap. The apps fetch for box(display.w, display.h, dpr), so a bubble width change does not ask for a new size for a height-bound picture.",
+  "choose(message, box, serverMax): animated = full. Known size within the box on both sides = full. Encrypted: no thumbnail_file = full; a thumbnail_file whose given size does not cover = full; else thumb (the event's own encrypted thumbnail; an encrypted file is NEVER sent to the server's thumbnailer). Plain with serverMax > 0 (the long side of the largest thumbnail this server returned when asked for more, learned this session; 0 = unknown) and an unknown size or a need whose long side > serverMax + 2 = full (no thumbnail that is sure to be too small). Else plain = server (the server's thumbnail, method scale, width/height = the box). After a server or thumb download the apps check covers() with the bytes' real size and fall back to the full file when it fails.",
+  "The lightbox (a click) always shows the full file."
+ ],
+ "step": 128,
+ "box": [
+  {
+   "name": "1x, a 640 px bubble",
+   "cap": [
+    616,
+    360
+   ],
+   "dpr": 1.0,
+   "out": [
+    640,
+    384
+   ]
+  },
+  {
+   "name": "2x, the same bubble",
+   "cap": [
+    616,
+    360
+   ],
+   "dpr": 2.0,
+   "out": [
+    1280,
+    768
+   ]
+  },
+  {
+   "name": "1.25x (Windows 125 %)",
+   "cap": [
+    616,
+    360
+   ],
+   "dpr": 1.25,
+   "out": [
+    896,
+    512
+   ]
+  },
+  {
+   "name": "1.5x",
+   "cap": [
+    616,
+    360
+   ],
+   "dpr": 1.5,
+   "out": [
+    1024,
+    640
+   ]
+  },
+  {
+   "name": "wide window 1x",
+   "cap": [
+    1160,
+    360
+   ],
+   "dpr": 1.0,
+   "out": [
+    1280,
+    384
+   ]
+  },
+  {
+   "name": "narrow phone-size 1x",
+   "cap": [
+    250,
+    360
+   ],
+   "dpr": 1.0,
+   "out": [
+    256,
+    384
+   ]
+  },
+  {
+   "name": "no dpr known (0) = 1x",
+   "cap": [
+    616,
+    360
+   ],
+   "dpr": 0,
+   "out": [
+    640,
+    384
+   ]
+  },
+  {
+   "name": "dpr above 4 is held at 4",
+   "cap": [
+    616,
+    360
+   ],
+   "dpr": 6,
+   "out": [
+    2560,
+    1536
+   ]
+  },
+  {
+   "name": "zero width still asks for one step",
+   "cap": [
+    0,
+    360
+   ],
+   "dpr": 1,
+   "out": [
+    128,
+    384
+   ]
+  },
+  {
+   "name": "exact multiple stays",
+   "cap": [
+    512,
+    256
+   ],
+   "dpr": 1.0,
+   "out": [
+    512,
+    256
+   ]
+  },
+  {
+   "name": "3x",
+   "cap": [
+    400,
+    360
+   ],
+   "dpr": 3.0,
+   "out": [
+    1280,
+    1152
+   ]
+  }
+ ],
+ "choose": [
+  {
+   "name": "a 12 MP photo, plain, 1x: the server's thumbnail",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 4032,
+    "h": 3024,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "server"
+  },
+  {
+   "name": "a 12 MP photo, plain, 2x: the server's thumbnail",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 4032,
+    "h": 3024,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    1280,
+    768
+   ],
+   "serverMax": 0,
+   "out": "server"
+  },
+  {
+   "name": "a portrait photo, plain",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 3024,
+    "h": 4032,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "server"
+  },
+  {
+   "name": "size unknown, plain: the server's thumbnail",
+   "msg": {
+    "mimetype": "image/png",
+    "w": 0,
+    "h": 0,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "server"
+  },
+  {
+   "name": "small meme fits the box: the file itself",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 400,
+    "h": 300,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "exactly the box: the file itself",
+   "msg": {
+    "mimetype": "image/png",
+    "w": 640,
+    "h": 384,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "one pixel taller than the box: thumbnail",
+   "msg": {
+    "mimetype": "image/png",
+    "w": 300,
+    "h": 385,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "server"
+  },
+  {
+   "name": "GIF: the file (a thumbnail would not move)",
+   "msg": {
+    "mimetype": "image/gif",
+    "w": 1920,
+    "h": 1080,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "WebP: the file (may be animated)",
+   "msg": {
+    "mimetype": "image/webp",
+    "w": 4000,
+    "h": 3000,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "APNG type: the file",
+   "msg": {
+    "mimetype": "image/apng",
+    "w": 4000,
+    "h": 3000,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "upper-case GIF type: the file",
+   "msg": {
+    "mimetype": "IMAGE/GIF",
+    "w": 4000,
+    "h": 3000,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "no type given: the file (it may be a GIF)",
+   "msg": {
+    "mimetype": "",
+    "w": 4000,
+    "h": 3000,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "encrypted without a thumbnail: the file, never the server",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 4032,
+    "h": 3024,
+    "encrypted": true,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "encrypted with an 800x600 thumbnail, 1x: the event's thumbnail",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 4032,
+    "h": 3024,
+    "encrypted": true,
+    "thumb": {
+     "w": 800,
+     "h": 600
+    }
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "thumb"
+  },
+  {
+   "name": "encrypted with an 800x600 thumbnail, 2x: too small, the file",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 4032,
+    "h": 3024,
+    "encrypted": true,
+    "thumb": {
+     "w": 800,
+     "h": 600
+    }
+   },
+   "box": [
+    1280,
+    768
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "encrypted portrait with a 450x600 thumbnail, 1x",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 3024,
+    "h": 4032,
+    "encrypted": true,
+    "thumb": {
+     "w": 450,
+     "h": 600
+    }
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "thumb"
+  },
+  {
+   "name": "encrypted, thumbnail size not given: try the thumbnail",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 4032,
+    "h": 3024,
+    "encrypted": true,
+    "thumb": {
+     "w": 0,
+     "h": 0
+    }
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "thumb"
+  },
+  {
+   "name": "encrypted, a tiny 96x72 thumbnail: the file",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 4032,
+    "h": 3024,
+    "encrypted": true,
+    "thumb": {
+     "w": 96,
+     "h": 72
+    }
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "encrypted small picture with a thumbnail: the file (fits)",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 400,
+    "h": 300,
+    "encrypted": true,
+    "thumb": {
+     "w": 400,
+     "h": 300
+    }
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "encrypted GIF with a thumbnail: the file",
+   "msg": {
+    "mimetype": "image/gif",
+    "w": 1920,
+    "h": 1080,
+    "encrypted": true,
+    "thumb": {
+     "w": 800,
+     "h": 450
+    }
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "full"
+  },
+  {
+   "name": "a panorama, plain, 1x",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 8000,
+    "h": 2000,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 0,
+   "out": "server"
+  },
+  {
+   "name": "server known to stop at 800 px, 1x: still its thumbnail",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 4032,
+    "h": 3024,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 800,
+   "out": "server"
+  },
+  {
+   "name": "server known to stop at 800 px, 2x: the file, no wasted thumbnail",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 4032,
+    "h": 3024,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    1024,
+    768
+   ],
+   "serverMax": 800,
+   "out": "full"
+  },
+  {
+   "name": "server known to stop at 800 px, size unknown: the file",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 0,
+    "h": 0,
+    "encrypted": false,
+    "thumb": null
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 800,
+   "out": "full"
+  },
+  {
+   "name": "server limit does not touch an encrypted thumbnail",
+   "msg": {
+    "mimetype": "image/jpeg",
+    "w": 4032,
+    "h": 3024,
+    "encrypted": true,
+    "thumb": {
+     "w": 800,
+     "h": 600
+    }
+   },
+   "box": [
+    640,
+    384
+   ],
+   "serverMax": 300,
+   "out": "thumb"
+  }
+ ],
+ "display": [
+  {
+   "name": "a 4:3 photo is height-bound",
+   "natural": [
+    4032,
+    3024
+   ],
+   "cap": [
+    616,
+    360
+   ],
+   "out": [
+    480,
+    360
+   ]
+  },
+  {
+   "name": "the same photo in a wider bubble: the same size",
+   "natural": [
+    4032,
+    3024
+   ],
+   "cap": [
+    1160,
+    360
+   ],
+   "out": [
+    480,
+    360
+   ]
+  },
+  {
+   "name": "a panorama is width-bound",
+   "natural": [
+    8000,
+    2000
+   ],
+   "cap": [
+    616,
+    360
+   ],
+   "out": [
+    616,
+    154
+   ]
+  },
+  {
+   "name": "a small picture is never enlarged",
+   "natural": [
+    400,
+    300
+   ],
+   "cap": [
+    616,
+    360
+   ],
+   "out": [
+    400,
+    300
+   ]
+  },
+  {
+   "name": "unknown size: the cap",
+   "natural": [
+    0,
+    0
+   ],
+   "cap": [
+    616,
+    360
+   ],
+   "out": [
+    616,
+    360
+   ]
+  }
+ ],
+ "covers": [
+  {
+   "name": "server's 640x480 for a 4:3 photo at 1x",
+   "natural": [
+    4032,
+    3024
+   ],
+   "box": [
+    640,
+    384
+   ],
+   "got": [
+    640,
+    480
+   ],
+   "out": true
+  },
+  {
+   "name": "server's 800x600 for a 4:3 photo at 2x: too small",
+   "natural": [
+    4032,
+    3024
+   ],
+   "box": [
+    1280,
+    768
+   ],
+   "got": [
+    800,
+    600
+   ],
+   "out": false
+  },
+  {
+   "name": "server's 450x600 for a 3:4 photo at 1x",
+   "natural": [
+    3024,
+    4032
+   ],
+   "box": [
+    640,
+    384
+   ],
+   "got": [
+    450,
+    600
+   ],
+   "out": true
+  },
+  {
+   "name": "server's 450x600 for a 3:4 photo at 2x: too small",
+   "natural": [
+    3024,
+    4032
+   ],
+   "box": [
+    1280,
+    768
+   ],
+   "got": [
+    450,
+    600
+   ],
+   "out": false
+  },
+  {
+   "name": "an exact-size thumbnail at 2x",
+   "natural": [
+    4032,
+    3024
+   ],
+   "box": [
+    1280,
+    768
+   ],
+   "got": [
+    1024,
+    768
+   ],
+   "out": true
+  },
+  {
+   "name": "one pixel short is fine (rounding)",
+   "natural": [
+    4032,
+    3024
+   ],
+   "box": [
+    640,
+    384
+   ],
+   "got": [
+    511,
+    383
+   ],
+   "out": true
+  },
+  {
+   "name": "three pixels short is not",
+   "natural": [
+    4032,
+    3024
+   ],
+   "box": [
+    640,
+    384
+   ],
+   "got": [
+    509,
+    381
+   ],
+   "out": false
+  },
+  {
+   "name": "orientation swapped (EXIF): judged by the long side",
+   "natural": [
+    3024,
+    4032
+   ],
+   "box": [
+    640,
+    384
+   ],
+   "got": [
+    600,
+    450
+   ],
+   "out": true
+  },
+  {
+   "name": "a panorama's 800x200 at 1x (box-bound by width)",
+   "natural": [
+    8000,
+    2000
+   ],
+   "box": [
+    640,
+    384
+   ],
+   "got": [
+    800,
+    200
+   ],
+   "out": true
+  },
+  {
+   "name": "a panorama's 640x160 at 1x: exactly the need",
+   "natural": [
+    8000,
+    2000
+   ],
+   "box": [
+    640,
+    384
+   ],
+   "got": [
+    640,
+    160
+   ],
+   "out": true
+  },
+  {
+   "name": "a panorama's 512x128 at 1x: too narrow",
+   "natural": [
+    8000,
+    2000
+   ],
+   "box": [
+    640,
+    384
+   ],
+   "got": [
+    512,
+    128
+   ],
+   "out": false
+  },
+  {
+   "name": "natural size unknown, fills the box height",
+   "natural": [
+    0,
+    0
+   ],
+   "box": [
+    640,
+    384
+   ],
+   "got": [
+    512,
+    384
+   ],
+   "out": true
+  },
+  {
+   "name": "natural size unknown, fills neither side",
+   "natural": [
+    0,
+    0
+   ],
+   "box": [
+    640,
+    384
+   ],
+   "got": [
+    320,
+    240
+   ],
+   "out": false
+  },
+  {
+   "name": "an empty or unreadable picture never covers",
+   "natural": [
+    4032,
+    3024
+   ],
+   "box": [
+    640,
+    384
+   ],
+   "got": [
+    0,
+    0
+   ],
+   "out": false
+  }
+ ]
+}

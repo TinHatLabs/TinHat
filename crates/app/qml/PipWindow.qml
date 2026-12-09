@@ -35,7 +35,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     readonly property string who: name.length > 0 ? name
         : ((/^@([^:]+):/.exec(participant) || [])[1] || participant)
     // "" (unknown) reads as Auto.
-    readonly property string qualityLabel: (quality === "" || quality === "auto") ? "Auto" : quality + "p"
+    readonly property string qualityLabel: (quality === "" || quality === "auto") ? qsTr("Auto") : quality + "p"
     property real vol: 1.0
     property bool muted: false
     property string quality: "auto"
@@ -90,9 +90,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     Column {
         anchors.centerIn: parent
         visible: !surface.hasFrame
-        spacing: 6
+        spacing: Tokens.space3
         ThIcon { anchors.horizontalCenter: parent.horizontalCenter; app: null; name: pip.isShare ? "monitor-symbolic" : "camera-video-symbolic"; width: 36; height: 36; color: Th.pipEmptyIcon; isMask: true }
-        Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: waitLong.running ? "Waiting for video…" : ("No video from " + pip.who + " right now"); color: Th.pipEmptyFg }
+        Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: waitLong.running ? qsTr("Waiting for video…") : ("No video from " + pip.who + " right now"); color: Th.pipEmptyFg }
         Timer { id: waitLong; interval: 4000; running: true }
     }
 
@@ -125,14 +125,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         // mini games v1: the person's prestige token before the caption (0 wide at rank 0: the caption keeps its place)
         PrestigeToken {
             id: pipTok
-            anchors { left: parent.left; leftMargin: 6; verticalCenter: pipCaption.verticalCenter }
+            anchors { left: parent.left; leftMargin: Tokens.space3; verticalCenter: pipCaption.verticalCenter }
             mxid: pip.volMxid
             roomId: pip.roomId
         }
         Controls.Label {
             id: pipCaption
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-            anchors { left: parent.left; bottom: parent.bottom; margins: 6; leftMargin: 6 + pipTok.implicitWidth }
+            anchors { left: parent.left; bottom: parent.bottom; margins: Tokens.space3; leftMargin: 6 + pipTok.implicitWidth }
             text: pip.who + (pip.isShare ? " — stream" : "")
             color: Th.pipFg
             font.bold: true
@@ -172,16 +172,16 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             Kirigami.Theme.hoverColor: Th.accentBase
             Kirigami.Theme.focusColor: Th.accentBase
             RowLayout {
-                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 }
-                spacing: 2
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: Tokens.space2 }
+                spacing: Tokens.space1
                 // Mute THIS stream, just for me (same lever as the tile's speaker button).
-                Controls.ToolButton {
+                ThToolButton {
                     icon.name: pip.muted ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
                     icon.color: pip.muted ? Th.pipButtonIconMuted : Th.pipButtonIcon
                     display: Controls.AbstractButton.IconOnly
-                    Controls.ToolTip.text: pip.muted ? "Unmute for me" : "Mute for me"
+                    Controls.ToolTip.text: pip.muted ? qsTr("Unmute for me") : qsTr("Mute for me")
                     Controls.ToolTip.visible: hovered
-                    Controls.ToolTip.delay: 400
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     onClicked: {
                         if (!pip.audioPrefs || pip.volMxid.length === 0) return
                         pip.muted = !pip.muted
@@ -243,13 +243,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         font.bold: true
                     }
                     TapHandler { id: qualityTap; onTapped: pip.openQualityMenu() }
-                    Controls.ToolTip.text: "Quality"
+                    Controls.ToolTip.text: qsTr("Quality")
                     Controls.ToolTip.visible: qualityHover.hovered && !qualityMenu.visible
-                    Controls.ToolTip.delay: 400
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     HoverHandler { id: qualityHover }
                     KeyMenu {
                         id: qualityMenu
-                        margins: 6
+                        margins: Tokens.space3
                         // Popups don't inherit the wrapper's theme: set both schemes explicitly.
                         Kirigami.Theme.inherit: false
                         Kirigami.Theme.backgroundColor: Th.pipMenuBg
@@ -265,7 +265,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         palette.highlightedText: Th.textOnAccent
                         Repeater {
                             model: [
-                                { label: "Auto",  mode: "auto" },
+                                { label: qsTr("Auto"),  mode: "auto" },
                                 { label: "1080p", mode: "1080" },
                                 { label: "720p",  mode: "720" },
                                 { label: "360p",  mode: "360" },
@@ -285,13 +285,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     }
                 }
                 // Close → the grid tile is already showing the stream; just shut this viewer.
-                Controls.ToolButton {
+                ThToolButton {
                     icon.name: "window-close-symbolic"
                     icon.color: Th.pipButtonIcon
                     display: Controls.AbstractButton.IconOnly
-                    Controls.ToolTip.text: "Close pop-out"
+                    Controls.ToolTip.text: qsTr("Close pop-out")
                     Controls.ToolTip.visible: hovered
-                    Controls.ToolTip.delay: 400
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     onClicked: pip.close()
                 }
             }

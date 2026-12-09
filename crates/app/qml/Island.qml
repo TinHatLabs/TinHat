@@ -80,7 +80,7 @@ Item {
                 Column {
                     anchors.centerIn: parent
                     width: parent.width - 16
-                    spacing: 6
+                    spacing: Tokens.space3
                     visible: !ph.isShort
                     Kirigami.Icon {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -115,7 +115,7 @@ Item {
                 Row {   // short islands (h < 72): the name and the line on one row, no icon
                     anchors.centerIn: parent
                     visible: ph.isShort
-                    spacing: 8
+                    spacing: Tokens.space4
                     Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Th.px(13); font.weight: Font.DemiBold; color: Th.editmodePlaceholderFg; text: ph.t.name }
                     Text { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: Th.px(12); color: Th.editmodePlaceholderFg; text: ph.t.absent; visible: ph.t.absent.length > 0 }
                 }

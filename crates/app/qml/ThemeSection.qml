@@ -24,7 +24,7 @@ ColumnLayout {
     signal shareTheme(string id, string name)             // §14.5
     signal customize()                                    // the summary's Customize…
 
-    spacing: 8
+    spacing: Tokens.space4
 
     function pick(id) {
         var err = sec.core ? sec.core.chooseTheme(id, true) : ""
@@ -49,7 +49,7 @@ ColumnLayout {
     }
 
     // ---- §3.3 favourites ---------------------------------------------------------------------------------------
-    Controls.Label { Layout.topMargin: 4; text: "Favourites"; color: Th.settingsThemeMetaFg }
+    Controls.Label { Layout.topMargin: Tokens.space2; text: qsTr("Favourites"); color: Th.settingsThemeMetaFg }
     ThemeGrid {
         Layout.fillWidth: true
         app: sec.app
@@ -67,7 +67,7 @@ ColumnLayout {
     Controls.Label {
         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
         readonly property int n: (sec.st.mine || []).length
-        Layout.topMargin: 4
+        Layout.topMargin: Tokens.space2
         text: "My themes" + (n > 0 ? " · " + n : "")
         color: Th.settingsThemeMetaFg
     }
@@ -79,7 +79,7 @@ ColumnLayout {
         stateRev: sec.ctl ? sec.ctl.stateRev : 0
         selectedId: sec.ctl ? sec.ctl.effectiveTheme : ""
         mine: true
-        tileText: sec.st.themesReadOnly === true ? "" : "Import a theme"
+        tileText: sec.st.themesReadOnly === true ? "" : qsTr("Import a theme")
         tileIcon: "document-open-symbolic"
         onUse: (id) => sec.pick(id)
         onRename: (id, name) => sec.renameMine(id, name)
@@ -92,14 +92,14 @@ ColumnLayout {
         app: sec.app
         Layout.fillWidth: true
         visible: sec.st.themesReadOnly === true || (sec.st.mine || []).length === 0
-        text: sec.st.themesReadOnly === true ? "A newer Tin Hat manages My themes — update to add or remove themes."
-                                            : "Themes you import are saved here and follow you to every device."
+        text: sec.st.themesReadOnly === true ? qsTr("A newer Tin Hat manages My themes — update to add or remove themes.")
+                                            : qsTr("Themes you import are saved here and follow you to every device.")
     }
 
     // ---- §3.5 the device override (not in gate mode: nothing syncs there) -------------------------------------
     ThSwitch {
         visible: sec.st.sync === true
-        text: "Use a different theme on this device"
+        text: qsTr("Use a different theme on this device")
         checked: sec.ctl ? sec.ctl.overrideOn : false
         enabled: sec.st.signedIn === true
         onToggled: { sec.ctl.setDeviceOverride(checked); checked = Qt.binding(() => sec.ctl ? sec.ctl.overrideOn : false) }
@@ -112,6 +112,6 @@ ColumnLayout {
               ? ("This device: " + Th.themeName + ". Everywhere else: "
                  + ((typeof sec.st.accountThemeName === "string" && sec.st.accountThemeName.length > 0)
                     ? sec.st.accountThemeName : "each device's own theme") + ".")
-              : "Your theme, sounds and icon style follow your account to every device. Turn this on to choose them separately here."
+              : qsTr("Your theme, sounds and icon style follow your account to every device. Turn this on to choose them separately here.")
     }
 }

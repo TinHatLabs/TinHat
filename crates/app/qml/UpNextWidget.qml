@@ -71,8 +71,8 @@ Item {
     function dayWord(ms, brief) {   // not short: Qt 6.8 (the Windows build) reserves it
         var days = Math.round((w.dayStart(ms) - w.dayStart(w.now)) / 86400000)
         var d = new Date(ms)
-        if (days === 0) return "Today"
-        if (days === 1) return brief ? "Tmrw" : "Tomorrow"
+        if (days === 0) return qsTr("Today")
+        if (days === 1) return brief ? qsTr("Tmrw") : qsTr("Tomorrow")
         if (days > 1 && days < 7) return brief ? w.dows[d.getDay()] + " " + d.getDate() : w.dows[d.getDay()]
         return brief ? w.dows[d.getDay()] + " " + d.getDate() : w.dows[d.getDay()] + " " + d.getDate() + " " + w.mons[d.getMonth()]
     }
@@ -145,7 +145,7 @@ Item {
     readonly property var gsView: { try { return w.gsText.length > 0 ? JSON.parse(w.gsText) : null } catch (e) { return null } }
     function linkedOf(e) {
         if (!w.gsView || !e || !w.gsCtl || !(e.game || e.gameId)) return null
-        var id = String(w.gsCtl.linkServer(w.gsText, JSON.stringify({ game: e.game || "", gameId: e.gameId || "" })))
+        var id = String(w.gsCtl.linkServer(w.gsText, JSON.stringify({ game: e.game || "", gameId: e.gameId || "", container: e.container || "" })))
         if (id.length === 0) return null
         var list = w.gsView.servers || []
         for (var i = 0; i < list.length; ++i) if (list[i].id === id) return list[i]
@@ -161,7 +161,7 @@ Item {
         x: 6; width: parent.width - 12; height: 44
         horizontalAlignment: Text.AlignHCenter
         role: "meta"
-        text: "Catching up…"
+        text: qsTr("Catching up…")
         color: Th.widgetMutedFg
     }
     // ── empty (M/L) ──
@@ -173,7 +173,7 @@ Item {
         Column {
             id: emptyCol
             anchors.centerIn: parent
-            spacing: 4
+            spacing: Tokens.space2
             ThIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 20; height: 20
@@ -184,7 +184,7 @@ Item {
             WidgetText {
                 anchors.horizontalCenter: parent.horizontalCenter
                 role: "text"
-                text: "Nothing planned"
+                text: qsTr("Nothing planned")
                 color: Th.widgetMetaFg
             }
             Controls.AbstractButton {
@@ -193,8 +193,8 @@ Item {
                 implicitWidth: newTxt.implicitWidth + 16; implicitHeight: newTxt.implicitHeight + 4
                 hoverEnabled: true
                 focusPolicy: Qt.TabFocus
-                background: Rectangle { radius: 6; color: (newBtn.hovered || newBtn.visualFocus) ? Th.widgetUpNextTbdBgHover : "transparent" }
-                contentItem: WidgetText { id: newTxt; role: "meta"; semibold: true; text: "+ New event"; color: Th.widgetUpNextTbdFg; horizontalAlignment: Text.AlignHCenter }
+                background: Rectangle { radius: Tokens.radiusSm; color: (newBtn.hovered || newBtn.visualFocus) ? Th.widgetUpNextTbdBgHover : "transparent" }
+                contentItem: WidgetText { id: newTxt; role: "meta"; semibold: true; text: qsTr("+ New event"); color: Th.widgetUpNextTbdFg; horizontalAlignment: Text.AlignHCenter }
                 // a11y pass: the label lives in contentItem, so the button had no name for a screen reader
                 Accessible.role: Accessible.Button
                 Accessible.name: newTxt.text   // the web button reads its own text
@@ -257,10 +257,10 @@ Item {
         readonly property bool hasCover: !!hero.ev && !!hero.ev.cover && hero.ev.cover.length > 0
         readonly property bool tbd: !!hero.ev && !(hero.ev.game && hero.ev.game.length > 0) && hero.ev.kind !== "focus" && !hero.ev.canceled
         readonly property var linked: w.linkedOf(hero.ev)
-        readonly property bool startServer: hero.soon && !!hero.linked && !!w.gsView && w.gsView.canManage === true
+        readonly property bool startServer: hero.soon && !!hero.linked && !!w.gsView && hero.linked.canManage === true
             && hero.linked.state === "offline" && !hero.linked.pending
         height: textCol.implicitHeight + 16
-        radius: 8
+        radius: Tokens.radius
         color: hero.soon ? Th.widgetUpNextSoonBg : (heroMa.containsMouse ? Th.widgetRowBgHover : "transparent")
         Behavior on color { enabled: !!w.hostRef && w.hostRef.dur > 0; ColorAnimation { duration: w.hostRef ? w.hostRef.dur : 0; easing.type: Easing.OutCubic } }
         MouseArea { id: heroMa; anchors.fill: parent; hoverEnabled: true; enabled: !w.preview; cursorShape: Qt.PointingHandCursor; onClicked: w.openEvent(hero.ev) }
@@ -305,10 +305,10 @@ Item {
         // the cover (the Reel picked a catalogue game): 32 × 48, radius 4; coverFade on a change
         WidgetCover {
             visible: hero.hasCover
-            anchors.right: parent.right; anchors.rightMargin: 8
+            anchors.right: parent.right; anchors.rightMargin: Tokens.space4
             y: 8
             width: 32; height: 48
-            radius: 4
+            radius: Tokens.radiusXs
             source: hero.hasCover ? hero.ev.cover : ""
             fadeDur: w.hostRef ? w.hostRef.durVeryLong : 0
             behind: hero.soon ? Qt.tint(Th.widgetBg, Th.widgetUpNextSoonBg) : (heroMa.containsMouse ? Qt.tint(Th.widgetBg, Th.widgetRowBgHover) : Th.widgetBg)
@@ -352,12 +352,12 @@ Item {
                     focusPolicy: Qt.TabFocus
                     enabled: !w.preview
                     background: Rectangle {
-                        radius: 10
+                        radius: Tokens.radiusMd
                         color: (tbdBtn.hovered || tbdBtn.visualFocus) ? Th.widgetUpNextTbdBgHover : "transparent"
                         border.width: 1
                         border.color: Th.widgetUpNextTbdBorder
                     }
-                    contentItem: WidgetText { id: tbdText; role: "meta"; semibold: true; text: "Game TBD · Pick"; color: Th.widgetUpNextTbdFg; horizontalAlignment: Text.AlignHCenter }
+                    contentItem: WidgetText { id: tbdText; role: "meta"; semibold: true; text: qsTr("Game TBD · Pick"); color: Th.widgetUpNextTbdFg; horizontalAlignment: Text.AlignHCenter }
                     onClicked: if (w.app && hero.ev) w.app.openGameReelFor(hero.ev.container, hero.ev.id)
                 }
             }
@@ -368,17 +368,17 @@ Item {
                     y: 6
                     width: parent.width
                     height: 24
-                    spacing: 4
+                    spacing: Tokens.space2
                     ThButton {   // the Game servers link: the linked server is offline, an admin starts it
                         visible: hero.startServer
                         Layout.fillWidth: true
                         Layout.preferredHeight: 24
                         app: w.app
                         highlighted: true
-                        text: "Start server"
+                        text: qsTr("Start server")
                         icon.name: "media-playback-start-symbolic"
                         implicitHeight: 24
-                        leftPadding: 8; rightPadding: 8
+                        leftPadding: Tokens.space4; rightPadding: Tokens.space4
                         font.pointSize: w.body * 0.85
                         enabled: !w.preview
                         onClicked: gsPower.run("start", hero.linked.id)
@@ -389,10 +389,10 @@ Item {
                         Layout.preferredHeight: 24
                         app: w.app
                         highlighted: true
-                        text: "Join call"
+                        text: qsTr("Join call")
                         icon.name: "call-start-symbolic"
                         implicitHeight: 24
-                        leftPadding: 8; rightPadding: 8
+                        leftPadding: Tokens.space4; rightPadding: Tokens.space4
                         font.pointSize: w.body * 0.85
                         enabled: !w.preview
                         onClicked: if (w.app) { w.app.openRoomId(hero.join.room); w.app.callctl.switchCall(hero.join.room) }
@@ -401,7 +401,7 @@ Item {
                         visible: hero.soon && hero.join.inIt && !hero.startServer
                         Layout.fillWidth: true
                         role: "meta"
-                        text: "You're in the call"
+                        text: qsTr("You're in the call")
                         color: Th.widgetMutedFg
                     }
                     Rsvp {
@@ -439,15 +439,15 @@ Item {
         readonly property bool showTime: !cr.hot
         readonly property bool showGlyph: !cr.hot && !cr.alwaysButtons
         height: 28
-        radius: 6
+        radius: Tokens.radiusSm
         color: cr.soon ? Th.widgetUpNextSoonBg : (cr.hot ? Th.widgetRowBgHover : "transparent")
         HoverHandler { id: crHover; enabled: !w.preview }
         MouseArea { anchors.fill: parent; enabled: !w.preview; cursorShape: Qt.PointingHandCursor; onClicked: w.openEvent(cr.ev) }
         Rectangle { visible: cr.soon; x: 0; y: 6; width: 3; height: parent.height - 12; radius: 2; color: Th.widgetUpNextSoonEdge }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 8
-            spacing: 8
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space4
             WidgetRing {
                 Layout.preferredWidth: 16; Layout.preferredHeight: 16
                 diameter: 16; stroke: 2
@@ -478,7 +478,7 @@ Item {
             WidgetText {
                 visible: cr.showTime
                 role: "num"
-                text: !cr.ev ? "" : (cr.r.phase === "live" ? "now" : w.timeOf(cr.ev.start))
+                text: !cr.ev ? "" : (cr.r.phase === "live" ? qsTr("now") : w.timeOf(cr.ev.start))
                 color: Th.widgetMetaFg
             }
             Item {

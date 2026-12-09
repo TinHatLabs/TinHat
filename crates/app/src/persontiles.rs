@@ -1,4 +1,4 @@
-//! Pad on the phone, Step A (share claude/tinhat-pad/PAD-PHONE/DESIGN.md): ONE call tile per PERSON, and the phone/Pad
+//! Pad on the phone, Step A (Pad-on-the-phone design): ONE call tile per PERSON, and the phone/Pad
 //! chip. The web's src/features/calls/persontiles.ts, same rules, same vectors (testvectors/persontiles.json =
 //! web persontiles.vectors.json, byte-identical).
 //!

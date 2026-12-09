@@ -17,7 +17,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     // 10.1 (TH-CAL-22 / TH-MEM-08 / TH-WP-15): remembered size (+ position off Wayland) across runs.
     WindowMemory { target: win; key: "gamereel"; store: (win.app && win.app.prefStore) ? win.app.prefStore : null }
     required property var ctl
-    title: "What do we play tonight? — Tin Hat"
+    title: qsTr("What do we play tonight? — Tin Hat")
     width: 980
     height: 760
     minimumWidth: 640

@@ -134,7 +134,7 @@ Item {
             enabled: !ab.dimmed || ab.editing
             Controls.ToolTip.text: ab.tip
             Controls.ToolTip.visible: hovered && ab.tip.length > 0
-            Controls.ToolTip.delay: 400
+            Controls.ToolTip.delay: Tokens.tipDelay
             onClicked: if (!ab.editing && !ab.dimmed) ab.run(this)
         }
     }
@@ -142,14 +142,14 @@ Item {
         id: toolComp
         // ThToolButton's look (the style's background, focus ring, padding, tooltip) with an optional avatar for a
         // button that draws its target (a room, a person).
-        Controls.ToolButton {
+        ThToolButton {
             id: tb
             display: Controls.AbstractButton.IconOnly
             Accessible.role: Accessible.Button
             Accessible.name: ab.tip
             Controls.ToolTip.text: ab.tip
             Controls.ToolTip.visible: hovered && ab.tip.length > 0
-            Controls.ToolTip.delay: 400
+            Controls.ToolTip.delay: Tokens.tipDelay
             enabled: !ab.dimmed || ab.editing
             opacity: ab.dimmed && !ab.faint ? 0.5 : 1
             checkable: false

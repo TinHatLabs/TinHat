@@ -21,13 +21,13 @@ ColumnLayout {
     signal undo()
     signal customize()
 
-    spacing: 4
+    spacing: Tokens.space2
 
     RowLayout {
         id: row
         Layout.fillWidth: true
         Layout.minimumHeight: 24
-        spacing: 8
+        spacing: Tokens.space4
         Controls.Label {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
             text: Th.themeName
@@ -43,7 +43,7 @@ ColumnLayout {
             Layout.maximumWidth: Math.max(0, implicitWidth)
             elide: Text.ElideRight
             color: Th.settingsThemeMetaFg
-            text: (Th.variant === "light" ? "Light theme" : "Dark theme")
+            text: (Th.variant === "light" ? qsTr("Light theme") : "Dark theme")
                   + ((sum.ctl && sum.ctl.author.length > 0) ? " · by " + sum.ctl.author : "")
                   + ((sum.ctl && sum.ctl.overrideOn) ? " · on this device" : "")
         }
@@ -52,28 +52,28 @@ ColumnLayout {
             app: sum.app
             visible: sum.customizeVisible
             flat: true
-            text: "Customize…"
+            text: qsTr("Customize…")
             icon.name: "document-edit-symbolic"
-            Controls.ToolTip.text: "Change this theme's colours, fonts and look"
+            Controls.ToolTip.text: qsTr("Change this theme's colours, fonts and look")
             Controls.ToolTip.visible: hovered
-            Controls.ToolTip.delay: 600
+            Controls.ToolTip.delay: Tokens.tipDelay
             onClicked: sum.customize()
         }
         ThButton {
             app: sum.app
             visible: sum.undoVisible
             flat: true
-            text: "Undo"
+            text: qsTr("Undo")
             icon.name: "edit-undo-symbolic"
-            Controls.ToolTip.text: "Go back to the theme you had before"
+            Controls.ToolTip.text: qsTr("Go back to the theme you had before")
             Controls.ToolTip.visible: hovered
-            Controls.ToolTip.delay: 600
+            Controls.ToolTip.delay: Tokens.tipDelay
             onClicked: sum.undo()
         }
     }
     RowLayout {
         visible: !sum.compact && sum.ctl !== null && sum.ctl.adjusted > 0
-        spacing: 6
+        spacing: Tokens.space3
         Kirigami.Icon {
             Layout.preferredWidth: 16
             Layout.preferredHeight: 16
@@ -93,6 +93,6 @@ ColumnLayout {
         color: Th.settingsThemeMetaFg
         font.italic: true
         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
-        text: "Saved on this device — it syncs when you're back online."
+        text: qsTr("Saved on this device — it syncs when you're back online.")
     }
 }

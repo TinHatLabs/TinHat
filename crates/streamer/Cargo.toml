@@ -48,7 +48,7 @@ path = "src/bin/codecprobe.rs"
 name = "captest"
 path = "src/bin/captest.rs"
 
-# 12.2.3 (win-share-1223): does ICE gathering open a listening TCP socket (the Windows Firewall prompt)? Not shipped.
+# 12.2.3: does ICE gathering open a listening TCP socket (the Windows Firewall prompt)? Not shipped.
 [[bin]]
 name = "icelistenprobe"
 path = "src/bin/icelistenprobe.rs"

@@ -223,13 +223,13 @@ Item {
         for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i]
         return null
     }
-    Controls.Popup {
+    ThPopup {
         id: statusPop
         parent: panel.footerCardItem ? panel.footerCardItem : panel
         x: 0
         y: -height - 8
         width: 336
-        padding: 14
+        padding: Tokens.space7
         modal: false
         focus: true
         // Held open while its own emoji picker / "turns on sharing" question is up (a press in
@@ -245,15 +245,15 @@ Item {
             shadow.size: 18; shadow.color: Th.statusPopoverShadow; shadow.yOffset: 4
         }
         contentItem: ColumnLayout {
-            spacing: 8
+            spacing: Tokens.space4
             ThHeading {
                 level: 4
-                text: "Your status"
+                text: qsTr("Your status")
                 color: Th.statusPopoverTitleFg
             }
             ThSwitch {
                 id: popSwitch
-                text: (panel.app && panel.app.mPresenceTurningOff) ? "Turning off…" : "Share my status"
+                text: (panel.app && panel.app.mPresenceTurningOff) ? qsTr("Turning off…") : qsTr("Share my status")
                 checked: !!panel.app && panel.app.mPresenceSharing === true
                 enabled: !!panel.app && panel.app.mPresenceKnown === true && !panel.app.mPresenceBusy && !panel.app.mPresenceTurningOff
                 onToggled: {
@@ -267,15 +267,15 @@ Item {
                 color: Th.statusPopoverHintFg
                 font.pointSize: ((Kirigami.Theme.smallFont.pointSize > 0 ? Kirigami.Theme.smallFont.pointSize : Math.max(7, Kirigami.Theme.defaultFont.pointSize * 0.85))) * Th.textScale
                 // Never "Off" while the DELETE is still pending (A2.2): the switch and this line say so.
-                text: (panel.app && panel.app.mPresenceTurningOff) ? "Turning off…"
-                    : ((panel.app && panel.app.mPresenceSharing) ? "On — people you share a room with see Online, Away or In a call."
-                                                                 : "Off — nobody sees your status.")
+                text: (panel.app && panel.app.mPresenceTurningOff) ? qsTr("Turning off…")
+                    : ((panel.app && panel.app.mPresenceSharing) ? qsTr("On — people you share a room with see Online, Away or In a call.")
+                                                                 : qsTr("Off — nobody sees your status."))
             }
-            Kirigami.Separator { Layout.fillWidth: true; Layout.topMargin: 2 }
-            SectionLabel { app: panel._a; text: "Set a status" }
+            Kirigami.Separator { Layout.fillWidth: true; Layout.topMargin: Tokens.space1 }
+            SectionLabel { app: panel._a; text: qsTr("Set a status") }
             Flow {
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: Tokens.space3
                 Repeater {
                     model: (panel.app && panel.app.mStatusPresets) ? panel.app.mStatusPresets : []
                     delegate: Rectangle {
@@ -294,7 +294,7 @@ Item {
                         Row {
                             id: presetRow
                             anchors.centerIn: parent
-                            spacing: 6
+                            spacing: Tokens.space3
                             Text { textFormat: Text.PlainText; text: presetChip.modelData.emoji; font.pixelSize: Th.px(13); anchors.verticalCenter: parent.verticalCenter }
                             Text {
                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
@@ -331,7 +331,7 @@ Item {
                     Text {
                         id: customLabel
                         anchors.centerIn: parent
-                        text: customChip.current ? ((panel.app.mMyPresenceStatus.emoji ? panel.app.mMyPresenceStatus.emoji + " " : "") + panel.app.mMyPresenceStatus.text) : "Custom…"
+                        text: customChip.current ? ((panel.app.mMyPresenceStatus.emoji ? panel.app.mMyPresenceStatus.emoji + " " : "") + panel.app.mMyPresenceStatus.text) : qsTr("Custom…")
                         textFormat: Text.PlainText
                         color: Th.statusPresetFg
                         font.pointSize: ((Kirigami.Theme.smallFont.pointSize > 0 ? Kirigami.Theme.smallFont.pointSize : Math.max(7, Kirigami.Theme.defaultFont.pointSize * 0.85))) * Th.textScale
@@ -359,22 +359,22 @@ Item {
             ColumnLayout {
                 visible: panel._customOpen
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Tokens.space4
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 6
+                    spacing: Tokens.space3
                     ThButton {
                         id: emojiBtn
                         app: panel._a
                         implicitWidth: 34
                         leftPadding: panel._customEmoji.length > 0 ? 8 : 9
-                        rightPadding: 8
+                        rightPadding: Tokens.space4
                         icon.name: panel._customEmoji.length > 0 ? "" : "face-smile-symbolic"
                         text: panel._customEmoji
                         onClicked: { panel._holdStatusPop = true; statusEmoji.open() }
-                        Controls.ToolTip.text: panel._customEmoji.length > 0 ? "Change the emoji (right-click: none)" : "Pick an emoji"
+                        Controls.ToolTip.text: panel._customEmoji.length > 0 ? qsTr("Change the emoji (right-click: none)") : qsTr("Pick an emoji")
                         Controls.ToolTip.visible: hovered
-                        Controls.ToolTip.delay: 400
+                        Controls.ToolTip.delay: Tokens.tipDelay
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: panel._customEmoji = "" }
                     }
                     ThTextField {
@@ -390,7 +390,7 @@ Item {
                             var c = String(ctl.capStatusEdit(text))
                             if (c !== text) text = c
                         }
-                        placeholderText: "What are you up to?"
+                        placeholderText: qsTr("What are you up to?")
                         onAccepted: saveCustom.clicked()
                     }
                 }
@@ -414,8 +414,8 @@ Item {
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 8
-                    Controls.Label { text: "Clear after"; color: Th.statusLabelFg; font.pointSize: ((Kirigami.Theme.smallFont.pointSize > 0 ? Kirigami.Theme.smallFont.pointSize : Math.max(7, Kirigami.Theme.defaultFont.pointSize * 0.85))) * Th.textScale }
+                    spacing: Tokens.space4
+                    Controls.Label { text: qsTr("Clear after"); color: Th.statusLabelFg; font.pointSize: ((Kirigami.Theme.smallFont.pointSize > 0 ? Kirigami.Theme.smallFont.pointSize : Math.max(7, Kirigami.Theme.defaultFont.pointSize * 0.85))) * Th.textScale }
                     ThComboBox {
                         Layout.fillWidth: true
                         model: panel._clearChoices
@@ -428,7 +428,7 @@ Item {
                     Layout.alignment: Qt.AlignRight
                     app: panel._a
                     highlighted: true
-                    text: "Save"
+                    text: qsTr("Save")
                     enabled: customText.text.trim().length > 0
                     onClicked: panel._pickStatus({ id: "custom", text: customText.text.trim(), emoji: panel._customEmoji,
                                                    color: panel._customColor, until: panel._untilFor(panel._customClear) })
@@ -439,26 +439,26 @@ Item {
                 app: panel._a
                 flat: true
                 icon.name: "edit-clear-symbolic"
-                text: "Clear status"
+                text: qsTr("Clear status")
                 onClicked: if (panel.app && panel.app.presenceCtl) panel.app.presenceCtl.clearStatus()
             }
             Kirigami.Separator { Layout.fillWidth: true }
             // 2026-09-29: Profile settings next to Privacy settings (Tin Hat Web: presence/controls.tsx popLinks)
             Flow {
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: Tokens.space2
                 ThButton {
                     app: panel._a
                     flat: true
                     icon.name: "user-symbolic"
-                    text: "Profile settings…"
+                    text: qsTr("Profile settings…")
                     onClicked: { statusPop.close(); panel.profileSettingsRequested() }
                 }
                 ThButton {
                     app: panel._a
                     flat: true
                     icon.name: "view-private-symbolic"
-                    text: "Privacy settings…"
+                    text: qsTr("Privacy settings…")
                     onClicked: { statusPop.close(); panel.privacySettingsRequested() }
                 }
             }
@@ -476,9 +476,9 @@ Item {
     ConfirmDialog {
         id: shareForStatus
         app: panel._a
-        dialogTitle: "Share your status with people?"
-        message: "This turns on sharing."
-        confirmText: "Turn on"
+        dialogTitle: qsTr("Share your status with people?")
+        message: qsTr("This turns on sharing.")
+        confirmText: qsTr("Turn on")
         onConfirmed: {
             var s = panel._pendingStatus
             panel._pendingStatus = null

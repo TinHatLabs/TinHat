@@ -1,4 +1,4 @@
-// PATCH (Tin Hat 12.2.3, win-share-1223): D3D11-mode input for the NVENC encoders on Windows.
+// PATCH (Tin Hat 12.2.3): D3D11-mode input for the NVENC encoders on Windows.
 //
 // Until 12.2.2 every NVENC encode on Windows ran a CUDA-mode session: a CUDA context (the card drops from P0 to P1
 // next to a game) and a host-to-device copy of each I420 frame. Measured next to a GPU-bound DX11 game (RTX PRO 6000,

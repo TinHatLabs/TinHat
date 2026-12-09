@@ -131,34 +131,34 @@ Item {
     KeyMenu {
         id: dmMenu
         modal: true
-        margins: 6
+        margins: Tokens.space3
         property string rid: ""
         property string label: ""
         property bool invite: false
         MenuSectionLabel { app: rail._a; text: dmMenu.label; width: Math.min(implicitWidth, 220); elide: Text.ElideRight }
         Controls.MenuItem {
-            text: "Open"
+            text: qsTr("Open")
             icon.name: "go-next-symbolic"
             visible: !dmMenu.invite
             height: visible ? implicitHeight : 0
             onTriggered: rail.dmOpenRequested(dmMenu.rid)
         }
         Controls.MenuItem {
-            text: "Mark as read"
+            text: qsTr("Mark as read")
             icon.name: "checkmark-symbolic"   // the room list's own "Mark as read" glyph
             visible: !dmMenu.invite
             height: visible ? implicitHeight : 0
             onTriggered: if (rail.navController) rail.navController.markRoomRead(dmMenu.rid)
         }
         Controls.MenuItem {
-            text: "Accept"
+            text: qsTr("Accept")
             icon.name: "dialog-ok-apply-symbolic"
             visible: dmMenu.invite
             height: visible ? implicitHeight : 0
             onTriggered: rail.dmInviteRequested(dmMenu.rid, true)
         }
         Controls.MenuItem {
-            text: "Decline"
+            text: qsTr("Decline")
             icon.name: "dialog-close-symbolic"
             visible: dmMenu.invite
             height: visible ? implicitHeight : 0
@@ -171,17 +171,17 @@ Item {
     KeyMenu {
         id: inviteMenu
         modal: true
-        margins: 6
+        margins: Tokens.space3
         property string key: ""
         property string label: ""
         MenuSectionLabel { app: rail._a; text: inviteMenu.label; width: Math.min(implicitWidth, 220); elide: Text.ElideRight }
         Controls.MenuItem {
-            text: "Join space"
+            text: qsTr("Join space")
             icon.name: "list-add-user"
             onTriggered: rail.spaceInviteRequested(inviteMenu.key, true)
         }
         Controls.MenuItem {
-            text: "Decline"
+            text: qsTr("Decline")
             icon.name: "dialog-close-symbolic"
             onTriggered: rail.spaceInviteRequested(inviteMenu.key, false)
         }
@@ -272,7 +272,7 @@ Item {
                         ? "Invited by " + rail.inviterLabel(wrapper.modelData) + " — click to look"   // RBAC §7.3
                         : wrapper.modelData.label + (wrapper.modelData.kind === "space" ? "  ·  drag to reorder" : "")   // 10.1 (TH-NAV-24)
                     Controls.ToolTip.visible: dragArea.containsMouse && !dragArea.drag.active
-                    Controls.ToolTip.delay: 400
+                    Controls.ToolTip.delay: Tokens.tipDelay
                 }
 
                 RailFocus {   // a11y round 2 (M2): a Tab stop; Return selects, the Menu key / Shift+F10 = the right-click menu

@@ -42,7 +42,7 @@ Item {
     readonly property var shown: w.model.items.slice(0, w.limit)
     readonly property bool live: false
 
-    readonly property string summaryText: (w.model.loading && w.model.items.length === 0) ? "Looking for memories…"
+    readonly property string summaryText: (w.model.loading && w.model.items.length === 0) ? qsTr("Looking for memories…")
         : (w.ctl ? String(w.ctl.summary(JSON.stringify(w.model.items), w.model.now)) : "")
     readonly property Component summaryComponent: Component { WidgetHeaderText { text: w.summaryText } }
 
@@ -70,7 +70,7 @@ Item {
             width: parent.width; height: visible ? 44 : 0
             horizontalAlignment: Text.AlignHCenter
             role: "meta"
-            text: "Looking for memories…"
+            text: qsTr("Looking for memories…")
             color: Th.widgetMutedFg
         }
         Item {
@@ -78,8 +78,8 @@ Item {
             width: parent.width; height: visible ? 44 : 0
             Row {
                 anchors.centerIn: parent
-                spacing: 4
-                WidgetText { anchors.verticalCenter: parent.verticalCenter; role: "meta"; text: "Can't reach the recordings server ·"; color: Th.widgetMutedFg }
+                spacing: Tokens.space2
+                WidgetText { anchors.verticalCenter: parent.verticalCenter; role: "meta"; text: qsTr("Can't reach the recordings server ·"); color: Th.widgetMutedFg }
                 Controls.AbstractButton {
                     id: retry
                     anchors.verticalCenter: parent.verticalCenter
@@ -87,7 +87,7 @@ Item {
                     enabled: !w.preview && !w.sample
                     hoverEnabled: true
                     focusPolicy: Qt.TabFocus
-                    contentItem: WidgetText { id: retryTxt; role: "meta"; semibold: true; text: "Retry"; color: Th.accentBright; font.underline: retry.hovered || retry.visualFocus }
+                    contentItem: WidgetText { id: retryTxt; role: "meta"; semibold: true; text: qsTr("Retry"); color: Th.accentBright; font.underline: retry.hovered || retry.visualFocus }
                     onClicked: if (w.ctl) w.ctl.refresh()
                 }
             }
@@ -98,9 +98,9 @@ Item {
             Column {
                 id: emptyCol
                 anchors.centerIn: parent
-                spacing: 2
-                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: "No memories yet"; color: Th.widgetMetaFg }
-                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "meta"; text: "Press ⏺ Rec in a call to keep it for reliving later."; color: Th.widgetMutedFg }
+                spacing: Tokens.space1
+                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: qsTr("No memories yet"); color: Th.widgetMetaFg }
+                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "meta"; text: qsTr("Press ⏺ Rec in a call to keep it for reliving later."); color: Th.widgetMutedFg }
             }
         }
         Repeater {
@@ -118,7 +118,7 @@ Item {
         Component.onCompleted: if (w.isFresh(mr.key)) mrIn.play()
         SlideIn { id: mrIn; target: mr }
         height: 44
-        radius: 8
+        radius: Tokens.radius
         color: mrHover.hovered && !w.preview ? Th.widgetRowBgHover : "transparent"
         Accessible.role: Accessible.Button
         Accessible.name: String(mr.m.title) + " · " + w.lineOf(mr.m)
@@ -131,13 +131,13 @@ Item {
         }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 8
-            spacing: 8
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space4
             // the poster: the Memories window's poster colours; the glyph until (unless) the frame is here
             Rectangle {
                 Layout.preferredWidth: 64; Layout.preferredHeight: 36
                 Layout.alignment: Qt.AlignVCenter
-                radius: 4
+                radius: Tokens.radiusXs
                 color: Th.memoriesCardPosterBg
                 clip: true
                 Image {
@@ -160,7 +160,7 @@ Item {
                 }
                 Rectangle {   // 1 px widget.cover.border inside
                     anchors.fill: parent
-                    radius: 4
+                    radius: Tokens.radiusXs
                     color: "transparent"
                     border.width: 1
                     border.color: Th.widgetCoverBorder

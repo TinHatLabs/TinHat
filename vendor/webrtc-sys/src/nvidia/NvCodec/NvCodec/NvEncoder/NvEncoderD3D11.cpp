@@ -1,4 +1,4 @@
-// PATCH (Tin Hat 12.2.3, win-share-1223): see NvEncoderD3D11.h.
+// PATCH (Tin Hat 12.2.3): see NvEncoderD3D11.h.
 #if defined(_WIN32)
 
 #include "NvEncoderD3D11.h"

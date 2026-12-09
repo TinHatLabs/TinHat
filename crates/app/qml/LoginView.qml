@@ -77,7 +77,7 @@ Item {
     // 12.1.1 (replace_confirm.rs): does this device hold a saved session a sign-in would replace? (the parent asks the
     // controller at the click) and the question's words. A sign-in or a new account then asks first: Continue / Back.
     property var hasSavedSession: function () { return false }
-    property string replaceText: "This replaces the saved session on this device. Continue?"
+    property string replaceText: qsTr("This replaces the saved session on this device. Continue?")
     property bool confirmReplace: false
     property string _pendingKind: ""   // "login" | "create": what Continue carries on with
 
@@ -247,7 +247,7 @@ Item {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     level: 1
-                    text: "Tin Hat"
+                    text: qsTr("Tin Hat")
                     color: Th.loginTitleFg
                     font.bold: true
                 }
@@ -255,7 +255,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.topMargin: -Kirigami.Units.largeSpacing
                     horizontalAlignment: Text.AlignHCenter
-                    text: loginView.showReset ? "Reset your password" : (loginView.showCreate ? "Create your account" : "Sign in to continue")
+                    text: loginView.showReset ? qsTr("Reset your password") : (loginView.showCreate ? qsTr("Create your account") : qsTr("Sign in to continue"))
                     color: Th.loginSubtitleFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 }
@@ -267,7 +267,7 @@ Item {
                     app: loginView.app
                     id: homeserverField
                     Layout.fillWidth: true
-                    label: "Server"   // 10.1 (TH-COPY-12): "Homeserver" is Matrix jargon on the first screen a stranger sees
+                    label: qsTr("Server")   // 10.1 (TH-COPY-12): "Homeserver" is Matrix jargon on the first screen a stranger sees
                     icon: "network-server-symbolic"
                     placeholder: "yourname.tinhat.me"   // selfhost: no server of the app's own; the last one signed in to is remembered
                     text: loginView.homeserver
@@ -359,9 +359,9 @@ Item {
                     id: usernameField
                     visible: !loginView.showReset && !loginView.showCreate
                     Layout.fillWidth: true
-                    label: "Username"
+                    label: qsTr("Username")
                     icon: "user-symbolic"
-                    placeholder: "you"
+                    placeholder: qsTr("you")
                     enabled: !loginView.busy
                     onAccepted: passwordField.focusField()
                 }
@@ -370,7 +370,7 @@ Item {
                     id: passwordField
                     visible: !loginView.showReset && !loginView.showCreate
                     Layout.fillWidth: true
-                    label: "Password"
+                    label: qsTr("Password")
                     icon: "lock-symbolic"
                     password: true
                     enabled: !loginView.busy
@@ -389,7 +389,7 @@ Item {
                     // QA 12.1.11 D6: lit without a server too — the click answers (bridge.rs sign_in_server: the server
                     // of a full @name:server user ID, else "Type your server's address first")
                     enabled: usernameField.text.length > 0 && passwordField.text.length > 0
-                    text: "Sign in"
+                    text: qsTr("Sign in")
                     onClicked: loginView.tryLogin()
                 }
 
@@ -469,10 +469,10 @@ Item {
                         app: loginView.app
                         id: inviteCodeField
                         Layout.fillWidth: true
-                        label: "Invite code"
+                        label: qsTr("Invite code")
                         icon: "mail-message-symbolic"
                         prefix: "TH-"                 // 10.4: only the last part is typed
-                        placeholder: "XXXX-XXXX"
+                        placeholder: qsTr("XXXX-XXXX")
                         enabled: !loginView.busy
                         // A pasted full code keeps working: drop the prefix the field already shows. A pasted invite
                         // link puts its code here (selfhost/firstrun §4, InviteLink.qml).
@@ -496,9 +496,9 @@ Item {
                         app: loginView.app
                         id: newUserField
                         Layout.fillWidth: true
-                        label: "Username"
+                        label: qsTr("Username")
                         icon: "user-symbolic"
-                        placeholder: "lowercase, no spaces"
+                        placeholder: qsTr("lowercase, no spaces")
                         enabled: !loginView.busy
                         onAccepted: displayNameField.focusField()
                     }
@@ -506,9 +506,9 @@ Item {
                         app: loginView.app
                         id: displayNameField
                         Layout.fillWidth: true
-                        label: "Display name (optional)"
+                        label: qsTr("Display name (optional)")
                         icon: "contact-new-symbolic"
-                        placeholder: "How people see you"
+                        placeholder: qsTr("How people see you")
                         enabled: !loginView.busy
                         onAccepted: newPwField.focusField()
                     }
@@ -516,7 +516,7 @@ Item {
                         app: loginView.app
                         id: newPwField
                         Layout.fillWidth: true
-                        label: "Password"
+                        label: qsTr("Password")
                         icon: "lock-symbolic"
                         password: true
                         enabled: !loginView.busy
@@ -526,7 +526,7 @@ Item {
                         app: loginView.app
                         id: newPw2Field
                         Layout.fillWidth: true
-                        label: "Password again"
+                        label: qsTr("Password again")
                         icon: "lock-symbolic"
                         password: true
                         enabled: !loginView.busy
@@ -549,7 +549,7 @@ Item {
                         Layout.fillWidth: true
                         busy: loginView.busy
                         enabled: loginView.createReady
-                        text: "Create account"
+                        text: qsTr("Create account")
                         onClicked: loginView.tryCreate()
                     }
                     Controls.Label {
@@ -618,7 +618,7 @@ Item {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         horizontalAlignment: Text.AlignHCenter
-                        text: "We'll email you a link. Open it, then set a new password here."
+                        text: qsTr("We'll email you a link. Open it, then set a new password here.")
                         color: Th.loginHintFg
                         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     }
@@ -628,9 +628,9 @@ Item {
                         id: resetEmailField
                         visible: loginView.resetStage !== "done" && loginView.resetByEmail
                         Layout.fillWidth: true
-                        label: "Email"
+                        label: qsTr("Email")
                         icon: "mail-message-symbolic"
-                        placeholder: "you@example.com"
+                        placeholder: qsTr("you@example.com")
                         enabled: !loginView.busy
                         onAccepted: loginView.tryReset()
                     }
@@ -643,7 +643,7 @@ Item {
                         enabled: !loginView.busy && resetEmailField.text.indexOf("@") > 0
                         // Wording carries the state: the second press is a re-send, and
                         // saying so stops it reading as "did that not work?"
-                        text: loginView.resetStage === "sent" ? "Resend the email" : "Email me a reset link"
+                        text: loginView.resetStage === "sent" ? qsTr("Resend the email") : qsTr("Email me a reset link")
                         onClicked: loginView.tryReset()
                     }
 
@@ -656,7 +656,7 @@ Item {
                         id: resetPwField
                         visible: loginView.resetStage === "sent"
                         Layout.fillWidth: true
-                        label: "New password"
+                        label: qsTr("New password")
                         icon: "lock-symbolic"
                         password: true
                         enabled: !loginView.busy
@@ -667,7 +667,7 @@ Item {
                         id: resetPw2Field
                         visible: loginView.resetStage === "sent"
                         Layout.fillWidth: true
-                        label: "Confirm new password"
+                        label: qsTr("Confirm new password")
                         icon: "lock-symbolic"
                         password: true
                         enabled: !loginView.busy
@@ -680,7 +680,7 @@ Item {
                                  && resetPwField.text !== resetPw2Field.text
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
-                        text: "Those two don't match."
+                        text: qsTr("Those two don't match.")
                         color: Th.loginErrorFg
                         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                     }
@@ -691,7 +691,7 @@ Item {
                         busy: loginView.busy
                         enabled: !loginView.busy && resetPwField.text.length >= 8
                                  && resetPwField.text === resetPw2Field.text
-                        text: "Set new password"
+                        text: qsTr("Set new password")
                         onClicked: loginView.tryResetComplete()
                     }
 

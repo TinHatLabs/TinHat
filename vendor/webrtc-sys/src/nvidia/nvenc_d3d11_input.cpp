@@ -1,4 +1,4 @@
-// PATCH (Tin Hat 12.2.3, win-share-1223): see nvenc_d3d11_input.h. Windows only (compiled in the Windows NVIDIA block).
+// PATCH (Tin Hat 12.2.3): see nvenc_d3d11_input.h. Windows only (compiled in the Windows NVIDIA block).
 #include "nvenc_d3d11_input.h"
 
 #if defined(_WIN32)

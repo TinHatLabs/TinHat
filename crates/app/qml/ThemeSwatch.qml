@@ -3,6 +3,7 @@
 // name 1, name 2) at x 5 / 12 / 19, y 5. `colours` = [fill, border, dot 1, dot 2, dot 3] as Qt colour strings — the row
 // theme's own roles (theme_store.rs recent_rows), never the active theme's; nothing is drawn without them.
 import QtQuick
+import dev.tinhat.app   // Tokens (UI audit ws08)
 
 Rectangle {
     id: sw
@@ -10,7 +11,7 @@ Rectangle {
     readonly property bool ok: !!sw.colours && sw.colours.length === 5
     width: 30
     height: 16
-    radius: 4
+    radius: Tokens.radiusXs
     visible: sw.ok
     color: sw.ok ? sw.colours[0] : "transparent"
     border.width: 1

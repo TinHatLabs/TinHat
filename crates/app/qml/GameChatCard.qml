@@ -138,7 +138,7 @@ Rectangle {
     implicitHeight: col.implicitHeight + 20
     width: implicitWidth
     height: implicitHeight
-    radius: 12
+    radius: Tokens.radiusLg
     color: Th.bubbleOtherBg
     border.width: 1
     border.color: gameCardRoot.isRig && !gameCardRoot.quiet ? Th.accentDim : Th.bubbleOtherBorder
@@ -149,11 +149,11 @@ Rectangle {
     ColumnLayout {
         id: col
         anchors.fill: parent
-        anchors.leftMargin: 12
-        anchors.rightMargin: 12
-        anchors.topMargin: 10
-        anchors.bottomMargin: 10
-        spacing: 6
+        anchors.leftMargin: Tokens.space6
+        anchors.rightMargin: Tokens.space6
+        anchors.topMargin: Tokens.space5
+        anchors.bottomMargin: Tokens.space5
+        spacing: Tokens.space3
 
         // the quiet card: one muted line (the web's .quiet, 12.5 px)
         Controls.Label {
@@ -174,7 +174,7 @@ Rectangle {
             Rectangle {   // the game's tile in the art colours (♠ on the felt; The Rig's gold-trimmed ★ on the machine body)
                 Accessible.ignored: true
                 Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 30; implicitHeight: 30; radius: 8
+                implicitWidth: 30; implicitHeight: 30; radius: Tokens.radius
                 color: gameCardRoot.isRig ? (gameCardRoot.art.machineBody || Th.bubbleOtherBg) : (gameCardRoot.art.feltCentre || Th.accentDim)
                 border.width: gameCardRoot.isRig ? 1 : 0
                 border.color: gameCardRoot.art.machineTrim || Th.accentBase
@@ -192,10 +192,10 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 visible: gameCardRoot.isInvite
-                spacing: 2
+                spacing: Tokens.space1
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 4
+                    spacing: Tokens.space2
                     PersonName {
                         visible: gameCardRoot.live
                         Layout.fillWidth: false
@@ -273,9 +273,9 @@ Rectangle {
                 required property var modelData
                 readonly property bool someone: /^~/.test(netRow.modelData.u)
                 Layout.fillWidth: true
-                Layout.leftMargin: 2
-                Layout.rightMargin: 2
-                spacing: 8
+                Layout.leftMargin: Tokens.space1
+                Layout.rightMargin: Tokens.space1
+                spacing: Tokens.space4
                 PersonName {
                     visible: !netRow.someone
                     Layout.fillWidth: true

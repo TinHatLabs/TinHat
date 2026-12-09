@@ -1,4 +1,4 @@
-// CallHostDialog.qml — calls round M1 (share calls-round/DESIGN.md §2.4): "Join a call hosted elsewhere?". Shown when
+// CallHostDialog.qml — calls round M1 (design §2.4): "Join a call hosted elsewhere?". Shown when
 // the call in this room runs on another server's call service (callctl.callHostPrompt, set by call_ctl.rs instead of a
 // join failure). Nothing has been requested from that service yet: Join asks it once for this call, "Always trust"
 // also saves the host to account data dev.tinhat.call_hosts (synced; Settings › Calls lists it), Cancel sends nothing.
@@ -9,7 +9,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app: null
     // the prompt JSON: {room, host, serviceUrl, advertiser, advertiserName, words:{title, body, join, always, cancel}}
@@ -47,7 +47,7 @@ Controls.Dialog {
     ColumnLayout {
         id: guard
         width: dlg.boxWidth - dlg.leftPadding - dlg.rightPadding
-        spacing: 8
+        spacing: Tokens.space4
         focus: true
         Keys.onReturnPressed: (event) => { event.accepted = true }
         Keys.onEnterPressed: (event) => { event.accepted = true }
@@ -70,10 +70,10 @@ Controls.Dialog {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
+            anchors.leftMargin: Tokens.space6
+            anchors.rightMargin: Tokens.space6
             layoutDirection: Qt.RightToLeft
-            spacing: 8
+            spacing: Tokens.space4
             ThButton {
                 objectName: "callHostCancel"
                 app: dlg.app

@@ -3093,6 +3093,21 @@
     {
       "expect": {
         "item": {
+          "a": "room.search"
+        },
+        "ok": true
+      },
+      "input": {
+        "item": {
+          "a": "room.search"
+        },
+        "row": "composer.start"
+      },
+      "name": "room.search"
+    },
+    {
+      "expect": {
+        "item": {
           "a": "room.status.clear"
         },
         "ok": true

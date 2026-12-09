@@ -704,7 +704,7 @@ fn initial_server_field_now() -> String {
     return initial_server_field(last, "", None);
 }
 
-/// Where the sign-in card's Server field starts (12.2.3, win-share-1223): this device's last server (`last` =
+/// Where the sign-in card's Server field starts (12.2.3): this device's last server (`last` =
 /// ui-last-server); on a device that has none, and only with the self-test sign-in (TINHAT_GUI_LOGIN="user:password")
 /// set, the harness's server (`env_hs` = TINHAT_HS / TINHAT_SERVER, [`env_homeserver`]). Until 12.2.2 the self-test
 /// sign-in on a fresh install always went to an empty Server field and stopped on SERVER_FIELD_HINT (its user part

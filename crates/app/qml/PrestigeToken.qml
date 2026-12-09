@@ -79,7 +79,7 @@ Item {
         HoverHandler { id: hov }
         Controls.ToolTip.text: Prestige.label(tok.rank)
         Controls.ToolTip.visible: hov.hovered && tok.rank > 0
-        Controls.ToolTip.delay: Kirigami.Units.toolTipDelay
+        Controls.ToolTip.delay: Tokens.tipDelay
     }
 
     // the one-time shine (§3.1): only for a look that has it, focused + motion on, once per person per run

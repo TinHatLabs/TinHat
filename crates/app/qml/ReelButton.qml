@@ -5,7 +5,7 @@ import dev.tinhat.app   // Th: the reel.button.* tokens
 
 T.Button {
     id: b
-    property real radius: 8
+    property real radius: Tokens.radius
     property bool primary: false
     property bool quiet: false
     property string hint: ""
@@ -20,8 +20,9 @@ T.Button {
              : b.checked ? Qt.rgba(0, 0, 0, Th.reelButtonBgChecked.a)   // theme-lint: ok PARITY P72 — 10.6's black wash, 0 px in 1a
              : b.quiet ? (b.hovered ? Th.reelButtonQuietBgHover : "transparent")
              : (b.hovered ? Th.reelButtonBgHover : Th.reelButtonBg)
-        border.color: b.primary ? "transparent" : b.checked ? Th.reelButtonBorderChecked : Th.reelButtonBorder
-        opacity: b.enabled ? 1 : 0.45
+        border.width: b.visualFocus ? Tokens.focusRingWidth : 1
+        border.color: b.visualFocus ? Th.borderFocus : b.primary ? "transparent" : b.checked ? Th.reelButtonBorderChecked : Th.reelButtonBorder
+        opacity: b.enabled ? 1 : Tokens.disabledOpacity
     }
     contentItem: Text {
         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
@@ -31,9 +32,9 @@ T.Button {
         font.weight: b.primary ? Font.DemiBold : Font.Medium
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        opacity: b.enabled ? 1 : 0.6
+        opacity: b.enabled ? 1 : Tokens.disabledOpacity
     }
     T.ToolTip.visible: hint.length > 0 && hovered
     T.ToolTip.text: hint
-    T.ToolTip.delay: 500
+    T.ToolTip.delay: Tokens.tipDelay
 }

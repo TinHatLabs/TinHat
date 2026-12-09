@@ -6,12 +6,18 @@
 // Keyboard: tab-focusable with a visible accentBright focus ring (custom backgrounds
 // don't get the Breeze ring for free).
 import QtQuick
-import QtQuick.Controls as Controls
+import QtQuick.Templates as T   // ui/ws07-controls: a house control, no platform style underneath
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the active theme (docs/MIGRATING-THEME.md)
 
-Controls.Button {
+T.Button {
     id: btn
+    // the platform styles' sizing rule (what Controls.Button gave it): the pill and the label set the size
+    implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
+                            implicitContentWidth + leftPadding + rightPadding)
+    implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
+                             implicitContentHeight + topPadding + bottomPadding)
+    hoverEnabled: true
     required property var app   // ApplicationWindow (theme tokens); set by parent
     property bool busy: false   // show a spinner instead of the label (still themed/lit)
     FallbackTheme { id: fallbackTheme }
@@ -29,7 +35,7 @@ Controls.Button {
     icon.color: Th.buttonCtaFg
     focusPolicy: Qt.StrongFocus
     // Disabled: drop the chroma, no glow (0.5 = the app-wide disabled opacity).
-    opacity: enabled ? 1.0 : 0.5
+    opacity: enabled ? 1 : Tokens.disabledOpacity
 
     contentItem: Item {
         implicitWidth: btn.busy ? spinner.implicitWidth : row.implicitWidth

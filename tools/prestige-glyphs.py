@@ -34,7 +34,7 @@ HAT = [
 # the crease that runs from the fold down to the brim (negative space, filled looks only)
 CREASE = [(13.9, 8.0), (11.2, 13.6)]
 CREASE_W = 1.1
-OUTLINE_W = 2.3  # rank 1: ~1.35 px at 14 px (was 1.7: read too faint on OLED, lab7 review 11-19)
+OUTLINE_W = 2.3  # rank 1: ~1.35 px at 14 px (was 1.7: read too faint on OLED, review 11-19)
 RING_R = 10.9
 RING_W = 1.5
 STAR_ANGLE = -45.0  # degrees, 0 = right, negative = up

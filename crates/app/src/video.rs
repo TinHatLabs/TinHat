@@ -29,6 +29,8 @@ extern "C" {
     fn tinhat_input_watch_install();
     fn tinhat_input_idle_ms() -> c_longlong;
     fn tinhat_platform_reduced_motion() -> c_int;
+    fn tinhat_platform_high_contrast() -> c_int;
+    fn tinhat_os_a11y_watch_install();
     fn tinhat_caret_set_reduced(reduced: c_int);
 }
 
@@ -50,6 +52,22 @@ pub fn input_idle_ms() -> Option<u64> {
 /// QML reads KDE's animation speed through Kirigami.Units. Needs no QGuiApplication.
 pub fn platform_reduced_motion() -> bool {
     unsafe { tinhat_platform_reduced_motion() != 0 }
+}
+
+/// 12.3 (UI audit ws11): Windows high contrast (SPI_GETHIGHCONTRAST): None = off, Some(true) = on with a light window
+/// colour, Some(false) = on with a dark one. Elsewhere None (os_a11y.rs reads the portal). Needs no QGuiApplication.
+pub fn platform_high_contrast() -> Option<bool> {
+    match unsafe { tinhat_platform_high_contrast() } {
+        1 => Some(false),
+        2 => Some(true),
+        _ => None,
+    }
+}
+
+/// 12.3 (UI audit ws11): Windows — call os_a11y's change hook whenever Windows broadcasts a settings / colour change
+/// (WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WM_THEMECHANGED). Elsewhere a no-op. GUI thread, after the QGuiApplication.
+pub fn os_a11y_watch_install() {
+    unsafe { tinhat_os_a11y_watch_install() }
 }
 
 /// 11.0 (GPU.md §2.1, R5): Reduce motion → a steady text caret; off → it blinks for 5 s after input again. GUI thread.

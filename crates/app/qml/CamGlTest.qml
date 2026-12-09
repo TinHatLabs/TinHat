@@ -12,7 +12,7 @@ Window {
     visible: true
     width: 960
     height: 540
-    title: "Tin Hat — camera GL self-test"
+    title: qsTr("Tin Hat — camera GL self-test")
     color: "#0a0a0a"
 
     CamGlTest { id: camGlTest }
@@ -23,7 +23,7 @@ Window {
     Text {
         anchors.centerIn: parent
         color: "#777777"
-        text: "camera GL self-test — building selfview pipeline…"
+        text: qsTr("camera GL self-test — building selfview pipeline…")
     }
 
     // Give the window/scenegraph a moment to realize before attaching + PLAYING the pipeline.

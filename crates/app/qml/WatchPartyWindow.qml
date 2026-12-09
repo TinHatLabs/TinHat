@@ -175,7 +175,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         return k === "file" ? "File" : (k === "song" ? "Song" : "")
     }
     function openInLabel(svc) {
-        return svc === "spotify" ? "Open in Spotify" : (svc === "apple" ? "Open in Apple Music" : (svc === "ytmusic" ? "Open in YouTube Music" : "Open link"))
+        return svc === "spotify" ? qsTr("Open in Spotify") : (svc === "apple" ? qsTr("Open in Apple Music") : (svc === "ytmusic" ? qsTr("Open in YouTube Music") : qsTr("Open link")))
     }
     // 11.4 Browse: what the tabs ask the controller for (the controller answers in browseInfo).
     function fmtViews(n) {
@@ -439,7 +439,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         var link = (it.source && it.source.url) ? String(it.source.url) : String(it.url || "")
         var what = [String(it.title || it.url || ""), it.artist ? String(it.artist) : ""].filter(function (x) { return x.length > 0 }).join(" — ")
         sheet.app.room.send("🎬 Media Party: " + what + "\n" + link)
-        sheet.app.showPassiveNotification("Shared to the chat", 2000)
+        sheet.app.showPassiveNotification(qsTr("Shared to the chat"), 2000)
     }
 
     width: Kirigami.Units.gridUnit * 32
@@ -447,7 +447,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     minimumWidth: sheet.mini ? 240 : 360
     minimumHeight: sheet.mini ? 135 : 400
     color: Th.watchpartyBg
-    title: "Media Party — Tin Hat"
+    title: qsTr("Media Party — Tin Hat")
     objectName: "watchparty"   // stable id for KWin rules
     visible: false             // shown via show() from Main.qml
 
@@ -649,14 +649,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         anchors.bottomMargin: 18
         implicitWidth: undoRow.implicitWidth + 24
         implicitHeight: undoRow.implicitHeight + 12
-        radius: 8
+        radius: Tokens.radius
         color: Th.watchpartyClickToPlayBg
         Accessible.role: Accessible.AlertMessage
         Accessible.name: "Queue cleared"
         RowLayout {
             id: undoRow
             anchors.centerIn: parent
-            spacing: 10
+            spacing: Tokens.space5
             Controls.Label { textFormat: Text.PlainText; text: "Queue cleared"; color: Th.watchpartyClickToPlayFg; font.bold: true }
             ThButton {
                 app: sheet.app
@@ -715,7 +715,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         var st = li.status ? String(li.status) : ""
         if (st === "search") {
             // selfhost (the web's add flow): no search on this server — words wait for a link
-            if (!sheet.searchOn) { sheet.addNote = "Paste a link to a video or song — searching isn't available on this server."; return }
+            if (!sheet.searchOn) { sheet.addNote = qsTr("Paste a link to a video or song — searching isn't available on this server."); return }
             if (sheet.browseTab !== "music") sheet.browseTab = "search"; sheet.runBrowse(); return
         }
         if (st === "queued" || st === "playing" || st === "card" || st === "error" || st === "browse") sheet.songCard = null
@@ -800,16 +800,16 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         property int idx: -1
         readonly property var item: (idx >= 0 && idx < sheet.queue.length) ? sheet.queue[idx] : null
         readonly property string link: item ? String((item.source && item.source.url) ? item.source.url : (item.url || "")) : ""
-        Controls.MenuItem { opacity: enabled ? 1 : 0.45; text: "Play now"; icon.name: "media-playback-start"; enabled: sheet.canControl; onTriggered: sheet.playNowAt(rowMenu.idx) }
-        Controls.MenuItem { opacity: enabled ? 1 : 0.45; text: "Play next"; icon.name: "media-playlist-append"; enabled: sheet.inParty && rowMenu.idx !== sheet.nowIndex && rowMenu.idx !== sheet.nowIndex + 1; onTriggered: sheet.moveToNext(rowMenu.idx) }
-        Controls.MenuItem { opacity: enabled ? 1 : 0.45; text: "Move to top"; icon.name: "go-top-symbolic"; enabled: sheet.inParty && rowMenu.idx > 0; onTriggered: sheet.moveItem(rowMenu.idx, 0) }
-        Controls.MenuItem { opacity: enabled ? 1 : 0.45; text: "Move up"; icon.name: "go-up-symbolic"; enabled: sheet.inParty && rowMenu.idx > 0; onTriggered: sheet.moveItem(rowMenu.idx, rowMenu.idx - 1) }
-        Controls.MenuItem { opacity: enabled ? 1 : 0.45; text: "Move down"; icon.name: "go-down-symbolic"; enabled: sheet.inParty && rowMenu.idx >= 0 && rowMenu.idx < sheet.queue.length - 1; onTriggered: sheet.moveItem(rowMenu.idx, rowMenu.idx + 1) }
+        Controls.MenuItem { opacity: enabled ? 1 : Tokens.disabledOpacity; text: qsTr("Play now"); icon.name: "media-playback-start"; enabled: sheet.canControl; onTriggered: sheet.playNowAt(rowMenu.idx) }
+        Controls.MenuItem { opacity: enabled ? 1 : Tokens.disabledOpacity; text: qsTr("Play next"); icon.name: "media-playlist-append"; enabled: sheet.inParty && rowMenu.idx !== sheet.nowIndex && rowMenu.idx !== sheet.nowIndex + 1; onTriggered: sheet.moveToNext(rowMenu.idx) }
+        Controls.MenuItem { opacity: enabled ? 1 : Tokens.disabledOpacity; text: qsTr("Move to top"); icon.name: "go-top-symbolic"; enabled: sheet.inParty && rowMenu.idx > 0; onTriggered: sheet.moveItem(rowMenu.idx, 0) }
+        Controls.MenuItem { opacity: enabled ? 1 : Tokens.disabledOpacity; text: qsTr("Move up"); icon.name: "go-up-symbolic"; enabled: sheet.inParty && rowMenu.idx > 0; onTriggered: sheet.moveItem(rowMenu.idx, rowMenu.idx - 1) }
+        Controls.MenuItem { opacity: enabled ? 1 : Tokens.disabledOpacity; text: qsTr("Move down"); icon.name: "go-down-symbolic"; enabled: sheet.inParty && rowMenu.idx >= 0 && rowMenu.idx < sheet.queue.length - 1; onTriggered: sheet.moveItem(rowMenu.idx, rowMenu.idx + 1) }
         Controls.MenuSeparator {}
-        Controls.MenuItem { opacity: enabled ? 1 : 0.45; text: "Open link"; icon.name: "link-symbolic"; enabled: rowMenu.link.length > 0; onTriggered: LinkGate.open(rowMenu.link) }
-        Controls.MenuItem { opacity: enabled ? 1 : 0.45; text: "Copy link"; icon.name: "edit-copy-symbolic"; enabled: rowMenu.link.length > 0; onTriggered: { if (sheet.app) sheet.app.copyToClipboard(rowMenu.link); sheet.showOsd("Link copied", "edit-copy-symbolic") } }
+        Controls.MenuItem { opacity: enabled ? 1 : Tokens.disabledOpacity; text: qsTr("Open link"); icon.name: "link-symbolic"; enabled: rowMenu.link.length > 0; onTriggered: LinkGate.open(rowMenu.link) }
+        Controls.MenuItem { opacity: enabled ? 1 : Tokens.disabledOpacity; text: qsTr("Copy link"); icon.name: "edit-copy-symbolic"; enabled: rowMenu.link.length > 0; onTriggered: { if (sheet.app) sheet.app.copyToClipboard(rowMenu.link); sheet.showOsd("Link copied", "edit-copy-symbolic") } }
         Controls.MenuSeparator {}
-        Controls.MenuItem { opacity: enabled ? 1 : 0.45; text: "Remove"; icon.name: "edit-delete-remove-symbolic"; enabled: sheet.inParty; onTriggered: sheet.removeAt(rowMenu.idx) }
+        Controls.MenuItem { opacity: enabled ? 1 : Tokens.disabledOpacity; text: qsTr("Remove"); icon.name: "edit-delete-remove-symbolic"; enabled: sheet.inParty; onTriggered: sheet.removeAt(rowMenu.idx) }
     }
 
     // ================================================================================================================
@@ -854,7 +854,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             boundsBehavior: Flickable.StopAtBounds
             contentWidth: width
             contentHeight: sheet.stacked ? stagePane.height + sidePane.height : height
-            Controls.ScrollBar.vertical: Controls.ScrollBar { policy: sheet.stacked ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AlwaysOff }
+            Controls.ScrollBar.vertical: FoxScrollBar { policy: sheet.stacked ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AlwaysOff }
             // a resize across 960 / a mode change: the stacked scroll position means nothing in the new layout
             onInteractiveChanged: contentY = 0
 
@@ -874,7 +874,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     boundsBehavior: Flickable.StopAtBounds
                     contentWidth: width
                     contentHeight: sheet.wide ? stageCol.implicitHeight + sheet.pad * 2 : height
-                    Controls.ScrollBar.vertical: Controls.ScrollBar { policy: stageFlick.interactive ? Controls.ScrollBar.AsNeeded : Controls.ScrollBar.AlwaysOff }
+                    Controls.ScrollBar.vertical: FoxScrollBar { policy: stageFlick.interactive ? Controls.ScrollBar.AsNeeded : Controls.ScrollBar.AlwaysOff }
 
                     ColumnLayout {
                         id: stageCol
@@ -900,7 +900,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             RowLayout {
                                 Layout.fillWidth: true
                                 ThHeading {
-                                    text: "Media Party"
+                                    text: qsTr("Media Party")
                                     color: Th.watchpartyFg
                                 }
                                 Controls.Label {
@@ -918,10 +918,10 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 ThToolButton {   // 10.1 (TH-WP-05): take / release the remote
                                     app: sheet.app
                                     visible: sheet.inParty
-                                    label: stageCol.width < 560 ? "" : (sheet.amHost ? "Release host" : (sheet.hostId.length > 0 ? "Take over as host" : "Become host"))
+                                    label: stageCol.width < 560 ? "" : (sheet.amHost ? qsTr("Release host") : (sheet.hostId.length > 0 ? qsTr("Take over as host") : qsTr("Become host")))
                                     iconName: "user-identity"
-                                    tip: sheet.amHost ? "Let anyone drive playback again"
-                                                      : "Only the host can play, pause, seek and skip; everyone can still queue"
+                                    tip: sheet.amHost ? qsTr("Let anyone drive playback again")
+                                                      : qsTr("Only the host can play, pause, seek and skip; everyone can still queue")
                                     onClicked: sheet.runAction("watchParty.host.toggle")
                                 }
                             }
@@ -941,7 +941,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 spacing: Kirigami.Units.largeSpacing
                                 visible: sheet.nowItem !== null && !sheet.memoryClock
                                 Rectangle {
-                                    implicitWidth: 48; implicitHeight: 48; radius: 6; clip: true
+                                    implicitWidth: 48; implicitHeight: 48; radius: Tokens.radiusSm; clip: true
                                     color: Th.watchpartyQueueRowBg
                                     border.width: 1; border.color: Th.watchpartyQueueRowBorder
                                     Image {
@@ -956,6 +956,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         anchors.centerIn: parent
                                         visible: LinkGate.imageSrc(sheet.nowItem ? sheet.nowItem.art : "") === ""
                                         source: "video-television-symbolic"
+                                        isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                                         color: Th.watchpartyEmptyIcon
                                         implicitWidth: 22; implicitHeight: 22
                                     }
@@ -986,14 +987,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 }
                                 RowLayout {
                                     visible: !!(sheet.nowItem && sheet.nowItem.addedBy && String(sheet.nowItem.addedBy).length > 0)
-                                    spacing: 4
+                                    spacing: Tokens.space2
                                     Avatar { app: sheet.app; size: 20; name: sheet.nowItem ? sheet.nameOf(String(sheet.nowItem.addedBy || "")) : ""; seed: sheet.nowItem ? String(sheet.nowItem.addedBy || "") : ""; imageSource: sheet.nowItem ? sheet.avatarOf(String(sheet.nowItem.addedBy || "")) : "" }
                                     PrestigeToken { visible: stageCol.width >= 560 && rank > 0; mxid: sheet.nowItem ? String(sheet.nowItem.addedBy || "") : ""; roomId: sheet.roomId; gap: false }   // mini games v1
                                     Controls.Label { visible: stageCol.width >= 560; textFormat: Text.PlainText; text: sheet.nowItem ? sheet.nameOf(String(sheet.nowItem.addedBy || "")) : ""; color: Th.watchpartyMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; elide: Text.ElideRight; Layout.maximumWidth: 120 }
                                 }
                                 Rectangle {   // source badge
                                     visible: sheet.badgeOf(sheet.nowItem).length > 0 && stageCol.width >= 640
-                                    implicitWidth: npBadge.implicitWidth + 12; implicitHeight: npBadge.implicitHeight + 2; radius: 8
+                                    implicitWidth: npBadge.implicitWidth + 12; implicitHeight: npBadge.implicitHeight + 2; radius: Tokens.radius
                                     color: Th.watchpartyQueueRowBg; border.width: 1; border.color: Th.watchpartyQueueRowBorder
                                     Controls.Label { id: npBadge; anchors.centerIn: parent; textFormat: Text.PlainText; text: sheet.badgeOf(sheet.nowItem); color: Th.watchpartyMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                                 }
@@ -1003,7 +1004,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     text: sheet.openInLabel(sheet.nowItem && sheet.nowItem.source ? String(sheet.nowItem.source.service || "") : "")
                                     onClicked: LinkGate.open(String(sheet.nowItem.source.url || sheet.nowItem.url))
                                 }
-                                ThToolButton { app: sheet.app; iconName: "document-share-symbolic"; iconSize: 16; tip: "Share to chat"; onClicked: sheet.shareToChat() }   // 11.4
+                                ThToolButton { app: sheet.app; iconName: "document-share-symbolic"; iconSize: 16; tip: qsTr("Share to chat"); onClicked: sheet.shareToChat() }   // 11.4
                             }
                         }
 
@@ -1183,8 +1184,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     visible: sheet.nowUrl.length === 0
                                     app: sheet.app
                                     iconName: "video-television-symbolic"
-                                    title: "Nothing playing"
-                                    explanation: sheet.mini ? "" : "Paste a link or search, then pick what to play."
+                                    title: qsTr("Nothing playing")
+                                    explanation: sheet.mini ? "" : qsTr("Paste a link or search, then pick what to play.")
                                 }
                                 // A synced Memories replay plays in the Memories window.
                                 ColumnLayout {
@@ -1194,7 +1195,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     spacing: Kirigami.Units.smallSpacing
                                     visible: sheet.memoryClock
                                     Kirigami.Icon { Layout.alignment: Qt.AlignHCenter; source: "camera-video-symbolic"; color: Th.watchpartyEmptyIcon; implicitWidth: 44; implicitHeight: 44 }
-                                    Controls.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "A synced Memories replay is playing — it plays in the Memories window."; color: Th.watchpartyEmptyFg; wrapMode: Text.WordWrap }
+                                    Controls.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: qsTr("A synced Memories replay is playing — it plays in the Memories window."); color: Th.watchpartyEmptyFg; wrapMode: Text.WordWrap }
                                 }
                                 // 11.4: buffering
                                 ColumnLayout {
@@ -1203,7 +1204,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     spacing: Kirigami.Units.smallSpacing
                                     visible: sheet.buffering && sheet.nowUrl.length > 0 && sheet.playbackError.length === 0
                                     ThBusyIndicator { Layout.alignment: Qt.AlignHCenter; running: sheet.buffering; size: 36; color: Th.watchpartyBusyFg }
-                                    Controls.Label { Layout.alignment: Qt.AlignHCenter; text: "Buffering…"; color: Th.watchpartyEmptyFg }
+                                    Controls.Label { Layout.alignment: Qt.AlignHCenter; text: qsTr("Buffering…"); color: Th.watchpartyEmptyFg }
                                 }
                                 // LOCAL playback-failure overlay (the party keeps running for everyone else).
                                 ColumnLayout {
@@ -1217,7 +1218,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     GlowButton {
                                         Layout.alignment: Qt.AlignHCenter
                                         app: sheet.app
-                                        text: "Retry"
+                                        text: qsTr("Retry")
                                         onClicked: { sheet.mLoadedUrl = ""; mpv.loadCurrent() }
                                     }
                                 }
@@ -1241,7 +1242,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     RowLayout {
                                         id: osdRow
                                         anchors.centerIn: parent
-                                        spacing: 6
+                                        spacing: Tokens.space3
                                         Kirigami.Icon { visible: osd.icon.length > 0; source: osd.icon; color: Th.watchpartyClickToPlayFg; implicitWidth: 16; implicitHeight: 16 }
                                         Controls.Label {
                                             textFormat: Text.PlainText
@@ -1294,7 +1295,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     Layout.preferredWidth: sheet.tightBar ? 32 : -1   // 11.3 QOL: narrow windows
                                     app: sheet.app
                                     iconName: (sheet.muted || sheet.volume === 0) ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
-                                    tip: sheet.muted ? "Unmute the video (only for you) (M)" : "Mute the video (only for you) (M)"
+                                    tip: sheet.muted ? qsTr("Unmute the video (only for you) (M)") : qsTr("Mute the video (only for you) (M)")
                                     onClicked: sheet.runAction("watchParty.mute")
                                 }
                                 ThSlider {   // 11.3 QOL: hidden under 520 px (the wheel / ↑ ↓ still work)
@@ -1356,7 +1357,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     app: sheet.app
                                     iconName: "media-skip-forward"
                                     enabled: sheet.canControl && sheet.nextQueueUrl().length > 0   // 10.1 (TH-WP-05)
-                                    tip: "Play next in queue (N)"
+                                    tip: qsTr("Play next in queue (N)")
                                     onClicked: sheet.runAction("watchParty.next")
                                 }
                                 ThToolButton {   // 11.3 QOL: theater — the video fills the window (a layout, remembered)
@@ -1365,7 +1366,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     visible: !sheet.videoOnly && stageCol.width >= 400
                                     iconName: "window-symbolic"
                                     active: sheet.theater
-                                    tip: sheet.theater ? "Leave theater (T)" : "Theater (T)"
+                                    tip: sheet.theater ? qsTr("Leave theater (T)") : qsTr("Theater (T)")
                                     onClicked: sheet.setTheater(!sheet.theater)
                                 }
                                 ThToolButton {   // 11.3 QOL: the mini player
@@ -1373,7 +1374,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     app: sheet.app
                                     visible: !sheet.mini
                                     iconName: "window-duplicate-symbolic"
-                                    tip: "Mini player (I)"
+                                    tip: qsTr("Mini player (I)")
                                     onClicked: sheet.setMini(true)
                                 }
                                 ThToolButton {   // 11.4: fullscreen
@@ -1381,7 +1382,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     app: sheet.app
                                     visible: !sheet.mini
                                     iconName: sheet.fullscreen ? "view-restore-symbolic" : "view-fullscreen-symbolic"
-                                    tip: sheet.fullscreen ? "Leave fullscreen (F)" : "Fullscreen (F)"
+                                    tip: sheet.fullscreen ? qsTr("Leave fullscreen (F)") : qsTr("Fullscreen (F)")
                                     onClicked: sheet.setFullscreen(!sheet.fullscreen)
                                 }
                                 ThToolButton {   // 11.3 QOL: the keys card
@@ -1390,7 +1391,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     visible: !sheet.mini && (sheet.videoOnly || stageCol.width >= 400)
                                     iconName: "input-keyboard-symbolic"
                                     active: keysCard.visible
-                                    tip: "Keys (?)"
+                                    tip: qsTr("Keys (?)")
                                     onClicked: keysCard.visible = !keysCard.visible
                                 }
                                 ThToolButton {   // mini: back to the full window
@@ -1399,7 +1400,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     visible: sheet.mini
                                     iconName: "window-duplicate-symbolic"
                                     active: true
-                                    tip: "Back to the full window (I)"
+                                    tip: qsTr("Back to the full window (I)")
                                     onClicked: sheet.setMini(false)
                                 }
                             }
@@ -1415,12 +1416,12 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 Layout.fillWidth: true
                                 visible: sheet.inParty && sheet.viewers.length > 0
                                 spacing: Kirigami.Units.largeSpacing
-                                Controls.Label { text: "Watching"; color: Th.watchpartyMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; height: 20; verticalAlignment: Text.AlignVCenter }
+                                Controls.Label { text: qsTr("Watching"); color: Th.watchpartyMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; height: 20; verticalAlignment: Text.AlignVCenter }
                                 Repeater {
                                     model: sheet.viewers
                                     delegate: RowLayout {
                                         required property var modelData
-                                        spacing: 4
+                                        spacing: Tokens.space2
                                         readonly property string uid: String(modelData.userId || "")
                                         Avatar { app: sheet.app; size: 20; name: sheet.nameOf(parent.uid); seed: parent.uid; imageSource: sheet.avatarOf(parent.uid) }
                                         PrestigeToken { mxid: parent.uid; roomId: sheet.roomId; gap: false }   // mini games v1: the viewer's prestige token
@@ -1429,7 +1430,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             visible: sheet.hostId.length > 0 && parent.uid === sheet.hostId
                                             implicitWidth: hostLbl.implicitWidth + 10; implicitHeight: 14; radius: 7
                                             color: Th.watchpartyQueueRowBgHover; border.width: 1; border.color: Th.watchpartyQueueRowBorderHover
-                                            Controls.Label { id: hostLbl; anchors.centerIn: parent; text: "host"; font.bold: true; font.pixelSize: Th.px(10); color: Th.watchpartyFg }
+                                            Controls.Label { id: hostLbl; anchors.centerIn: parent; text: qsTr("host"); font.bold: true; font.pixelSize: Th.px(10); color: Th.watchpartyFg }
                                         }
                                     }
                                 }
@@ -1439,20 +1440,21 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 Layout.fillWidth: true
                                 GlowButton {
                                     app: sheet.app
-                                    text: sheet.inParty ? "Leave Media Party" : "Join Media Party"
+                                    text: sheet.inParty ? qsTr("Leave Media Party") : qsTr("Join Media Party")
                                     icon.name: sheet.inParty ? "system-log-out-symbolic" : "media-playlist-append"
                                     onClicked: sheet.inParty ? sheet.leaveParty() : sheet.joinParty()
                                 }
                                 Item { Layout.fillWidth: true }
                                 Controls.Label {
                                     visible: !sheet.inParty
-                                    text: "Join to sync playback with the room."
+                                    text: qsTr("Join to sync playback with the room.")
                                     color: Th.watchpartyMetaFg
                                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                 }
                             }
                         }
                     }
+                    FoxWheel {}
                 }
             }
 
@@ -1501,7 +1503,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     boundsBehavior: Flickable.StopAtBounds
                     contentWidth: width
                     contentHeight: sideCol.implicitHeight + sheet.pad * 2
-                    Controls.ScrollBar.vertical: Controls.ScrollBar { policy: sheet.wide ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AlwaysOff }
+                    Controls.ScrollBar.vertical: FoxScrollBar { policy: sheet.wide ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AlwaysOff }
 
                     ColumnLayout {
                         id: sideCol
@@ -1530,7 +1532,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 enabled: sheet.canControl
                                 iconName: "media-playlist-shuffle-symbolic"
                                 iconSize: 16
-                                label: sideCol.width >= 470 ? "Shuffle" : ""
+                                label: sideCol.width >= 470 ? qsTr("Shuffle") : ""
                                 tip: !sheet.canControl && sheet.inParty ? "Only the host (" + sheet.hostName + ") can shuffle the queue" : "Shuffle — what's up next, for everyone"
                                 onClicked: sheet.shuffleUpcoming()
                             }
@@ -1540,7 +1542,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 enabled: sheet.canControl
                                 iconName: "edit-clear-history-symbolic"
                                 iconSize: 16
-                                label: sideCol.width >= 470 ? "Clear played" : ""
+                                label: sideCol.width >= 470 ? qsTr("Clear played") : ""
                                 tip: !sheet.canControl && sheet.inParty ? "Only the host (" + sheet.hostName + ") can clear the queue" : "Clear played — remove what already played, for everyone"
                                 onClicked: sheet.clearPlayed()
                             }
@@ -1551,6 +1553,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 enabled: sheet.canControl
                                 text: "Clear"
                                 Controls.ToolTip.text: !sheet.canControl && sheet.inParty ? "Only the host (" + sheet.hostName + ") can clear the queue" : "Clear the queue (for everyone)"
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.visible: hovered
                                 onClicked: sheet.clearWithUndo()
                             }
@@ -1568,7 +1571,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             boundsBehavior: Flickable.StopAtBounds
                             readonly property real rowH: Kirigami.Units.gridUnit * 2.4
                             readonly property real pitch: rowH + spacing
-                            Controls.ScrollBar.vertical: Controls.ScrollBar { policy: Controls.ScrollBar.AsNeeded }
+                            Controls.ScrollBar.vertical: FoxScrollBar { policy: Controls.ScrollBar.AsNeeded }
                             delegate: Rectangle {
                                 id: qRow
                                 required property var modelData
@@ -1577,7 +1580,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 readonly property bool isNow: url.length > 0 && url === sheet.nowUrl
                                 readonly property bool played: sheet.nowIndex >= 0 && index < sheet.nowIndex
                                 readonly property bool upNext: sheet.nowIndex >= 0 && index === sheet.nowIndex + 1
-                                readonly property bool lit: (qHover.hovered && sheet.dragFrom < 0) || qPlay.activeFocus || qNext.activeFocus || qRemove.activeFocus
+                                readonly property bool lit: (qHover.hovered && sheet.dragFrom < 0) || qPlay.visualFocus || qNext.visualFocus || qRemove.visualFocus
                                 readonly property string adder: String(modelData.addedBy || "")
                                 width: ListView.view ? ListView.view.width : 0
                                 height: queueView.rowH
@@ -1606,7 +1609,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 }
                                 RowLayout {
                                     anchors.fill: parent
-                                    anchors.leftMargin: 2
+                                    anchors.leftMargin: Tokens.space1
                                     anchors.rightMargin: Kirigami.Units.smallSpacing
                                     spacing: Kirigami.Units.smallSpacing
                                     opacity: qRow.played ? 0.55 : 1   // QOL §5: played rows (above the playing one)
@@ -1635,13 +1638,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         visible: qRow.isNow
                                         implicitWidth: nowTag.implicitWidth + 12; implicitHeight: nowTag.implicitHeight + 4; radius: height / 2
                                         color: Th.watchpartyClickToPlayBg
-                                        Controls.Label { id: nowTag; anchors.centerIn: parent; text: "Now playing"; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; color: Th.watchpartyClickToPlayFg }
+                                        Controls.Label { id: nowTag; anchors.centerIn: parent; text: qsTr("Now playing"); font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; color: Th.watchpartyClickToPlayFg }
                                     }
                                     Rectangle {
                                         visible: qRow.upNext
                                         implicitWidth: nextTag.implicitWidth + 12; implicitHeight: nextTag.implicitHeight + 4; radius: height / 2
                                         color: Th.watchpartyQueueRowBgHover; border.width: 1; border.color: Th.watchpartyQueueRowBorderHover
-                                        Controls.Label { id: nextTag; anchors.centerIn: parent; text: "Up next"; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; color: Th.watchpartyFg }
+                                        Controls.Label { id: nextTag; anchors.centerIn: parent; text: qsTr("Up next"); font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; color: Th.watchpartyFg }
                                     }
                                     Image {   // 11.4: the item's art
                                         visible: source.toString().length > 0 && status === Image.Ready
@@ -1661,7 +1664,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     }
                                     Rectangle {   // 11.4: source badge
                                         visible: sheet.badgeOf(qRow.modelData).length > 0 && queueView.width >= 480
-                                        implicitWidth: qBadge.implicitWidth + 12; implicitHeight: qBadge.implicitHeight + 2; radius: 8
+                                        implicitWidth: qBadge.implicitWidth + 12; implicitHeight: qBadge.implicitHeight + 2; radius: Tokens.radius
                                         color: Th.watchpartyQueueRowBg; border.width: 1; border.color: Th.watchpartyQueueRowBorder
                                         Controls.Label { id: qBadge; anchors.centerIn: parent; textFormat: Text.PlainText; text: sheet.badgeOf(qRow.modelData); color: Th.watchpartyMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                                     }
@@ -1673,7 +1676,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         HoverHandler { id: adderHover }
                                         Controls.ToolTip.visible: adderHover.hovered
                                         Controls.ToolTip.text: "Added by " + (qRow.adder === sheet.myId ? "you" : sheet.nameOf(qRow.adder))
-                                        Controls.ToolTip.delay: 400
+                                        Controls.ToolTip.delay: Tokens.tipDelay
                                     }
                                 }
                                 // the hover / keyboard-focus actions float over the row's right end (no reflow: the title
@@ -1691,9 +1694,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         id: qActs
                                         anchors.centerIn: parent
                                         spacing: 0
-                                        ThToolButton { id: qPlay; app: sheet.app; implicitWidth: 32; implicitHeight: 32; iconName: "media-playback-start"; iconSize: 16; tip: sheet.canControl ? "Play now" : sheet.controlRefusal; enabled: sheet.canControl && !qRow.isNow; onClicked: sheet.playNowAt(qRow.index) }
-                                        ThToolButton { id: qNext; app: sheet.app; implicitWidth: 32; implicitHeight: 32; iconName: "media-playlist-append"; iconSize: 16; tip: "Play next"; enabled: sheet.inParty && !qRow.isNow && !qRow.upNext && !(sheet.nowIndex < 0 && qRow.index === 0); onClicked: sheet.moveToNext(qRow.index) }
-                                        ThToolButton { id: qRemove; app: sheet.app; implicitWidth: 32; implicitHeight: 32; iconName: "edit-delete-remove-symbolic"; iconSize: 16; tip: "Remove from the queue"; enabled: sheet.inParty; onClicked: sheet.removeAt(qRow.index) }
+                                        ThToolButton { id: qPlay; app: sheet.app; implicitWidth: 32; implicitHeight: 32; iconName: "media-playback-start"; iconSize: 16; tip: sheet.canControl ? qsTr("Play now") : sheet.controlRefusal; enabled: sheet.canControl && !qRow.isNow; onClicked: sheet.playNowAt(qRow.index) }
+                                        ThToolButton { id: qNext; app: sheet.app; implicitWidth: 32; implicitHeight: 32; iconName: "media-playlist-append"; iconSize: 16; tip: qsTr("Play next"); enabled: sheet.inParty && !qRow.isNow && !qRow.upNext && !(sheet.nowIndex < 0 && qRow.index === 0); onClicked: sheet.moveToNext(qRow.index) }
+                                        ThToolButton { id: qRemove; app: sheet.app; implicitWidth: 32; implicitHeight: 32; iconName: "edit-delete-remove-symbolic"; iconSize: 16; tip: qsTr("Remove from the queue"); enabled: sheet.inParty; onClicked: sheet.removeAt(qRow.index) }
                                     }
                                 }
                             }
@@ -1722,11 +1725,12 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     elide: Text.ElideRight
                                 }
                             }
+                            FoxWheel {}
                         }
                         Controls.Label {
                             Layout.fillWidth: true
                             visible: sheet.queue.length === 0
-                            text: "Queue is empty — paste a link or search below and add something."
+                            text: qsTr("Queue is empty — paste a link or search below and add something.")
                             color: Th.watchpartyMetaFg
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                             wrapMode: Text.WordWrap
@@ -1737,16 +1741,16 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         // ---- 11.4 the one box: a URL adds, words search YouTube (via the server's Tin Hat API) ----
                         RowLayout {
                             Layout.fillWidth: true
-                            Controls.TextField {
+                            ThTextField {
                                 id: searchField
                                 Layout.fillWidth: true
-                                placeholderText: sheet.searchOn ? "Paste a link, or search YouTube…" : "Paste a link…"
+                                placeholderText: sheet.searchOn ? qsTr("Paste a link, or search YouTube…") : qsTr("Paste a link…")
                                 onTextChanged: sheet.onBoxChanged()
                                 // selfhost: words + Enter without the server's search say so (the web's add flow)
                                 onAccepted: {
                                     sheet.suggest("")
                                     if (sheet.boxIsLink) sheet.submitBox(false)
-                                    else if (!sheet.searchOn && searchField.text.trim().length > 0) sheet.addNote = "Paste a link to a video or song — searching isn't available on this server."
+                                    else if (!sheet.searchOn && searchField.text.trim().length > 0) sheet.addNote = qsTr("Paste a link to a video or song — searching isn't available on this server.")
                                 }
                                 // 11.3 QOL (§4): Esc here = hide the suggestions → else clear → else leave the box; never closes
                                 Keys.onEscapePressed: (event) => {
@@ -1758,7 +1762,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             }
                             readonly property bool addable: sheet.boxIsLink && sheet.boxLink.kind !== "playlist" && sheet.boxLink.kind !== "channel"
                             ThButton { app: sheet.app; visible: parent.addable; highlighted: true; enabled: !sheet.adding; text: "Add"; onClicked: sheet.submitBox(false) }
-                            ThButton { app: sheet.app; visible: parent.addable; enabled: !sheet.adding && sheet.canControl; text: "Play now"; onClicked: sheet.submitBox(true) }
+                            ThButton { app: sheet.app; visible: parent.addable; enabled: !sheet.adding && sheet.canControl; text: qsTr("Play now"); onClicked: sheet.submitBox(true) }
                             ThBusyIndicator {   // 11.0 (GPU.md §2.5): still
                                 running: sheet.adding
                                 visible: sheet.adding
@@ -1780,17 +1784,17 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             Layout.fillWidth: true
                             visible: sheet.songCard !== null
                             implicitHeight: cardRow.implicitHeight + 12
-                            radius: 6
+                            radius: Tokens.radiusSm
                             color: Th.watchpartyResultRowBg
                             border.width: 1; border.color: Th.watchpartyResultRowBorder
                             readonly property var meta: (sheet.songCard && sheet.songCard.meta) ? sheet.songCard.meta : ({})
                             readonly property var link: (sheet.songCard && sheet.songCard.link) ? sheet.songCard.link : ({})
                             RowLayout {
                                 id: cardRow
-                                anchors.fill: parent; anchors.margins: 6
+                                anchors.fill: parent; anchors.margins: Tokens.space3
                                 spacing: Kirigami.Units.largeSpacing
                                 Rectangle {
-                                    implicitWidth: 48; implicitHeight: 48; radius: 6; clip: true
+                                    implicitWidth: 48; implicitHeight: 48; radius: Tokens.radiusSm; clip: true
                                     color: Th.watchpartyQueueRowBg; border.width: 1; border.color: Th.watchpartyQueueRowBorder
                                     Image { anchors.fill: parent; source: LinkGate.imageSrc(parent.parent.parent.meta.thumb); visible: status === Image.Ready; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 96; sourceSize.height: 96 }
                                     Kirigami.Icon { anchors.centerIn: parent; visible: LinkGate.imageSrc(parent.parent.parent.meta.thumb) === ""; source: "emblem-music-symbolic"; color: Th.watchpartyEmptyIcon; implicitWidth: 22; implicitHeight: 22 }
@@ -1805,19 +1809,19 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 Rectangle {   // source badge
                                     readonly property string b: sheet.badgeOf({ source: { service: String(parent.parent.link.service || "") } })
                                     visible: b.length > 0
-                                    implicitWidth: cBadge.implicitWidth + 12; implicitHeight: cBadge.implicitHeight + 2; radius: 8
+                                    implicitWidth: cBadge.implicitWidth + 12; implicitHeight: cBadge.implicitHeight + 2; radius: Tokens.radius
                                     color: Th.watchpartyQueueRowBg; border.width: 1; border.color: Th.watchpartyQueueRowBorder
                                     Controls.Label { id: cBadge; anchors.centerIn: parent; textFormat: Text.PlainText; text: parent.b; color: Th.watchpartyMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                                 }
                                 ThButton {
                                     app: sheet.app
                                     visible: String(parent.parent.meta.preview || "").length > 0
-                                    text: sheet.previewPlaying ? "Stop preview" : "Preview 30 s"
+                                    text: sheet.previewPlaying ? qsTr("Stop preview") : qsTr("Preview 30 s")
                                     icon.name: sheet.previewPlaying ? "media-playback-stop" : "media-playback-start"
                                     onClicked: sheet.togglePreview(String(parent.parent.meta.preview || ""))
                                 }
                                 ThButton { app: sheet.app; highlighted: true; text: sheet.openInLabel(String(parent.parent.link.service || "")); onClicked: LinkGate.open(String(parent.parent.link.input || "")) }
-                                ThToolButton { app: sheet.app; iconName: "window-close-symbolic"; iconSize: 16; tip: "Dismiss"; onClicked: { previewPlayer.stop(); sheet.songCard = null } }
+                                ThToolButton { app: sheet.app; iconName: "window-close-symbolic"; iconSize: 16; tip: qsTr("Dismiss"); onClicked: { previewPlayer.stop(); sheet.songCard = null } }
                             }
                         }
 
@@ -1833,11 +1837,11 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: Th.watchpartySectionDivider }
                                 Row {
                                     id: tabRow
-                                    spacing: 2
+                                    spacing: Tokens.space1
                                     Repeater {
                                         // selfhost: without the server's YouTube search (watch: false) only History
-                                        model: sheet.searchOn ? [ { id: "search", label: "Search" }, { id: "music", label: "Music" }, { id: "trending", label: "Trending" }, { id: "playlists", label: "Playlists" }, { id: "history", label: "History" } ]
-                                                              : [ { id: "history", label: "History" } ]
+                                        model: sheet.searchOn ? [ { id: "search", label: qsTr("Search") }, { id: "music", label: qsTr("Music") }, { id: "trending", label: qsTr("Trending") }, { id: "playlists", label: qsTr("Playlists") }, { id: "history", label: qsTr("History") } ]
+                                                              : [ { id: "history", label: qsTr("History") } ]
                                         delegate: Item {
                                             id: tabItem
                                             required property var modelData
@@ -1863,12 +1867,12 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             // chips: search types / trending categories
                             Flow {
                                 Layout.fillWidth: true
-                                spacing: 4
+                                spacing: Tokens.space2
                                 visible: sheet.browseTab === "search" || sheet.browseTab === "trending"
                                 Repeater {
                                     model: sheet.browseTab === "trending"
-                                           ? [ { id: 0, label: "All" }, { id: 10, label: "Music" }, { id: 20, label: "Gaming" }, { id: 1, label: "Film" }, { id: 24, label: "Entertainment" }, { id: 17, label: "Sports" }, { id: 28, label: "Science" } ]
-                                           : [ { id: "video", label: "Videos" }, { id: "music", label: "Music" }, { id: "playlist", label: "Playlists" }, { id: "channel", label: "Channels" } ]
+                                           ? [ { id: 0, label: qsTr("All") }, { id: 10, label: qsTr("Music") }, { id: 20, label: qsTr("Gaming") }, { id: 1, label: qsTr("Film") }, { id: 24, label: qsTr("Entertainment") }, { id: 17, label: qsTr("Sports") }, { id: 28, label: qsTr("Science") } ]
+                                           : [ { id: "video", label: qsTr("Videos") }, { id: "music", label: qsTr("Music") }, { id: "playlist", label: qsTr("Playlists") }, { id: "channel", label: qsTr("Channels") } ]
                                     delegate: Rectangle {
                                         id: chipItem
                                         required property var modelData
@@ -1884,7 +1888,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         Keys.onReturnPressed: pick()
                                         Keys.onEnterPressed: pick()
                                         Keys.onSpacePressed: pick()
-                                        implicitWidth: chipLbl.implicitWidth + 20; implicitHeight: chipLbl.implicitHeight + 4; radius: 10
+                                        implicitWidth: chipLbl.implicitWidth + 20; implicitHeight: chipLbl.implicitHeight + 4; radius: Tokens.radiusMd
                                         color: (on || chipMa.containsMouse) ? Th.watchpartyQueueRowBgHover : Th.watchpartyQueueRowBg
                                         border.width: activeFocus ? 2 : 1; border.color: (on || activeFocus) ? Th.watchpartyQueueRowBorderHover : Th.watchpartyQueueRowBorder
                                         Controls.Label { id: chipLbl; anchors.centerIn: parent; textFormat: Text.PlainText; text: parent.modelData.label; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; color: parent.on ? Th.watchpartyFg : Th.watchpartyMetaFg }
@@ -1925,7 +1929,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             Accessible.onPressAction: pick()
                                             Keys.onReturnPressed: pick()
                                             Keys.onEnterPressed: pick()
-                                            Controls.Label { id: sugLbl; anchors.left: parent.left; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter; textFormat: Text.PlainText; text: String(parent.modelData); color: Th.watchpartyResultRowFg }
+                                            Controls.Label { id: sugLbl; anchors.left: parent.left; anchors.leftMargin: Tokens.space4; anchors.verticalCenter: parent.verticalCenter; textFormat: Text.PlainText; text: String(parent.modelData); color: Th.watchpartyResultRowFg }
                                             MouseArea { id: sugMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: sugItem.pick() }
                                         }
                                     }
@@ -1952,7 +1956,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
                                 visible: (sheet.browseTab === "search" || sheet.browseTab === "music") && !sheet.browsing && !sheet.boxIsLink && searchField.text.trim().length > 0 && sheet._browseAcc.length === 0 && sheet.browseError.length === 0
-                                text: "No results"
+                                text: qsTr("No results")
                                 color: Th.watchpartyMetaFg
                                 padding: Kirigami.Units.smallSpacing
                             }
@@ -1961,7 +1965,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 Layout.fillWidth: true
                                 visible: sheet.browseTab === "playlists" && sheet.listing === null && !sheet.browsing
                                 textFormat: Text.PlainText
-                                text: sheet.browseError.length > 0 ? sheet.browseError : "Paste a playlist or channel link in the box above, or open one from the search results."
+                                text: sheet.browseError.length > 0 ? sheet.browseError : qsTr("Paste a playlist or channel link in the box above, or open one from the search results.")
                                 color: Th.watchpartyMetaFg
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                 wrapMode: Text.WordWrap
@@ -1975,7 +1979,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 border.width: 1; border.color: Th.watchpartyQueueRowBorder
                                 RowLayout {
                                     id: listRow
-                                    anchors.fill: parent; anchors.margins: 4
+                                    anchors.fill: parent; anchors.margins: Tokens.space2
                                     spacing: Kirigami.Units.smallSpacing
                                     Image { visible: source.toString().length > 0; source: LinkGate.imageSrc(sheet.listing ? sheet.listing.thumb : ""); Layout.preferredWidth: 72; Layout.preferredHeight: 43; fillMode: Image.PreserveAspectCrop; asynchronous: true }
                                     ColumnLayout {
@@ -1984,15 +1988,15 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         Controls.Label { Layout.fillWidth: true; textFormat: Text.PlainText; text: sheet.listing ? String(sheet.listing.title || "") : ""; color: Th.watchpartyResultRowFg; font.bold: true; elide: Text.ElideRight }
                                         Controls.Label { Layout.fillWidth: true; textFormat: Text.PlainText; text: sheet.listing ? [String(sheet.listing.channel || ""), sheet.listing.itemCount ? sheet.listing.itemCount + " videos" : ""].filter(function (x) { return x.length > 0 }).join(" · ") : ""; color: Th.watchpartyMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; elide: Text.ElideRight }
                                     }
-                                    ThButton { app: sheet.app; highlighted: true; text: "Add all"; enabled: sheet.inParty && !!(sheet.listing && sheet.listing.items && sheet.listing.items.length > 0); onClicked: sheet.addAll() }
-                                    ThToolButton { app: sheet.app; iconName: "window-close-symbolic"; iconSize: 16; tip: "Close"; onClicked: sheet.listing = null }
+                                    ThButton { app: sheet.app; highlighted: true; text: qsTr("Add all"); enabled: sheet.inParty && !!(sheet.listing && sheet.listing.items && sheet.listing.items.length > 0); onClicked: sheet.addAll() }
+                                    ThToolButton { app: sheet.app; iconName: "window-close-symbolic"; iconSize: 16; tip: qsTr("Close"); onClicked: sheet.listing = null }
                                 }
                             }
                             // History tab, empty
                             Controls.Label {
                                 Layout.fillWidth: true
                                 visible: sheet.browseTab === "history" && sheet.history.length === 0
-                                text: "Nothing played here yet — what the party plays shows up here (the last 50)."
+                                text: qsTr("Nothing played here yet — what the party plays shows up here (the last 50).")
                                 color: Th.watchpartyMetaFg
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                 wrapMode: Text.WordWrap
@@ -2000,6 +2004,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             // the rows: search / music / trending items, the listing's items, or the history
                             ListView {
                                 id: browseView
+                                Controls.ScrollBar.vertical: FoxScrollBar {}
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: Math.min(contentHeight, Kirigami.Units.gridUnit * 18)
                                 readonly property bool isHistory: sheet.browseTab === "history"
@@ -2043,40 +2048,43 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             Controls.Label { Layout.fillWidth: true; textFormat: Text.PlainText; text: modelData.title || modelData.url || ""; color: Th.watchpartyResultRowFg; elide: Text.ElideRight; wrapMode: Text.WordWrap; maximumLineCount: 2 }
                                             Controls.Label { Layout.fillWidth: true; visible: metaLine.length > 0; textFormat: Text.PlainText; text: metaLine; color: Th.watchpartyMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; elide: Text.ElideRight }
                                         }
-                                        ThButton { app: sheet.app; visible: rowKind !== "video"; text: rowKind === "playlist" ? "Open playlist" : "Open channel"; onClicked: sheet.openListing(rowKind, String(modelData.id || ""), browseView.music) }
+                                        ThButton { app: sheet.app; visible: rowKind !== "video"; text: rowKind === "playlist" ? qsTr("Open playlist") : qsTr("Open channel"); onClicked: sheet.openListing(rowKind, String(modelData.id || ""), browseView.music) }
                                         // 11.3 QOL (§6): already queued → a check "In the queue" in place of Add (an Add flips it at once)
                                         RowLayout {
                                             visible: rowKind === "video" && rowQueued
-                                            spacing: 4
+                                            spacing: Tokens.space2
                                             Kirigami.Icon { source: "checkmark-symbolic"; color: Th.watchpartyMetaFg; implicitWidth: 16; implicitHeight: 16 }
-                                            Controls.Label { text: "In the queue"; color: Th.watchpartyMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                                            Controls.Label { text: qsTr("In the queue"); color: Th.watchpartyMetaFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                                         }
-                                        ThToolButton { app: sheet.app; visible: rowKind === "video" && !rowQueued; iconName: "list-add"; tip: "Add to queue"; enabled: sheet.inParty; onClicked: { var it = itemJson(); sheet.enqueueItem(JSON.stringify(it)); sheet.markAdded(String(it.url || "")) } }
+                                        ThToolButton { app: sheet.app; visible: rowKind === "video" && !rowQueued; iconName: "list-add"; tip: qsTr("Add to queue"); enabled: sheet.inParty; onClicked: { var it = itemJson(); sheet.enqueueItem(JSON.stringify(it)); sheet.markAdded(String(it.url || "")) } }
                                         ThToolButton {
                                             app: sheet.app
                                             visible: rowKind === "video"
                                             iconName: "media-playback-start"
                                             enabled: sheet.canControl   // 10.1 (TH-WP-05)
-                                            tip: rowIsHistory ? "Play again" : "Play now"
+                                            tip: rowIsHistory ? qsTr("Play again") : qsTr("Play now")
                                             onClicked: { var it = itemJson(); if (!sheet.queuedSet[String(it.url || "")]) { sheet.enqueueItem(JSON.stringify(it)); sheet.markAdded(String(it.url || "")) } sheet.playUrl(String(it.url || "")) }
                                         }
                                     }
                                     MouseArea { id: bMa; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.NoButton }
                                 }
+                                FoxWheel {}
                             }
                             ThButton {
                                 app: sheet.app
                                 flat: true
                                 visible: sheet.browseTab !== "history" && sheet.browseTab !== "trending" && sheet.browseNext.length > 0 && !sheet.browsing
                                          && ((sheet.browseTab === "playlists" && sheet.listing !== null && String(sheet.listing.nextPage || "").length > 0) || (sheet.browseTab !== "playlists" && sheet._browseAcc.length > 0))
-                                text: "More"
+                                text: qsTr("More")
                                 onClicked: sheet.browseMore()
                             }
                         }
 
                     }
+                    FoxWheel {}
                 }
             }
+            FoxWheel {}
         }
 
         // ---- 11.3 QOL (§4) the keys card: "?" / the Keys button; Esc / a click outside / "?" close it ----
@@ -2098,8 +2106,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 border.color: Th.watchpartyResultRowBorder
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }   // a click on the card stays on it
                 Flickable {
+                    Controls.ScrollBar.vertical: FoxScrollBar {}
                     anchors.fill: parent
-                    anchors.margins: 16
+                    anchors.margins: Tokens.space8
                     clip: true
                     contentWidth: width
                     contentHeight: keysCol.implicitHeight
@@ -2111,9 +2120,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         spacing: Kirigami.Units.smallSpacing
                         RowLayout {
                             Layout.fillWidth: true
-                            ThHeading { level: 3; text: "Keys"; color: Th.watchpartyFg }
+                            ThHeading { level: 3; text: qsTr("Keys"); color: Th.watchpartyFg }
                             Item { Layout.fillWidth: true }
-                            ThToolButton { app: sheet.app; iconName: "window-close-symbolic"; iconSize: 16; tip: "Close (Esc)"; onClicked: keysCard.visible = false }
+                            ThToolButton { app: sheet.app; iconName: "window-close-symbolic"; iconSize: 16; tip: qsTr("Close (Esc)"); onClicked: keysCard.visible = false }
                         }
                         // the shared table (shortcuts.json), grouped Playback · Sound · View · Queue
                         Repeater {
@@ -2127,8 +2136,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 id: kGroup
                                 required property var modelData
                                 Layout.fillWidth: true
-                                spacing: 4
-                                Controls.Label { textFormat: Text.PlainText; text: kGroup.modelData.group; color: Th.watchpartySectionFg; font.bold: true; Layout.topMargin: 6 }
+                                spacing: Tokens.space2
+                                Controls.Label { textFormat: Text.PlainText; text: kGroup.modelData.group; color: Th.watchpartySectionFg; font.bold: true; Layout.topMargin: Tokens.space3 }
                                 Repeater {
                                     model: kGroup.modelData.rows.length / 2
                                     delegate: RowLayout {
@@ -2140,7 +2149,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         spacing: Kirigami.Units.largeSpacing
                                         Row {
                                             Layout.preferredWidth: 110
-                                            spacing: 4
+                                            spacing: Tokens.space2
                                             Repeater {
                                                 model: kRow.keys
                                                 delegate: Rectangle {
@@ -2149,7 +2158,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                                     implicitWidth: sep ? kcap.implicitWidth : Math.max(24, kcap.implicitWidth + 12)
                                                     implicitHeight: kcap.implicitHeight + 6
                                                     width: implicitWidth; height: implicitHeight
-                                                    radius: 5
+                                                    radius: Tokens.radiusSm
                                                     color: sep ? "transparent" : Th.watchpartyQueueRowBgHover
                                                     border.width: sep ? 0 : 1
                                                     border.color: Th.watchpartyQueueRowBorder
@@ -2164,13 +2173,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         }
                         Controls.Label {
                             Layout.fillWidth: true
-                            Layout.topMargin: 6
-                            text: "Keys work whenever the search box isn't focused. In the box, Esc hides the suggestions, then clears it, then leaves it. The video: click = play / pause, double-click = fullscreen, wheel = volume."
+                            Layout.topMargin: Tokens.space3
+                            text: qsTr("Keys work whenever the search box isn't focused. In the box, Esc hides the suggestions, then clears it, then leaves it. The video: click = play / pause, double-click = fullscreen, wheel = volume.")
                             color: Th.watchpartyMetaFg
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                             wrapMode: Text.WordWrap
                         }
                     }
+                    FoxWheel {}
                 }
             }
         }

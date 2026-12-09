@@ -385,7 +385,7 @@ fn set_mic_level(rms: f32) {
     *mic_level_cell().lock().unwrap() = rms;
 }
 
-/// Pad on the phone, Step A (share claude/tinhat-pad/PAD-PHONE/DESIGN.md): every remote participant's LiveKit attributes,
+/// Pad on the phone, Step A (Pad-on-the-phone design): every remote participant's LiveKit attributes,
 /// as the SERVER minted them into its token (canUpdateOwnMetadata false: no participant sets or changes its own), with a
 /// revision that goes up on every change. The app groups tiles by person and draws the Pad chip from these alone.
 fn participant_attrs() -> &'static Mutex<(u64, HashMap<String, HashMap<String, String>>)> {

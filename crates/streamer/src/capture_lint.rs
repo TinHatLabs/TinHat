@@ -8,7 +8,7 @@
 //! Each allow-list entry is (file, enclosing function) and names its gate. A NEW preview, meter or capture path anywhere
 //! makes this test fail until it is gated and listed — `selftest_*` prove the scanner catches a planted one.
 //! Round 10: no exemption class — each entry is a Lease (naming its gate) or a proven NoCapture (see [`Gate`]).
-//! Records: share claude/tinhat-pad/WATCH-LEASE/README.md "ROUND 9" / "ROUND 10" (the same table).
+//! Records: the Watch lease review, rounds 9 and 10 (the same table).
 
 /// gst capture source elements (any platform)
 const CAPTURE_ELEMENTS: [&str; 21] = [

@@ -21,7 +21,7 @@ extern "C" int tinhat_share_encoder_effort() {
 }
 
 // 12.2.3 (Light = P5 single pass): what each effort runs on the NVENC share encoders (AV1 and H.264; nvidia/
-// tinhat_share_effort.h). 12.2.2's light was P1, one pass, no AQ. Measured (lane win-share-1223, VMAF.md): on a moving
+// tinhat_share_effort.h). 12.2.2's light was P1, one pass, no AQ. Measured (12.2.3, VMAF): on a moving
 // game clip P5 one pass no AQ kept the quality config's VMAF within 0.2 at 6 and 12 Mbit/s where P1 lost 0.75-1.1, and
 // the lab put its game cost at P1's level (-9.0 % vs -9.2 % full chain): the second pass is what costs a GPU-bound game.
 extern "C" void tinhat_share_effort_config(int effort, int* preset, int* two_pass, int* aq) {
@@ -31,7 +31,7 @@ extern "C" void tinhat_share_effort_config(int effort, int* preset, int* two_pas
   if (aq) *aq = light ? 0 : 1;
 }
 
-// 12.2.3 (win-share-1223): where the NVENC encoders' input frames live. 0 = a CUDA-mode session (the only one before
+// 12.2.3: where the NVENC encoders' input frames live. 0 = a CUDA-mode session (the only one before
 // 12.2.3, and the only one off Windows), 1 = a D3D11-mode session on Windows (nvidia/nvenc_d3d11_input.h: no CUDA
 // context, so the card stays in P0 next to a game). The Windows default is this one constant (the lead decides it
 // from the PCs' numbers). A release reads no environment here: the A/B switch of the test builds is read on the Rust
@@ -97,7 +97,7 @@ extern "C" int tinhat_nvenc_input_mode() {
   return m;
 }
 
-// 12.2.3 (win-share-1223): Windows ICE gathers with no listening TCP socket (peer_connection_factory.cpp
+// 12.2.3: Windows ICE gathers with no listening TCP socket (peer_connection_factory.cpp
 // NoListenPacketSocketFactory) unless a test build's A/B switch asks for libwebrtc's own listening behaviour (read on
 // the Rust side under cfg tinhat_env_selftests, like the NVENC pin above). Read when a PeerConnectionFactory is made.
 std::atomic<int> g_ice_tcp_listen{0};

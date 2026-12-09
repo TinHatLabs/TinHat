@@ -40,7 +40,7 @@ Item {
     readonly property bool usable: c !== undefined && c !== null && c.ok === true
     /// the miniature's colours: the card's own, or transparent while it has none (the import preview before a file is
     /// read) — so no colour binding ever reads a missing key
-    readonly property var k: usable ? c : ({ accent: "transparent", accentBright: "transparent", border: "transparent", island: "transparent", name1: "transparent", name2: "transparent", name3: "transparent", name4: "transparent", name5: "transparent", onAccent: "transparent", raised: "transparent", selected: "transparent", text: "transparent", textSecondary: "transparent", window: "transparent" })
+    readonly property var k: usable ? c : ({ accent: "transparent", accentBright: "transparent", border: "transparent", island: "transparent", name1: "transparent", name2: "transparent", name3: "transparent", name4: "transparent", name5: "transparent", onAccent: "transparent", raised: "transparent", selected: "transparent", text: qsTr("transparent"), textSecondary: "transparent", window: "transparent" })
     readonly property string themeName: (c && c.name) ? c.name : themeId
     readonly property string shownName: captionText.length > 0 ? captionText : themeName
     readonly property string tipText: usable
@@ -66,7 +66,7 @@ Item {
         Accessible.checked: cell.selected
         Controls.ToolTip.text: cell.tipText
         Controls.ToolTip.visible: btn.hovered && cell.interactive
-        Controls.ToolTip.delay: 600
+        Controls.ToolTip.delay: Tokens.tipDelay
 
         onClicked: cell.activate()
         Keys.onSpacePressed: (e) => { cell.activate(); e.accepted = true }
@@ -84,7 +84,7 @@ Item {
         Behavior on scale { NumberAnimation { duration: cell.app ? cell.app.dur : 0; easing.type: Easing.OutCubic } }
 
         background: Rectangle {
-            radius: 8
+            radius: Tokens.radius
             color: cell.usable ? cell.k.window : "transparent"
             border.width: 1
             border.color: btn.lift ? cell.k.accent : Th.settingsThemeCardBorder
@@ -120,7 +120,7 @@ Item {
                         x: 18; y: 5
                         width: Math.round((mini.width - 23) * 0.32)
                         height: mini.height - 10
-                        radius: 4
+                        radius: Tokens.radiusXs
                         color: cell.k.island
                         // row 2's band: x +2, width island − 4, height 9, 2 above its row
                         Rectangle { x: 2; y: 5 + 11 - 2; width: rooms.width - 4; height: 9; radius: 2; color: cell.k.selected }
@@ -148,7 +148,7 @@ Item {
                         x: rooms.x + rooms.width + 4; y: 5
                         width: mini.width - 5 - x
                         height: mini.height - 10
-                        radius: 4
+                        radius: Tokens.radiusXs
                         color: cell.k.island
                         Rectangle { x: 5; y: 5; width: Math.round(mainIsland.width * 0.38); height: 3; radius: 1.5; color: cell.k.text }
                         Rectangle { x: 5; y: 13; width: Math.round(mainIsland.width * 0.46); height: 9; radius: 3; color: cell.k.raised }
@@ -216,7 +216,7 @@ Item {
             // the selected / keyboard ring: 2 px over the card's edge (the 1 px border stays: no layout shift)
             Rectangle {
                 anchors.fill: parent
-                radius: 8
+                radius: Tokens.radius
                 color: "transparent"
                 visible: btn.visualFocus || (cell.selected && cell.usable)
                 border.width: 2
@@ -231,7 +231,7 @@ Item {
         id: more
         // the menu's `visible`, not `opened` (false during its enter transition, while the pointer is already on the
         // menu instead of the cell)
-        readonly property bool wanted: cellHover.hovered || btn.activeFocus || more.activeFocus || menu.visible
+        readonly property bool wanted: cellHover.hovered || btn.visualFocus || more.visualFocus || menu.visible
         visible: cell.interactive && opacity > 0
         opacity: wanted ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: cell.app ? cell.app.dur : 0 } }
@@ -243,9 +243,9 @@ Item {
         focusPolicy: Qt.StrongFocus
         Accessible.role: Accessible.Button
         Accessible.name: "More for " + cell.themeName
-        Controls.ToolTip.text: "More"
+        Controls.ToolTip.text: qsTr("More")
         Controls.ToolTip.visible: more.hovered
-        Controls.ToolTip.delay: 600
+        Controls.ToolTip.delay: Tokens.tipDelay
         onClicked: menu.popup(more, 0, more.height)
         background: Rectangle {
             radius: 11
@@ -269,21 +269,21 @@ Item {
             Kirigami.OverlayZStacking.layer: Kirigami.OverlayZStacking.Menu
             z: Kirigami.OverlayZStacking.z
             Controls.MenuItem {
-                text: "Use"
+                text: qsTr("Use")
                 icon.name: "dialog-ok-apply-symbolic"
                 enabled: cell.usable && !cell.selected
                 onTriggered: cell.useRequested()
             }
             // My themes: Edit… · Rename… · Share to a room… · Remove (THEMES-UI §13.1, §14.5)
-            Controls.MenuItem { visible: cell.mine; height: visible ? implicitHeight : 0; text: "Edit…"; icon.name: "document-edit-symbolic"; enabled: cell.usable; onTriggered: cell.editRequested() }
-            Controls.MenuItem { visible: cell.mine; height: visible ? implicitHeight : 0; text: "Rename…"; icon.name: "document-edit-symbolic"; onTriggered: cell.renameRequested() }
-            Controls.MenuItem { visible: cell.mine; height: visible ? implicitHeight : 0; text: "Share to a room…"; icon.name: "document-send-symbolic"; enabled: cell.usable; onTriggered: cell.shareRequested() }
+            Controls.MenuItem { visible: cell.mine; height: visible ? implicitHeight : 0; text: qsTr("Edit…"); icon.name: "document-edit-symbolic"; enabled: cell.usable; onTriggered: cell.editRequested() }
+            Controls.MenuItem { visible: cell.mine; height: visible ? implicitHeight : 0; text: qsTr("Rename…"); icon.name: "document-edit-symbolic"; onTriggered: cell.renameRequested() }
+            Controls.MenuItem { visible: cell.mine; height: visible ? implicitHeight : 0; text: qsTr("Share to a room…"); icon.name: "document-send-symbolic"; enabled: cell.usable; onTriggered: cell.shareRequested() }
             Controls.MenuSeparator { visible: cell.mine; height: visible ? implicitHeight : 0 }
             // destructive (the web's `danger` row): text + glyph in menu.item.danger.fg, in both styles
             Controls.MenuItem {
                 visible: cell.mine
                 height: visible ? implicitHeight : 0
-                text: "Remove"
+                text: qsTr("Remove")
                 icon.name: "edit-delete-symbolic"
                 icon.color: Th.menuItemDangerFg
                 palette.windowText: Th.menuItemDangerFg
@@ -291,7 +291,7 @@ Item {
                 onTriggered: cell.removeRequested()
             }
             // every other card: New theme from this…
-            Controls.MenuItem { visible: !cell.mine; height: visible ? implicitHeight : 0; text: "New theme from this…"; icon.name: "list-add-symbolic"; enabled: cell.usable; onTriggered: cell.editRequested() }
+            Controls.MenuItem { visible: !cell.mine; height: visible ? implicitHeight : 0; text: qsTr("New theme from this…"); icon.name: "list-add-symbolic"; enabled: cell.usable; onTriggered: cell.editRequested() }
         }
     }
 }

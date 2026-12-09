@@ -157,7 +157,7 @@ Item {
                 y: isl.isShort ? Math.round(isl.height / 2 - 14) : 8
                 width: isl.narrow ? 28 : Math.min(chip.fullW, Math.max(28, isl.width - 16 - 36))
                 height: 28
-                radius: 8
+                radius: Tokens.radius
                 color: chipMa.containsMouse && !isl.unknownRef ? Th.editmodeHandleBgHover : Th.editmodeHandleBg
                 border.width: 1
                 border.color: Th.editmodeHandleBorder
@@ -170,7 +170,7 @@ Item {
                 Rectangle {   // keyboard focus ring
                     anchors.fill: parent
                     anchors.margins: -3
-                    radius: 10
+                    radius: Tokens.radiusMd
                     color: "transparent"
                     border.width: 2
                     border.color: Th.borderFocus
@@ -180,7 +180,7 @@ Item {
                     x: isl.narrow ? 11 : 8
                     anchors.verticalCenter: parent.verticalCenter
                     columns: 2
-                    spacing: 2
+                    spacing: Tokens.space1
                     Repeater { model: 6; delegate: Rectangle { width: 2; height: 2; radius: 1; color: Th.editmodeHandleFg } }
                 }
                 Text {
@@ -198,7 +198,7 @@ Item {
                 }
                 Controls.ToolTip.visible: isl.narrow && chipMa.containsMouse && el.em.dragRef.length === 0
                 Controls.ToolTip.text: isl.t.name
-                Controls.ToolTip.delay: 600
+                Controls.ToolTip.delay: Tokens.tipDelay
                 MouseArea {
                     id: chipMa
                     anchors.fill: parent
@@ -264,7 +264,7 @@ Item {
                 y: isl.isShort ? Math.round(isl.height / 2 - 14) : 8
                 width: 28
                 height: 28
-                radius: 8
+                radius: Tokens.radius
                 color: moreMa.containsMouse ? Th.editmodeHandleBgHover : Th.editmodeHandleBg
                 border.width: 1
                 border.color: Th.editmodeHandleBorder
@@ -314,7 +314,7 @@ Item {
             Row {
                 x: 2
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
+                spacing: Tokens.space2
                 Repeater {
                     model: ts.st.tabs
                     delegate: Rectangle {
@@ -324,7 +324,7 @@ Item {
                         objectName: "edittab:" + tc.modelData
                         height: 24
                         width: Math.min(tcName.implicitWidth + 6 + 6 + 6 + 8, Math.max(40, Math.floor(ts.width / Math.max(1, ts.st.tabs.length)) - 4))
-                        radius: 6
+                        radius: Tokens.radiusSm
                         color: tcMa.containsMouse ? Th.editmodeHandleBgHover : Th.editmodeHandleBg
                         border.width: 1
                         border.color: tc.active ? Th.islandBorderActive : Th.editmodeHandleBorder
@@ -348,7 +348,7 @@ Item {
                             x: 6
                             anchors.verticalCenter: parent.verticalCenter
                             columns: 2
-                            spacing: 2
+                            spacing: Tokens.space1
                             Repeater { model: 6; delegate: Rectangle { width: 2; height: 2; radius: 1; color: Th.editmodeHandleFg } }
                         }
                         Text {
@@ -507,7 +507,7 @@ Item {
         readonly property string side: zop ? String(zop.side || "") : ""
         readonly property string anchor: zop ? String(zop.anchor || "") : ""
         readonly property bool corner: zone !== null && zone.kind === "corner"
-        Rectangle { anchors.fill: parent; radius: 6; color: Th.editmodeZoneFill }
+        Rectangle { anchors.fill: parent; radius: Tokens.radiusSm; color: Th.editmodeZoneFill }
         Rectangle { visible: zoneMark.side === "left" || (zoneMark.corner && zoneMark.anchor.indexOf("l") >= 0); x: 0; y: 0; width: 3; height: parent.height; color: Th.editmodeZoneEdge }
         Rectangle { visible: zoneMark.side === "right" || (zoneMark.corner && zoneMark.anchor.indexOf("r") >= 0); x: parent.width - 3; y: 0; width: 3; height: parent.height; color: Th.editmodeZoneEdge }
         Rectangle { visible: zoneMark.side === "top" || (zoneMark.corner && zoneMark.anchor.indexOf("t") >= 0); x: 0; y: 0; width: parent.width; height: 3; color: Th.editmodeZoneEdge }
@@ -540,7 +540,7 @@ Item {
         y: el.em.py + 12
         width: 8 + 6 + 8 + ghostName.implicitWidth + 10
         height: 28
-        radius: 8
+        radius: Tokens.radius
         color: Th.editmodeHandleBg
         border.width: 2
         border.color: Th.editmodeGhostBorder
@@ -548,7 +548,7 @@ Item {
             x: 8
             anchors.verticalCenter: parent.verticalCenter
             columns: 2
-            spacing: 2
+            spacing: Tokens.space1
             Repeater { model: 6; delegate: Rectangle { width: 2; height: 2; radius: 1; color: Th.editmodeHandleFg } }
         }
         Text {
@@ -575,11 +575,11 @@ Item {
     // the island's button rows first (the row editor; its changes are steps of this session), then Hide · Float / Dock ·
     // Reset this island (or, a button island: Remove this button island)
     readonly property var editableRows: [
-        { island: "header", row: "main", title: "Room header" },
-        { island: "composer", row: "start", title: "Message box — left" },
-        { island: "composer", row: "end", title: "Message box — right" },
-        { island: "account", row: "main", title: "Your account card" },
-        { island: "call", row: "bar", title: "Call controls" }
+        { island: "header", row: "main", title: qsTr("Room header") },
+        { island: "composer", row: "start", title: qsTr("Message box — left") },
+        { island: "composer", row: "end", title: qsTr("Message box — right") },
+        { island: "account", row: "main", title: qsTr("Your account card") },
+        { island: "call", row: "bar", title: qsTr("Call controls") }
     ]
     property string menuRef: ""
     readonly property bool menuButtons: el.em.kindOf(el.menuRef) === "buttons"
@@ -628,14 +628,14 @@ Item {
         }
         Controls.MenuSeparator { visible: el.menuRows.length > 0; height: visible ? implicitHeight : 0 }
         Controls.MenuItem {
-            text: "Hide"
+            text: qsTr("Hide")
             icon.name: "view-hidden-symbolic"
             visible: islandMenu.hideable
             height: visible ? implicitHeight : 0
             onTriggered: el.em.hide(islandMenu.ref)
         }
         Controls.MenuItem {
-            text: "Float"
+            text: qsTr("Float")
             icon.name: "window-pin-symbolic"
             visible: islandMenu.floatable
             height: visible ? implicitHeight : 0
@@ -645,7 +645,7 @@ Item {
             }
         }
         Controls.MenuItem {
-            text: "Dock"
+            text: qsTr("Dock")
             icon.name: "view-restore-symbolic"
             visible: islandMenu.floating
             height: visible ? implicitHeight : 0
@@ -653,21 +653,21 @@ Item {
         }
         Controls.MenuSeparator { visible: islandMenu.hideable; height: visible ? implicitHeight : 0 }
         Controls.MenuItem {
-            text: "Reset this island"
+            text: qsTr("Reset this island")
             icon.name: "view-refresh-symbolic"
             visible: islandMenu.hideable && !el.menuButtons
             height: visible ? implicitHeight : 0
             onTriggered: el.em.resetIsland(islandMenu.ref)
         }
         Controls.MenuItem {
-            text: "Remove this button island"
+            text: qsTr("Remove this button island")
             icon.name: "edit-delete-symbolic"
             visible: el.menuButtons
             height: visible ? implicitHeight : 0
             onTriggered: el.em.removeButtonIsland(islandMenu.ref)
         }
         Controls.MenuItem {
-            text: "This island stays where the room is"
+            text: qsTr("This island stays where the room is")
             enabled: false
             visible: !islandMenu.hideable && !el.em.floatable(islandMenu.ref)
             height: visible ? implicitHeight : 0
@@ -680,12 +680,12 @@ Item {
         id: gapMenu
         modal: false
         Controls.MenuItem {
-            text: "Reset these sizes"
+            text: qsTr("Reset these sizes")
             icon.name: "view-refresh-symbolic"
             onTriggered: if (el.menuGap) el.em.apply({ op: "resetSizes", a: el.menuGap.a, b: el.menuGap.b }, true)
         }
         Controls.MenuItem {
-            text: "Done editing"
+            text: qsTr("Done editing")
             icon.name: "dialog-ok-apply-symbolic"
             onTriggered: el.em.done()
         }

@@ -39,6 +39,11 @@ const SOUNDS: &[(&str, &[u8])] = &[
 /// (TinHatLoader.qml) so no layer images ship any more.
 const APP_ASSETS: &[(&str, &[u8])] = &[
     ("tinhat-256.png", include_bytes!("../assets/appicon/tinhat-256.png") as &[u8]),
+    // UI audit ws05: the tray icon's four states (tools/tray/tray-icons.py makes them from the icon above)
+    ("tinhat-tray.png", include_bytes!("../assets/appicon/tinhat-tray.png") as &[u8]),
+    ("tinhat-tray-unread.png", include_bytes!("../assets/appicon/tinhat-tray-unread.png") as &[u8]),
+    ("tinhat-tray-call.png", include_bytes!("../assets/appicon/tinhat-tray-call.png") as &[u8]),
+    ("tinhat-tray-muted.png", include_bytes!("../assets/appicon/tinhat-tray-muted.png") as &[u8]),
 ];
 
 /// Runtime asset dir: `<app data dir>/assets` (Linux: `$XDG_DATA_HOME/Tin Hat/assets`

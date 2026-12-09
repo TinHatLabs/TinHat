@@ -47,7 +47,7 @@ ThMenu {
         if (!menu.app || !menu.app.callctl) return
         var t = menu.participant.length > 0 ? menu.participant
               : (menu.app.identityForMxid ? String(menu.app.identityForMxid(menu.mxid)) : "")
-        if (t.length === 0) { menu.toast("They're not in the call"); return }
+        if (t.length === 0) { menu.toast(qsTr("They're not in the call")); return }
         var err = action === "mute" ? menu.app.callctl.serverMute(t)
                 : action === "unmute" ? menu.app.callctl.serverUnmute(t)
                 : menu.app.callctl.disconnectParticipant(t)
@@ -57,7 +57,7 @@ ThMenu {
     modal: true
     // Non-negative margins make Qt keep the popup inside the window (the default -1
     // let it hang off the bottom/right edge with the sliders cut off).
-    margins: 6
+    margins: Tokens.space3
 
     // P9 (12.1.16): the tile's view rows — Pin / Unpin, and Full screen on a share (AppCore.tileViewItems, the shared
     // testvectors/tile-gestures). Only when opened from a call tile (viewTile set); the left bar's menu has none.
@@ -87,7 +87,7 @@ ThMenu {
         height: visible ? implicitHeight : 0
     }
     Controls.MenuItem {
-        text: "Message"
+        text: qsTr("Message")
         icon.name: "mail-message-new-symbolic"
         visible: menu.mxid.length > 0 && menu.mxid !== menu.myMxid
         height: visible ? implicitHeight : 0
@@ -123,24 +123,24 @@ ThMenu {
         if (err.length > 0 && menu.app.showPassiveNotification) menu.app.showPassiveNotification(LinkGate.plain(err), 3000)
     }
     Controls.MenuItem {
-        text: menu.myCorner.length > 0 ? "Pull into your corner" : "Pull aside"
+        text: menu.myCorner.length > 0 ? qsTr("Pull into your corner") : qsTr("Pull aside")
         icon.name: "audio-input-microphone-symbolic"
         visible: menu.cornerable && menu.targetCorner.length === 0
         height: visible ? implicitHeight : 0
-        Controls.ToolTip.text: "Just you two (and whoever joins): everyone else drops to 10 % for you both, and nobody else hears your mics. Either of you leaves with the yellow button"
+        Controls.ToolTip.text: qsTr("Just you two (and whoever joins): everyone else drops to 10 % for you both, and nobody else hears your mics. Either of you leaves with the yellow button")
         Controls.ToolTip.visible: hovered
-        Controls.ToolTip.delay: 600
+        Controls.ToolTip.delay: Tokens.tipDelay
         onTriggered: menu.cornerAction("pull")
     }
     Controls.MenuItem {
-        text: "Join their corner"
+        text: qsTr("Join their corner")
         icon.name: "list-add-user"
         visible: menu.cornerable && menu.targetCorner.length > 0 && menu.targetCorner !== menu.myCorner
         height: visible ? implicitHeight : 0
         onTriggered: menu.cornerAction("join")
     }
     Controls.MenuItem {
-        text: "Leave the corner"
+        text: qsTr("Leave the corner")
         icon.name: "go-previous-symbolic"
         visible: menu.cornerable && menu.targetCorner.length > 0 && menu.targetCorner === menu.myCorner
         height: visible ? implicitHeight : 0
@@ -150,13 +150,13 @@ ThMenu {
     readonly property bool srLinked: !!menu.app && menu.participant.length > 0 && !!menu.app.mSameRoom && !!menu.app.mSameRoom.linked
         && menu.app.mSameRoom.linked.indexOf(menu.participant) >= 0
     Controls.MenuItem {
-        text: "We're in the same room"
+        text: qsTr("We're in the same room")
         icon.name: "audio-input-microphone-symbolic"
         visible: menu.cornerable && !menu.srLinked
         height: visible ? implicitHeight : 0
-        Controls.ToolTip.text: "Two devices in one room: Tin Hat sends one voice from your room (whoever's own mic hears them loudest) and stops your devices playing each other, so nobody hears either of you twice"
+        Controls.ToolTip.text: qsTr("Two devices in one room: Tin Hat sends one voice from your room (whoever's own mic hears them loudest) and stops your devices playing each other, so nobody hears either of you twice")
         Controls.ToolTip.visible: hovered
-        Controls.ToolTip.delay: 600
+        Controls.ToolTip.delay: Tokens.tipDelay
         onTriggered: {
             if (!menu.app || !menu.app.callctl) return
             var t = menu.participant.length > 0 ? menu.participant : menu.mxid
@@ -165,7 +165,7 @@ ThMenu {
         }
     }
     Controls.MenuItem {
-        text: "Unlink — same room"
+        text: qsTr("Unlink — same room")
         icon.name: "go-previous-symbolic"
         visible: menu.cornerable && menu.srLinked
         height: visible ? implicitHeight : 0
@@ -174,13 +174,13 @@ ThMenu {
     // ---- Moderation (RBAC §7.4) — the heading shows only when at least one row below does.
     MenuSectionLabel {
         app: menu.app
-        text: "Moderation"
+        text: qsTr("Moderation")
         visible: srvMuteItem.visible || disconnectItem.visible || kickSpaceItem.visible || banSpaceItem.visible || manageRolesItem.visible
         height: visible ? implicitHeight : 0
     }
     Controls.MenuItem {
         id: srvMuteItem
-        text: menu.srvMutedBy.length > 0 ? "Unmute their mic for everyone" : "Mute their mic for everyone"
+        text: menu.srvMutedBy.length > 0 ? qsTr("Unmute their mic for everyone") : qsTr("Mute their mic for everyone")
         icon.name: menu.srvMutedBy.length > 0 ? "audio-input-microphone-symbolic" : "microphone-sensitivity-muted-symbolic"
         visible: menu.canModerate && menu.onCallServer
         height: visible ? implicitHeight : 0
@@ -188,12 +188,12 @@ ThMenu {
             ? "Muted by " + menu.srvMutedBy + " — lets them talk again"
             : "Nobody in the call hears their mic until a moderator unmutes them"
         Controls.ToolTip.visible: hovered
-        Controls.ToolTip.delay: 600
+        Controls.ToolTip.delay: Tokens.tipDelay
         onTriggered: menu.moderate(menu.srvMutedBy.length > 0 ? "unmute" : "mute")
     }
     Controls.MenuItem {
         id: disconnectItem
-        text: "Disconnect from the call…"
+        text: qsTr("Disconnect from the call…")
         icon.name: "call-stop-symbolic"
         visible: menu.canModerate && menu.onCallServer
         height: visible ? implicitHeight : 0
@@ -205,7 +205,7 @@ ThMenu {
     }
     Controls.MenuItem {
         id: kickSpaceItem
-        text: "Kick from space…"
+        text: qsTr("Kick from space…")
         icon.name: "im-kick-user-symbolic"
         visible: menu.canKickSpace
         height: visible ? implicitHeight : 0
@@ -213,7 +213,7 @@ ThMenu {
     }
     Controls.MenuItem {
         id: banSpaceItem
-        text: "Ban from space…"
+        text: qsTr("Ban from space…")
         icon.name: "im-ban-user-symbolic"
         visible: menu.canBanSpace
         height: visible ? implicitHeight : 0
@@ -221,7 +221,7 @@ ThMenu {
     }
     Controls.MenuItem {
         id: manageRolesItem
-        text: "Manage roles…"
+        text: qsTr("Manage roles…")
         icon.name: "configure-symbolic"
         visible: menu.canManageRoles
         height: visible ? implicitHeight : 0
@@ -233,8 +233,8 @@ ThMenu {
         id: disconnectConfirm
         app: menu.app
         parent: (menu.app && menu.app.overlay) ? menu.app.overlay : Controls.Overlay.overlay
-        dialogTitle: "Disconnect from the call?"
-        confirmText: "Disconnect"
+        dialogTitle: qsTr("Disconnect from the call?")
+        confirmText: qsTr("Disconnect")
         destructive: true
         message: "Drop " + menu.name + " from this call? They can rejoin right away — use Kick or Ban to keep them out."
         onConfirmed: menu.moderate("disconnect")
@@ -243,8 +243,8 @@ ThMenu {
         id: kickSpaceConfirm
         app: menu.app
         parent: (menu.app && menu.app.overlay) ? menu.app.overlay : Controls.Overlay.overlay
-        dialogTitle: "Kick from the space?"
-        confirmText: "Kick"
+        dialogTitle: qsTr("Kick from the space?")
+        confirmText: qsTr("Kick")
         destructive: true
         askReason: true
         message: "Remove " + menu.name + " from the space and its rooms? They can come back with a new invite."
@@ -254,8 +254,8 @@ ThMenu {
         id: banSpaceConfirm
         app: menu.app
         parent: (menu.app && menu.app.overlay) ? menu.app.overlay : Controls.Overlay.overlay
-        dialogTitle: "Ban from the space?"
-        confirmText: "Ban"
+        dialogTitle: qsTr("Ban from the space?")
+        confirmText: qsTr("Ban")
         destructive: true
         askReason: true
         message: "Ban " + menu.name + " from the space and its rooms? They can't rejoin until unbanned."
@@ -264,9 +264,9 @@ ThMenu {
     Controls.MenuSeparator {}
     // The three dials, in display order. `cat` is the exact gain-registry category string.
     readonly property var dials: [
-        { label: "Their mic",          cat: "mic" },
-        { label: "Their screen share", cat: "screenshare" },   // 10.1 (TH-POP-14): the object, not the channel
-        { label: "Their soundboard",   cat: "music" }
+        { label: qsTr("Their mic"),          cat: "mic" },
+        { label: qsTr("Their screen share"), cat: "screenshare" },   // 10.1 (TH-POP-14): the object, not the channel
+        { label: qsTr("Their soundboard"),   cat: "music" }
     ]
     // Live values (seeded on open) so the Reset enable-state and the sliders stay coherent.
     property real micVal: 1.0
@@ -379,11 +379,11 @@ ThMenu {
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale   // 10.1 (TH-POP-20)
             }
             // Per-category mute toggle.
-            Controls.ToolButton {
+            ThToolButton {
                 icon.name: menu._mutedFor(dialRow.cat) ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic"
                 Controls.ToolTip.text: menu._mutedFor(dialRow.cat) ? ("Unmute " + modelData.label) : ("Mute " + modelData.label)
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.delay: 400
+                Controls.ToolTip.delay: Tokens.tipDelay
                 onClicked: {
                     if (menu.audioPrefs && menu.mxid.length > 0) {
                         var nm = !menu._mutedFor(dialRow.cat)
@@ -399,7 +399,7 @@ ThMenu {
 
     Controls.MenuSeparator {}
     Controls.MenuItem {
-        text: "Reset all to 100%"
+        text: qsTr("Reset all to 100%")
         // Enabled when ANY dial is off-unity or muted.
         enabled: Math.abs(menu.micVal - 1.0) > 0.001
             || Math.abs(menu.streamVal - 1.0) > 0.001

@@ -24,27 +24,27 @@ QtObject {
 
     // Settings → Calls → Encoder: the row's description
     readonly property string settingsDescription:
-          hw === "nvenc-av1" ? "This PC encodes shares on its NVIDIA GPU with AV1 (H.264 while someone watches in a browser). VP9 runs on the CPU and keeps text sharpest."
-        : hw === "nvenc-h264" ? "This PC encodes shares on its NVIDIA GPU with H.264. VP9 runs on the CPU and keeps text sharpest."
-        : hw === "vaapi-h264" ? "This PC encodes shares on its GPU with H.264 (VA-API). VP9 runs on the CPU and keeps text sharpest."
-        : hw === "none" ? "This PC has no GPU encoder Tin Hat can use yet, so screen shares are encoded on the CPU with VP9 (about 2 CPU cores). Sharpest also does the picture scaling on the CPU."
-        : "Checking this PC's encoder…"
+          hw === "nvenc-av1" ? qsTr("This PC encodes shares on its NVIDIA GPU with AV1 (H.264 while someone watches in a browser). VP9 runs on the CPU and keeps text sharpest.")
+        : hw === "nvenc-h264" ? qsTr("This PC encodes shares on its NVIDIA GPU with H.264. VP9 runs on the CPU and keeps text sharpest.")
+        : hw === "vaapi-h264" ? qsTr("This PC encodes shares on its GPU with H.264 (VA-API). VP9 runs on the CPU and keeps text sharpest.")
+        : hw === "none" ? qsTr("This PC has no GPU encoder Tin Hat can use yet, so screen shares are encoded on the CPU with VP9 (about 2 CPU cores). Sharpest also does the picture scaling on the CPU.")
+        : qsTr("Checking this PC's encoder…")
 
     // Settings → Calls → Encoder: the choices (code = callctl.applyShareEncoder)
     readonly property var settingsModel: noHardware
-        ? [ { label: "Automatic · VP9 (CPU)", tag: "nvenc", code: 0 },
-            { label: "Sharpest · VP9 (CPU)",  tag: "vp9",   code: 1 } ]
-        : [ { label: known ? gpuName : "GPU (best)", tag: "nvenc", code: 0 },
-            { label: "VP9 (CPU)", tag: "vp9", code: 1 } ]
-          .concat(forceH264Applies ? [ { label: "GPU · force H.264", tag: "h264", code: 2 } ] : [])
+        ? [ { label: qsTr("Automatic · VP9 (CPU)"), tag: "nvenc", code: 0 },
+            { label: qsTr("Sharpest · VP9 (CPU)"),  tag: "vp9",   code: 1 } ]
+        : [ { label: known ? gpuName : qsTr("GPU (best)"), tag: "nvenc", code: 0 },
+            { label: qsTr("VP9 (CPU)"), tag: "vp9", code: 1 } ]
+          .concat(forceH264Applies ? [ { label: qsTr("GPU · force H.264"), tag: "h264", code: 2 } ] : [])
 
     // the share quality menu: the "Encoder (advanced)" rows (tag = the saved choice, code = applyShareEncoder)
     readonly property var menuModel: noHardware
-        ? [ { label: "Automatic · VP9 (CPU)",                     tag: "nvenc", code: 0 },
-            { label: "Sharpest · VP9 (CPU) — best for text/docs", tag: "vp9",   code: 1 } ]
+        ? [ { label: qsTr("Automatic · VP9 (CPU)"),                     tag: "nvenc", code: 0 },
+            { label: qsTr("Sharpest · VP9 (CPU) — best for text/docs"), tag: "vp9",   code: 1 } ]
         : [ { label: known ? gpuName + " · best" : "GPU · best", tag: "nvenc", code: 0 },
-            { label: "Sharpest · VP9 (CPU) — best for text/docs", tag: "vp9",   code: 1 } ]
-          .concat(forceH264Applies ? [ { label: "GPU · force H.264 (compat)", tag: "h264", code: 2 } ] : [])
+            { label: qsTr("Sharpest · VP9 (CPU) — best for text/docs"), tag: "vp9",   code: 1 } ]
+          .concat(forceH264Applies ? [ { label: qsTr("GPU · force H.264 (compat)"), tag: "h264", code: 2 } ] : [])
 
     // The menu draws its rows from a FIXED list of slots: a Repeater inside a Menu puts delegates made after the menu
     // was built at the wrong place (the rows came out at the top of the submenu once the probe answered), so the
@@ -57,7 +57,7 @@ QtObject {
 
     // the menu's note above those rows ("" = none)
     readonly property string menuNote: noHardware
-        ? "No GPU encoder Tin Hat can use here yet: shares use VP9 on the CPU (about 2 CPU cores)."
+        ? qsTr("No GPU encoder Tin Hat can use here yet: shares use VP9 on the CPU (about 2 CPU cores).")
         : ""
 
     // which row the saved choice (callctl share quality's encoder tag) shows as picked. A saved "h264" where Force

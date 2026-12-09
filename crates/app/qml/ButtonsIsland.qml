@@ -18,7 +18,7 @@ Item {
 
     readonly property var store: bi.app && bi.app.layoutStore ? bi.app.layoutStore : null
     readonly property var storedValue: bi.store ? bi.store.rowValue(bi.islandRef, "main") : null
-    readonly property string title: bi.store ? bi.store.islandName(bi.islandRef) : "Button island"
+    readonly property string title: bi.store ? bi.store.islandName(bi.islandRef) : qsTr("Button island")
     readonly property int shown: row.shownCount
     readonly property real oneLineWidth: (bi.shown > 0 ? row.oneLineWidth : emptyLine.implicitWidth) + 8
 
@@ -44,11 +44,11 @@ Item {
         x: 8
         y: 4
         visible: bi.shown === 0
-        spacing: 8
+        spacing: Tokens.space4
         height: Math.max(40, implicitHeight)
         Controls.Label {
             Layout.alignment: Qt.AlignVCenter
-            text: "No buttons yet"
+            text: qsTr("No buttons yet")
             color: Th.labelHintFg
             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
         }
@@ -56,7 +56,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             app: bi.app
             flat: true
-            text: "Add buttons…"
+            text: qsTr("Add buttons…")
             icon.name: "list-add-symbolic"
             onClicked: bi.edit()
         }
@@ -69,8 +69,8 @@ Item {
     }
     KeyMenu {
         id: islandMenu
-        Controls.MenuItem { text: "Edit buttons…"; icon.name: "document-edit-symbolic"; onTriggered: bi.edit() }
-        Controls.MenuItem { text: "Remove this island…"; icon.name: "edit-delete-symbolic"; onTriggered: removeAsk.open() }
+        Controls.MenuItem { text: qsTr("Edit buttons…"); icon.name: "document-edit-symbolic"; onTriggered: bi.edit() }
+        Controls.MenuItem { text: qsTr("Remove this island…"); icon.name: "edit-delete-symbolic"; onTriggered: removeAsk.open() }
     }
     ConfirmDialog {
         id: removeAsk
@@ -79,7 +79,7 @@ Item {
         message: bi.shown > 0
                  ? "Its " + bi.shown + " button" + (bi.shown === 1 ? "" : "s") + " go with it. You can make a new one in Settings → Appearance → Buttons."
                  : "You can make a new one in Settings → Appearance → Buttons."
-        confirmText: "Remove"
+        confirmText: qsTr("Remove")
         destructive: true
         onConfirmed: if (bi.store) bi.store.removeButtonIsland(bi.islandRef)
     }

@@ -19,7 +19,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     readonly property var theme: app ? app : fallbackTheme
     readonly property var pack: (app && app.mIconPack) ? app.mIconPack : null
 
-    title: "Icon gallery — Tin Hat"
+    title: qsTr("Icon gallery — Tin Hat")
     width: 1000
     height: 720
     minimumWidth: 640
@@ -105,7 +105,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Kirigami.Units.largeSpacing
-                    ThHeading { level: 2; text: "Icon gallery"; color: Th.iconGalleryFg }
+                    ThHeading { level: 2; text: qsTr("Icon gallery"); color: Th.iconGalleryFg }
                     Controls.Label {
                         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                         Layout.fillWidth: true
@@ -114,10 +114,10 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         text: gal.pack && gal.pack.path
                               ? ("Pack: " + gal.pack.path + "  ·  " + gal.animatedCount + " of " + gal.names.length + " animated"
                                  + (gal.pack.theme ? "  ·  static theme '" + gal.pack.theme + "'" : "  ·  no static theme (Breeze)"))
-                              : "No icon pack found — showing Breeze. Drop a pack in <app data>/iconpack and press Reload."
+                              : qsTr("No icon pack found — showing Breeze. Drop a pack in <app data>/iconpack and press Reload.")
                     }
-                    Controls.Button {
-                        text: "Reload pack"
+                    ThButton {
+                        text: qsTr("Reload pack")
                         icon.name: "view-refresh-symbolic"
                         onClicked: gal.reloadRequested()
                     }
@@ -125,19 +125,19 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Kirigami.Units.largeSpacing
-                    Controls.TextField {
+                    ThTextField {
                         Layout.preferredWidth: 260
-                        placeholderText: "Filter names…"
+                        placeholderText: qsTr("Filter names…")
                         onTextChanged: gal.filter = text
                     }
-                    Controls.Label { text: "Size"; color: Th.iconGalleryMetaFg }
+                    Controls.Label { text: qsTr("Size"); color: Th.iconGalleryMetaFg }
                     Controls.ComboBox {
                         model: ["16", "22", "32", "48", "64"]
                         currentIndex: 2
                         onActivated: gal.iconSize = Number(currentText)
                     }
-                    Controls.CheckBox { text: "Play all"; checked: gal.playAll; onToggled: gal.playAll = checked }
-                    Controls.CheckBox { text: "Active state"; checked: gal.showActive; onToggled: gal.showActive = checked }
+                    Controls.CheckBox { text: qsTr("Play all"); checked: gal.playAll; onToggled: gal.playAll = checked }
+                    Controls.CheckBox { text: qsTr("Active state"); checked: gal.showActive; onToggled: gal.showActive = checked }
                     Item { Layout.fillWidth: true }
                     Controls.Label { textFormat: Text.PlainText; text: gal.shown.length + " icons"; color: Th.iconGalleryMetaFg }
                 }
@@ -146,6 +146,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
 
         GridView {
             id: grid
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -158,16 +159,16 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 required property string modelData
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: 4
-                    radius: 10
+                    anchors.margins: Tokens.space2
+                    radius: Tokens.radiusMd
                     color: ma.containsMouse ? Th.iconGalleryCellBgHover : "transparent"
                     border.width: 1
                     border.color: gal.isAnimated(modelData) ? Th.iconGalleryCellAnimatedBorder : Th.iconGalleryCellBorder
                 }
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 8
-                    spacing: 6
+                    anchors.margins: Tokens.space4
+                    spacing: Tokens.space3
                     Item {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 64
@@ -208,6 +209,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     acceptedButtons: Qt.NoButton
                 }
             }
+            FoxWheel {}
         }
     }
 }

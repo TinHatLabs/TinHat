@@ -1,0 +1,77 @@
+{
+  "about": "L1 A28.1: the Security Key file (\"tinhat-security-key.txt\": Tin Hat Web's Download on the key screens, the desktop's \"Save as file…\"). Shared by Tin Hat desktop (crates/app/src/bridge.rs key_groups / key_file_text) and Tin Hat Web (src/features/selfhost/firstrun.ts keyGroups / keyFileText); keep this file byte-identical in both repos. groups: the key's groups of 4 (a key with spaces splits on them, one without is cut into fours). files: the file's text for {key, userId, date}: LF line ends, no CR, a final newline.",
+  "fileName": "tinhat-security-key.txt",
+  "groups": [
+    {
+      "name": "spaced",
+      "key": "EsTx 1a2B 3c4D 5e6F 7g8H 9i0J KkLl MmNn OoPp QqRr SsTt UuVv",
+      "groups": [
+        "EsTx",
+        "1a2B",
+        "3c4D",
+        "5e6F",
+        "7g8H",
+        "9i0J",
+        "KkLl",
+        "MmNn",
+        "OoPp",
+        "QqRr",
+        "SsTt",
+        "UuVv"
+      ]
+    },
+    {
+      "name": "extra whitespace",
+      "key": "  EsTx  1a2B  3c4D  5e6F  7g8H  9i0J  KkLl  MmNn  OoPp  QqRr  SsTt  UuVv\n",
+      "groups": [
+        "EsTx",
+        "1a2B",
+        "3c4D",
+        "5e6F",
+        "7g8H",
+        "9i0J",
+        "KkLl",
+        "MmNn",
+        "OoPp",
+        "QqRr",
+        "SsTt",
+        "UuVv"
+      ]
+    },
+    {
+      "name": "no spaces",
+      "key": "EsTx1a2B3c",
+      "groups": [
+        "EsTx",
+        "1a2B",
+        "3c"
+      ]
+    },
+    {
+      "name": "empty",
+      "key": "",
+      "groups": []
+    },
+    {
+      "name": "blank",
+      "key": "   ",
+      "groups": []
+    }
+  ],
+  "files": [
+    {
+      "name": "a key with spaces",
+      "key": " EsTx 1a2B 3c4D 5e6F 7g8H 9i0J KkLl MmNn OoPp QqRr SsTt UuVv ",
+      "userId": "@alex:maplehouse.tinhat.me",
+      "date": "2026-10-18",
+      "text": "Tin Hat Security Key\n\nAccount: @alex:maplehouse.tinhat.me\nSaved: 2026-10-18\n\nEsTx 1a2B 3c4D 5e6F 7g8H 9i0J KkLl MmNn OoPp QqRr SsTt UuVv\n\nThis key unlocks your encrypted messages when you sign in on a new device.\nKeep it private: with it and your password, anyone could read your messages.\n"
+    },
+    {
+      "name": "a key without spaces",
+      "key": "EsTx1a2B3c4D5e6F",
+      "userId": "@bo:example.org",
+      "date": "2026-11-14",
+      "text": "Tin Hat Security Key\n\nAccount: @bo:example.org\nSaved: 2026-11-14\n\nEsTx 1a2B 3c4D 5e6F\n\nThis key unlocks your encrypted messages when you sign in on a new device.\nKeep it private: with it and your password, anyone could read your messages.\n"
+    }
+  ]
+}

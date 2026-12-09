@@ -38,7 +38,7 @@ Kirigami.OverlaySheet {
         {
             icon: "video-display-brightness-symbolic",
             // Distinct from the sheet header ("Welcome to Tin Hat") right above it.
-            title: "Built for game nights",
+            title: qsTr("Built for game nights"),
             // selfhost: Memories is named only where the server records
             body: "Share a 4K60 screen straight from the GPU, hear everyone separately with your own "
                 + "per-person volumes" + (tour.app && tour.app.serverMemories !== false ? ", and record the call for Memories to relive later" : "")
@@ -53,41 +53,41 @@ Kirigami.OverlaySheet {
         },
         {
             icon: "view-list-details-symbolic",
-            title: "Find your way around",
+            title: qsTr("Find your way around"),
             // A34.4: the toggle left the ☰ menu in 11.2 — it is the account island's button (and Settings → Appearance)
-            body: "A persistent Discord-style Spaces sidebar — or tuck it into a corner dock to spare an OLED panel (the \"Tuck nav into corner\" button next to your name, or Settings → Appearance). Drag the space bubbles to reorder them however you like."
+            body: qsTr("A persistent Discord-style Spaces sidebar — or tuck it into a corner dock to spare an OLED panel (the \"Tuck nav into corner\" button next to your name, or Settings → Appearance). Drag the space bubbles to reorder them however you like.")
         },
         {
             icon: "preferences-desktop-color",
-            title: "Make it yours",
+            title: qsTr("Make it yours"),
             // QA 12.1.11 W10: the theme library, not the two themes of 10.x (= Tin Hat Web's Tour.tsx)
             body: "Hundreds of themes, from OLED black to Goose — pick one under ☰ → Theme, or make your own in "
                 + "Settings → Appearance. The chrome recolors to match, instantly."
         },
         {
             icon: "call-start-symbolic",
-            title: "Hop into a call",
+            title: qsTr("Hop into a call"),
             body: "Join a room's call, then toggle your mic, camera, or a GPU-encoded "
                 + "screen-share. Dial in the share resolution, frame rate, and encoder "
                 + "any time from the gear ▾ in the top-right of the room header."
         },
         {
             icon: "mail-message-symbolic",
-            title: "Chat like a pro",
+            title: qsTr("Chat like a pro"),
             body: "Markdown, reactions, replies, @mentions, and GIFs — plus drag-and-drop "
                 + "files right into the composer. Hit Ctrl+K any time for the quick room "
                 + "switcher."
         },
         {
             icon: "audio-input-microphone-symbolic",
-            title: "Two people, one corner",
+            title: qsTr("Two people, one corner"),
             body: "Right-click anyone in a call (or the ⋯ on their tile) → Pull aside: just the two of "
                 + "you, everyone else drops to 10 %. Right-click a room → Pop out chat for a floating "
                 + "window that stays over your game."
         },
         {
             icon: "applications-games-symbolic",
-            title: "Game on",
+            title: qsTr("Game on"),
             body: "Set what you're playing and a \"looking to play\" status so people know "
                 + "you're up for a game. That's the tour — you're all set! Take it again any "
                 + "time from Settings → About & help."
@@ -145,7 +145,7 @@ Kirigami.OverlaySheet {
 
     showCloseButton: false
     header: ThHeading {
-        text: "Welcome to Tin Hat"
+        text: qsTr("Welcome to Tin Hat")
         color: Th.sheetTitleFg
     }
 
@@ -251,13 +251,13 @@ Kirigami.OverlaySheet {
 
             ThButton {   // 10.1 (TH-DS-02): house buttons beside the house CTA
                 app: tour.app
-                text: "Skip"
+                text: qsTr("Skip")
                 onClicked: tour.done()
             }
             Item { Layout.fillWidth: true }
             ThButton {
                 app: tour.app
-                text: "Back"
+                text: qsTr("Back")
                 enabled: tour.step > 0
                 visible: tour.step > 0
                 onClicked: tour.back()
@@ -265,7 +265,7 @@ Kirigami.OverlaySheet {
             GlowButton {
                 id: nextButton
                 app: tour.app
-                text: tour.step >= tour.count - 1 ? "Done" : "Next"
+                text: tour.step >= tour.count - 1 ? qsTr("Done") : qsTr("Next")
                 onClicked: tour.next()
             }
         }

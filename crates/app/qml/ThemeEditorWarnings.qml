@@ -41,7 +41,7 @@ Item {
         x: emblem.x + emblem.width + 8
         y: 5
         width: w.width - x - 5
-        spacing: 4
+        spacing: Tokens.space2
         Controls.Label {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
             Layout.fillWidth: true
@@ -54,7 +54,7 @@ Item {
             delegate: RowLayout {
                 required property var modelData
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: Tokens.space4
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     Layout.fillWidth: true
@@ -66,7 +66,7 @@ Item {
                 ThButton {
                     app: w.app
                     flat: true
-                    text: "Fix"
+                    text: qsTr("Fix")
                     onClicked: w.fix(modelData.op)
                 }
             }

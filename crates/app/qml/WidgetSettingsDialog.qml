@@ -7,7 +7,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the active theme (docs/MIGRATING-THEME.md)
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app
     property var hostRef
@@ -22,7 +22,7 @@ Controls.Dialog {
     width: Math.min(360, (parent ? parent.width : 360) - Kirigami.Units.gridUnit * 2)
     standardButtons: Controls.Dialog.Close
     contentItem: ColumnLayout {
-        spacing: 12
+        spacing: Tokens.space6
         Repeater {
             model: dlg.reg ? (dlg.reg["settings"] || []) : []
             delegate: Item {
@@ -42,7 +42,7 @@ Controls.Dialog {
                     id: row
                     visible: st.modelData.type === "int"
                     width: parent.width
-                    spacing: 12
+                    spacing: Tokens.space6
                     Controls.Label {
                         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                         Layout.fillWidth: true

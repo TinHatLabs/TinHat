@@ -6,11 +6,12 @@
 // the row that was chosen put the focus somewhere on purpose (a dialog, a field), and never out of another popup.
 // Opened by the pointer, nothing changes (the opener had no visual focus). Known limit: "opened by the keyboard" is
 // read from the opener's visual focus — a button focused by a click and then pressed with Space opens as by pointer. The web's Menu does the same (src/ui/Menu.tsx, round 1). Submenus stay
-// plain Controls.Menu: Qt hands the keys between a menu and its submenu itself.
+// plain menus (ThMenuBase): Qt hands the keys between a menu and its submenu itself. Built on ThMenuBase (ui-audit ws06):
+// the house enter / exit transitions; `closed` (below) comes after the exit, so the focus goes back as the menu finishes.
 import QtQuick
 import QtQuick.Controls as Controls
 
-Controls.Menu {
+ThMenuBase {
     id: km
     property Item _kbOpener: null
     property bool _focusMoved: false

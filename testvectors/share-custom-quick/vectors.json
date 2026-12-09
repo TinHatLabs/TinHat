@@ -1,0 +1,563 @@
+{
+ "about": "The share picker's \"Custom…\" panel: three choices right where the picker is (resolution, frame rate, bandwidth) and a \"More settings…\" link to the full Calls page. Shared by Tin Hat desktop (crates/app/qml/ShareQuick.qml + StreamPopover.qml; lists in AppCore.qml) and Tin Hat Web (src/features/callui/shareQuick.ts + popovers.tsx); keep this file byte-identical in both repos. A quality is [width, height, fps, kbps]. Rules: the resolution row is the one with exactly that width and height, else the 1080p row; the frame-rate row is that rate, else 30 fps; the bandwidth row is the step whose bitrate for the current resolution row (round(base x factor)) is nearest, the lower step on a tie. Picking a resolution keeps the frame rate and the bandwidth STEP; picking a frame rate keeps size and bitrate; picking a bandwidth step keeps size and frame rate. rateHint: the line under a screen share's rate in the call's Outgoing streams card (screen shares only, never a camera or the mic): the usual reason a shared game shows a lower rate.",
+ "words": {
+  "pill": "Custom…",
+  "pillSub": "res · fps · bandwidth",
+  "resolution": "Resolution",
+  "frameRate": "Frame rate",
+  "bandwidth": "Bandwidth",
+  "more": "More settings…"
+ },
+ "rateHint": "Games often lower their frame rate when they're not the focused window.",
+ "resolutions": [
+  {
+   "label": "Auto — fit my connection",
+   "w": 0,
+   "h": 0,
+   "base": 12000
+  },
+  {
+   "label": "720p",
+   "w": 1280,
+   "h": 720,
+   "base": 4000
+  },
+  {
+   "label": "1080p",
+   "w": 1920,
+   "h": 1080,
+   "base": 8000
+  },
+  {
+   "label": "1440p",
+   "w": 2560,
+   "h": 1440,
+   "base": 12000
+  },
+  {
+   "label": "2160p (4K)",
+   "w": 3840,
+   "h": 2160,
+   "base": 16000
+  },
+  {
+   "label": "Source (native)",
+   "w": 4096,
+   "h": 4096,
+   "base": 18000
+  }
+ ],
+ "bandwidths": [
+  {
+   "label": "Good — lightest",
+   "f": 0.6
+  },
+  {
+   "label": "Great — balanced",
+   "f": 1.0
+  },
+  {
+   "label": "Best — most bandwidth",
+   "f": 1.5
+  },
+  {
+   "label": "Unleashed — LAN-grade",
+   "f": 2.5
+  }
+ ],
+ "frameRates": [
+  5,
+  15,
+  30,
+  60
+ ],
+ "frameRateLabels": [
+  "5 fps",
+  "15 fps",
+  "30 fps",
+  "60 fps"
+ ],
+ "current": [
+  {
+   "name": "the Smooth preset",
+   "q": [
+    1920,
+    1080,
+    60,
+    8000
+   ],
+   "res": 2,
+   "fps": 3,
+   "bw": 1
+  },
+  {
+   "name": "the Sharp preset",
+   "q": [
+    2560,
+    1440,
+    30,
+    12000
+   ],
+   "res": 3,
+   "fps": 2,
+   "bw": 1
+  },
+  {
+   "name": "the Max preset (24 Mbps is nearest to 4K Best)",
+   "q": [
+    3840,
+    2160,
+    60,
+    24000
+   ],
+   "res": 4,
+   "fps": 3,
+   "bw": 2
+  },
+  {
+   "name": "Auto, balanced",
+   "q": [
+    0,
+    0,
+    30,
+    12000
+   ],
+   "res": 0,
+   "fps": 2,
+   "bw": 1
+  },
+  {
+   "name": "720p, lightest",
+   "q": [
+    1280,
+    720,
+    15,
+    2400
+   ],
+   "res": 1,
+   "fps": 1,
+   "bw": 0
+  },
+  {
+   "name": "1440p, unleashed",
+   "q": [
+    2560,
+    1440,
+    60,
+    30000
+   ],
+   "res": 3,
+   "fps": 3,
+   "bw": 3
+  },
+  {
+   "name": "Source (native), best",
+   "q": [
+    4096,
+    4096,
+    60,
+    27000
+   ],
+   "res": 5,
+   "fps": 3,
+   "bw": 2
+  },
+  {
+   "name": "a size that is in no list reads as 1080p",
+   "q": [
+    3408,
+    1440,
+    30,
+    12000
+   ],
+   "res": 2,
+   "fps": 2,
+   "bw": 2
+  },
+  {
+   "name": "a frame rate that is in no list reads as 30 fps",
+   "q": [
+    1920,
+    1080,
+    24,
+    8000
+   ],
+   "res": 2,
+   "fps": 2,
+   "bw": 1
+  },
+  {
+   "name": "a bitrate between two steps takes the nearer one",
+   "q": [
+    1920,
+    1080,
+    60,
+    10500
+   ],
+   "res": 2,
+   "fps": 3,
+   "bw": 2
+  },
+  {
+   "name": "exactly half-way between two steps takes the lower one",
+   "q": [
+    1920,
+    1080,
+    60,
+    10000
+   ],
+   "res": 2,
+   "fps": 3,
+   "bw": 1
+  },
+  {
+   "name": "far above the top step is the top step",
+   "q": [
+    1280,
+    720,
+    60,
+    50000
+   ],
+   "res": 1,
+   "fps": 3,
+   "bw": 3
+  },
+  {
+   "name": "zero bitrate is the lowest step",
+   "q": [
+    1920,
+    1080,
+    30,
+    0
+   ],
+   "res": 2,
+   "fps": 2,
+   "bw": 0
+  }
+ ],
+ "picks": [
+  {
+   "name": "Smooth -> 1440p keeps 60 fps and the balanced step",
+   "q": [
+    1920,
+    1080,
+    60,
+    8000
+   ],
+   "pick": [
+    "res",
+    3
+   ],
+   "out": [
+    2560,
+    1440,
+    60,
+    12000
+   ]
+  },
+  {
+   "name": "Smooth -> 4K",
+   "q": [
+    1920,
+    1080,
+    60,
+    8000
+   ],
+   "pick": [
+    "res",
+    4
+   ],
+   "out": [
+    3840,
+    2160,
+    60,
+    16000
+   ]
+  },
+  {
+   "name": "Sharp -> 30 to 60 fps keeps size and bitrate",
+   "q": [
+    2560,
+    1440,
+    30,
+    12000
+   ],
+   "pick": [
+    "fps",
+    3
+   ],
+   "out": [
+    2560,
+    1440,
+    60,
+    12000
+   ]
+  },
+  {
+   "name": "Sharp -> 5 fps",
+   "q": [
+    2560,
+    1440,
+    30,
+    12000
+   ],
+   "pick": [
+    "fps",
+    0
+   ],
+   "out": [
+    2560,
+    1440,
+    5,
+    12000
+   ]
+  },
+  {
+   "name": "Smooth -> best bandwidth",
+   "q": [
+    1920,
+    1080,
+    60,
+    8000
+   ],
+   "pick": [
+    "bw",
+    2
+   ],
+   "out": [
+    1920,
+    1080,
+    60,
+    12000
+   ]
+  },
+  {
+   "name": "Smooth -> unleashed",
+   "q": [
+    1920,
+    1080,
+    60,
+    8000
+   ],
+   "pick": [
+    "bw",
+    3
+   ],
+   "out": [
+    1920,
+    1080,
+    60,
+    20000
+   ]
+  },
+  {
+   "name": "Smooth -> lightest",
+   "q": [
+    1920,
+    1080,
+    60,
+    8000
+   ],
+   "pick": [
+    "bw",
+    0
+   ],
+   "out": [
+    1920,
+    1080,
+    60,
+    4800
+   ]
+  },
+  {
+   "name": "Max -> 1080p keeps its bandwidth step (best)",
+   "q": [
+    3840,
+    2160,
+    60,
+    24000
+   ],
+   "pick": [
+    "res",
+    2
+   ],
+   "out": [
+    1920,
+    1080,
+    60,
+    12000
+   ]
+  },
+  {
+   "name": "unleashed 1440p -> 720p stays unleashed",
+   "q": [
+    2560,
+    1440,
+    60,
+    30000
+   ],
+   "pick": [
+    "res",
+    1
+   ],
+   "out": [
+    1280,
+    720,
+    60,
+    10000
+   ]
+  },
+  {
+   "name": "1080p -> Auto",
+   "q": [
+    1920,
+    1080,
+    60,
+    8000
+   ],
+   "pick": [
+    "res",
+    0
+   ],
+   "out": [
+    0,
+    0,
+    60,
+    12000
+   ]
+  },
+  {
+   "name": "Auto -> Source (native)",
+   "q": [
+    0,
+    0,
+    30,
+    12000
+   ],
+   "pick": [
+    "res",
+    5
+   ],
+   "out": [
+    4096,
+    4096,
+    30,
+    18000
+   ]
+  },
+  {
+   "name": "a size in no list: a new frame rate keeps that size",
+   "q": [
+    3408,
+    1440,
+    30,
+    12000
+   ],
+   "pick": [
+    "fps",
+    3
+   ],
+   "out": [
+    3408,
+    1440,
+    60,
+    12000
+   ]
+  },
+  {
+   "name": "a size in no list: bandwidth is counted from 1080p",
+   "q": [
+    3408,
+    1440,
+    30,
+    12000
+   ],
+   "pick": [
+    "bw",
+    2
+   ],
+   "out": [
+    3408,
+    1440,
+    30,
+    12000
+   ]
+  },
+  {
+   "name": "a size in no list -> 1440p",
+   "q": [
+    3408,
+    1440,
+    30,
+    12000
+   ],
+   "pick": [
+    "res",
+    3
+   ],
+   "out": [
+    2560,
+    1440,
+    30,
+    18000
+   ]
+  },
+  {
+   "name": "picking the row that is already current changes nothing",
+   "q": [
+    2560,
+    1440,
+    30,
+    12000
+   ],
+   "pick": [
+    "res",
+    3
+   ],
+   "out": [
+    2560,
+    1440,
+    30,
+    12000
+   ]
+  },
+  {
+   "name": "a frame rate in no list -> 60",
+   "q": [
+    1920,
+    1080,
+    24,
+    8000
+   ],
+   "pick": [
+    "fps",
+    3
+   ],
+   "out": [
+    1920,
+    1080,
+    60,
+    8000
+   ]
+  },
+  {
+   "name": "lightest 720p rounds to whole kbps",
+   "q": [
+    1280,
+    720,
+    15,
+    2400
+   ],
+   "pick": [
+    "bw",
+    0
+   ],
+   "out": [
+    1280,
+    720,
+    15,
+    2400
+   ]
+  }
+ ]
+}

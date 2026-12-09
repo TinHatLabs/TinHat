@@ -13,10 +13,10 @@ import dev.tinhat.app
 ColumnLayout {
     id: picker
     required property var app          // the main window (theme tokens, copyToClipboard)
-    property string verb: "Invite"     // "Invite" (room/space) or "Message" (New DM)
+    property string verb: qsTr("Invite")     // "Invite" (room/space) or "Message" (New DM)
     property string roomId: ""         // whose members are dimmed ("" = none)
     property bool keepPicking: true    // invites: clear the field after a pick and go on; New DM: false
-    property string placeholder: "Name, username or @name:their.server"
+    property string placeholder: qsTr("Name, username or @name:their.server")
     signal picked(string mxid)        // New DM (keepPicking false): the parent acts on it
     signal invited(string mxid)       // an invite from this picker went through (2026-11-13: the picker sends it itself)
 
@@ -126,7 +126,7 @@ ColumnLayout {
         Layout.preferredHeight: picker.rows.length === 0 ? Kirigami.Units.gridUnit * 4
             : Math.min(Kirigami.Units.gridUnit * 17, contentHeight + 4)
         clip: true
-        spacing: 2
+        spacing: Tokens.space1
         model: picker.rows
         Accessible.role: Accessible.List
         Accessible.name: "People"
@@ -146,7 +146,7 @@ ColumnLayout {
                 font.bold: true
                 font.pointSize: picker.smallSize
                 topPadding: hit.index === 0 ? 2 : 6
-                bottomPadding: 2
+                bottomPadding: Tokens.space1
                 leftPadding: Kirigami.Units.smallSpacing
             }
             Item {
@@ -197,7 +197,7 @@ ColumnLayout {
                     }
                     Controls.Label { visible: hit.tag.length > 0; textFormat: Text.PlainText; text: hit.tag; color: Th.inviteHintFg; font.pointSize: picker.smallSize; font.italic: true }
                     ThButton { visible: hit.modelData.anyway === true; app: picker.app; flat: true; text: picker.verb + " anyway"; onClicked: picker.pickRow(hit.index) }
-                    ThButton { visible: hit.ok && hit.modelData.look === "failed" && hit.modelData.anyway !== true; app: picker.app; flat: true; text: "Try again"; onClicked: picker.pickRow(hit.index) }
+                    ThButton { visible: hit.ok && hit.modelData.look === "failed" && hit.modelData.anyway !== true; app: picker.app; flat: true; text: qsTr("Try again"); onClicked: picker.pickRow(hit.index) }
                     ThIcon { visible: hit.ok && hit.modelData.anyway !== true && hit.modelData.look !== "failed"; app: picker.app; name: picker.verb === "Message" ? "document-edit-symbolic" : "list-add-user"; width: 16; height: 16; color: Th.inviteResultIcon; hovered: hitMa.containsMouse }
                 }
             }
@@ -206,21 +206,22 @@ ColumnLayout {
             anchors.centerIn: parent
             width: parent.width - Kirigami.Units.largeSpacing * 2
             visible: picker.rows.length === 0
-            spacing: 2
+            spacing: Tokens.space1
             Controls.Label {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 textFormat: Text.PlainText
                 // people.rs empty_note: what to type, "Searching…" while the search runs, or that it failed (A02.2)
-                text: peopleCtl.emptyNote.length > 0 ? peopleCtl.emptyNote : "Type a name, a username, or someone's full address."
+                text: peopleCtl.emptyNote.length > 0 ? peopleCtl.emptyNote : qsTr("Type a name, a username, or someone's full address.")
                 color: Th.inviteHintFg
                 font.pointSize: picker.smallSize
                 Accessible.role: Accessible.StaticText
                 Accessible.name: text
             }
-            ThButton { visible: peopleCtl.searchFailed; Layout.alignment: Qt.AlignHCenter; app: picker.app; flat: true; text: "Try again"; onClicked: peopleCtl.retry() }
+            ThButton { visible: peopleCtl.searchFailed; Layout.alignment: Qt.AlignHCenter; app: picker.app; flat: true; text: qsTr("Try again"); onClicked: peopleCtl.retry() }
         }
+        FoxWheel {}
     }
 
     RowLayout {
@@ -228,14 +229,14 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.topMargin: Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.smallSpacing
-        Controls.Label { text: "Your address:"; color: Th.inviteHintFg; font.pointSize: picker.smallSize }
+        Controls.Label { text: qsTr("Your address:"); color: Th.inviteHintFg; font.pointSize: picker.smallSize }
         Controls.Label { textFormat: Text.PlainText; Layout.fillWidth: true; text: peopleCtl.me; color: Th.inviteHintFg; font.pointSize: picker.smallSize; elide: Text.ElideMiddle }
         ThButton {
             app: picker.app
             flat: true
             icon.name: "edit-copy-symbolic"
-            text: "Copy my address"
-            onClicked: { picker.app.copyToClipboard(peopleCtl.me); if (picker.app.showPassiveNotification) picker.app.showPassiveNotification("Copied your address", 2000) }
+            text: qsTr("Copy my address")
+            onClicked: { picker.app.copyToClipboard(peopleCtl.me); if (picker.app.showPassiveNotification) picker.app.showPassiveNotification(qsTr("Copied your address"), 2000) }
         }
     }
 }

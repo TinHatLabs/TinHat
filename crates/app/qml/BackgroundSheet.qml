@@ -9,7 +9,7 @@ import QtQuick.Dialogs
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app
     property var roomCtl: null
@@ -35,7 +35,7 @@ Controls.Dialog {
     readonly property string mode: ambCtl ? ambCtl.themeMode(String(Th.timelineBg)) : "dark"
     readonly property var presets: ambCtl ? JSON.parse(ambCtl.presetsJson()) : []
     readonly property var effects: ambCtl ? JSON.parse(ambCtl.effectsJson()) : []
-    property string chosen: "none"      // "none", "game" (sun-gamebg), a preset id, or "image" (your own image over a preset fallback)
+    property string chosen: "none"      // "none", "game", a preset id, or "image" (your own image over a preset fallback)
     readonly property var gw: app ? JSON.parse(app.gameArtWords) : ({})
     property string fallback: "rain"     // kind image: the scene shown to anyone who can't show the image
     property string picked: ""           // a newly picked image file (posted on Apply)
@@ -45,7 +45,7 @@ Controls.Dialog {
     property string effect: ""          // "" = the preset's own
 
     // the sheet's selection for a room background (an UNSET room already shows game art by itself, so it is "Match the
-    // game": sun-gamebg)
+    // game")
     function choiceOf(b) { return b.kind === "game" || b.kind === "unset" ? "game" : (b.kind === "image" ? "image" : (b.kind === "preset" && b.preset ? b.preset : "none")) }
     // 12.1.17 (review round): someone who can't change it always sees the room's CURRENT choice clear, also when another
     // member changes it while the sheet is open
@@ -85,7 +85,7 @@ Controls.Dialog {
         return JSON.parse(ambCtl.parse(JSON.stringify(o.content), o.sender))
     }
     // what Apply does (shared rule: never republish someone else's image under my name; nothing changed = no write)
-    // sun-gamebg: "Match the game" needs no write where the room already shows game art (game, or nothing set)
+    // "Match the game" needs no write where the room already shows game art (game, or nothing set)
     readonly property var gamePlan: JSON.parse(gamePreview.matchGamePlanJson(current.kind, gamePreview.artUrl.length > 0))
     readonly property string plan: chosen === "game" ? gamePlan.plan : ambCtl ? ambCtl.applyPlan(JSON.stringify(current), chosen === "none" ? "none" : chosen === "image" ? "image" : "preset",
                                                         chosen === "image" ? fallback : (chosen === "none" ? "" : chosen),
@@ -102,12 +102,12 @@ Controls.Dialog {
                 var cur = raw.length > 0 ? JSON.parse(ambCtl.parse(JSON.stringify(JSON.parse(raw).content), JSON.parse(raw).sender)) : null
                 if (cur && cur.image) roomCtl.setBackground(ambCtl.content("image", fallback, eff, cur.image))
             }
-        } else if (chosen === "game") roomCtl.setBackground(JSON.stringify(gamePlan.content))   // sun-gamebg (plan "write")
+        } else if (chosen === "game") roomCtl.setBackground(JSON.stringify(gamePlan.content))   // plan "write"
         else roomCtl.setBackground(chosen === "none" ? ambCtl.content("none", "", "", "") : ambCtl.content("preset", chosen, eff, ""))
         dlg.close()
     }
 
-    // sun-gamebg: the "Match the game" swatch's preview (stops following the room when the sheet closes)
+    // the "Match the game" swatch's preview (stops following the room when the sheet closes)
     GameArtController { id: gamePreview }
     onClosed: { gamePreview.setHidden(true); gamePreview.open(""); pickProbe.source = "" }   // asleep until the sheet opens again; a pick still being read is dropped
 
@@ -137,7 +137,7 @@ Controls.Dialog {
         height: Math.max(92, 72 + swCap.implicitHeight)   // 12.1.18 review #2: grows with its caption (92 at 100 %)
         Rectangle {
             id: scene
-            x: 4; y: 4; width: parent.width - 8; height: 64; radius: 8
+            x: 4; y: 4; width: parent.width - 8; height: 64; radius: Tokens.radius
             clip: true
             color: Th.timelineBg
             border.width: 1; border.color: Th.islandBorder
@@ -150,7 +150,7 @@ Controls.Dialog {
             }
         }
         Rectangle {
-            x: 1; y: 1; width: parent.width - 2; height: 70; radius: 10
+            x: 1; y: 1; width: parent.width - 2; height: 70; radius: Tokens.radiusMd
             color: "transparent"
             border.width: 2
             border.color: sw.selected || swMa.activeFocus ? Th.accentBase : "transparent"
@@ -167,7 +167,7 @@ Controls.Dialog {
 
     ColumnLayout {
         width: dlg.boxWidth - dlg.leftPadding - dlg.rightPadding
-        spacing: 12
+        spacing: Tokens.space6
         // the pick's one-time read (12.1.17 picker). It lives INSIDE the layout (hidden = no space): as a second content
         // child of the Dialog it collapsed the sheet's content height to 0, the tiles drew outside the sheet and every
         // press on them closed it (a Popup sizes itself from its ONE content child).
@@ -199,14 +199,14 @@ Controls.Dialog {
         }
         Flow {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: Tokens.space5
             Swatch { pid: ""; label: dlg.w("none") }
-            // sun-gamebg: "Match the game" — its preview is the art of the game played here now (plain when nobody plays)
+            // "Match the game" — its preview is the art of the game played here now (plain when nobody plays)
             Item {
                 implicitWidth: 112; implicitHeight: 92
                 opacity: dlg.tileOpacity(dlg.chosen === "game")
                 Rectangle {
-                    x: 4; y: 4; width: parent.width - 8; height: 64; radius: 8; clip: true
+                    x: 4; y: 4; width: parent.width - 8; height: 64; radius: Tokens.radius; clip: true
                     color: Th.timelineBg; border.width: 1; border.color: Th.islandBorder
                     Image {
                         anchors.fill: parent; anchors.margins: 1
@@ -214,7 +214,7 @@ Controls.Dialog {
                         source: gamePreview.artUrl
                     }
                 }
-                Rectangle { x: 1; y: 1; width: parent.width - 2; height: 70; radius: 10; color: "transparent"; border.width: 2; border.color: dlg.chosen === "game" ? Th.accentBase : "transparent" }
+                Rectangle { x: 1; y: 1; width: parent.width - 2; height: 70; radius: Tokens.radiusMd; color: "transparent"; border.width: 2; border.color: dlg.chosen === "game" ? Th.accentBase : "transparent" }
                 TileCaption { id: gameCap; text: dlg.gw.matchGame || "" }
                 MouseArea {
                     anchors.fill: parent
@@ -235,7 +235,7 @@ Controls.Dialog {
                 visible: dlg.chosen === "image"
                 implicitWidth: 112; implicitHeight: 92
                 Rectangle {
-                    x: 4; y: 4; width: parent.width - 8; height: 64; radius: 8; clip: true
+                    x: 4; y: 4; width: parent.width - 8; height: 64; radius: Tokens.radius; clip: true
                     color: Th.timelineBg; border.width: 1; border.color: Th.islandBorder
                     Image {
                         anchors.fill: parent; anchors.margins: 1
@@ -243,12 +243,12 @@ Controls.Dialog {
                         source: dlg.picked.length > 0 ? dlg.picked : (dlg.roomCtl ? String(dlg.roomCtl.backgroundImage) : "")
                     }
                 }
-                Rectangle { x: 1; y: 1; width: parent.width - 2; height: 70; radius: 10; color: "transparent"; border.width: 2; border.color: Th.accentBase }
+                Rectangle { x: 1; y: 1; width: parent.width - 2; height: 70; radius: Tokens.radiusMd; color: "transparent"; border.width: 2; border.color: Th.accentBase }
                 TileCaption { id: imageCap; text: dlg.w("customLabel") }
                 height: Math.max(92, 72 + imageCap.implicitHeight)   // 12.1.18 review #2: grows with its caption
             }
         }
-        Controls.Button {
+        ThButton {
             visible: dlg.can
             text: LinkGate.plain(dlg.w("customImage"))
             icon.name: "insert-image-symbolic"
@@ -292,7 +292,7 @@ Controls.Dialog {
         }
         RowLayout {
             visible: dlg.chosen !== "none" && dlg.chosen !== "game"
-            spacing: 12
+            spacing: Tokens.space6
             Controls.Label { textFormat: Text.PlainText; text: dlg.w("effect"); color: Th.settingsFg }
             ThComboBox {
                 id: effCombo
@@ -323,15 +323,15 @@ Controls.Dialog {
     }
 
     footer: Controls.DialogButtonBox {
-        Controls.Button {
+        ThButton {
             visible: dlg.can
             enabled: dlg.plan !== "blocked" && pickProbe.status !== Image.Loading   // Apply waits while a pick is read
             text: LinkGate.plain(dlg.w("apply"))
             Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.ActionRole
             onClicked: dlg.apply()
         }
-        Controls.Button {
-            text: dlg.can ? "Cancel" : "Close"
+        ThButton {
+            text: dlg.can ? qsTr("Cancel") : qsTr("Close")
             Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.RejectRole
         }
     }

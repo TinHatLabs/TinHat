@@ -53,11 +53,11 @@ Rectangle {
         id: col
         anchors.left: parent.left; anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        anchors.leftMargin: 10; anchors.rightMargin: 8
-        spacing: 6
+        anchors.leftMargin: Tokens.space5; anchors.rightMargin: Tokens.space4
+        spacing: Tokens.space3
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: Tokens.space4
             Controls.Label {
                 Layout.fillWidth: true
                 textFormat: Text.StyledText
@@ -70,7 +70,7 @@ Rectangle {
         }
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: Tokens.space3
             Item { Layout.fillWidth: true }
             ThButton {
                 app: bar.app
@@ -79,24 +79,24 @@ Rectangle {
                 icon.name: "go-next-symbolic"
                 Controls.ToolTip.text: "You're in " + bar.calls.length + " calls on your other devices — show the next one"
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.delay: 500
+                Controls.ToolTip.delay: Tokens.tipDelay
                 Accessible.name: "Show your next call (" + (bar.shown + 1) + " of " + bar.calls.length + ")"
                 onClicked: bar.picked = bar.calls[(bar.shown + 1) % bar.calls.length].room
             }
             ThButton {
                 app: bar.app
-                text: "Pad"
+                text: qsTr("Pad")
                 icon.name: "smartphone-symbolic"
                 opacity: bar.entry && bar.entry.t.ready ? 1 : 0.5   // greyed, still clickable: the click explains
                 Controls.ToolTip.text: bar.entry && bar.entry.t.ready ? "Control the call on " + bar.entry.t.name + " from here — sounds, mute, volumes" : bar.app.padWhyLine(bar.entry ? bar.entry.t : null)
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.delay: 500
+                Controls.ToolTip.delay: Tokens.tipDelay
                 Accessible.name: bar.entry && !bar.entry.t.ready ? "Pad — " + bar.app.padWhyLine(bar.entry.t) : "Pad — control the call on " + (bar.entry ? bar.entry.t.name : "")
                 onClicked: if (bar.entry) bar.app.openPad(bar.entry.room, bar.entry.t)
             }
             GlowButton {
                 app: bar.app
-                text: bar.app.mConnecting ? "Joining…" : "Join"
+                text: bar.app.mConnecting ? qsTr("Joining…") : qsTr("Join")
                 busy: bar.app.mConnecting
                 enabled: !bar.app.mConnecting
                 onClicked: if (bar.entry) bar.app.callctl.joinCallPressed(bar.entry.room)

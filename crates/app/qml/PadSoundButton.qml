@@ -17,13 +17,13 @@ Controls.AbstractButton {
     implicitHeight: 56
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
-    opacity: pb.enabled ? 1 : 0.5
+    opacity: pb.enabled ? 1 : Tokens.disabledOpacity
     Accessible.name: (pb.playing ? "Stop " : "Play ") + pb.name
     Controls.ToolTip.text: pb.playing ? "Stop " + pb.name : pb.name
     Controls.ToolTip.visible: hovered && nameText.truncated
-    Controls.ToolTip.delay: 500
+    Controls.ToolTip.delay: Tokens.tipDelay
     background: Rectangle {
-        radius: 10
+        radius: Tokens.radiusMd
         color: pb.playing ? Th.soundboardCardBgActive : (pb.hovered && pb.enabled ? Th.soundboardCardBgHover : Th.soundboardCardBg)
         border.width: pb.visualFocus || pb.playing || pb.pending ? 2 : 1
         border.color: pb.visualFocus ? Th.soundboardCardBorderFocus
@@ -37,7 +37,7 @@ Controls.AbstractButton {
         Column {
             anchors.centerIn: parent
             width: parent.width
-            spacing: 2
+            spacing: Tokens.space1
             Text {
                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                 anchors.horizontalCenter: parent.horizontalCenter

@@ -1,5 +1,5 @@
 //! Which user a LiveKit participant identity belongs to (identity fix 12.1.8, share
-//! claude/tinhat-security-review/IDENTITY-PARSE-20261102.md, finding B). MIRROR: the web's
+//! the identity-parse review of 2026-11-02, finding B). MIRROR: the web's
 //! src/features/calls/identity.ts (same rules; the same vectors, `testvectors/identity.json`, owned by the web and
 //! copied byte for byte).
 //!

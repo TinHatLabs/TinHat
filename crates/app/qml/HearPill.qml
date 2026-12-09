@@ -45,14 +45,14 @@ Rectangle {
     HoverHandler { id: hpHover; cursorShape: hp.action.length > 0 ? Qt.PointingHandCursor : Qt.ArrowCursor }
     TapHandler { enabled: hp.action.length > 0; onTapped: hp.activated() }
     Controls.ToolTip.visible: hpHover.hovered && (hp.tip.length > 0 || hp.compact)
-    Controls.ToolTip.delay: 300
+    Controls.ToolTip.delay: Tokens.tipDelay
     Controls.ToolTip.text: hp.compact ? hp.text + (hp.tip.length > 0 ? "\n" + hp.tip : "") : hp.tip
     Accessible.role: hp.action.length > 0 ? Accessible.Button : Accessible.StaticText
     Accessible.name: hp.text + (hp.action.length > 0 ? " — " + hp.action : "")
     Row {
         id: hpRow
         anchors.left: parent.left
-        anchors.leftMargin: 8
+        anchors.leftMargin: Tokens.space4
         anchors.verticalCenter: parent.verticalCenter
         spacing: 5
         ThIcon {

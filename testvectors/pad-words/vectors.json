@@ -1,0 +1,21 @@
+{
+  "_": "Pad words both apps show (12.1.16 QOL: A21.1, A21.3, A21.5, D06.6). Byte-identical in both repos: desktop scripts/pad-words-test.qml (PadWindow.qml, SettingsWindow.qml), web src/features/pad/words.test.ts (words.ts, PadExtras.tsx, PadScreen.tsx, CallsPane.tsx). The desktop app is always the computer; Tin Hat Web says phone in the phone layout and computer otherwise.",
+  "settingLabel": "Let my other verified devices control my calls here",
+  "settingDescription": "Pad lets you use your phone as a remote, a mic or a camera for the call on your computer. This switch is for the remote: while this device is in a call, your phone (or another device of yours) can play sounds, mute you and set people's volumes here. Only your own verified devices can; the call bar shows a chip while one does.",
+  "leaveThatCall": "Leave that call",
+  "serverMutedNote": "A moderator muted your mic for everyone — ask them to unmute you",
+  "places": {
+    "computer": {
+      "thisDevice": "This computer",
+      "leaveFirst": "Leave your call on this computer first.",
+      "watchJoinNote": "Joins on this computer to watch — muted, sound off. Everyone sees you joined.",
+      "watchOnThis": "Watch on this computer"
+    },
+    "phone": {
+      "thisDevice": "This phone",
+      "leaveFirst": "Leave your call on this phone first.",
+      "watchJoinNote": "Joins on this phone to watch — muted, sound off. Everyone sees you joined.",
+      "watchOnThis": "Watch on this phone"
+    }
+  }
+}

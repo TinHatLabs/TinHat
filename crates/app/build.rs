@@ -188,11 +188,13 @@ fn main() {
             QmlModule::new("dev.tinhat.app").qml_files([
                 "qml/Main.qml",
                 "qml/AppCore.qml",
+                "qml/TrayIcon.qml", // UI audit ws05: the Windows tray icon (Qt.labs.platform; created by URL in Main.qml)
+                "qml/SniTrayIcon.qml", // the Linux tray icon (SniTray, our own StatusNotifierItem; tray_sni.rs)
                 "qml/ClipProbe.qml", // P22 text size gate hook (env TINHAT_GUI_CLIPPROBE only)
                 "qml/ThHeading.qml", // A31.4: Kirigami.Heading at the person's text size
                 "qml/ThWindow.qml", // P22: a secondary window whose font carries the person's text size
                 "qml/GameReelPanel.qml",
-                "qml/GameArtLayer.qml", // sun-gamebg: "Match the game" art in the chat background
+                "qml/GameArtLayer.qml", // "Match the game" art in the chat background
                 "qml/GameReelWindow.qml",
                 "qml/ReelCover.qml",
                 "qml/ReelButton.qml",
@@ -241,6 +243,8 @@ fn main() {
                 "qml/Avatar.qml",
                 "qml/ChatBubble.qml",
                 "qml/FoxScrollBar.qml",
+                "qml/TimelineWheel.qml", // ui-audit ws03: the timeline's wheel (notches glide, sub-notch + pixel deltas 1:1)
+                "qml/FoxWheel.qml",
                 "qml/GlowButton.qml",
                 "qml/RowLayoutShim.qml",
                 "qml/LoginField.qml",
@@ -275,6 +279,7 @@ fn main() {
                 "qml/ShortcutsPane.qml",
                 "qml/RightPanel.qml",
                 "qml/ThreadsPane.qml", // threads (docs/THREADS.md): the right panel's Threads tab
+                "qml/SearchPane.qml", // message search (docs/SEARCH.md): the right panel's Search tab
                 "qml/ThEmbedCard.qml",
                 "qml/LinkPreviewCard.qml",
                 "qml/ThDock.qml",
@@ -286,6 +291,8 @@ fn main() {
                 "qml/WatchPartyWindow.qml",
                 "qml/MemoriesWindow.qml",
                 "qml/ConversationView.qml",
+                "qml/ComposerSpellCheck.qml", // ws10b: the composer's spell check (underline + menu), docs/SPELLCHECK.md
+                "qml/ComposerSpellBackend.qml", // ws10b: its Sonnet checker (Loader-loaded: no Sonnet = no spell check)
                 "qml/FloatingChats.qml",
                 "qml/PipWindow.qml",
                 "qml/StreamPopover.qml",
@@ -315,11 +322,22 @@ fn main() {
                 "qml/ThCheckBox.qml",
                 "qml/ThSwitch.qml", // fix/basic-switch-on: every switch — the checked track reads toggle.track.checked (Basic drew palette.dark)
                 "qml/ThSlider.qml", // fix/sliders-volume: every slider — fill / groove / handle read slider.* (Basic drew the fill in palette.dark)
+                "qml/ThControlMetrics.qml", // ui/ws07-controls: the house controls' radius / ring / disabled opacity in one place
                 "qml/KeyMenu.qml", // a11y round 2 (m11): a Menu that takes the keyboard when the keyboard opened it (focus back to the button)
+                "qml/ThMenuBase.qml", // ui-audit ws06: the base menu (house enter/exit; KeyMenu is built on it)
+                "qml/ThPopup.qml", // ui-audit ws06: the base popup (house enter/exit)
+                "qml/ThDialog.qml", // ui-audit ws06: the base dialog (house enter/exit)
+                "qml/ThPromptDialog.qml", // ui-audit ws06: Kirigami.PromptDialog on the house enter/exit + veil
+                "qml/ThPopupEnter.qml", // ui-audit ws06: THE enter transition of menus/popups/dialogs (values: Motion.qml popup*)
+                "qml/ThPopupExit.qml", // ui-audit ws06: THE exit transition
+                "qml/ThVeil.qml", // ui-audit ws06: a modal dim that fades with its popup
+                "qml/ThExitShield.qml", // ui-audit ws06: no clicks on a menu/popup/dialog while it fades out
                 "qml/ThMenu.qml", // fix/sliders-volume: a Menu as wide as its widest row (Basic's is a fixed 200 px) — the menus with slider rows
                 "qml/ThRadioButton.qml",
                 "qml/ThButton.qml",
                 "qml/ThBusyIndicator.qml", // 11.0 (GPU.md §2.5): the house busy mark — still, one step per progress event
+                "qml/TimelineAnchor.qml", // UI audit ws02: the timeline holds the reader's row when rows land above it
+                "qml/TimelineSkeleton.qml", // UI audit ws02: placeholder rows where the next older page lands
                 "qml/ThGif.qml", // 11.0 (GPU.md §2.6): GIFs / animated WebP — ≤ 3 loops or 15 s while focused + in view
                 "qml/WindowMemory.qml", // 10.1: remembered window size/position (TH-SHELL-05 & co.)
                 "qml/SpaceSettingsWindow.qml", // RBAC: a space's Overview / Members / Roles / Rooms (docs/RBAC.md §7.2)
@@ -333,7 +351,7 @@ fn main() {
                 "qml/ParticlesMenu.qml", // round 4: the ☰ Particles submenu
                 "qml/BackgroundSheet.qml", // room menu → Chat background…
                 "qml/AmbienceGallery.qml", // TINHAT_AMBIENCE_GALLERY: captures + performance runs
-                "qml/GameArtGallery.qml", // TINHAT_GAMEBG_GALLERY: "Match the game" review captures (sun-gamebg)
+                "qml/GameArtGallery.qml", // TINHAT_GAMEBG_GALLERY: "Match the game" review captures
                 "qml/LevelMeter.qml",     //   the house level meter (was Main.qml's inline component)
                 "qml/RoleBadge.qml", // RBAC: the one role chip (members list, RightPanel)
                 "qml/PrestigeToken.qml", // mini games v1: the prestige token left of a name (GAMES-V1-SPEC §3.1)
@@ -418,6 +436,8 @@ fn main() {
             .qml_file(QmlFile::from(theme_gen::TH_FILE).singleton(true))
             // 11.0 (GPU.md §1): the app-wide window state + motion switch + the duration token (AppCore binds it).
             .qml_file(QmlFile::from("qml/Motion.qml").singleton(true))
+            // UI audit ws08: the non-colour design tokens (radii, spacing, tooltip delay, disabled opacity, focus ring)
+            .qml_file(QmlFile::from("qml/Tokens.qml").singleton(true))
             // selfhost/firstrun §6: one colour per person (the web's avatarSeed.ts)
             .qml_file(QmlFile::from("qml/Seeds.qml").singleton(true))
             // selfhost/firstrun §4: an invite link pasted into the sign-in screen (the web's invite.ts)
@@ -429,7 +449,9 @@ fn main() {
             // mini games v1 (GAMES-V1-SPEC §3): the prestige ranks every name label reads (AppCore mirrors PrestigeController)
             .qml_file(QmlFile::from("qml/Prestige.qml").singleton(true))
             // 11.0 step 5: the theme editor's pure helpers (targets + colour maths; the web's targets.ts + colour.ts)
-            .qml_file(QmlFile::from("qml/ThemeEditorLib.qml").singleton(true)),
+            .qml_file(QmlFile::from("qml/ThemeEditorLib.qml").singleton(true))
+            // UI audit ws10c (docs/I18N.md): I18n.fmt(qsTr("…%1…%2"), [a, b]) fills every %N in one pass
+            .qml_file(QmlFile::from("qml/I18n.qml").singleton(true)),
         )
         .file("src/bridge.rs") // LoginController
         .file("src/boot.rs") // BootController (startup window stages, 0.8.24)
@@ -440,7 +462,7 @@ fn main() {
         .file("src/diagnostics.rs") // DiagnosticsController (opt-in redacted bug report)
         .file("src/update.rs") // UpdateController (in-app / startup update check + self-replace)
         .file("src/activity.rs") // GameActivityController ("what we're playing" per room)
-        .file("src/gamebg_ctl.rs") // GameArtController ("Match the game" chat backgrounds, sun-gamebg)
+        .file("src/gamebg_ctl.rs") // GameArtController ("Match the game" chat backgrounds)
         .file("src/audio_prefs.rs") // AudioPrefsController (per-(category,user) call volume/mute, #5)
         .file("src/status_ctl.rs") // UserStatusController (per-person "looking to play" status)
         .file("src/gif.rs") // GifController (in-chat Giphy picker via the server's Tin Hat API)
@@ -448,6 +470,8 @@ fn main() {
         .file("src/nav.rs") // NavController (corner-dock: spaces -> rooms drill-down)
         .file("src/watchparty.rs") // WatchPartyController (queue + sync-clock + viewer presence + search)
         .file("src/afk_ctl.rs") // AfkController (#7 BRB/AFK presence over Matrix reactions/state)
+        .file("src/tray_ctl.rs") // TrayController (UI audit ws05: tray icon + close-to-tray rules, show request)
+        .file("src/tray_sni.rs") // SniTray (the Linux tray icon — StatusNotifierItem + dbusmenu over zbus)
         .file("src/floating.rs") // FloatingController (#6 floating chat-bubble registry + metadata)
         .file("src/cam_gltest.rs") // CamGlTest (TINHAT_CAM_GLTEST camera GL-upload self-test harness)
         .file("src/pipvideo.rs") // PipVideoItem (PiP pop-out CPU video surface — no GstGL)
@@ -466,6 +490,7 @@ fn main() {
         .file("src/mentions_ctl.rs") // MentionsController (widgets W1: the Mentions widget's per-device highlight list)
         .file("src/voicenote_ctl.rs") // VoiceNoteController (voice notes: record, review, send — docs/VOICE-NOTES.md)
         .file("src/people_ctl.rs") // PeopleController (the add-people picker: room Invite, New DM, space Invite)
+        .file("src/search_ctl.rs") // SearchController (message search in the open room, docs/SEARCH.md)
         .file("src/note_ctl.rs") // NoteController (widgets W1: the Sticky note — the space's dev.tinhat.note)
         .file("src/dice_ctl.rs") // DiceController (widgets W3: rolling with the OS CSPRNG, private rolls, the Dice history)
         .file("src/polls_ctl.rs") // PollsController (widgets W3: the Polls widget's Small line + samples; the poll card's JSON)
@@ -505,6 +530,7 @@ fn main() {
         .file("src/ui_scale_bridge.cpp") // 2026-10-31 App size: Qt's scale factor at run time (docs/UI-ZOOM.md)
         .file("src/ptt_bridge.cpp") // push to talk's hold key, whatever has the keyboard
         .file("src/ambience_image.cpp") // a chat background's own image: re-encoded as JPEG (docs/AMBIENCE.md)
+        .file("src/i18n_bridge.cpp") // UI audit ws10c: translators at start-up (docs/I18N.md)
         .std("c++17")
         .flag_if_supported("-fPIC"); // no-op on MSVC
     // Same MSVC narrow-literal hazard as the QML units above: keep the shim's
@@ -529,7 +555,8 @@ fn main() {
         // player surface's libmpv) emits its own -lmpv link directive here too.
         // Qt6Multimedia + gstreamer-video-1.0: the QVideoSink tile path (0.8.19, Memories
         // side tiles) — QVideoFrame/QVideoSink + gst_video_frame_map.
-        for pkg in ["Qt6Quick", "Qt6Qml", "Qt6WebEngineQuick", "Qt6Multimedia", "gstreamer-1.0", "gstreamer-video-1.0", "gstreamer-gl-1.0", "mpv"] {
+        // Qt6QuickControls2: QQuickStyle::name() for tinhat_quick_style_name (the house veil copies the running style's dim)
+        for pkg in ["Qt6Quick", "Qt6Qml", "Qt6QuickControls2", "Qt6WebEngineQuick", "Qt6Multimedia", "gstreamer-1.0", "gstreamer-video-1.0", "gstreamer-gl-1.0", "mpv"] {
             let lib = pkg_config::Config::new()
                 .probe(pkg)
                 .unwrap_or_else(|e| panic!("pkg-config {pkg} failed: {e}"));
@@ -740,6 +767,8 @@ fn main() {
     println!("cargo:rerun-if-changed=src/clipboard_bridge.cpp");
     println!("cargo:rerun-if-changed=src/theme_bridge.cpp");
     println!("cargo:rerun-if-changed=src/ui_scale_bridge.cpp");
+    println!("cargo:rerun-if-changed=src/i18n_bridge.cpp");
+    println!("cargo:rerun-if-changed=i18n/tinhat_en.qm");
     println!("cargo:rerun-if-changed=src/ptt_bridge.cpp");
     println!("cargo:rerun-if-env-changed=TINHAT_NO_QT_PRIVATE");
 }

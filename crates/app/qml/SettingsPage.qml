@@ -44,10 +44,10 @@ Controls.ScrollView {
             x: 28
             y: 24
             width: Math.max(0, Math.min(720, inner.width - 56))
-            spacing: 24
+            spacing: Tokens.space12
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: Tokens.space2
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                     Layout.fillWidth: true
@@ -70,4 +70,5 @@ Controls.ScrollView {
             }
         }
     }
+    FoxWheel {}
 }

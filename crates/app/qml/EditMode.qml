@@ -80,15 +80,15 @@ QtObject {
             em._log("done → save " + res.id + ": " + out)
             if (out !== "saved" && out !== "noop") {
                 em.layoutCtl.editReopen()
-                em.toast(out === "bad-layout: too large" ? "This layout is too big to save (64 KB). Hide or remove something and try again."
-                         : out === "read-only" ? "Saved by a newer Tin Hat — update to edit layouts."
+                em.toast(out === "bad-layout: too large" ? qsTr("This layout is too big to save (64 KB). Hide or remove something and try again.")
+                         : out === "read-only" ? qsTr("Saved by a newer Tin Hat — update to edit layouts.")
                          : "The layout couldn't be saved (" + out + ").", 6000)
                 return false
             }
             if (ov && ov.id === res.id) em.store.clearOverride()
             var now = em.store.view
             if (now.hasPrevious && startTuple[0] > 0 && now.tuple && now.tuple[0] > startTuple[0] + 1)
-                em.toast("Saved. A change from your other device is kept as the previous version.", 6000)
+                em.toast(qsTr("Saved. A change from your other device is kept as the previous version."), 6000)
         } else {
             em.layoutCtl.storeEnd(em.sessionId)
             em._log("done (nothing changed)")
@@ -119,8 +119,8 @@ QtObject {
     })
     function explain(error) {
         if (error === "bad-op: no room" || error === "closed") return ""
-        if (String(error).indexOf("bad-layout:") === 0) return "That would make the layout too big."
-        return em._errText[error] || "That move isn't possible."
+        if (String(error).indexOf("bad-layout:") === 0) return qsTr("That would make the layout too big.")
+        return em._errText[error] || qsTr("That move isn't possible.")
     }
     function _report(text, what) {
         var r = ({ ok: false, error: "internal" })
@@ -156,13 +156,13 @@ QtObject {
     function resetIsland(ref) {
         if (!em.open || em.readOnly) return
         var r = em._report(em.layoutCtl.editResetIsland(ref), "reset island " + ref)
-        if (!r.ok && em.explain(r.error).length === 0) em.toast("Can't reset this island here.", 3000)
+        if (!r.ok && em.explain(r.error).length === 0) em.toast(qsTr("Can't reset this island here."), 3000)
     }
     /** New button island (EDITMODE-UI §7): `buttons:b<n>` at its registry home (the bottom edge), an empty row — one step. */
     function newButtonIsland() {
         if (!em.open || em.readOnly) return
         var r = em._report(em.layoutCtl.editNewButtonIsland(), "new button island")
-        if (!r.ok && r.error === "too-many") { em.toast("You can have 8 button islands.", 3000); return }
+        if (!r.ok && r.error === "too-many") { em.toast(qsTr("You can have 8 button islands."), 3000); return }
         // then the row editor opens for it (its changes are steps of this session)
         if (r.ok && r.ref && em.app && em.app.actions)
             Qt.callLater(function () { em.app.actions.openRowEditor({ island: r.ref, row: "main", form: "desktop", title: em.islandName(r.ref) }) })
@@ -171,13 +171,13 @@ QtObject {
     function newActionButton(item, look) {
         if (!em.open || em.readOnly) return
         var r = em._report(em.layoutCtl.editNewActionButton(JSON.stringify(item), look), "new button " + (item && item.a ? item.a : "?"))
-        if (!r.ok && r.error === "too-many") em.toast("You can have 8 button islands.", 3000)
+        if (!r.ok && r.error === "too-many") em.toast(qsTr("You can have 8 button islands."), 3000)
     }
     // Add drawer (§7.3): the island goes into a drawer that a new button opens (layout.drawer.toggle)
     function newDrawer(ref, icon) {
         if (!em.open || em.readOnly) return
         var r = em._report(em.layoutCtl.editNewDrawer(ref, icon || ""), "new drawer " + ref)
-        if (!r.ok && r.error === "too-many") em.toast("You can have 8 button islands.", 3000)
+        if (!r.ok && r.error === "too-many") em.toast(qsTr("You can have 8 button islands."), 3000)
     }
     // the islands that may go into a drawer (placed or hidden), for the Add drawer panel
     function drawerTargets() {
@@ -301,18 +301,18 @@ QtObject {
 
     // ---- what edit mode calls each island (the web's names.ts) ----
     readonly property var texts: ({
-        nav: { name: "Navigation", icon: "go-home-symbolic", about: "Home, Favourites, People, Rooms", absent: "" },
-        dms: { name: "DMs", icon: "mail-message-new-symbolic", about: "DM bubbles, while you have unread DMs", absent: "Shows while you have unread DMs" },
-        spaces: { name: "Spaces", icon: "view-grid-symbolic", about: "Your spaces and the + button", absent: "" },
-        rooms: { name: "Rooms", icon: "view-list-details-symbolic", about: "Space name, filter and the room list", absent: "" },
-        widgets: { name: "Widgets", icon: "view-calendar-upcoming-events-symbolic", about: "Up next, Call stats, Who's around", absent: "Add a widget to fill it" },
-        account: { name: "Account", icon: "user-symbolic", about: "You, your status and your buttons", absent: "" },
-        header: { name: "Room header", icon: "documentinfo-symbolic", about: "The room's name, topic and buttons", absent: "Shows when a room is open" },
-        call: { name: "Call", icon: "call-start-symbolic", about: "Call tiles, streams and controls", absent: "Shows during a call" },
-        timeline: { name: "Messages", icon: "dialog-messages-symbolic", about: "The room's messages", absent: "Shows when a room is open" },
-        composer: { name: "Composer", icon: "document-edit-symbolic", about: "Where you write", absent: "Shows when a room is open" },
-        panel: { name: "Room info", icon: "documentinfo-symbolic", about: "Room info and members", absent: "Room info and members" },
-        buttons: { name: "Button island", icon: "view-more-horizontal-symbolic", about: "A button row you made yourself", absent: "" }
+        nav: { name: "Navigation", icon: "go-home-symbolic", about: qsTr("Home, Favourites, People, Rooms"), absent: "" },
+        dms: { name: "DMs", icon: "mail-message-new-symbolic", about: qsTr("DM bubbles, while you have unread DMs"), absent: "Shows while you have unread DMs" },
+        spaces: { name: "Spaces", icon: "view-grid-symbolic", about: qsTr("Your spaces and the + button"), absent: "" },
+        rooms: { name: "Rooms", icon: "view-list-details-symbolic", about: qsTr("Space name, filter and the room list"), absent: "" },
+        widgets: { name: "Widgets", icon: "view-calendar-upcoming-events-symbolic", about: qsTr("Up next, Call stats, Who's around"), absent: "Add a widget to fill it" },
+        account: { name: "Account", icon: "user-symbolic", about: qsTr("You, your status and your buttons"), absent: "" },
+        header: { name: "Room header", icon: "documentinfo-symbolic", about: qsTr("The room's name, topic and buttons"), absent: "Shows when a room is open" },
+        call: { name: "Call", icon: "call-start-symbolic", about: qsTr("Call tiles, streams and controls"), absent: "Shows during a call" },
+        timeline: { name: "Messages", icon: "dialog-messages-symbolic", about: qsTr("The room's messages"), absent: "Shows when a room is open" },
+        composer: { name: "Composer", icon: "document-edit-symbolic", about: qsTr("Where you write"), absent: "Shows when a room is open" },
+        panel: { name: "Room info", icon: "documentinfo-symbolic", about: qsTr("Room info and members"), absent: "Room info and members" },
+        buttons: { name: "Button island", icon: "view-more-horizontal-symbolic", about: qsTr("A button row you made yourself"), absent: "" }
     })
     function kindOf(ref) { var i = String(ref).indexOf(":"); return i < 0 ? String(ref) : String(ref).substring(0, i) }
     function known(ref) {
@@ -321,7 +321,7 @@ QtObject {
         return (k === "buttons") === (String(ref).indexOf(":") >= 0)
     }
     function textOf(ref) {
-        if (!em.known(ref)) return { name: "Needs a newer Tin Hat", icon: "help-about-symbolic", about: "Made by a newer Tin Hat — kept as it is", absent: "" }
+        if (!em.known(ref)) return { name: "Needs a newer Tin Hat", icon: "help-about-symbolic", about: qsTr("Made by a newer Tin Hat — kept as it is"), absent: "" }
         var t = em.texts[em.kindOf(ref)]
         if (em.kindOf(ref) !== "buttons") return t
         return { name: em.islandName(ref), icon: t.icon, about: t.about, absent: t.absent }
@@ -333,7 +333,7 @@ QtObject {
             return "Button island" + (k >= 0 ? " " + (k + 1) : "")
         }
         var t = em.texts[em.kindOf(ref)]
-        return t ? t.name : (em.known(ref) ? String(ref) : "Needs a newer Tin Hat")
+        return t ? t.name : (em.known(ref) ? String(ref) : qsTr("Needs a newer Tin Hat"))
     }
     /** the button islands of the host's last solve, code-point order (k = 1-based position, EDITMODE-UI §2) */
     function buttonRefs() {

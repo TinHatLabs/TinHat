@@ -134,7 +134,7 @@ Item {
         onConfirmed: host.setIgnored(ignoreDlg.mxid, ignoreDlg.name, true)
     }
 
-    Controls.Dialog {
+    ThDialog {
         id: reportDlg
         property string user: ""
         property string room: ""
@@ -184,7 +184,7 @@ Item {
         }
         ColumnLayout {
             width: reportDlg.boxWidth - reportDlg.leftPadding - reportDlg.rightPadding
-            spacing: 8
+            spacing: Tokens.space4
             Controls.Label {
                 textFormat: Text.PlainText
                 Layout.fillWidth: true
@@ -238,9 +238,9 @@ Item {
             RowLayout {
                 id: repRow
                 anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                spacing: 8
+                anchors.leftMargin: Tokens.space6
+                anchors.rightMargin: Tokens.space6
+                spacing: Tokens.space4
                 Item { Layout.fillWidth: true }
                 ThButton {
                     app: host.app
@@ -251,7 +251,7 @@ Item {
                 }
                 ThButton {
                     app: host.app
-                    text: "Cancel"
+                    text: qsTr("Cancel")
                     enabled: !reportDlg.busy
                     onClicked: reportDlg.close()
                 }

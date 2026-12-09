@@ -30,7 +30,7 @@ Flow {
     readonly property real cellWidth: Math.floor((width - 8 * (columns - 1)) / columns)
     readonly property int cellCount: cards.count + (tile.visible ? 1 : 0)
 
-    spacing: 8
+    spacing: Tokens.space4
 
     function focusCell(i) {
         if (grid.cellCount === 0) return

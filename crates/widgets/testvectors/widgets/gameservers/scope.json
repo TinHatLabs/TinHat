@@ -1,0 +1,2992 @@
+{
+  "cases": [
+    {
+      "ctx": {
+        "room": "",
+        "roomSpaces": [],
+        "space": "home",
+        "spaceRooms": []
+      },
+      "expect": {
+        "ids": [
+          "8e6c2f05",
+          "6c3f9a02"
+        ],
+        "manage": [
+          false,
+          false
+        ],
+        "member": true,
+        "pool": 1
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 2,
+              "names": [
+                "Darrow",
+                "Sable"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 2028
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "rooms": [
+                "!covesp:x",
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "scope": {
+              "rooms": [
+                "!other:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "broken",
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "!cove:x",
+        "roomSpaces": [],
+        "space": "home",
+        "spaceRooms": []
+      },
+      "expect": {
+        "ids": [
+          "a1c0de77",
+          "7d4a1b93",
+          "8e6c2f05",
+          "6c3f9a02"
+        ],
+        "manage": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "member": true,
+        "pool": 1
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 2,
+              "names": [
+                "Darrow",
+                "Sable"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 2028
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "rooms": [
+                "!covesp:x",
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "scope": {
+              "rooms": [
+                "!other:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "broken",
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "!lobby:x",
+        "roomSpaces": [],
+        "space": "home",
+        "spaceRooms": []
+      },
+      "expect": {
+        "ids": [
+          "8e6c2f05",
+          "6c3f9a02"
+        ],
+        "manage": [
+          false,
+          false
+        ],
+        "member": true,
+        "pool": 1
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 2,
+              "names": [
+                "Darrow",
+                "Sable"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 2028
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "rooms": [
+                "!covesp:x",
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "scope": {
+              "rooms": [
+                "!other:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "broken",
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "",
+        "roomSpaces": [],
+        "space": "!covesp:x",
+        "spaceRooms": []
+      },
+      "expect": {
+        "ids": [
+          "7d4a1b93",
+          "8e6c2f05",
+          "6c3f9a02"
+        ],
+        "manage": [
+          false,
+          false,
+          false
+        ],
+        "member": true,
+        "pool": 1
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 2,
+              "names": [
+                "Darrow",
+                "Sable"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 2028
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "rooms": [
+                "!covesp:x",
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "scope": {
+              "rooms": [
+                "!other:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "broken",
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "",
+        "roomSpaces": [],
+        "space": "!covesp:x",
+        "spaceRooms": [
+          "!cove:x",
+          "!den:x"
+        ]
+      },
+      "expect": {
+        "ids": [
+          "a1c0de77",
+          "7d4a1b93",
+          "8e6c2f05",
+          "6c3f9a02"
+        ],
+        "manage": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "member": true,
+        "pool": 1
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 2,
+              "names": [
+                "Darrow",
+                "Sable"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 2028
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "rooms": [
+                "!covesp:x",
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "scope": {
+              "rooms": [
+                "!other:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "broken",
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "",
+        "roomSpaces": [],
+        "space": "!lovers:x",
+        "spaceRooms": [
+          "!cove:x"
+        ]
+      },
+      "expect": {
+        "ids": [
+          "a1c0de77",
+          "7d4a1b93",
+          "8e6c2f05",
+          "6c3f9a02"
+        ],
+        "manage": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "member": true,
+        "pool": 1
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 2,
+              "names": [
+                "Darrow",
+                "Sable"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 2028
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "rooms": [
+                "!covesp:x",
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "scope": {
+              "rooms": [
+                "!other:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "broken",
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "!games:x",
+        "roomSpaces": [],
+        "space": "!s:example.org",
+        "spaceRooms": [
+          "!games:x"
+        ]
+      },
+      "expect": {
+        "ids": [
+          "8e6c2f05",
+          "6c3f9a02"
+        ],
+        "manage": [
+          false,
+          false
+        ],
+        "member": true,
+        "pool": 1
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 2,
+              "names": [
+                "Darrow",
+                "Sable"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 2028
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "rooms": [
+                "!covesp:x",
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "scope": {
+              "rooms": [
+                "!other:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "broken",
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "!den:x",
+        "roomSpaces": [
+          "!covesp:x"
+        ],
+        "space": "home",
+        "spaceRooms": []
+      },
+      "expect": {
+        "ids": [
+          "7d4a1b93",
+          "8e6c2f05",
+          "6c3f9a02"
+        ],
+        "manage": [
+          false,
+          false,
+          false
+        ],
+        "member": true,
+        "pool": 1
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 2,
+              "names": [
+                "Darrow",
+                "Sable"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 2028
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "rooms": [
+                "!covesp:x",
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "scope": {
+              "rooms": [
+                "!other:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "broken",
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "!other:x",
+        "roomSpaces": [],
+        "space": "!other:x",
+        "spaceRooms": []
+      },
+      "expect": {
+        "ids": [
+          "5b2d7e40",
+          "8e6c2f05",
+          "6c3f9a02"
+        ],
+        "manage": [
+          false,
+          false,
+          false
+        ],
+        "member": true,
+        "pool": 1
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 2,
+              "names": [
+                "Darrow",
+                "Sable"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 2028
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "rooms": [
+                "!covesp:x",
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "scope": {
+              "rooms": [
+                "!other:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "broken",
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "",
+        "roomSpaces": [],
+        "space": "",
+        "spaceRooms": []
+      },
+      "expect": {
+        "ids": [
+          "8e6c2f05",
+          "6c3f9a02"
+        ],
+        "manage": [
+          false,
+          false
+        ],
+        "member": true,
+        "pool": 1
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 2,
+              "names": [
+                "Darrow",
+                "Sable"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 2028
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "rooms": [
+                "!covesp:x",
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "scope": {
+              "rooms": [
+                "!other:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "broken",
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "!cove:x",
+        "roomSpaces": [
+          "!lovers:x"
+        ],
+        "space": "people",
+        "spaceRooms": []
+      },
+      "expect": {
+        "ids": [
+          "a1c0de77",
+          "7d4a1b93",
+          "8e6c2f05",
+          "6c3f9a02"
+        ],
+        "manage": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "member": true,
+        "pool": 1
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 2,
+              "names": [
+                "Darrow",
+                "Sable"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "announceRoom": "!cove:x",
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "canManage": false,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 2028
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 0,
+              "names": []
+            },
+            "scope": {
+              "rooms": [
+                "!covesp:x",
+                "!cove:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "scope": {
+              "rooms": [
+                "!other:x"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": "broken",
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "!cove:x",
+        "roomSpaces": [],
+        "space": "home",
+        "spaceRooms": []
+      },
+      "expect": {
+        "ids": [
+          "a1c0de77"
+        ],
+        "manage": [
+          false
+        ],
+        "member": false,
+        "pool": 0
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": false,
+        "cap": 2,
+        "job": null,
+        "member": false,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "scope": {
+              "rooms": [
+                "!cove:x"
+              ]
+            },
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    },
+    {
+      "ctx": {
+        "room": "",
+        "roomSpaces": [],
+        "space": "home",
+        "spaceRooms": []
+      },
+      "expect": {
+        "ids": [
+          "8e6c2f05",
+          "6c3f9a02",
+          "7d4a1b93",
+          "5b2d7e40",
+          "a1c0de77",
+          "e2b4c6d8",
+          "3a5e0c11",
+          "ec0ffee1"
+        ],
+        "manage": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "member": true,
+        "pool": 2
+      },
+      "status": {
+        "announceRoom": "!g:example.org",
+        "at": 1790625667304,
+        "canManage": true,
+        "cap": 2,
+        "job": null,
+        "memoryBudgetMB": 30720,
+        "memoryUsedMB": 0,
+        "running": 0,
+        "servers": [
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 300,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "8e6c2f05",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2456",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 2028
+            },
+            "name": "Valheim Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 17.6
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "6c3f9a02",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16261",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 14336,
+              "usedMB": 2028
+            },
+            "name": "Project Zomboid B42 Vanilla",
+            "next": null,
+            "outside": true,
+            "pending": null,
+            "players": {
+              "count": 1,
+              "names": [
+                "Darrow"
+              ]
+            },
+            "state": "running",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 248491769
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Palworld",
+            "id": "7d4a1b93",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:8211",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 16384,
+              "usedMB": 0
+            },
+            "name": "Palworld",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 1623730,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 1600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Satisfactory",
+            "id": "5b2d7e40",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7777",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Satisfactory",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 526870,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 400,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Abiotic Factor",
+            "id": "a1c0de77",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:7779",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 6144,
+              "usedMB": 0
+            },
+            "name": "Abiotic Factor",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 427410,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": true,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Minecraft",
+            "id": "e2b4c6d8",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:25565",
+              "password": null
+            },
+            "memory": {
+              "limitMB": 10240,
+              "usedMB": 0
+            },
+            "name": "FTB Skies 2",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": null,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 300,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Valheim",
+            "id": "3a5e0c11",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:2466",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 8192,
+              "usedMB": 0
+            },
+            "name": "Valheim (old modded world)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 892970,
+            "unavailable": null,
+            "uptimeMs": 0
+          },
+          {
+            "calendar": false,
+            "cpu": {
+              "limit": 600,
+              "used": 0
+            },
+            "emoji": "🎮",
+            "game": "Project Zomboid",
+            "id": "ec0ffee1",
+            "info": "",
+            "join": {
+              "address": "mine.example.org:16271",
+              "password": "pw"
+            },
+            "memory": {
+              "limitMB": 12288,
+              "usedMB": 0
+            },
+            "name": "Project Zomboid (old modded 42.18)",
+            "next": null,
+            "outside": false,
+            "pending": null,
+            "players": null,
+            "state": "offline",
+            "steamAppId": 108600,
+            "unavailable": null,
+            "uptimeMs": 0
+          }
+        ],
+        "space": "!s:example.org",
+        "stale": false,
+        "v": 1
+      }
+    }
+  ]
+}

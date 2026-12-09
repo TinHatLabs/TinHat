@@ -53,7 +53,7 @@ Rectangle {
     objectName: "compactTable"
     width: 280
     height: 64
-    radius: 10
+    radius: Tokens.radiusMd
     color: Th.surfaceRaised
     border.width: ct.myTurn ? 2 : 1
     border.color: ct.myTurn ? Th.accentBright : Th.borderSubtle
@@ -82,13 +82,13 @@ Rectangle {
 
     ColumnLayout {   // web2's compact strip: line 1 = ♠ · my 2 mini cards · the board (or my quick buttons) · the ring;
         anchors.fill: parent   // line 2 = "Dee · 12s" / "Your turn · 28s" + the pot · the pill
-        anchors.leftMargin: 8; anchors.rightMargin: 8; anchors.topMargin: 5; anchors.bottomMargin: 5
+        anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4; anchors.topMargin: 5; anchors.bottomMargin: 5
         spacing: 3
         RowLayout {
             Layout.fillWidth: true
             spacing: 5
             Rectangle {   // the game's glyph tile (♠ on the felt colour, The Rig's ★ in its trim)
-                Layout.preferredWidth: 18; Layout.preferredHeight: 18; radius: 4
+                Layout.preferredWidth: 18; Layout.preferredHeight: 18; radius: Tokens.radiusXs
                 color: ct.holdem ? (ct.art.feltCentre || Th.accentDim) : "transparent"
                 border.width: ct.holdem ? 0 : 1
                 border.color: ct.art.machineTrim || Th.accentBright
@@ -96,7 +96,7 @@ Rectangle {
             }
             Row {   // my cards (xs: 17 × 23)
                 visible: ct.holdem && ct.hasCards
-                spacing: 2
+                spacing: Tokens.space1
                 Repeater {
                     model: ct.hasCards ? ct.you.cards : []
                     PlayingCard { required property var modelData; art: ct.art; play: ct.play; size: "xs"; card: ct.face === "up" ? String(modelData) : "" }
@@ -105,7 +105,7 @@ Rectangle {
             Rectangle { visible: ct.holdem && ct.hasCards; width: 1; height: 18; color: Th.borderSubtle }
             Row {   // the board (not on my turn: the quick buttons take its place)
                 visible: ct.holdem && !ct.myTurn
-                spacing: 2
+                spacing: Tokens.space1
                 Repeater {
                     model: ct.hand && ct.hand.board ? ct.hand.board : []
                     PlayingCard { required property var modelData; art: ct.art; play: ct.play; size: "xs"; card: String(modelData) }
@@ -150,7 +150,7 @@ Rectangle {
         }
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: Tokens.space3
             Controls.Label {
                 Layout.fillWidth: true
                 elide: Text.ElideRight

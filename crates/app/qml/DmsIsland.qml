@@ -11,7 +11,7 @@ ColumnLayout {
     id: island
     required property var app   // the Main.qml root (rail.app)
     // islands C3: the DM strip + its "+N" disc; shown while either has height (both animate it), spaced like the rail
-    spacing: 4
+    spacing: Tokens.space2
     visible: dmList.Layout.preferredHeight > 0.5 || dmMore.Layout.preferredHeight > 0.5
     required property var dmMenuRef   // Main.qml's `dmMenu`, passed in (never the same name: it would shadow the id)
     required property var dmModelRef   // Main.qml's `dmModel`, passed in (never the same name: it would shadow the id)
@@ -31,7 +31,7 @@ ColumnLayout {
         Behavior on Layout.preferredHeight { NumberAnimation { duration: island.railRef._a.dur; easing.type: Easing.OutCubic } }
         visible: Layout.preferredHeight > 0.5
         interactive: false
-        spacing: 4
+        spacing: Tokens.space2
         model: island.dmModelRef
         add: Transition {
             ParallelAnimation {
@@ -170,7 +170,7 @@ ColumnLayout {
             }
             Controls.ToolTip.text: island.railRef._tipSafe(island.railRef._dmTip(dmSlot.e, dmSlot.pres))
             Controls.ToolTip.visible: dmMa.containsMouse
-            Controls.ToolTip.delay: 400
+            Controls.ToolTip.delay: Tokens.tipDelay
         }
     }
     // "+N": more DMs want you than the strip shows — looks like a meta disc, opens People.
@@ -224,6 +224,6 @@ ColumnLayout {
         }
         Controls.ToolTip.text: island.railRef._dmOverflow + " more — open People"
         Controls.ToolTip.visible: moreMa.containsMouse
-        Controls.ToolTip.delay: 400
+        Controls.ToolTip.delay: Tokens.tipDelay
     }
 }

@@ -93,9 +93,9 @@ Item {
             Column {
                 id: emptyCol
                 anchors.centerIn: parent
-                spacing: 2
-                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: "No mentions"; color: Th.widgetMetaFg }
-                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "meta"; text: "When someone mentions you or replies to you, it shows up here."; color: Th.widgetMutedFg }
+                spacing: Tokens.space1
+                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: qsTr("No mentions"); color: Th.widgetMetaFg }
+                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "meta"; text: qsTr("When someone mentions you or replies to you, it shows up here."); color: Th.widgetMutedFg }
             }
         }
         // not read yet
@@ -104,7 +104,7 @@ Item {
             width: parent.width; height: visible ? 44 : 0
             horizontalAlignment: Text.AlignHCenter
             role: "meta"
-            text: "Loading mentions…"
+            text: qsTr("Loading mentions…")
             color: Th.widgetMutedFg
         }
         Repeater {
@@ -135,12 +135,12 @@ Item {
         Component.onCompleted: if (w.isFresh(mr.key)) mrIn.play()
         SlideIn { id: mrIn; target: mr }
         height: 40
-        radius: 8
+        radius: Tokens.radius
         color: mr.unseen ? Th.widgetMentionsUnseenBg : "transparent"
         Accessible.role: Accessible.Button
         Accessible.name: (mr.r.name || "") + " in " + (mr.r.room || "") + ": " + (mr.r.text || "") + (mr.unseen ? " (new)" : "")
         // hover wash over the unseen wash (both paint: the row reads "new" while hovered)
-        Rectangle { anchors.fill: parent; radius: 8; color: Th.widgetRowBgHover; visible: mr.hot }
+        Rectangle { anchors.fill: parent; radius: Tokens.radius; color: Th.widgetRowBgHover; visible: mr.hot }
         // the unseen edge: 3 px, radius 2, top / bottom 8 (Up next's soon edge)
         Rectangle { visible: mr.unseen; x: 0; y: 8; width: 3; height: parent.height - 16; radius: 2; color: Th.widgetMentionsUnseenEdge }
         HoverHandler { id: mrHover; enabled: !w.preview }
@@ -153,8 +153,8 @@ Item {
         }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 8
-            spacing: 8
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space4
             Avatar {
                 Layout.preferredWidth: 20; Layout.preferredHeight: 20
                 Layout.alignment: Qt.AlignVCenter
@@ -174,11 +174,11 @@ Item {
                     PrestigeToken { mxid: w.preview || w.sample ? "" : String(mr.r.s || ""); roomId: String(mr.r.r || ""); size: 12 }   // mini games v1
                     WidgetText { id: nameT; Layout.fillWidth: false; Layout.preferredWidth: Math.min(implicitWidth, parent.width * 0.6); role: "text"; semibold: mr.unseen; text: mr.r.name || ""; color: Th.widgetFg }
                     WidgetText { Layout.fillWidth: true; Layout.minimumWidth: 0; role: "meta"; text: mr.r.room ? " · " + mr.r.room : ""; color: Th.widgetMutedFg }
-                    WidgetText { Layout.leftMargin: 8; role: "num"; text: w.whenText(mr.r.t || 0); color: Th.widgetMetaFg; opacity: mr.hot ? 0 : 1 }
+                    WidgetText { Layout.leftMargin: Tokens.space4; role: "num"; text: w.whenText(mr.r.t || 0); color: Th.widgetMetaFg; opacity: mr.hot ? 0 : 1 }
                 }
                 RowLayout {
                     width: parent.width
-                    spacing: 4
+                    spacing: Tokens.space2
                     ThIcon {
                         visible: mr.icon.length > 0
                         Layout.preferredWidth: 12; Layout.preferredHeight: 12
@@ -200,11 +200,11 @@ Item {
             hoverEnabled: true
             focusPolicy: Qt.TabFocus
             Accessible.name: "Mention options"
-            Controls.ToolTip.text: "More"
+            Controls.ToolTip.text: qsTr("More")
             Controls.ToolTip.visible: hovered && !rowMenu.opened
-            Controls.ToolTip.delay: 500
+            Controls.ToolTip.delay: Tokens.tipDelay
             background: Rectangle {
-                radius: 6
+                radius: Tokens.radiusSm
                 color: (moreBtn.hovered || moreBtn.pressed || mr.menuHere) ? Th.widgetMenuBgHover : "transparent"
                 border.width: moreBtn.visualFocus ? 1 : 0
                 border.color: Th.widgetRingFocus
@@ -236,16 +236,16 @@ Item {
             if (anchor) rowMenu.popup(anchor, 0, anchor.height)
             else rowMenu.popup()
         }
-        Controls.MenuItem { text: "Jump to message"; icon.name: "go-next-symbolic"; onTriggered: if (rowMenu.m) w.jump(rowMenu.m) }
+        Controls.MenuItem { text: qsTr("Jump to message"); icon.name: "go-next-symbolic"; onTriggered: if (rowMenu.m) w.jump(rowMenu.m) }
         Controls.MenuItem {
-            text: "Mark as seen"
+            text: qsTr("Mark as seen")
             icon.name: "object-select-symbolic"
             visible: !!rowMenu.m && rowMenu.m.seen !== true
             height: visible ? implicitHeight : 0
             onTriggered: if (rowMenu.m) w.markSeen(rowMenu.m)
         }
         Controls.MenuItem {
-            text: "Mark all as seen"
+            text: qsTr("Mark all as seen")
             icon.name: "checkmark-symbolic"
             visible: w.model.unseen > 0
             height: visible ? implicitHeight : 0
@@ -290,7 +290,7 @@ Item {
         if (key === "allseen") rows = rows.map(function (x) { var o = {}; for (var k in x) o[k] = x[k]; o.seen = true; return o })
         if (key === "loading") rows = rows.map(function (x) { var o = {}; for (var k in x) o[k] = x[k]; o.ready = false; o.text = ""; o.kind = "text"; return o })
         var unseen = rows.filter(function (x) { return x.seen !== true }).length
-        var summary = count === 0 ? "No mentions" : unseen === 0 ? "No new mentions"
+        var summary = count === 0 ? qsTr("No mentions") : unseen === 0 ? qsTr("No new mentions")
             : (unseen === 1 ? "1 new mention" : unseen + " new mentions") + " · " + rows.filter(function (x) { return x.seen !== true })[0].room
         return { rows: rows, total: count, unseen: unseen, summary: summary, ready: true }
     }

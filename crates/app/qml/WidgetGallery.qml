@@ -10,11 +10,11 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th: the active theme (docs/MIGRATING-THEME.md)
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app
     property var hostRef
-    title: "Add a widget"
+    title: qsTr("Add a widget")
     modal: true
     parent: Controls.Overlay.overlay
     anchors.centerIn: parent
@@ -33,7 +33,7 @@ Controls.Dialog {
         Column {
             id: cards
             width: gFlick.width
-            spacing: 10
+            spacing: Tokens.space5
             Repeater {
                 model: dlg.opened && dlg.hostRef ? (dlg.hostRef.registry.widgets || []).filter(function (w) { return !dlg.app || !dlg.app.widgetOffered || dlg.app.widgetOffered(w.id) }) : []
                 delegate: Rectangle {
@@ -42,7 +42,7 @@ Controls.Dialog {
                     readonly property bool added: !!dlg.hostRef && dlg.hostRef.has(modelData.id)
                     width: cards.width
                     height: Math.max(previewBox.height, info.implicitHeight) + 24
-                    radius: 12
+                    radius: Tokens.radiusLg
                     color: Th.widgetGalleryCardBg
                     border.width: 1
                     border.color: cardHover.hovered ? Th.widgetGalleryCardBorderHover : Th.widgetGalleryCardBorder
@@ -52,7 +52,7 @@ Controls.Dialog {
                         x: 12; y: 12
                         width: 292
                         height: Math.min(200, preview.height + 12)
-                        radius: 8
+                        radius: Tokens.radius
                         color: Th.widgetGalleryPreviewBg
                         clip: true
                         WidgetFrame {
@@ -74,16 +74,16 @@ Controls.Dialog {
                     }
                     ColumnLayout {
                         id: info
-                        anchors.left: previewBox.right; anchors.leftMargin: 12
-                        anchors.right: parent.right; anchors.rightMargin: 12
-                        anchors.top: parent.top; anchors.topMargin: 12
-                        anchors.bottom: parent.bottom; anchors.bottomMargin: 12
-                        spacing: 6
+                        anchors.left: previewBox.right; anchors.leftMargin: Tokens.space6
+                        anchors.right: parent.right; anchors.rightMargin: Tokens.space6
+                        anchors.top: parent.top; anchors.topMargin: Tokens.space6
+                        anchors.bottom: parent.bottom; anchors.bottomMargin: Tokens.space6
+                        spacing: Tokens.space3
                         // 11.1.1: the PREVIEW badge (no real data: the preview shows the widget's sample state) sits after the
                         // title here, not over the preview's own header, where it covered the widget's name (both apps)
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Tokens.space4
                             Text {
                                 Layout.fillWidth: !badge.visible
                                 Layout.maximumWidth: info.width - (badge.visible ? badge.width + 8 : 0)
@@ -106,7 +106,7 @@ Controls.Dialog {
                                     id: badgeText
                                     anchors.centerIn: parent
                                     role: "label"
-                                    text: "Preview"
+                                    text: qsTr("Preview")
                                     color: Th.widgetGalleryBadgeFg
                                 }
                             }
@@ -128,23 +128,23 @@ Controls.Dialog {
                         }
                         Item { Layout.fillHeight: true }
                         RowLayout {
-                            spacing: 8
+                            spacing: Tokens.space4
                             RowLayout {
                                 visible: card.added
-                                spacing: 4
+                                spacing: Tokens.space2
                                 ThIcon {
                                     Layout.preferredWidth: 14; Layout.preferredHeight: 14
                                     app: dlg.app
                                     name: "object-select-symbolic"
                                     color: Th.widgetGalleryAddedFg
                                 }
-                                WidgetText { role: "meta"; semibold: true; text: "Added"; color: Th.widgetGalleryAddedFg }
+                                WidgetText { role: "meta"; semibold: true; text: qsTr("Added"); color: Th.widgetGalleryAddedFg }
                             }
                             ThButton {
                                 visible: card.added
                                 app: dlg.app
                                 flat: true
-                                text: "Remove"
+                                text: qsTr("Remove")
                                 onClicked: dlg.hostRef.removeId(card.modelData.id)
                             }
                             ThButton {
@@ -160,5 +160,6 @@ Controls.Dialog {
                 }
             }
         }
+        FoxWheel {}
     }
 }

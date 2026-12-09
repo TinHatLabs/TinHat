@@ -202,7 +202,7 @@ Item {
         visible: ov.hovered !== null
         x: ov.hoverRect.x; y: ov.hoverRect.y
         width: ov.hoverRect.width; height: ov.hoverRect.height
-        radius: 4
+        radius: Tokens.radiusXs
         color: Th.settingsThemeEditorPickFill
         border.width: 2
         border.color: Th.settingsThemeEditorPickOutline

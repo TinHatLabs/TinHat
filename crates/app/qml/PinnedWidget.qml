@@ -53,7 +53,7 @@ Item {
     readonly property var shown: w.model.rows.slice(0, w.limit)
     readonly property bool live: false
 
-    readonly property string summaryText: !w.model.room ? "No room open"
+    readonly property string summaryText: !w.model.room ? qsTr("No room open")
         : (w.wc ? String(w.wc.pinSummary(w.model.count, w.model.rows.length > 0 ? String(w.model.rows[0].text || "") : "")) : "")
     readonly property Component summaryComponent: Component { WidgetHeaderText { text: w.summaryText } }
     // M / L header: the room the pins are from
@@ -103,7 +103,7 @@ Item {
             width: parent.width; height: visible ? 44 : 0
             horizontalAlignment: Text.AlignHCenter
             role: "meta"
-            text: "Open a room to see its pins"
+            text: qsTr("Open a room to see its pins")
             color: Th.widgetMutedFg
         }
         // no pins
@@ -113,9 +113,9 @@ Item {
             Column {
                 id: emptyCol
                 anchors.centerIn: parent
-                spacing: 2
-                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: "No pins in this room"; color: Th.widgetMetaFg }
-                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "meta"; text: "Pin a message from its menu to keep it here."; color: Th.widgetMutedFg }
+                spacing: Tokens.space1
+                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: qsTr("No pins in this room"); color: Th.widgetMetaFg }
+                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "meta"; text: qsTr("Pin a message from its menu to keep it here."); color: Th.widgetMutedFg }
             }
         }
         // pins, none resolved yet
@@ -124,7 +124,7 @@ Item {
             width: parent.width; height: visible ? 44 : 0
             horizontalAlignment: Text.AlignHCenter
             role: "meta"
-            text: w.model.loading ? "Loading pins…" : "Can't show these pins"
+            text: w.model.loading ? qsTr("Loading pins…") : qsTr("Can't show these pins")
             color: Th.widgetMutedFg
         }
         Repeater {
@@ -154,7 +154,7 @@ Item {
         Component.onCompleted: if (w.isFresh(pr.key)) prIn.play()
         SlideIn { id: prIn; target: pr }
         height: 40
-        radius: 8
+        radius: Tokens.radius
         color: pr.hot ? Th.widgetRowBgHover : "transparent"
         Accessible.role: Accessible.Button
         Accessible.name: (pr.r.senderName || "") + ": " + (pr.r.text || "")
@@ -168,8 +168,8 @@ Item {
         }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 8
-            spacing: 8
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space4
             Avatar {
                 Layout.preferredWidth: 20; Layout.preferredHeight: 20
                 Layout.alignment: Qt.AlignVCenter
@@ -184,14 +184,14 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 RowLayout {
                     width: parent.width
-                    spacing: 8
+                    spacing: Tokens.space4
                     PrestigeToken { mxid: w.sample ? "" : String(pr.r.sender || ""); roomId: w.roomId; size: 12; gap: false; Layout.rightMargin: -4 }   // mini games v1: 4 px before the name
                     WidgetText { Layout.fillWidth: true; role: "text"; text: pr.r.senderName || ""; color: Th.widgetFg }
                     WidgetText { role: "num"; text: w.whenText(pr.r.ts || 0); color: Th.widgetMetaFg; opacity: pr.hot ? 0 : 1 }
                 }
                 RowLayout {
                     width: parent.width
-                    spacing: 4
+                    spacing: Tokens.space2
                     ThIcon {
                         visible: pr.icon.length > 0
                         Layout.preferredWidth: 12; Layout.preferredHeight: 12
@@ -213,11 +213,11 @@ Item {
             hoverEnabled: true
             focusPolicy: Qt.TabFocus
             Accessible.name: "Pinned message options"
-            Controls.ToolTip.text: "More"
+            Controls.ToolTip.text: qsTr("More")
             Controls.ToolTip.visible: hovered && !rowMenu.opened
-            Controls.ToolTip.delay: 500
+            Controls.ToolTip.delay: Tokens.tipDelay
             background: Rectangle {
-                radius: 6
+                radius: Tokens.radiusSm
                 color: (moreBtn.hovered || moreBtn.pressed || (rowMenu.opened && !!rowMenu.pin && rowMenu.pin.id === pr.r.id)) ? Th.widgetMenuBgHover : "transparent"
                 border.width: moreBtn.visualFocus ? 1 : 0
                 border.color: Th.widgetRingFocus
@@ -249,9 +249,9 @@ Item {
             if (anchor) rowMenu.popup(anchor, 0, anchor.height)
             else rowMenu.popup()
         }
-        Controls.MenuItem { text: "Jump to message"; icon.name: "go-next-symbolic"; onTriggered: if (rowMenu.pin) w.jump(rowMenu.pin.id) }
+        Controls.MenuItem { text: qsTr("Jump to message"); icon.name: "go-next-symbolic"; onTriggered: if (rowMenu.pin) w.jump(rowMenu.pin.id) }
         Controls.MenuItem {
-            text: "Unpin"
+            text: qsTr("Unpin")
             icon.name: "window-pin-symbolic"
             visible: w.model.canUnpin
             height: visible ? implicitHeight : 0

@@ -15,6 +15,18 @@
     { "raw": "lk-jwt-service answered with a redirect (HTTP 302) — not followed", "want": "the call server had a problem. Try again in a moment." },
     { "raw": "lk-jwt-service request failed: error sending request for url: connection refused", "want": "couldn't reach the call server. Check your connection and try again." },
     { "raw": "The call service tried to redirect the sign-in proof, so Tin Hat didn't follow it", "want": "The call service tried to redirect the sign-in proof, so Tin Hat didn't follow it" },
+    { "raw": "mic: Permission denied", "want": "Tin Hat isn't allowed to use your microphone. Allow microphone access and try again (you can stay muted in the call)." },
+    { "raw": "mic: NotAllowedError: Permission denied", "want": "Tin Hat isn't allowed to use your microphone. Allow microphone access and try again (you can stay muted in the call)." },
+    { "raw": "mic: Permission dismissed", "want": "Tin Hat isn't allowed to use your microphone. Allow microphone access and try again (you can stay muted in the call)." },
+    { "raw": "mic: The request is not allowed by the user agent or the platform in the current context, possibly because the user denied permission.", "want": "Tin Hat isn't allowed to use your microphone. Allow microphone access and try again (you can stay muted in the call)." },
+    { "raw": "mic: Requested device not found", "want": "no microphone was found. Connect one and try again (you can stay muted in the call)." },
+    { "raw": "mic: NotFoundError: no microphone", "want": "no microphone was found. Connect one and try again (you can stay muted in the call)." },
+    { "raw": "mic: the microphone didn't start within 30 s — allow microphone access and try again", "want": "your microphone didn't start. Allow microphone access or check it's connected, then try again (you can stay muted in the call)." },
+    { "raw": "mic: mic pipeline start failed (the capture never started)", "want": "your microphone didn't start. Allow microphone access or check it's connected, then try again (you can stay muted in the call)." },
+    { "raw": "mic: Could not start audio source", "want": "your microphone didn't start. Allow microphone access or check it's connected, then try again (you can stay muted in the call)." },
+    { "raw": "mic: Not supported", "want": "your microphone didn't start. Allow microphone access or check it's connected, then try again (you can stay muted in the call)." },
+    { "raw": "mic: publish mic failed", "want": "mic: publish mic failed" },
+    { "raw": "the voice-message recorder has not released the microphone yet", "want": "the voice-message recorder has not released the microphone yet" },
     { "raw": "This room has no call yet", "want": "This room has no call yet" }
   ]
 }

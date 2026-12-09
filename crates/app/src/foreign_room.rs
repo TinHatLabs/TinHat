@@ -1,4 +1,4 @@
-//! Rooms that live on another server (share claude/tinhat-server/MATRIX-FRONTEND-DESIGN.md B0/B1/B5, the must-fix
+//! Rooms that live on another server (Matrix front-end design B0/B1/B5, the must-fix
 //! round). The web's `src/core/matrix/foreign.ts` (+ `foreignHere.ts` for the store reads) applies the same rules and
 //! both replay `testvectors/foreign-room.json` (owned by the web, copied byte for byte).
 //!

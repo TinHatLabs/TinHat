@@ -1,4 +1,4 @@
-//! gamebg — "Match the game" chat backgrounds (lane sun-gamebg, 2026-11-14), the pure half: a line-for-line port of
+//! gamebg — "Match the game" chat backgrounds (2026-11-14), the pure half: a line-for-line port of
 //! Tin Hat Web's `src/features/chat/gamebg/model.ts`, proven identical by `testvectors/gamebg/vectors.json` (byte copy;
 //! the same case names). The server's `api/games/background.mjs` replays the `gameKey` cases too.
 //!

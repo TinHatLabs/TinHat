@@ -624,6 +624,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -1278,6 +1290,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -1936,6 +1960,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -2599,6 +2635,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -3256,6 +3304,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -3923,6 +3983,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -4587,6 +4659,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -5234,6 +5318,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -5903,6 +5999,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -6552,6 +6660,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -7218,6 +7338,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -7902,6 +8034,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -8565,6 +8709,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -9246,6 +9402,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -9912,6 +10080,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -10593,6 +10773,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -11271,6 +11463,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -11937,6 +12141,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -12619,6 +12835,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -13312,6 +13540,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "space.settings.open",
             "fixed": false,
             "hold": false,
@@ -13975,6 +14215,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -14656,6 +14908,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -15319,6 +15583,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -16005,6 +16281,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -16680,6 +16968,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -19153,6 +19453,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -19800,6 +20112,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -20436,6 +20760,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -21042,6 +21378,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -21652,6 +22000,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -22267,6 +22627,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -22876,6 +23248,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -23495,6 +23879,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -24111,6 +24507,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -24710,6 +25118,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -25331,6 +25751,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -25932,6 +26364,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -26550,6 +26994,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -27186,6 +27642,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -27801,6 +28269,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -28434,6 +28914,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -29052,6 +29544,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -29685,6 +30189,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -30315,6 +30831,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -30933,6 +31461,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -31567,6 +32107,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -32212,6 +32764,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "space.settings.open",
             "fixed": false,
             "hold": false,
@@ -32827,6 +33391,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -33460,6 +34036,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -34075,6 +34663,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -34713,6 +35313,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -35340,6 +35952,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {
@@ -37765,6 +38389,18 @@
             "wins": true
           },
           {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
+            "wins": true
+          },
+          {
             "action": "soundboard.open",
             "fixed": false,
             "hold": false,
@@ -38373,6 +39009,18 @@
             "scope": "window:pip",
             "source": "default",
             "typing": false,
+            "wins": true
+          },
+          {
+            "action": "room.search",
+            "fixed": false,
+            "hold": false,
+            "key": "Ctrl+Shift+F",
+            "params": {},
+            "rank": 0,
+            "scope": "main",
+            "source": "default",
+            "typing": true,
             "wins": true
           },
           {

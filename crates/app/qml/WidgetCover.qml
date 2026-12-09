@@ -9,7 +9,7 @@ import dev.tinhat.app   // Th: the active theme (docs/MIGRATING-THEME.md)
 Item {
     id: cv
     property string source: ""
-    property real radius: 4
+    property real radius: Tokens.radiusXs
     property color behind: Th.widgetBg
     property int fadeDur: 0                  // the host's verylong step (0 = no fade)
     property string emoji: ""                // no art: the activity's emoji on the tile

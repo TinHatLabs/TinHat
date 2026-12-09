@@ -39,7 +39,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     property var core: null              // AppCore (Appearance)
 
     // NEVER exactly "Tin Hat": the boot smoke finds the main window by that exact title.
-    title: "Settings · Tin Hat"
+    title: qsTr("Settings · Tin Hat")
     width: 1000
     height: 720
     minimumWidth: 760
@@ -362,7 +362,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     // Dialogs and popups of this window
     FileDialog {
         id: avatarDialog
-        title: "Choose a photo"
+        title: qsTr("Choose a photo")
         nameFilters: ["Images (*.png *.jpg *.jpeg *.gif *.webp)"]
         onAccepted: win.app.settings.setAvatar(selectedFile)
     }
@@ -370,9 +370,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     ConfirmDialog {
         id: removeAvatarConfirm
         app: win.app
-        dialogTitle: "Remove your photo?"
-        message: "Your picture comes off your profile for everyone."
-        confirmText: "Remove"
+        dialogTitle: qsTr("Remove your photo?")
+        message: qsTr("Your picture comes off your profile for everyone.")
+        confirmText: qsTr("Remove")
         destructive: true
         onConfirmed: win.app.settings.clearAvatar()
     }
@@ -383,7 +383,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         readonly property var words: (win.app.mGuests && win.app.mGuests.confirm) ? win.app.mGuests && win.app.mGuests.confirm["off"] : null
         dialogTitle: guestsConfirmOff.words ? String(guestsConfirmOff.words.title) : ""
         message: guestsConfirmOff.words ? String(guestsConfirmOff.words.body) : ""
-        confirmText: guestsConfirmOff.words ? String(guestsConfirmOff.words.confirm) : "OK"
+        confirmText: guestsConfirmOff.words ? String(guestsConfirmOff.words.confirm) : qsTr("OK")
         destructive: true
         onConfirmed: win.app.guestsCtl.turnOff()
     }
@@ -393,7 +393,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         readonly property var words: (win.app.mGuests && win.app.mGuests.confirm) ? win.app.mGuests && win.app.mGuests.confirm["link"] : null
         dialogTitle: guestsConfirmLink.words ? String(guestsConfirmLink.words.title) : ""
         message: guestsConfirmLink.words ? String(guestsConfirmLink.words.body) : ""
-        confirmText: guestsConfirmLink.words ? String(guestsConfirmLink.words.confirm) : "OK"
+        confirmText: guestsConfirmLink.words ? String(guestsConfirmLink.words.confirm) : qsTr("OK")
         destructive: false
         onConfirmed: win.app.guestsCtl.newLink()
     }
@@ -401,9 +401,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         id: removeEmailConfirm
         property string address: ""
         app: win.app
-        dialogTitle: "Remove this email address?"
+        dialogTitle: qsTr("Remove this email address?")
         message: "Remove " + removeEmailConfirm.address + "? It's what lets you reset your password if you ever forget it."
-        confirmText: "Remove"
+        confirmText: qsTr("Remove")
         destructive: true
         onConfirmed: win.app.settings.removeEmail(removeEmailConfirm.address)
     }
@@ -479,7 +479,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             win._hooksDone = true
             if (win._hooks.draft === true) {
                 if (win._hooks.draftName !== undefined) { nameField.text = win._hooks.draftName; bioField.text = "" }
-                else { nameField.text = (win.sName.length > 0 ? win.sName : "Me") + " (new)"; bioField.text = "Trying out the new Settings window" }
+                else { nameField.text = (win.sName.length > 0 ? win.sName : "Me") + " (new)"; bioField.text = qsTr("Trying out the new Settings window") }
             }
             if (win._hooks.search !== undefined) { searchField.forceActiveFocus(); win.query = win._hooks.search }
             if (win._hooks.jump !== undefined) win.jumpTo(win._hooks.jump)
@@ -492,10 +492,10 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         id: db
         flat: true
         background: Rectangle {
-            radius: 8
+            radius: Tokens.radius
             color: db.pressed ? Th.buttonGhostBgPressed : (db.hovered ? Th.buttonGhostBgHover : "transparent")
-            border.width: db.activeFocus ? 2 : 1
-            border.color: db.activeFocus ? Th.buttonBorderFocus : Th.settingsDangerBorder
+            border.width: db.visualFocus ? Tokens.focusRingWidth : 1
+            border.color: db.visualFocus ? Th.buttonBorderFocus : Th.settingsDangerBorder
         }
         contentItem: Text {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
@@ -556,7 +556,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     x: 12; y: 12
                     width: parent.width - 24 - 1
                     height: 34
-                    radius: 8
+                    radius: Tokens.radius
                     color: Th.settingsSearchBg
                     border.width: 1
                     border.color: searchField.activeFocus ? Th.settingsSearchBorderFocus : Th.settingsSearchBorder
@@ -579,7 +579,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         selectedTextColor: Th.inputSelectionFg
                         selectByMouse: true
                         font.pixelSize: Math.round(13 * Th.textScale)
-                        placeholderText: "Search settings"
+                        placeholderText: qsTr("Search settings")
                         Accessible.name: "Search settings"
                         onTextEdited: win.query = text
                         Text {
@@ -608,7 +608,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         iconName: "window-close-symbolic"
                         iconSize: 14
                         iconColor: Th.settingsSearchIcon
-                        tip: "Clear the search"
+                        tip: qsTr("Clear the search")
                         onClicked: { win.query = ""; searchField.forceActiveFocus() }
                     }
                 }
@@ -641,9 +641,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 Controls.Label {
                                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                     Layout.fillWidth: true
-                                    Layout.topMargin: 16
-                                    Layout.bottomMargin: 6
-                                    leftPadding: 10
+                                    Layout.topMargin: Tokens.space8
+                                    Layout.bottomMargin: Tokens.space3
+                                    leftPadding: Tokens.space5
                                     text: String(grp.modelData.g).toUpperCase()
                                     color: Th.settingsGroupFg
                                     font.pixelSize: Math.round(11 * Th.textScale)
@@ -658,18 +658,18 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         readonly property var info: win.paneInfo[railItem.modelData]
                                         readonly property bool selected: !win.searching && win.currentKey === railItem.modelData
                                         Layout.fillWidth: true
-                                        Layout.bottomMargin: 2
+                                        Layout.bottomMargin: Tokens.space1
                                         visible: win.paneKeys.indexOf(railItem.modelData) >= 0
                                         implicitHeight: 36
                                         hoverEnabled: true
                                         focusPolicy: Qt.TabFocus
-                                        leftPadding: 10
-                                        rightPadding: 10
+                                        leftPadding: Tokens.space5
+                                        rightPadding: Tokens.space5
                                         Accessible.name: railItem.info.t
                                         Accessible.description: railItem.info.d
                                         onClicked: { win.query = ""; win.currentKey = railItem.modelData; rail.forceActiveFocus() }
                                         contentItem: RowLayout {
-                                            spacing: 10
+                                            spacing: Tokens.space5
                                             ThIcon {
                                                 Layout.preferredWidth: 18; Layout.preferredHeight: 18
                                                 app: win.app
@@ -688,7 +688,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             }
                                         }
                                         background: Rectangle {
-                                            radius: 8
+                                            radius: Tokens.radius
                                             color: railItem.selected ? Th.settingsRailItemBgSelected
                                                  : railItem.hovered ? Th.settingsRailItemBgHover : "transparent"
                                             border.width: railItem.visualFocus ? 1 : 0
@@ -700,6 +700,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             }
                         }
                     }
+                    FoxWheel {}
                 }
             }
 
@@ -716,20 +717,20 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     x: 28
                     width: win.innerWidth
                     height: parent.height
-                    topMargin: 24
+                    topMargin: Tokens.space12
                     bottomMargin: 32
                     clip: true
                     model: win.results
-                    spacing: 2
+                    spacing: Tokens.space1
                     currentIndex: win.selIndex
                     boundsBehavior: Flickable.StopAtBounds
                     Controls.ScrollBar.vertical: FoxScrollBar { app: win.app }
                     header: ColumnLayout {
                         width: resultsList.width
-                        spacing: 4
+                        spacing: Tokens.space2
                         Controls.Label {
                             Layout.fillWidth: true
-                            text: "Search results"
+                            text: qsTr("Search results")
                             color: Th.settingsPaneTitleFg
                             font.pixelSize: Math.round(22 * Th.textScale)
                             font.weight: Font.DemiBold
@@ -737,7 +738,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         Controls.Label {
                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                             Layout.fillWidth: true
-                            Layout.bottomMargin: 16
+                            Layout.bottomMargin: Tokens.space8
                             text: win.results.length === 0 ? "No settings match “" + win.query.trim() + "”."
                                                            : (win.results.length === 1 ? "1 setting matches" : win.results.length + " settings match")
                                                              + " “" + win.query.trim() + "”."
@@ -752,13 +753,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         required property int index
                         width: resultsList.width
                         height: 44
-                        radius: 8
+                        radius: Tokens.radius
                         color: (resMa.containsMouse || win.selIndex === res.index) ? Th.settingsResultBgHover : "transparent"
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 12
-                            spacing: 12
+                            anchors.leftMargin: Tokens.space6
+                            anchors.rightMargin: Tokens.space6
+                            spacing: Tokens.space6
                             ThIcon {
                                 Layout.preferredWidth: 18; Layout.preferredHeight: 18
                                 app: win.app
@@ -795,6 +796,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             onClicked: win.openResult(res.index)
                         }
                     }
+                    FoxWheel {}
                 }
 
                 // ================================ Profile ================================
@@ -825,25 +827,25 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 imageSource: win.sAvatar
                             }
                             trailing: [
-                                ThButton { app: win.app; text: "Change photo…"; icon.name: "insert-image-symbolic"; enabled: !win.sBusy; onClicked: avatarDialog.open() },
-                                ThButton { app: win.app; flat: true; text: "Remove"; visible: win.sAvatar.length > 0; enabled: !win.sBusy; onClicked: removeAvatarConfirm.open() },
+                                ThButton { app: win.app; text: qsTr("Change photo…"); icon.name: "insert-image-symbolic"; enabled: !win.sBusy; onClicked: avatarDialog.open() },
+                                ThButton { app: win.app; flat: true; text: qsTr("Remove"); visible: win.sAvatar.length > 0; enabled: !win.sBusy; onClicked: removeAvatarConfirm.open() },
                                 // A02.4 (Sunday QoL): your address, to give a friend — not only inside the people pickers
-                                ThButton { app: win.app; flat: true; text: "Copy my address"; icon.name: "edit-copy-symbolic"; onClicked: { win.app.copyToClipboard(win.sUserId); win.app.settingsToast("Copied your address", 2000) } }
+                                ThButton { app: win.app; flat: true; text: qsTr("Copy my address"); icon.name: "edit-copy-symbolic"; onClicked: { win.app.copyToClipboard(win.sUserId); win.app.settingsToast("Copied your address", 2000) } }
                             ]
                         }
                     }
                     SettingsSection {
-                        title: "Profile"
+                        title: qsTr("Profile")
                         SettingsRow {
                             app: win.app
                             anchorId: "profile.display-name"
-                            label: "Display name"
-                            description: "What people see next to your messages."
+                            label: qsTr("Display name")
+                            description: qsTr("What people see next to your messages.")
                             ThTextField {
                                 id: nameField
                                 Layout.fillWidth: true
                                 enabled: !win.sBusy
-                                placeholderText: "Your name"
+                                placeholderText: qsTr("Your name")
                                 maximumLength: 255
                                 Accessible.name: "Display name"
                                 onAccepted: win.saveProfile()
@@ -852,13 +854,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "profile.about-me"
-                            label: "About me"
-                            description: "A short line other people can see on your profile."
+                            label: qsTr("About me")
+                            description: qsTr("A short line other people can see on your profile.")
                             ThTextField {
                                 id: bioField
                                 Layout.fillWidth: true
                                 enabled: !win.sBusy
-                                placeholderText: "Say something about yourself"
+                                placeholderText: qsTr("Say something about yourself")
                                 Accessible.name: "About me"
                                 onAccepted: win.saveProfile()
                             }
@@ -866,8 +868,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "profile.colour"
-                            label: "Your colour"
-                            description: "A personal colour for your profile card."
+                            label: qsTr("Your colour")
+                            description: qsTr("A personal colour for your profile card.")
                             trailing: [
                                 Repeater {
                                     // the colours people pick are wire data (other people's UI paints them)
@@ -891,22 +893,22 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         }
                                     }
                                 },
-                                ThButton { app: win.app; flat: true; text: "Clear"; visible: win.dAccent.length > 0; enabled: !win.sBusy; onClicked: win.dAccent = "" }
+                                ThButton { app: win.app; flat: true; text: qsTr("Clear"); visible: win.dAccent.length > 0; enabled: !win.sBusy; onClicked: win.dAccent = "" }
                             ]
                         }
                     }
                     SettingsSection {
                         visible: win.app.serverSoundboard   // selfhost: the soundboard hosts join sounds
-                        title: "Join sound"
-                        hint: "Played for everyone already in a call when you join — trimmed to 3 seconds, at their soundboard volume, so people can turn it down."
+                        title: qsTr("Join sound")
+                        hint: qsTr("Played for everyone already in a call when you join — trimmed to 3 seconds, at their soundboard volume, so people can turn it down.")
                         SettingsRow {
                             app: win.app
                             anchorId: "profile.join-sound"
-                            label: "Join sound"
-                            description: "Pick one of your sounds, or search for a new one."
+                            label: qsTr("Join sound")
+                            description: qsTr("Pick one of your sounds, or search for a new one.")
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: 8
+                                spacing: Tokens.space4
                                 ThComboBox {
                                     id: joinSoundBox
                                     Layout.fillWidth: true
@@ -934,7 +936,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 ThButton {
                                     app: win.app
                                     readonly property bool playing: joinPreview.playingUrl === win.sJoinSound && win.sJoinSound.length > 0
-                                    text: playing ? "Stop" : "Preview"
+                                    text: playing ? qsTr("Stop") : qsTr("Preview")
                                     icon.name: playing ? "media-playback-stop" : "media-playback-start"
                                     enabled: win.sJoinSound.length > 0
                                     onClicked: joinPreview.toggle(win.sJoinSound)
@@ -945,26 +947,27 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 id: joinSearchField
                                 Layout.fillWidth: true
                                 enabled: !win.sBusy
-                                placeholderText: "Search sound effects…"
+                                placeholderText: qsTr("Search sound effects…")
                                 Accessible.name: "Search sound effects"
                                 onTextChanged: win.app.joinSoundCtl.search(text)
                             }
                             Controls.Label {
                                 Layout.fillWidth: true
                                 visible: win.app.mJoinSoundSearching || (joinSearchField.text.length > 0 && win.app.mJoinSoundSearch.length === 0)
-                                text: win.app.mJoinSoundSearching ? "Searching…" : "No results"
+                                text: win.app.mJoinSoundSearching ? qsTr("Searching…") : qsTr("No results")
                                 color: Th.settingsHintFg
                                 font.pixelSize: Math.round(12 * Th.textScale)
                             }
                             ListView {
                                 id: joinResults
+                                Controls.ScrollBar.vertical: FoxScrollBar {}
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: Math.min(win.app.mJoinSoundSearch.length, 5) * 38
                                 visible: joinSearchField.text.length > 0 && win.app.mJoinSoundSearch.length > 0
                                 clip: true
                                 interactive: contentHeight > height
                                 model: win.app.mJoinSoundSearch
-                                spacing: 2
+                                spacing: Tokens.space1
                                 delegate: Rectangle {
                                     id: jsRow
                                     required property var modelData
@@ -973,7 +976,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     readonly property bool jsChosen: jsUrl.length > 0 && jsUrl === win.sJoinSound
                                     width: ListView.view.width
                                     height: 36
-                                    radius: 8
+                                    radius: Tokens.radius
                                     color: jsPlaying ? Th.settingsSoundRowBgActive : (jsMa.containsMouse ? Th.settingsSoundRowBgHover : "transparent")
                                     MouseArea {
                                         id: jsMa
@@ -984,9 +987,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     }
                                     RowLayout {
                                         anchors.fill: parent
-                                        anchors.leftMargin: 8
-                                        anchors.rightMargin: 4
-                                        spacing: 8
+                                        anchors.leftMargin: Tokens.space4
+                                        anchors.rightMargin: Tokens.space2
+                                        spacing: Tokens.space4
                                         ThIcon {
                                             Layout.preferredWidth: 16; Layout.preferredHeight: 16
                                             app: win.app
@@ -1005,7 +1008,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             app: win.app
                                             flat: true
                                             implicitHeight: 28
-                                            text: jsRow.jsChosen ? "Join sound" : "Use"
+                                            text: jsRow.jsChosen ? qsTr("Join sound") : qsTr("Use")
                                             icon.name: jsRow.jsChosen ? "checkmark-symbolic" : ""
                                             enabled: !jsRow.jsChosen && jsRow.jsUrl.length > 0
                                             // added to My sounds as well, so it keeps a name in the picker (and the soundboard)
@@ -1020,11 +1023,12 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         }
                                     }
                                 }
+                                FoxWheel {}
                             }
                             Controls.Label {
                                 Layout.fillWidth: true
                                 visible: (win.app.mPersonalSounds || []).length === 0 && joinSearchField.text.length === 0
-                                text: "Search above to find a sound, or add some to your soundboard first."
+                                text: qsTr("Search above to find a sound, or add some to your soundboard first.")
                                 color: Th.settingsHintFg
                                 font.pixelSize: Math.round(12 * Th.textScale)
                                 wrapMode: Text.Wrap
@@ -1032,8 +1036,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         }
                     }
                     SettingsSection {
-                        title: "Email address"
-                        hint: "Used to reset your password if you ever lose it. Only the server sees it."
+                        title: qsTr("Email address")
+                        hint: qsTr("Used to reset your password if you ever lose it. Only the server sees it.")
                         Repeater {
                             model: win.emailList
                             delegate: SettingsRow {
@@ -1041,21 +1045,21 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 app: win.app
                                 iconName: "mail-message-symbolic"
                                 label: modelData.address || ""
-                                trailing: DangerButton { app: win.app; text: "Remove"; enabled: !win.sBusy; onClicked: { removeEmailConfirm.address = modelData.address; removeEmailConfirm.open() } }
+                                trailing: DangerButton { app: win.app; text: qsTr("Remove"); enabled: !win.sBusy; onClicked: { removeEmailConfirm.address = modelData.address; removeEmailConfirm.open() } }
                             }
                         }
                         SettingsRow {
                             app: win.app
                             anchorId: "profile.email"
-                            label: win.emailList.length > 0 ? "Add another address" : "Add an address"
-                            description: (win.app.settings.emailStatus || "").length > 0 ? win.app.settings.emailStatus : "We mail you a link to confirm it."
+                            label: win.emailList.length > 0 ? qsTr("Add another address") : qsTr("Add an address")
+                            description: (win.app.settings.emailStatus || "").length > 0 ? win.app.settings.emailStatus : qsTr("We mail you a link to confirm it.")
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: 8
+                                spacing: Tokens.space4
                                 ThTextField {
                                     id: emailField
                                     Layout.fillWidth: true
-                                    placeholderText: "you@example.com"
+                                    placeholderText: qsTr("you@example.com")
                                     enabled: !win.sBusy
                                     inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoAutoUppercase
                                     Accessible.name: "Email address"
@@ -1074,15 +1078,15 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             visible: win.app.settings.emailPending
-                            label: "Confirm your address"
-                            description: "Click the link we mailed you, then enter your password here."
+                            label: qsTr("Confirm your address")
+                            description: qsTr("Click the link we mailed you, then enter your password here.")
                             RowLayout {
                                 Layout.fillWidth: true
-                                spacing: 8
+                                spacing: Tokens.space4
                                 ThTextField {
                                     id: emailPwField
                                     Layout.fillWidth: true
-                                    placeholderText: "Your password"
+                                    placeholderText: qsTr("Your password")
                                     echoMode: TextInput.Password
                                     enabled: !win.sBusy
                                     Accessible.name: "Your password, to confirm"
@@ -1090,7 +1094,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 }
                                 GlowButton {
                                     app: win.app
-                                    text: "Confirm"
+                                    text: qsTr("Confirm")
                                     busy: win.sBusy
                                     enabled: !win.sBusy && emailPwField.text.length > 0
                                     onClicked: { win.app.settings.confirmEmail(emailPwField.text); emailPwField.text = "" }
@@ -1115,13 +1119,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     // thing that ever writes the choice (A2.2)
                     SettingsSection {
                         visible: win.app.serverOn("presence")   // selfhost: Reach statuses are the server's
-                        title: "Your status"
-                        hint: "Turning it off stops it at once — it leaves other people's screens within about 20 seconds and nothing is kept. Messages, typing and read receipts are separate; other chat apps may share a status on their own."
+                        title: qsTr("Your status")
+                        hint: qsTr("Turning it off stops it at once — it leaves other people's screens within about 20 seconds and nothing is kept. Messages, typing and read receipts are separate; other chat apps may share a status on their own.")
                         SettingsRow {
                             app: win.app
                             anchorId: "privacy.share-status"
-                            label: win.app.mPresenceTurningOff ? "Turning off…" : "Share my status"
-                            description: "Off by default. On: people who share a room with you see Online, Away or In a call — never a last-seen time or what you're doing."
+                            label: win.app.mPresenceTurningOff ? qsTr("Turning off…") : qsTr("Share my status")
+                            description: qsTr("Off by default. On: people who share a room with you see Online, Away or In a call — never a last-seen time or what you're doing.")
                             toggle: shareStatusSw
                             trailing: ThSwitch {
                                 id: shareStatusSw
@@ -1135,7 +1139,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             visible: win.app.mPresenceSharing
-                            label: "Others see you as"
+                            label: qsTr("Others see you as")
                             trailing: [
                                 PresenceLine {
                                     app: win.app
@@ -1146,7 +1150,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 },
                                 Controls.Label {
                                     visible: win.app.presenceOf(win.app.mUserId) === null
-                                    text: "checking…"
+                                    text: qsTr("checking…")
                                     color: Th.settingsLabelFg
                                     font.italic: true
                                 }
@@ -1157,12 +1161,12 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     // TimeZoneSection); absent after the first sync = the first-run write is on its way, so it reads on
                     SettingsSection {
                         visible: win.app.serverOn("presence")   // selfhost: People's clocks ride on Reach
-                        title: "Time zone"
+                        title: qsTr("Time zone")
                         SettingsRow {
                             app: win.app
                             anchorId: "privacy.share-time-zone"
-                            label: "Share my time zone"
-                            description: "Others see your local time in People's clocks."
+                            label: qsTr("Share my time zone")
+                            description: qsTr("Others see your local time in People's clocks.")
                             toggle: shareTzSw
                             trailing: ThSwitch {
                                 id: shareTzSw
@@ -1177,7 +1181,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "privacy.time-zone"
-                            label: "Your time zone"
+                            label: qsTr("Your time zone")
                             description: String(shareTzSw.tzv.error || "")
                             descriptionColor: Th.statusErrorFg
                             trailing: ThComboBox {
@@ -1206,12 +1210,12 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     }
                     SettingsSection {
                         visible: win.app.serverMemories   // selfhost: only where the server records
-                        title: "Call recordings"
+                        title: qsTr("Call recordings")
                         SettingsRow {
                             app: win.app
                             anchorId: "privacy.never-record"
-                            label: "Never record me"
-                            description: "When a call is recorded (🔴 REC in everyone's call header), your camera, screen shares and voice are left out. Changes apply at once, also during a call."
+                            label: qsTr("Never record me")
+                            description: qsTr("When a call is recorded (🔴 REC in everyone's call header), your camera, screen shares and voice are left out. Changes apply at once, also during a call.")
                             toggle: recordSw
                             trailing: ThSwitch {
                                 id: recordSw
@@ -1222,29 +1226,29 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         }
                     }
                     SettingsSection {
-                        title: "Diagnostics"
+                        title: qsTr("Diagnostics")
                         // P18: no on/off switch any more (it gated nothing but this button); nothing is collected in the
                         // background either way — the report is made only when you press the button
                         SettingsRow {
                             app: win.app
                             anchorId: "privacy.diagnostics"
-                            label: "Create a report"
+                            label: qsTr("Create a report")
                             description: win.app.diagnostics.status.length > 0 ? win.app.diagnostics.status
-                                : "Writes a text file to your home folder: your app log with tokens and keys stripped, plus your audio and video settings. Read it, then send it to your server's owner if you like. Messages are never logged."
+                                : qsTr("Writes a text file to your home folder: your app log with tokens and keys stripped, plus your audio and video settings. Read it, then send it to your server's owner if you like. Messages are never logged.")
                             trailing: [
                                 ThButton { app: win.app; text: "Create report"; onClicked: win.app.diagnostics.createReport() },
-                                ThButton { app: win.app; flat: true; text: "Open report"; visible: win.app.diagnostics.reportPath.length > 0; onClicked: LinkGate.openLocal("file://" + win.app.diagnostics.reportPath) }
+                                ThButton { app: win.app; flat: true; text: qsTr("Open report"); visible: win.app.diagnostics.reportPath.length > 0; onClicked: LinkGate.openLocal("file://" + win.app.diagnostics.reportPath) }
                             ]
                         }
                     }
                     SettingsSection {
                         visible: win.app.serverOn("reports")   // selfhost: only where the server's owner takes logs
-                        title: "Automatic log sharing"
+                        title: qsTr("Automatic log sharing")
                         SettingsRow {
                             app: win.app
                             anchorId: "privacy.log-sharing"
-                            label: "Send my debug logs automatically"
-                            description: "On startup, uploads the previous session's app log to your server's owner so bugs get fixed. Tokens, keys and IP addresses are stripped first; messages are never logged. Off takes effect at once."
+                            label: qsTr("Send my debug logs automatically")
+                            description: qsTr("On startup, uploads the previous session's app log to your server's owner so bugs get fixed. Tokens, keys and IP addresses are stripped first; messages are never logged. Off takes effect at once.")
                             toggle: logshipSw
                             trailing: ThSwitch {
                                 id: logshipSw
@@ -1299,7 +1303,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     description: win.paneInfo.security.d
 
                     SettingsSection {
-                        title: "This device"
+                        title: qsTr("This device")
                         // fix/verify-request: a wrong clock silently breaks verifying with your other devices
                         SettingsRow {
                             app: win.app
@@ -1307,7 +1311,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             visible: win.app.login.clockNote.length > 0
                             iconName: "dialog-warning"
                             iconColor: Th.stateWarning
-                            label: "Clock"
+                            label: qsTr("Clock")
                             description: win.app.login.clockNote
                         }
                         SettingsRow {
@@ -1315,11 +1319,11 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             anchorId: "security.verification"
                             iconName: win.sXsign ? "security-high-symbolic" : "security-low-symbolic"
                             iconColor: win.sXsign ? Th.settingsSuccessFg : Th.settingsErrorFg
-                            label: "Verification"
+                            label: qsTr("Verification")
                             chip: win.sXsign ? "Verified" : ""
-                            description: win.sXsign ? "This device is verified — it can read your encrypted messages."
-                                                    : "Not verified — encrypted messages can't be read here yet."
-                            trailing: ThButton { app: win.app; highlighted: true; text: "Verify…"; visible: !win.sXsign; onClicked: win.handOff("security", "verify") }   // 10.1 (TH-SET-11)
+                            description: win.sXsign ? qsTr("This device is verified — it can read your encrypted messages.")
+                                                    : qsTr("Not verified — encrypted messages can't be read here yet.")
+                            trailing: ThButton { app: win.app; highlighted: true; text: qsTr("Verify…"); visible: !win.sXsign; onClicked: win.handOff("security", "verify") }   // 10.1 (TH-SET-11)
                         }
                         // 10.1 (TH-SET-03 / TH-GAP-03): login.setUpRecovery asks for the account password and shows the
                         // recovery key once (the verify dialog carries the progress)
@@ -1330,53 +1334,53 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             anchorId: "security.key-backup"
                             iconName: win.sBackup ? "backup-symbolic" : "dialog-warning"
                             iconColor: win.sBackup ? Th.settingsSuccessFg : Th.stateWarning
-                            label: "Key backup"
+                            label: qsTr("Key backup")
                             chip: win.sBackup ? "On" : ""
-                            description: win.sBackup ? "Your encrypted history is saved on the server, so a new device can read it."
-                                : (win.sXsign ? "Off — signing out or losing this device makes your encrypted history unreadable."
-                                              : "Verify this device first.")
+                            description: win.sBackup ? qsTr("Your encrypted history is saved on the server, so a new device can read it.")
+                                : (win.sXsign ? qsTr("Off — signing out or losing this device makes your encrypted history unreadable.")
+                                              : qsTr("Verify this device first."))
                             trailing: ThButton {
                                 app: win.app
-                                text: "Set up…"
+                                text: qsTr("Set up…")
                                 visible: win.sXsign && !win.sBackup && !backupRow.setupOpen
                                 onClicked: { backupRow.setupOpen = true; backupPwField.forceActiveFocus() }
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 visible: backupRow.setupOpen && win.sXsign && !win.sBackup
-                                spacing: 8
+                                spacing: Tokens.space4
                                 Controls.Label {
                                     Layout.fillWidth: true
-                                    text: "Enter your account password. You get a Security Key to write down."
+                                    text: qsTr("Enter your account password. You get a Security Key to write down.")
                                     color: Th.settingsHintFg
                                     font.pixelSize: Math.round(12 * Th.textScale)
                                     wrapMode: Text.Wrap
                                 }
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    spacing: 8
+                                    spacing: Tokens.space4
                                     ThTextField {
                                         id: backupPwField
                                         Layout.fillWidth: true
-                                        placeholderText: "Account password"
+                                        placeholderText: qsTr("Account password")
                                         echoMode: TextInput.Password
                                         Accessible.name: "Account password"
                                         onAccepted: if (text.length > 0) { var p = text; text = ""; backupRow.setupOpen = false; win.handOff("security", "backup", p) }
                                     }
                                     GlowButton {
                                         app: win.app
-                                        text: "Set up key backup"
+                                        text: qsTr("Set up key backup")
                                         enabled: backupPwField.text.length > 0
                                         onClicked: { var p = backupPwField.text; backupPwField.text = ""; backupRow.setupOpen = false; win.handOff("security", "backup", p) }
                                     }
-                                    ThButton { app: win.app; flat: true; text: "Cancel"; onClicked: { backupPwField.text = ""; backupRow.setupOpen = false } }
+                                    ThButton { app: win.app; flat: true; text: qsTr("Cancel"); onClicked: { backupPwField.text = ""; backupRow.setupOpen = false } }
                                 }
                             }
                         }
                     }
                     SettingsSection {
-                        title: "Where you're signed in"
-                        hint: "Every device and app signed in to your account, this one first."
+                        title: qsTr("Where you're signed in")
+                        hint: qsTr("Every device and app signed in to your account, this one first.")
                         // 10.1 (TH-STATE-06): never legitimately empty (this device is always in it)
                         SettingsRow {
                             app: win.app
@@ -1417,7 +1421,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 HoverHandler { id: devHover }
                                 Controls.ToolTip.text: "Device " + devRow.modelData.id
                                 Controls.ToolTip.visible: devHover.hovered
-                                Controls.ToolTip.delay: 600
+                                Controls.ToolTip.delay: Tokens.tipDelay
                             }
                         }
                     }
@@ -1426,14 +1430,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     // password is the server's: server_offer GUEST_HIDDEN_SETTINGS)
                     SettingsSection {
                         visible: !win.app.mGuestAccount
-                        title: "Your account"
+                        title: qsTr("Your account")
                         SettingsRow {
                             app: win.app
                             anchorId: "security.password"   // settings-index.json (the search lands here)
                             iconName: "lock-symbolic"   // as the web's row
-                            label: "Password"
-                            description: "Change the password you sign in with"
-                            trailing: ThButton { app: win.app; text: "Change…"; onClicked: changePasswordDialog.open() }
+                            label: qsTr("Password")
+                            description: qsTr("Change the password you sign in with")
+                            trailing: ThButton { app: win.app; text: qsTr("Change…"); onClicked: changePasswordDialog.open() }
                         }
                         // account safety (safety.rs; the web's DeleteAccountRow): explained, the password, deactivate
                         // (erase); for the server's owner / system account the row says why it can't instead
@@ -1450,7 +1454,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 visible: deleteRow.refusal.length === 0
                                 app: win.app
                                 danger: true
-                                text: "Delete…"
+                                text: qsTr("Delete…")
                                 onClicked: deleteAccountDialog.open()
                             }
                         }
@@ -1469,27 +1473,27 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     description: win.paneInfo.invites.d
 
                     SettingsSection {
-                        title: "Invite someone"
+                        title: qsTr("Invite someone")
                         hint: "A code lets someone create an account on " + (win.app.mInviteServer.length > 0 ? win.app.mInviteServer : "this server")
                               + " from Tin Hat's sign-in screen (“Create an account”). They type just the 8 characters — the TH- is already in the box."
                         SettingsRow {
                             app: win.app
-                            label: "Good for"
+                            label: qsTr("Good for")
                             trailing: ThComboBox { id: inviteUses; Layout.preferredWidth: 240; model: ["1 person", "5 people", "10 people", "Unlimited"]; Accessible.name: "Good for" }
                         }
                         SettingsRow {
                             app: win.app
-                            label: "Valid for"
+                            label: qsTr("Valid for")
                             trailing: ThComboBox { id: inviteDays; Layout.preferredWidth: 240; model: ["7 days", "30 days", "90 days", "No expiry"]; Accessible.name: "Valid for" }
                         }
                         SettingsRow {
                             app: win.app
                             anchorId: "invites.create-invite"
-                            label: "Create invite"
-                            description: "Then copy the invite message below and send it to them."
+                            label: qsTr("Create invite")
+                            description: qsTr("Then copy the invite message below and send it to them.")
                             trailing: GlowButton {
                                 app: win.app
-                                text: "Create"
+                                text: qsTr("Create")
                                 busy: win.app.mInviteBusy
                                 enabled: !win.app.mInviteBusy
                                 onClicked: win.app.invitesCtl.create([1, 5, 10, 0][inviteUses.currentIndex], [7, 30, 90, 0][inviteDays.currentIndex])
@@ -1498,13 +1502,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     }
                     SettingsSection {
                         title: "Codes" + (win.app.mInvites.length > 0 ? " · " + win.app.mInvites.length : "")
-                        hint: "Revoking a code stops anyone still holding it; accounts already made keep working. Used-up and expired codes stay here, dimmed, until you remove them."
-                        headerTrailing: ThToolButton { implicitWidth: 26; implicitHeight: 26; iconSize: 16; app: win.app; iconName: "view-refresh-symbolic"; tip: "Refresh"; enabled: !win.app.mInviteBusy; onClicked: win.app.invitesCtl.refresh() }
+                        hint: qsTr("Revoking a code stops anyone still holding it; accounts already made keep working. Used-up and expired codes stay here, dimmed, until you remove them.")
+                        headerTrailing: ThToolButton { implicitWidth: 26; implicitHeight: 26; iconSize: 16; app: win.app; iconName: "view-refresh-symbolic"; tip: qsTr("Refresh"); enabled: !win.app.mInviteBusy; onClicked: win.app.invitesCtl.refresh() }
                         SettingsRow {
                             app: win.app
                             anchorId: "invites.codes"
                             visible: win.app.mInvites.length === 0
-                            label: "No invite codes yet"
+                            label: qsTr("No invite codes yet")
                         }
                         Repeater {
                             model: win.app.mInvites
@@ -1524,11 +1528,11 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 labelColor: invRow.modelData.active ? Th.settingsInviteCodeFg : Th.settingsInviteCodeFgOff
                                 description: win.app.inviteSummary(invRow.modelData)
                                 trailing: [
-                                    ThButton { app: win.app; flat: true; visible: invRow.modelData.active; text: "Copy code"
+                                    ThButton { app: win.app; flat: true; visible: invRow.modelData.active; text: qsTr("Copy code")
                                                  onClicked: { win.app.copyToClipboard(win.app.inviteBlip(invRow.modelData.code)); win.toast("Copied " + win.app.inviteBlip(invRow.modelData.code), "short") } },
-                                    ThButton { app: win.app; flat: true; visible: invRow.modelData.active; text: "Copy message"
-                                                 onClicked: { win.app.copyToClipboard(win.app.inviteMessage(invRow.modelData)); win.toast("Invite message copied — paste it to them", "short") } },
-                                    DangerButton { app: win.app; enabled: !win.app.mInviteBusy; text: invRow.modelData.active ? "Revoke" : "Remove"; onClicked: win.app.invitesCtl.revoke(invRow.modelData.code) }
+                                    ThButton { app: win.app; flat: true; visible: invRow.modelData.active; text: qsTr("Copy message")
+                                                 onClicked: { win.app.copyToClipboard(win.app.inviteMessage(invRow.modelData)); win.toast(qsTr("Invite message copied — paste it to them"), "short") } },
+                                    DangerButton { app: win.app; enabled: !win.app.mInviteBusy; text: invRow.modelData.active ? qsTr("Revoke") : qsTr("Remove"); onClicked: win.app.invitesCtl.revoke(invRow.modelData.code) }
                                 ]
                             }
                         }
@@ -1594,7 +1598,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             Flow {
                                 Layout.fillWidth: true
                                 visible: guestsPage.buttons.length > 2
-                                spacing: 8
+                                spacing: Tokens.space4
                                 Repeater {
                                     model: guestsPage.buttons.length > 2 ? guestsPage.buttons : []
                                     delegate: ThButton {
@@ -1742,16 +1746,16 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     description: win.paneInfo.audio.d
 
                     SettingsSection {
-                        title: "Microphone"
+                        title: qsTr("Microphone")
                         SettingsRow {
                             app: win.app
                             anchorId: "audio.input-device"
-                            label: "Input device"
+                            label: qsTr("Input device")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
                                 Accessible.name: "Input device"
-                                model: win.withSaved([{ node: "", label: "System default" }].concat(win.app.mInputs), win.app.mInputName)
+                                model: win.withSaved([{ node: "", label: qsTr("System default") }].concat(win.app.mInputs), win.app.mInputName)
                                 currentIndex: { for (var i = 0; i < model.length; i++) if (model[i].node === win.app.mInputName) return i; return 0 }
                                 onActivated: (i) => win.app.callctl.setInput(model[i].node)
                             }
@@ -1759,21 +1763,21 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "audio.input-level"
-                            label: "Input level"
+                            label: qsTr("Input level")
                             // 10.1 (TH-SET-12)
                             // A13.0 (2026-11-13): the reason the meter shows nothing (meter_hint.rs), not always "unplugged"
                             description: (!win.app.callctl.micMonitoring && win.audioSettled)
                                          ? (win.app.callctl.status, win.app.mInCall, win.app.callctl.micMeterHint())   // (review) re-read when the call / watch state changes
-                                         : "Talk and watch the bars move."
+                                         : qsTr("Talk and watch the bars move.")
                             MeterBox { level: win.app.mMicLevel; live: win.app.callctl.micMonitoring }
                         }
                         // A lit switch while the canceller is DOWN reassures the one person who cannot hear it
                         SettingsRow {
                             app: win.app
                             anchorId: "audio.echo-cancellation"
-                            label: win.app.mEcDegraded ? "Echo cancellation — not active" : "Echo cancellation"
+                            label: win.app.mEcDegraded ? qsTr("Echo cancellation — not active") : qsTr("Echo cancellation")
                             labelColor: win.app.mEcDegraded ? Th.settingsErrorFg : Th.settingsRowLabelFg
-                            description: win.app.mEcDegraded ? "It's on but not running, so others can hear their own voice come back from you. Tin Hat keeps retrying."
+                            description: win.app.mEcDegraded ? qsTr("It's on but not running, so others can hear their own voice come back from you. Tin Hat keeps retrying.")
                                 : (win.app.mMicAec && win.app.mEcNote.length > 0 && (win.app.mInCall || win.app.mEcNote.indexOf("not needed") === 0))
                                   ? "Echo cancellation: " + win.app.mEcNote
                                   : "Removes your speakers' sound from your mic. Runs inside Tin Hat (" + (win.app.mAecEngine === "pipewire-module" ? "PipeWire echo-cancel module" : "WebRTC engine") + ")."
@@ -1790,7 +1794,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             app: win.app
                             anchorId: "audio.echo-outputs"
                             visible: win.app.mMicAec
-                            label: "Speaker outputs to cancel"
+                            label: qsTr("Speaker outputs to cancel")
                             description: win.app.mEcOutputs.length > 0 ? "Cancelling what plays on: " + win.app.ecOutputLabels()
                                                                        : "Pick every output that plays through your speakers — Tin Hat cancels all of them at once."
                             trailing: ThButton {
@@ -1803,8 +1807,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "audio.auto-gain"
-                            label: "Auto gain control"
-                            description: "Keeps your voice at a steady level when you're too quiet or too loud."
+                            label: qsTr("Auto gain control")
+                            description: qsTr("Keeps your voice at a steady level when you're too quiet or too loud.")
                             toggle: agcSw
                             trailing: ThSwitch {
                                 id: agcSw
@@ -1818,10 +1822,10 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "audio.noise-suppression"
-                            label: "Noise suppression"
+                            label: qsTr("Noise suppression")
                             description: win.app.mNcAvailable
-                                ? "Standard is light on the CPU; Strong (RNNoise) removes the most. If people say you sound robotic, try Off first."
-                                : "Strong needs gst-plugin-rsaudiofx (part of gst-plugins-rs, not gst-plugins-bad); install it and restart Tin Hat."
+                                ? qsTr("Standard is light on the CPU; Strong (RNNoise) removes the most. If people say you sound robotic, try Off first.")
+                                : qsTr("Strong needs gst-plugin-rsaudiofx (part of gst-plugins-rs, not gst-plugins-bad); install it and restart Tin Hat.")
                             trailing: ThComboBox {
                                 id: nsBox
                                 Layout.preferredWidth: 240
@@ -1830,7 +1834,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 model: ["Off", "Standard", win.app.mNcAvailable ? "Strong (RNNoise)" : "Strong — not installed"]   // 10.1 (TH-COPY-08)
                                 currentIndex: Math.max(0, nsBox.modes.indexOf(win.app.mMicNsMode === "strong" && !win.app.mNcAvailable ? "off" : win.app.mMicNsMode))
                                 onActivated: (i) => {
-                                    if (i === 2 && !win.app.mNcAvailable) win.toast("Strong suppression needs gst-plugin-rsaudiofx — install it and restart Tin Hat.", "long")
+                                    if (i === 2 && !win.app.mNcAvailable) win.toast(qsTr("Strong suppression needs gst-plugin-rsaudiofx — install it and restart Tin Hat."), "long")
                                     else win.app.callctl.applyMicNsMode(nsBox.modes[i])
                                     currentIndex = Qt.binding(() => Math.max(0, nsBox.modes.indexOf(win.app.mMicNsMode === "strong" && !win.app.mNcAvailable ? "off" : win.app.mMicNsMode)))
                                 }
@@ -1839,22 +1843,22 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "audio.noise-test"
-                            label: "Test noise cancellation"
-                            description: "Talk and compare your raw mic with what the call hears."
-                            trailing: ThButton { app: win.app; icon.name: "media-record-symbolic"; text: "Test…"; onClicked: win.handOff("audio", "noiseTest") }   // 10.1 (TH-SET-11)
+                            label: qsTr("Test noise cancellation")
+                            description: qsTr("Talk and compare your raw mic with what the call hears.")
+                            trailing: ThButton { app: win.app; icon.name: "media-record-symbolic"; text: qsTr("Test…"); onClicked: win.handOff("audio", "noiseTest") }   // 10.1 (TH-SET-11)
                         }
                     }
                     SettingsSection {
-                        title: "Speaker"
+                        title: qsTr("Speaker")
                         SettingsRow {
                             app: win.app
                             anchorId: "audio.output-device"
-                            label: "Output device"
+                            label: qsTr("Output device")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
                                 Accessible.name: "Output device"
-                                model: win.withSaved([{ node: "", label: "System default" }].concat(win.app.mOutputs), win.app.mOutputName)
+                                model: win.withSaved([{ node: "", label: qsTr("System default") }].concat(win.app.mOutputs), win.app.mOutputName)
                                 currentIndex: { for (var i = 0; i < model.length; i++) if (model[i].node === win.app.mOutputName) return i; return 0 }
                                 onActivated: (i) => win.app.callctl.setOutput(model[i].node)
                             }
@@ -1863,25 +1867,25 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "audio.output-level"
-                            label: "Output level"
+                            label: qsTr("Output level")
                             description: (!win.app.callctl.outputMonitoring && win.audioSettled)
-                                         ? "Can't watch this output — it may be gone or exclusive to another app. Pick another one above."
-                                         : "Moves while something plays."
+                                         ? qsTr("Can't watch this output — it may be gone or exclusive to another app. Pick another one above.")
+                                         : qsTr("Moves while something plays.")
                             MeterBox { level: win.app.mOutputLevel; live: win.app.callctl.outputMonitoring }
                         }
                     }
                     SettingsSection {
-                        title: "Share audio"
+                        title: qsTr("Share audio")
                         SettingsRow {
                             app: win.app
                             anchorId: "audio.share-audio"
-                            label: "Share audio source"
+                            label: qsTr("Share audio source")
                             description: "Music or app sound for calls. Remembered." + (win.app.mInCall ? "" : " Sharing starts when you're in a call.")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
                                 Accessible.name: "Share audio source"
-                                model: [{ node: "", label: "None" }].concat(win.app.mAudioSources)
+                                model: [{ node: "", label: qsTr("None") }].concat(win.app.mAudioSources)
                                 currentIndex: { for (var i = 0; i < model.length; i++) if (model[i].node === win.app.mMusicSourceName) return i; return 0 }
                                 // picking persists it; it starts only in a call (startMusicSource is a no-op otherwise)
                                 onActivated: (i) => win.app.callctl.startMusicSource(model[i].node)
@@ -1890,12 +1894,12 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     }
                     // 11.3 same room: link up automatically with remembered people + the list of them.
                     SettingsSection {
-                        title: "Same room"
+                        title: qsTr("Same room")
                         SettingsRow {
                             app: win.app
                             anchorId: "audio.same-room-auto"
-                            label: "Link up automatically"
-                            description: "When someone you've linked with before is in the call, link up again without asking. Linked people in one room send one voice and don't play each other through Tin Hat."
+                            label: qsTr("Link up automatically")
+                            description: qsTr("When someone you've linked with before is in the call, link up again without asking. Linked people in one room send one voice and don't play each other through Tin Hat.")
                             toggle: srAutoSw
                             trailing: ThSwitch {
                                 id: srAutoSw
@@ -1908,9 +1912,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             id: srPairsRow
                             app: win.app
                             anchorId: "audio.same-room-pairs"
-                            label: "People you've linked with"
-                            description: srPairsRow.pairs.length > 0 ? "Remove forgets them — you can link up again any time from their tile."
-                                                                     : "Nobody yet. In a call, right-click someone sitting next to you → \"We're in the same room\"."
+                            label: qsTr("People you've linked with")
+                            description: srPairsRow.pairs.length > 0 ? qsTr("Remove forgets them — you can link up again any time from their tile.")
+                                                                     : qsTr("Nobody yet. In a call, right-click someone sitting next to you → \"We're in the same room\".")
                             stacked: true
                             property var pairs: []
                             function reload() {
@@ -1944,7 +1948,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         }
                                         ThButton {
                                             app: win.app
-                                            text: "Remove"
+                                            text: qsTr("Remove")
                                             onClicked: { win.app.callctl.sameRoomForget(modelData); srPairsRow.reload() }
                                         }
                                     }
@@ -1964,12 +1968,12 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     description: win.paneInfo.calls.d
 
                     SettingsSection {
-                        title: "Talking"
+                        title: qsTr("Talking")
                         // 10.1 (TH-VIS-22 / TH-SET-04): push-to-talk is a call setting
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.push-to-talk"
-                            label: "Push to talk"
+                            label: qsTr("Push to talk")
                             description: "Hold " + (win.app.actions && win.app.actions.pttKeys.length > 0 ? win.app.actions.pttKeys[0] : "Ctrl")
                                          + " to speak while Tin Hat is the focused window (not yet while you're tabbed into a game on this platform). Ctrl, Alt or Shift on their own don't work while you're typing a message; pick another key to talk while typing."
                             toggle: pttSw
@@ -1983,7 +1987,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             ThButton {
                                 app: win.app
                                 flat: true
-                                text: "Change key…"
+                                text: qsTr("Change key…")
                                 onClicked: { win.shortcutsPreset = "Push to talk"; win.currentKey = "shortcuts" }
                             }
                         }
@@ -1991,8 +1995,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.muted-sound"
-                            label: "Sound when I talk while muted"
-                            description: "Tin Hat always shows “You're muted” when it hears you; this adds a sound for fullscreen games. Nothing leaves your computer while you're muted."
+                            label: qsTr("Sound when I talk while muted")
+                            description: qsTr("Tin Hat always shows “You're muted” when it hears you; this adds a sound for fullscreen games. Nothing leaves your computer while you're muted.")
                             toggle: mutedSw
                             trailing: ThSwitch {
                                 id: mutedSw
@@ -2005,8 +2009,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.keep-buttons"
-                            label: "Keep call buttons visible"
-                            description: "Otherwise they hide a few seconds after you stop moving the mouse."
+                            label: qsTr("Keep call buttons visible")
+                            description: qsTr("Otherwise they hide a few seconds after you stop moving the mouse.")
                             toggle: pinSw
                             trailing: ThSwitch {
                                 id: pinSw
@@ -2018,7 +2022,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     }
                     // Pad (docs/PAD.md): this device's call may be driven from my other verified devices (default on)
                     SettingsSection {
-                        title: "Pad"
+                        title: qsTr("Pad")
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.pad"   // the Settings search lands here (settings_index.json)
@@ -2036,15 +2040,15 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     // Calls round M1 (DESIGN §2.4): the call services of other servers the user chose "Always trust" for
                     // (account data dev.tinhat.call_hosts, synced to their other devices; Tin Hat Web lists the same)
                     SettingsSection {
-                        title: "Call hosts"
+                        title: qsTr("Call hosts")
                         SettingsRow {
                             id: callHostsRow
                             app: win.app
                             anchorId: "calls.call-hosts"   // the Settings search lands here (settings_index.json)
-                            label: "Call hosts you trust"
+                            label: qsTr("Call hosts you trust")
                             description: callHostsRow.hosts.length > 0
-                                         ? "Calls on these servers join without asking. Remove one and Tin Hat asks again next time."
-                                         : "None. When a call runs on another server, Tin Hat asks before joining; \"Always trust\" adds that server here."
+                                         ? qsTr("Calls on these servers join without asking. Remove one and Tin Hat asks again next time.")
+                                         : qsTr("None. When a call runs on another server, Tin Hat asks before joining; \"Always trust\" adds that server here.")
                             stacked: true
                             readonly property var hosts: {
                                 try { var h = JSON.parse(String(win.app.callctl.callHostsJson || "[]")); return Array.isArray(h) ? h : [] } catch (e) { return [] }
@@ -2070,7 +2074,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         }
                                         ThButton {
                                             app: win.app
-                                            text: "Remove"
+                                            text: qsTr("Remove")
                                             Accessible.name: "Stop trusting " + modelData
                                             onClicked: win.app.callctl.removeCallHost(modelData)
                                         }
@@ -2080,16 +2084,16 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         }
                     }
                     SettingsSection {
-                        title: "Camera"
+                        title: qsTr("Camera")
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.camera"
-                            label: "Camera"
+                            label: qsTr("Camera")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
                                 Accessible.name: "Camera"
-                                model: win.withSaved([{ node: "", label: "Default (first camera)" }].concat(win.app.mCameras), win.app.mCameraName)
+                                model: win.withSaved([{ node: "", label: qsTr("Default (first camera)") }].concat(win.app.mCameras), win.app.mCameraName)
                                 currentIndex: { for (var i = 0; i < model.length; i++) if (model[i].node === win.app.mCameraName) return i; return 0 }
                                 onActivated: (i) => win.app.callctl.setCamera(model[i].node)
                             }
@@ -2097,15 +2101,15 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.camera-quality"
-                            label: "Quality"
-                            description: "1080p needs a camera that does more than 1080p."
+                            label: qsTr("Quality")
+                            description: qsTr("1080p needs a camera that does more than 1080p.")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
                                 Accessible.name: "Camera quality"
                                 model: [
-                                    { label: "720p · 30 fps (default)", w: 1280, h: 720,  fps: 30, kbps: 2500 },
-                                    { label: "1080p · 30 fps",          w: 1920, h: 1080, fps: 30, kbps: 3000 }
+                                    { label: qsTr("720p · 30 fps (default)"), w: 1280, h: 720,  fps: 30, kbps: 2500 },
+                                    { label: qsTr("1080p · 30 fps"),          w: 1920, h: 1080, fps: 30, kbps: 3000 }
                                 ]
                                 currentIndex: win.app._cqW() === 1920 ? 1 : 0
                                 onActivated: (i) => win.app.callctl.applyCamQuality(model[i].w, model[i].h, model[i].fps, model[i].kbps)
@@ -2115,14 +2119,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             // 12.2.2 (camera encoder): Automatic = the CPU on a Linux desktop with an NVIDIA GPU, the GPU elsewhere
                             app: win.app
                             anchorId: "calls.camera-encoder"
-                            label: "Camera encoder"
-                            description: "On Linux, Automatic encodes your camera on the CPU on a desktop computer with an NVIDIA graphics card, so games keep the whole card; laptops and Windows use the GPU. Adaptive layers need the GPU encoder on NVIDIA (NVENC); the CPU sends one layer."
+                            label: qsTr("Camera encoder")
+                            description: qsTr("On Linux, Automatic encodes your camera on the CPU on a desktop computer with an NVIDIA graphics card, so games keep the whole card; laptops and Windows use the GPU. Adaptive layers need the GPU encoder on NVIDIA (NVENC); the CPU sends one layer.")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
                                 Accessible.name: "Camera encoder"
                                 model: [
-                                    { label: "Automatic", tag: "auto" },
+                                    { label: qsTr("Automatic"), tag: "auto" },
                                     { label: "GPU",       tag: "gpu" },
                                     { label: "CPU",       tag: "cpu" }
                                 ]
@@ -2133,8 +2137,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.adaptive-layers"
-                            label: "Adaptive layers"
-                            description: "Sends 3 quality levels so each viewer's connection gets what fits (NVENC only)."
+                            label: qsTr("Adaptive layers")
+                            description: qsTr("Sends 3 quality levels so each viewer's connection gets what fits (NVENC only).")
                             toggle: simSw
                             trailing: ThSwitch {
                                 id: simSw
@@ -2145,11 +2149,11 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         }
                     }
                     SettingsSection {
-                        title: "Screen share"
+                        title: qsTr("Screen share")
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.share-resolution"
-                            label: "Resolution"
+                            label: qsTr("Resolution")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
@@ -2163,7 +2167,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.share-fps"
-                            label: "Frame rate"
+                            label: qsTr("Frame rate")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 readonly property var rates: [5, 15, 30, 60]
@@ -2176,7 +2180,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.share-bandwidth"
-                            label: "Bandwidth"
+                            label: qsTr("Bandwidth")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
@@ -2194,7 +2198,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             readonly property ShareEncoderText enc: ShareEncoderText { hw: win.app.callctl.shareHwEncoder }
                             app: win.app
                             anchorId: "calls.share-encoder"
-                            label: "Encoder"
+                            label: qsTr("Encoder")
                             description: enc.settingsDescription
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
@@ -2221,7 +2225,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             height: visible ? implicitHeight : 0
                             app: win.app
                             anchorId: "calls.share-capture"
-                            label: "Screen capture"
+                            label: qsTr("Screen capture")
                             description: cap.captureDescription
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
@@ -2243,7 +2247,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             height: visible ? implicitHeight : 0
                             app: win.app
                             anchorId: "calls.share-capture-api"
-                            label: "Capture method"
+                            label: qsTr("Capture method")
                             description: captureRow.cap.apiDescription
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 280
@@ -2261,15 +2265,15 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             height: visible ? implicitHeight : 0
                             app: win.app
                             anchorId: "calls.share-effort"
-                            label: "GPU encoder effort"
-                            description: "Light takes less of the graphics card from a game (about 1.5 points of frame rate next to a GPU-bound game) and gives up a little picture quality at the same bandwidth. Screen shares on the GPU encoder only."
+                            label: qsTr("GPU encoder effort")
+                            description: qsTr("Light takes less of the graphics card from a game (about 1.5 points of frame rate next to a GPU-bound game) and gives up a little picture quality at the same bandwidth. Screen shares on the GPU encoder only.")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
                                 Accessible.name: "GPU encoder effort"
                                 model: [
-                                    { label: "Quality (default)", tag: "quality" },
-                                    { label: "Light on games",    tag: "light" }
+                                    { label: qsTr("Quality (default)"), tag: "quality" },
+                                    { label: qsTr("Light on games"),    tag: "light" }
                                 ]
                                 currentIndex: win.app.callctl.shareEffort === "light" ? 1 : 0
                                 onActivated: (i) => win.app.callctl.applyShareEffort(model[i].tag)
@@ -2281,26 +2285,26 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             readonly property string hint: win.app.callctl.gpuSetupHint()
                             visible: hint.length > 0
                             app: win.app
-                            label: "NVIDIA GPU not reachable"
+                            label: qsTr("NVIDIA GPU not reachable")
                             description: hint
                         }
                     }
                     SettingsSection {
-                        title: "Incoming video"
+                        title: qsTr("Incoming video")
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.incoming-quality"
-                            label: "Quality"
-                            description: "Auto matches each tile's size on your screen."
+                            label: qsTr("Quality")
+                            description: qsTr("Auto matches each tile's size on your screen.")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 textRole: "label"
                                 Accessible.name: "Incoming video quality"
                                 model: [
-                                    { label: "Auto (recommended)", tag: "auto" },
-                                    { label: "Always highest",     tag: "high" },
-                                    { label: "Medium (360p)",      tag: "medium" },
-                                    { label: "Data saver (180p)",  tag: "low" }
+                                    { label: qsTr("Auto (recommended)"), tag: "auto" },
+                                    { label: qsTr("Always highest"),     tag: "high" },
+                                    { label: qsTr("Medium (360p)"),      tag: "medium" },
+                                    { label: qsTr("Data saver (180p)"),  tag: "low" }
                                 ]
                                 currentIndex: { for (var i = 0; i < model.length; i++) if (model[i].tag === win.app.mRecvQuality) return i; return 0 }
                                 onActivated: (i) => win.app.callctl.applyRecvQuality(model[i].tag)
@@ -2308,14 +2312,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         }
                     }
                     SettingsSection {
-                        title: "Connection"
+                        title: qsTr("Connection")
                         SettingsRow {
                             app: win.app
                             anchorId: "calls.speed-test"
-                            label: "Test connection speed"
+                            label: qsTr("Test connection speed")
                             description: win.app.callctl.connTest.length > 0 ? win.app.callctl.connTest
-                                : "Checks your upload to the server, then what this machine can encode (about 25 s) — your share quality is capped by the lower one. Run it outside calls."
-                            trailing: ThButton { app: win.app; text: "Run test"; enabled: !win.app.mInCall; onClicked: win.app.callctl.runConnectionTest() }
+                                : qsTr("Checks your upload to the server, then what this machine can encode (about 25 s) — your share quality is capped by the lower one. Run it outside calls.")
+                            trailing: ThButton { app: win.app; text: qsTr("Run test"); enabled: !win.app.mInCall; onClicked: win.app.callctl.runConnectionTest() }
                         }
                     }
                 }
@@ -2343,14 +2347,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     description: win.paneInfo.notifications.d
 
                     SettingsSection {
-                        title: "Desktop notifications"
+                        title: qsTr("Desktop notifications")
                         // 10.6 (REACH A5.11): what actually notifies
-                        hint: "Change a room: right-click it (long-press on phones) → Notifications."
+                        hint: qsTr("Change a room: right-click it (long-press on phones) → Notifications.")
                         SettingsRow {
                             app: win.app
                             anchorId: "notifications.notify-mentions"
-                            label: "Mentions and DMs"
-                            description: "DMs, @mentions, replies to you, new invites and rooms set to All messages."
+                            label: qsTr("Mentions and DMs")
+                            description: qsTr("DMs, @mentions, replies to you, new invites and rooms set to All messages.")
                             toggle: notifySw
                             trailing: ThSwitch {
                                 id: notifySw
@@ -2362,8 +2366,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {   // 10.1 (TH-NOTIF-08)
                             app: win.app
                             anchorId: "notifications.notify-calls"
-                            label: "When someone starts a call"
-                            description: "Calls ring in every room you haven't muted."
+                            label: qsTr("When someone starts a call")
+                            description: qsTr("Calls ring in every room you haven't muted.")
                             toggle: callAlertSw
                             trailing: ThSwitch {
                                 id: callAlertSw
@@ -2373,12 +2377,37 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             }
                         }
                     }
+                    // UI audit ws05: the tray (Windows; Linux with a StatusNotifier host — not plain GNOME)
                     SettingsSection {
-                        title: "Sounds"
+                        title: qsTr("Tray")
+                        visible: win.app.traySupported
+                        SettingsRow {
+                            app: win.app
+                            anchorId: "notifications.close-to-tray"
+                            label: qsTr("Keep running in the tray when I close the window")
+                            description: win.app.trayAvailable
+                                ? qsTr("Calls and messages keep coming while the window is closed. Quit Tin Hat from the tray icon's menu.")
+                                : win.app.trayWhy === "guard"
+                                    ? qsTr("The tray icon stopped Tin Hat from starting last time, so it's off for this version. Closing the window quits Tin Hat.")
+                                : win.app.trayWhy.indexOf("error") === 0
+                                    ? qsTr("The tray icon couldn't start on this desktop, so closing the window quits Tin Hat.")
+                                : qsTr("This desktop has no tray, so closing the window quits Tin Hat.")
+                            toggle: trayKeepSw
+                            trailing: ThSwitch {
+                                id: trayKeepSw
+                                Accessible.name: "Keep running in the tray when I close the window"
+                                enabled: win.app.trayAvailable
+                                checked: win.app.trayKeep && win.app.trayAvailable
+                                onToggled: win.app.setTrayKeep(checked)
+                            }
+                        }
+                    }
+                    SettingsSection {
+                        title: qsTr("Sounds")
                         SettingsRow {
                             app: win.app
                             anchorId: "notifications.sound-open-room"
-                            label: "Sound for messages in the open room"
+                            label: qsTr("Sound for messages in the open room")
                             toggle: sndRecvSw
                             trailing: ThSwitch {
                                 id: sndRecvSw
@@ -2390,7 +2419,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "notifications.sound-send"
-                            label: "Sound when you send"
+                            label: qsTr("Sound when you send")
                             toggle: sndSendSw
                             trailing: ThSwitch {
                                 id: sndSendSw
@@ -2402,8 +2431,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {   // 10.1 (TH-NOTIF-02)
                             app: win.app
                             anchorId: "notifications.sound-join-leave"
-                            label: "Join and leave chime"
-                            description: "When someone joins or leaves your call. The chimes come from the sound pack in Appearance."
+                            label: qsTr("Join and leave chime")
+                            description: qsTr("When someone joins or leaves your call. The chimes come from the sound pack in Appearance.")
                             toggle: sndChimeSw
                             trailing: ThSwitch {
                                 id: sndChimeSw
@@ -2415,7 +2444,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "notifications.notification-sound"
-                            label: "Notification sound"
+                            label: qsTr("Notification sound")
                             toggle: sndNotifyOn
                             trailing: ThSwitch {
                                 id: sndNotifyOn
@@ -2424,7 +2453,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 onToggled: win.app.settings.applyPref("snd.notify", checked ? "1" : "0")
                             }
                             RowLayout {
-                                spacing: 8
+                                spacing: Tokens.space4
                                 enabled: sndNotifyOn.checked
                                 ThComboBox {
                                     id: sndNotifyPick
@@ -2441,7 +2470,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     app: win.app
                                     flat: true
                                     icon.name: "media-playback-start-symbolic"
-                                    text: "Preview"
+                                    text: qsTr("Preview")
                                     onClicked: win.app.previewSound("notify" + (sndNotifyPick.currentIndex === 0 ? "" : "-" + (sndNotifyPick.currentIndex + 1)))
                                 }
                             }
@@ -2449,7 +2478,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "notifications.ringtone"
-                            label: "Ring for incoming calls"
+                            label: qsTr("Ring for incoming calls")
                             toggle: sndRingOn
                             trailing: ThSwitch {
                                 id: sndRingOn
@@ -2458,7 +2487,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 onToggled: win.app.settings.applyPref("snd.ring", checked ? "1" : "0")
                             }
                             RowLayout {
-                                spacing: 8
+                                spacing: Tokens.space4
                                 enabled: sndRingOn.checked
                                 ThComboBox {
                                     id: sndRingPick
@@ -2475,7 +2504,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     app: win.app
                                     flat: true
                                     icon.name: "media-playback-start-symbolic"
-                                    text: "Preview"
+                                    text: qsTr("Preview")
                                     onClicked: win.app.previewSound("ring" + (sndRingPick.currentIndex === 0 ? "" : "-2"))
                                 }
                             }
@@ -2483,10 +2512,10 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             anchorId: "notifications.sound-volume"
-                            label: "Sound volume"
-                            description: "Every sound above, and the join and leave chimes."
+                            label: qsTr("Sound volume")
+                            description: qsTr("Every sound above, and the join and leave chimes.")
                             trailing: RowLayout {
-                                spacing: 8
+                                spacing: Tokens.space4
                                 ThSlider {
                                     id: sndVolume
                                     Layout.preferredWidth: 200
@@ -2541,21 +2570,21 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     description: win.paneInfo.overlay.d
 
                     SettingsSection {
-                        title: "Voice overlay"
+                        title: qsTr("Voice overlay")
                         SettingsRow {   // 10.1 (TH-SET-20)
                             app: win.app
                             visible: win.app.mOverlayUnavailable
                             iconName: "dialog-warning"
                             iconColor: Th.settingsErrorFg
-                            label: "Overlay unavailable"
+                            label: qsTr("Overlay unavailable")
                             labelColor: Th.settingsErrorFg
-                            description: "The KDE layer-shell QML module didn't load on this system."
+                            description: qsTr("The KDE layer-shell QML module didn't load on this system.")
                         }
                         SettingsRow {
                             app: win.app
                             anchorId: "overlay.overlay"
-                            label: "Voice overlay"
-                            description: "Click-through pills in a corner showing who's talking — visible over fullscreen games. Nothing is injected or scanned (no anti-cheat risk), and it costs nothing while nobody talks."
+                            label: qsTr("Voice overlay")
+                            description: qsTr("Click-through pills in a corner showing who's talking — visible over fullscreen games. Nothing is injected or scanned (no anti-cheat risk), and it costs nothing while nobody talks.")
                             toggle: overlaySw
                             trailing: ThSwitch {
                                 id: overlaySw
@@ -2569,7 +2598,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             app: win.app
                             anchorId: "overlay.overlay-show"
                             enabled: win.app.mOverlayEnabled && !win.app.mOverlayUnavailable
-                            label: "Show"
+                            label: qsTr("Show")
                             trailing: ThComboBox {
                                 Layout.preferredWidth: 240
                                 Accessible.name: "Show the overlay"
@@ -2582,7 +2611,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             app: win.app
                             anchorId: "overlay.overlay-corner"
                             enabled: win.app.mOverlayEnabled && !win.app.mOverlayUnavailable
-                            label: "Corner"
+                            label: qsTr("Corner")
                             trailing: ThComboBox {
                                 id: overlayCornerBox
                                 Layout.preferredWidth: 240
@@ -2597,8 +2626,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             app: win.app
                             anchorId: "overlay.overlay-hide-sharing"
                             enabled: win.app.mOverlayEnabled && !win.app.mOverlayUnavailable
-                            label: "Hide while screen sharing"
-                            description: "The overlay shows in your share when it's on the shared screen."
+                            label: qsTr("Hide while screen sharing")
+                            description: qsTr("The overlay shows in your share when it's on the shared screen.")
                             toggle: hideShareSw
                             trailing: ThSwitch {
                                 id: hideShareSw
@@ -2611,9 +2640,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         SettingsRow {
                             app: win.app
                             enabled: !win.app.mOverlayUnavailable
-                            label: "Preview"
-                            description: "Shows sample pills for 10 seconds."
-                            trailing: ThButton { app: win.app; icon.name: "view-preview-symbolic"; text: "Preview (10 s)"
+                            label: qsTr("Preview")
+                            description: qsTr("Shows sample pills for 10 seconds.")
+                            trailing: ThButton { app: win.app; icon.name: "view-preview-symbolic"; text: qsTr("Preview (10 s)")
                                                    onClicked: { win.app.ensureOverlay(); if (win.app._overlayWin) win.app._overlayWin.startPreview() } }
                         }
                     }
@@ -2635,19 +2664,19 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             app: win.app
                             anchorIds: ["about.updates", "about.whats-new"]
                             readonly property bool selfUpdates: win.app.mCanSelfUpdate || win.app.updater.channel === "flatpak"
-                            readonly property string channelText: win.app.updater.channel === "flatpak" ? "Flatpak"
-                                : (win.app.updater.channel === "pacman-final" ? "pacman" : (Qt.platform.os === "windows" ? "Windows" : ""))
+                            readonly property string channelText: win.app.updater.channel === "flatpak" ? qsTr("Flatpak")
+                                : (win.app.updater.channel === "pacman-final" ? "pacman" : (Qt.platform.os === "windows" ? qsTr("Windows") : ""))
                             readonly property bool statusWorthShowing: win.app.mUpdateStatus.length > 0
                                 && win.app.mUpdateStatus !== "You're on the latest version" && win.app.mUpdateStatus !== "Update available"
                                 && win.app.mUpdateStatus !== "Checking for updates…"
                             // a failed check says so plainly; the details stay in a tooltip (what a bug report needs)
                             readonly property string statusText: win.app.mUpdateStatus.indexOf("Update check failed") === 0
-                                ? "Couldn't reach the update server — try again later." : win.app.mUpdateStatus
+                                ? qsTr("Couldn't reach the update server — try again later.") : win.app.mUpdateStatus
                             HoverHandler { id: tinhatHover }
                             Controls.ToolTip.text: win.app.mUpdateStatus
                             Controls.ToolTip.visible: tinhatHover.hovered && tinhatRow.statusWorthShowing && tinhatRow.statusText !== win.app.mUpdateStatus
-                            Controls.ToolTip.delay: 600
-                            label: "Tin Hat"
+                            Controls.ToolTip.delay: Tokens.tipDelay
+                            label: qsTr("Tin Hat")
                             labelPixelSize: 17
                             labelWeight: Font.DemiBold
                             // 10.1 (TH-DOC-12): the build version + channel is what a person (and a bug report) needs
@@ -2660,11 +2689,11 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     app: win.app
                                     highlighted: win.app.mUpdateReady || win.app.mUpdateAvailable
                                     // the updater's states (10.1 TH-PKG-02: the same condition as the ☰ item and the banner)
-                                    text: win.app.mUpdateReady ? "Restart to update"
-                                        : win.app.mUpdateDownloading ? "Downloading…"
-                                        : win.uChecking ? "Checking…"
+                                    text: win.app.mUpdateReady ? qsTr("Restart to update")
+                                        : win.app.mUpdateDownloading ? qsTr("Downloading…")
+                                        : win.uChecking ? qsTr("Checking…")
                                         : win.app.mUpdateAvailable ? (tinhatRow.selfUpdates ? "Update to " + win.app.mLatestVersion : "How to update")
-                                        : win.app.mUpdateStatus === "You're on the latest version" ? "You're up to date" : "Check for updates"
+                                        : win.app.mUpdateStatus === "You're on the latest version" ? qsTr("You're up to date") : qsTr("Check for updates")
                                     icon.name: win.app.mUpdateReady ? "view-refresh-symbolic" : (win.app.mUpdateStatus === "You're on the latest version" && !win.app.mUpdateAvailable ? "checkmark-symbolic" : "")
                                     enabled: !win.app.mUpdateDownloading && !win.uChecking
                                     onClicked: {
@@ -2674,22 +2703,22 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         else win.app.updater.checkForUpdates()
                                     }
                                 },
-                                ThButton { app: win.app; flat: true; text: "What's new"; onClicked: win.handOff("about", "whatsNew") }
+                                ThButton { app: win.app; flat: true; text: qsTr("What's new"); onClicked: win.handOff("about", "whatsNew") }
                             ]
                         }
                         // 0.8.16 (Windows): where this copy lives + the one-click install
                         SettingsRow {
                             app: win.app
                             visible: Qt.platform.os === "windows"
-                            label: win.app.mPortableRun ? "Running from a folder" : "Installed"
+                            label: win.app.mPortableRun ? qsTr("Running from a folder") : qsTr("Installed")
                             description: win.app.mPortableRun
                                 ? (win.app.mInstalledVersion.length > 0 ? "Version " + win.app.mInstalledVersion + " is installed separately." : "Install it for a Start-menu shortcut and automatic updates.")
-                                : (win.app.mCanSelfUpdate ? "In your apps — updates apply automatically." : "Development build.")
+                                : (win.app.mCanSelfUpdate ? qsTr("In your apps — updates apply automatically.") : qsTr("Development build."))
                             trailing: GlowButton {
                                 app: win.app
                                 visible: win.app.mPortableRun
                                 readonly property bool haveNewer: win.app.mInstalledVersion.length > 0 && win.app.verNewerOrSame(win.app.mInstalledVersion, win.app.mAppVersion)
-                                text: win.app.mInstalling ? "Installing…" : (haveNewer ? "Open installed" : "Install to your apps")
+                                text: win.app.mInstalling ? qsTr("Installing…") : (haveNewer ? qsTr("Open installed") : qsTr("Install to your apps"))
                                 busy: win.app.mInstalling
                                 enabled: !win.app.mInstalling
                                 onClicked: { if (haveNewer) win.app.updater.openInstalled(); else win.app.updater.installToApps() }
@@ -2697,14 +2726,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         }
                     }
                     SettingsSection {
-                        title: "Help"
+                        title: qsTr("Help")
                         SettingsRow {
                             app: win.app
                             anchorId: "about.tour"
                             clickable: true
                             iconName: "help-hint-symbolic"
-                            label: "Take the tour"
-                            description: "A quick walk around Tin Hat."
+                            label: qsTr("Take the tour")
+                            description: qsTr("A quick walk around Tin Hat.")
                             onClicked: win.handOff("", "tour")
                         }
                         SettingsRow {
@@ -2712,8 +2741,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             anchorId: "about.shortcut-list"
                             clickable: true
                             iconName: "input-keyboard-symbolic"
-                            label: "Keyboard shortcuts"
-                            description: "Every key at a glance. Change them in Shortcuts."
+                            label: qsTr("Keyboard shortcuts")
+                            description: qsTr("Every key at a glance. Change them in Shortcuts.")
                             onClicked: win.handOff("about", "shortcuts")
                         }
                         SettingsRow {
@@ -2722,19 +2751,19 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             anchorId: "about.report"
                             clickable: true
                             iconName: "tools-report-bug-symbolic"
-                            label: "Report a problem"
-                            description: "Sends a note and this session's log to your server's owner."
+                            label: qsTr("Report a problem")
+                            description: qsTr("Sends a note and this session's log to your server's owner.")
                             onClicked: win.handOff("about", "bugReport")
                         }
                     }
                     SettingsSection {
-                        title: "Account"
+                        title: qsTr("Account")
                         SettingsRow {
                             app: win.app
                             anchorId: "about.sign-out"
-                            label: "Signed in as"
+                            label: qsTr("Signed in as")
                             description: win.app.mUserId
-                            trailing: DangerButton { app: win.app; text: "Sign out"; onClicked: win.handOff("about", "signOut") }
+                            trailing: DangerButton { app: win.app; text: qsTr("Sign out"); onClicked: win.handOff("about", "signOut") }
                         }
                     }
                     Controls.Label {
@@ -2755,24 +2784,24 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     width: win.innerWidth
                     height: 48
                     y: contentArea.height - 16 - height
-                    radius: 10
+                    radius: Tokens.radiusMd
                     color: Th.settingsSaveBarBg
                     border.width: 1
                     border.color: Th.settingsSaveBarBorder
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 16
-                        anchors.rightMargin: 8
-                        spacing: 8
+                        anchors.leftMargin: Tokens.space8
+                        anchors.rightMargin: Tokens.space4
+                        spacing: Tokens.space4
                         Controls.Label {
                             Layout.fillWidth: true
-                            text: win.nameEmpty ? "Your display name can't be empty." : "You have unsaved changes."
+                            text: win.nameEmpty ? qsTr("Your display name can't be empty.") : qsTr("You have unsaved changes.")
                             color: win.nameEmpty ? Th.settingsErrorFg : Th.settingsSaveBarFg
                             font.pixelSize: Math.round(13 * Th.textScale)
                             elide: Text.ElideRight
                         }
-                        ThButton { app: win.app; flat: true; text: "Reset"; enabled: !win.sBusy; onClicked: win.resetProfile() }
-                        GlowButton { app: win.app; text: "Save changes"; busy: win.sBusy; enabled: !win.sBusy && !win.nameEmpty; onClicked: win.saveProfile() }
+                        ThButton { app: win.app; flat: true; text: qsTr("Reset"); enabled: !win.sBusy; onClicked: win.resetProfile() }
+                        GlowButton { app: win.app; text: qsTr("Save changes"); busy: win.sBusy; enabled: !win.sBusy && !win.nameEmpty; onClicked: win.saveProfile() }
                     }
                 }
 
@@ -2793,7 +2822,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         id: stripRow
                         anchors.centerIn: parent
                         width: Math.min(implicitWidth, strip.maxW - 32)
-                        spacing: 10
+                        spacing: Tokens.space5
                         Controls.Label {
                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                             Layout.fillWidth: true

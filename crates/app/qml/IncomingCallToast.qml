@@ -155,13 +155,14 @@ Item {
                     spacing: Kirigami.Units.largeSpacing
                     Kirigami.Icon {
                         source: "call-start-symbolic"
+                        isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
                         color: Th.callIncomingIcon
                         Layout.preferredWidth: Kirigami.Units.iconSizes.medium
                         Layout.preferredHeight: Kirigami.Units.iconSizes.medium
                     }
                     ColumnLayout {
                         Layout.fillWidth: true
-                        spacing: 2
+                        spacing: Tokens.space1
                         // A15.2/A15.6 (2026-11-13): a DM names the caller; a group says who is in the call now
                         readonly property var lines: toast.cardLines(modelData)
                         Controls.Label {
@@ -184,7 +185,7 @@ Item {
                     }
                     GlowButton {   // 10.1 (TH-SHELL-16): the most-seen toast, on the house CTA
                         app: toast.app
-                        text: toast.inOtherCall ? "Switch" : "Join"
+                        text: toast.inOtherCall ? qsTr("Switch") : qsTr("Join")
                         icon.name: "call-start-symbolic"
                         onClicked: toast.join(modelData.roomId)
                     }
@@ -198,7 +199,7 @@ Item {
                     ThToolButton {
                         app: toast.app
                         iconName: "window-close-symbolic"
-                        tip: "Dismiss"
+                        tip: qsTr("Dismiss")
                         onClicked: toast.dismiss(modelData.roomId)
                     }
                 }

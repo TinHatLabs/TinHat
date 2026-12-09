@@ -27,8 +27,12 @@ test("A08.7: inline images open from the keyboard; a staged file shows its size"
     const ma = bubble.split(`id: ${id}`)[1]?.split("Rectangle {")[0] ?? "";
     assert.match(ma, /activeFocusOnTab: true/, id);
     assert.match(ma, /Accessible\.name: "Open image"/, id);
-    assert.match(ma, /Keys\.onReturnPressed: bubble\.imageClicked\(/, id);
+    // ui-audit ws09: the static image's keys go through inlineImg.open() (the lightbox on what the bubble shows + the
+    // full file for a thumbnail); open() itself must reach bubble.imageClicked — checked below
+    assert.match(ma, id === "inlineImgOpen" ? /Keys\.onReturnPressed: inlineImg\.open\(\)/ : /Keys\.onReturnPressed: bubble\.imageClicked\(/, id);
   }
+  const openFn = bubble.split("id: inlineImg\n")[1]?.split("\n                        }\n")[0] ?? "";
+  assert.match(openFn, /function open\(\) \{[\s\S]*bubble\.imageClicked\(bubble\.media, nw, nh, bubble\.body\)/, "inlineImg.open() opens the lightbox");
   assert.match(cv, /size: size \}\)/);
   assert.match(cv, /text: conv\.fmtSize\(modelData\.size\)/);
   assert.match(room, /#\[cxx_name = "localFileSize"\]/);

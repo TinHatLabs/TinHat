@@ -58,7 +58,7 @@ Rectangle {
     readonly property string gsText: card.gsCtl ? String(card.gsCtl.statusJson) : ""
     readonly property var linked: {
         if (!card.wantServer || card.gsText.length === 0) return null
-        var id = String(card.gsCtl.linkServer(card.gsText, JSON.stringify({ game: card.live.game || "", gameId: card.live.gameId || "" })))
+        var id = String(card.gsCtl.linkServer(card.gsText, JSON.stringify({ game: card.live.game || "", gameId: card.live.gameId || "", container: card.container })))
         if (id.length === 0) return null
         var v = null
         try { v = JSON.parse(card.gsText) } catch (e) { return null }
@@ -96,7 +96,7 @@ Rectangle {
 
     implicitWidth: Math.min(maxW, 400)
     implicitHeight: col.implicitHeight + 24
-    radius: 12
+    radius: Tokens.radiusLg
     color: mine ? Th.calendarCardBgOwn : Th.calendarCardBg
     border.width: 1
     border.color: hover.hovered ? Th.calendarCardBorderHover : Th.calendarCardBorder
@@ -111,16 +111,16 @@ Rectangle {
     }
     ColumnLayout {
         id: col
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12; leftMargin: 18 }
-        spacing: 4
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Tokens.space6; leftMargin: 18 }
+        spacing: Tokens.space2
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: Tokens.space3
             Controls.Label { text: "📅"; font.pixelSize: Th.px(14) }
             Controls.Label {
                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                 Layout.fillWidth: true
-                text: card.live ? card.kindLabel(card.live) : "Calendar event"
+                text: card.live ? card.kindLabel(card.live) : qsTr("Calendar event")
                 color: card.fgDim
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                 font.bold: true
@@ -177,7 +177,7 @@ Rectangle {
         Controls.Label {
             visible: card.live === null
             Layout.fillWidth: true
-            text: "Open the calendar for the details and to RSVP."
+            text: qsTr("Open the calendar for the details and to RSVP.")
             color: card.fgDim
             wrapMode: Text.WordWrap
             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
@@ -200,8 +200,8 @@ Rectangle {
         RowLayout {
             visible: card.answerable
             Layout.fillWidth: true
-            Layout.topMargin: 2
-            spacing: 6
+            Layout.topMargin: Tokens.space1
+            spacing: Tokens.space3
             Repeater {
                 model: [ { s: "yes", t: "Going" }, { s: "maybe", t: "Maybe" }, { s: "no", t: "Can't" } ]
                 delegate: ThButton {
@@ -210,21 +210,21 @@ Rectangle {
                     text: (card.myStatus === modelData.s ? "✓ " : "") + modelData.t
                     flat: card.myStatus !== modelData.s
                     highlighted: card.myStatus === modelData.s
-                    padding: 6; leftPadding: 10; rightPadding: 10
+                    padding: Tokens.space3; leftPadding: Tokens.space5; rightPadding: Tokens.space5
                     onClicked: card.answered(modelData.s)
                 }
             }
             Item { Layout.fillWidth: true }
             ThButton {
-                app: card.app; text: "Open"; flat: true; padding: 6; leftPadding: 10; rightPadding: 10; onClicked: card.openRequested() }
+                app: card.app; text: qsTr("Open"); flat: true; padding: Tokens.space3; leftPadding: Tokens.space5; rightPadding: Tokens.space5; onClicked: card.openRequested() }
         }
         ThButton {
             app: card.app;
             visible: !card.answerable
             Layout.alignment: Qt.AlignRight
-            text: "Open calendar"
+            text: qsTr("Open calendar")
             flat: true
-            padding: 6; leftPadding: 10; rightPadding: 10
+            padding: Tokens.space3; leftPadding: Tokens.space5; rightPadding: Tokens.space5
             onClicked: card.openRequested()
         }
     }

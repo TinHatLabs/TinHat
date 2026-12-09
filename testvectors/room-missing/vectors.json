@@ -1,0 +1,69 @@
+{
+  "about": "A room link (or permalink, a typed #/room/!id) to a room this account isn't in used to spin forever on the web and, on the desktop, said after 10 s that the room couldn't be opened 'on this device yet'. Both now say it can't be opened, with a way back, once the room is still unknown waitMs after opening (web: and the first sync is done). Desktop: crates/app/qml/RoomMissing.qml (scripts/qol-parked-test.qml) + room.rs ROOM_MISSING_* (cargo test room_missing); web: src/features/chat/roomMissing.ts (roomMissing.test.ts). Byte-identical in both repos.",
+  "waitMs": 10000,
+  "synced": "the first sync from the NETWORK is done (web: liveSyncDone; desktop: ROOM_SYNCED, set after a network sync pass). A start from the device's cache doesn't count: a room joined elsewhere since is still on its way (12.1.17).",
+  "words": {
+    "title": "Can't open this room",
+    "explanation": "You're not in it, or it doesn't exist. Ask someone in it to invite you.",
+    "button": "Back to your rooms"
+  },
+  "cases": [
+    {
+      "name": "just opened",
+      "known": false,
+      "synced": true,
+      "elapsedMs": 0,
+      "missing": false
+    },
+    {
+      "name": "still waiting",
+      "known": false,
+      "synced": true,
+      "elapsedMs": 9999,
+      "missing": false
+    },
+    {
+      "name": "the wait is over",
+      "known": false,
+      "synced": true,
+      "elapsedMs": 10000,
+      "missing": true
+    },
+    {
+      "name": "long after",
+      "known": false,
+      "synced": true,
+      "elapsedMs": 600000,
+      "missing": true
+    },
+    {
+      "name": "not synced yet: keep loading",
+      "known": false,
+      "synced": false,
+      "elapsedMs": 600000,
+      "missing": false
+    },
+    {
+      "name": "the cache is in, the network's first sync isn't: keep loading",
+      "known": false,
+      "cacheSynced": true,
+      "synced": false,
+      "elapsedMs": 600000,
+      "missing": false
+    },
+    {
+      "name": "the room arrived",
+      "known": true,
+      "synced": true,
+      "elapsedMs": 600000,
+      "missing": false
+    },
+    {
+      "name": "known before the sync",
+      "known": true,
+      "synced": false,
+      "elapsedMs": 20000,
+      "missing": false
+    }
+  ]
+}

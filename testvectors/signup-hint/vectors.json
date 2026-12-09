@@ -1,0 +1,117 @@
+{
+ "_about": "D01.7: the create-account form's live hint under the passwords (which field is wrong, while typing). Byte-identical in the desktop (tools/login-view-test.mjs runs LoginView.qml's signupHint) and Tin Hat Web (src/app/createForm.test.ts runs createForm.ts signupHint). error = shown in the error colour.",
+ "cases": [
+  {
+   "name": "nothing typed",
+   "username": "",
+   "password": "",
+   "password2": "",
+   "text": "Usernames are lowercase letters, numbers, dots, dashes and underscores. Passwords are at least 8 characters.",
+   "error": false
+  },
+  {
+   "name": "a good username, nothing else",
+   "username": "alex",
+   "password": "",
+   "password2": "",
+   "text": "Usernames are lowercase letters, numbers, dots, dashes and underscores. Passwords are at least 8 characters.",
+   "error": false
+  },
+  {
+   "name": "capitals are fine (they are lowered)",
+   "username": "Alex",
+   "password": "",
+   "password2": "",
+   "text": "Usernames are lowercase letters, numbers, dots, dashes and underscores. Passwords are at least 8 characters.",
+   "error": false
+  },
+  {
+   "name": "a space",
+   "username": "Alex Smith",
+   "password": "",
+   "password2": "",
+   "text": "That username won't work: use lowercase letters, numbers, dots, dashes and underscores — no spaces.",
+   "error": true
+  },
+  {
+   "name": "an emoji",
+   "username": "alex🎮",
+   "password": "",
+   "password2": "",
+   "text": "That username won't work: use lowercase letters, numbers, dots, dashes and underscores — no spaces.",
+   "error": true
+  },
+  {
+   "name": "too long",
+   "username": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "password": "",
+   "password2": "",
+   "text": "That username won't work: use lowercase letters, numbers, dots, dashes and underscores — no spaces.",
+   "error": true
+  },
+  {
+   "name": "surrounding spaces are trimmed",
+   "username": " alex ",
+   "password": "",
+   "password2": "",
+   "text": "Usernames are lowercase letters, numbers, dots, dashes and underscores. Passwords are at least 8 characters.",
+   "error": false
+  },
+  {
+   "name": "short password",
+   "username": "alex",
+   "password": "short",
+   "password2": "",
+   "text": "The password needs at least 8 characters.",
+   "error": false
+  },
+  {
+   "name": "password of 8 is fine",
+   "username": "alex",
+   "password": "12345678",
+   "password2": "",
+   "text": "Usernames are lowercase letters, numbers, dots, dashes and underscores. Passwords are at least 8 characters.",
+   "error": false
+  },
+  {
+   "name": "8 characters counted as characters, not bytes",
+   "username": "alex",
+   "password": "ééééééé",
+   "password2": "",
+   "text": "The password needs at least 8 characters.",
+   "error": false
+  },
+  {
+   "name": "mismatch",
+   "username": "alex",
+   "password": "12345678",
+   "password2": "1234567",
+   "text": "The passwords don't match.",
+   "error": true
+  },
+  {
+   "name": "match",
+   "username": "alex",
+   "password": "12345678",
+   "password2": "12345678",
+   "text": "Usernames are lowercase letters, numbers, dots, dashes and underscores. Passwords are at least 8 characters.",
+   "error": false
+  },
+  {
+   "name": "the username comes first",
+   "username": "Alex Smith",
+   "password": "short",
+   "password2": "x",
+   "text": "That username won't work: use lowercase letters, numbers, dots, dashes and underscores — no spaces.",
+   "error": true
+  },
+  {
+   "name": "short password before mismatch",
+   "username": "alex",
+   "password": "short",
+   "password2": "shorx",
+   "text": "The password needs at least 8 characters.",
+   "error": false
+  }
+ ]
+}

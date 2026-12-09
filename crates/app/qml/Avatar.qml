@@ -45,7 +45,7 @@ Item {
     // away #FAA81A — or the custom status colour (A4.5, computed in Rust; pass it as presenceColor).
     property string presence: ""
     property color presenceColor: presence === "away" ? Th.presenceAwayDot : (presence === "call" ? Th.presenceIncallDot : Th.presenceOnlineDot)
-    property string presenceText: presence === "away" ? "Away" : (presence === "call" ? "In a call" : (presence === "online" ? "Online" : ""))
+    property string presenceText: presence === "away" ? qsTr("Away") : (presence === "call" ? qsTr("In a call") : (presence === "online" ? qsTr("Online") : ""))
     property bool presenceLeft: false                 // the rail's DM strip: bottom-LEFT (the badge owns bottom-right)
     property real presenceSize: Math.max(8, size * 0.28)   // the existing Avatar dot rule
     property color presenceRing: Th.presenceRing     // the surface behind the avatar ("cut" ring)

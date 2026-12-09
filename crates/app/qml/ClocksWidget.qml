@@ -134,20 +134,20 @@ Item {
                 id: sumEmpty
                 visible: !w.model.ready || w.model.rows.length === 0
                 anchors.verticalCenter: parent.verticalCenter
-                text: !w.model.ready ? "Checking…" : (w.model.hidden ? "You're hidden" : "No clocks yet")
+                text: !w.model.ready ? qsTr("Checking…") : (w.model.hidden ? qsTr("You're hidden") : qsTr("No clocks yet"))
             }
             Flow {
                 id: sumRow
                 visible: w.model.ready && w.model.rows.length > 0
                 width: parent.width
-                spacing: 10
+                spacing: Tokens.space5
                 Repeater {
                     model: w.groups.length
                     delegate: Row {
                         required property int index
                         readonly property var g: w.groups[index]
                         height: 20
-                        spacing: 4
+                        spacing: Tokens.space2
                         // a group the Flow wrapped onto the second line doesn't fit whole: not shown (the avatars'
                         // layers would escape the clip; opacity, not visible — the Flow keeps its layout)
                         opacity: y < 1 ? 1 : 0
@@ -190,7 +190,7 @@ Item {
             width: parent.width; height: visible ? 56 : 0
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
             role: "text"
-            text: "Checking…"
+            text: qsTr("Checking…")
             color: Th.widgetMetaFg
         }
         WidgetText {
@@ -198,7 +198,7 @@ Item {
             width: parent.width; height: visible ? 56 : 0
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
             role: "text"
-            text: "No clocks yet"
+            text: qsTr("No clocks yet")
             color: Th.widgetMetaFg
         }
         Repeater {
@@ -221,9 +221,9 @@ Item {
             Row {
                 x: 8; y: 4
                 height: 22
-                spacing: 4
+                spacing: Tokens.space2
                 Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; radius: 3; color: Th.accountAskDot }
-                WidgetText { anchors.verticalCenter: parent.verticalCenter; role: "meta"; text: "You're hidden ·"; color: Th.widgetMetaFg }
+                WidgetText { anchors.verticalCenter: parent.verticalCenter; role: "meta"; text: qsTr("You're hidden ·"); color: Th.widgetMetaFg }
                 Controls.AbstractButton {
                     id: againBtn
                     anchors.verticalCenter: parent.verticalCenter
@@ -233,8 +233,8 @@ Item {
                     enabled: !w.busy && !w.preview
                     opacity: w.busy ? 0.6 : 1
                     Accessible.name: "Share my time zone again"
-                    background: Rectangle { radius: 5; color: (againBtn.hovered || againBtn.visualFocus) && againBtn.enabled ? Th.widgetUpNextTbdBgHover : "transparent" }
-                    contentItem: WidgetText { id: againT; role: "meta"; semibold: true; text: "Share again"; color: Th.widgetUpNextTbdFg; horizontalAlignment: Text.AlignHCenter }
+                    background: Rectangle { radius: Tokens.radiusSm; color: (againBtn.hovered || againBtn.visualFocus) && againBtn.enabled ? Th.widgetUpNextTbdBgHover : "transparent" }
+                    contentItem: WidgetText { id: againT; role: "meta"; semibold: true; text: qsTr("Share again"); color: Th.widgetUpNextTbdFg; horizontalAlignment: Text.AlignHCenter }
                     onClicked: w.shareAgain()
                 }
             }
@@ -253,7 +253,7 @@ Item {
         Component.onCompleted: if (w.isFresh(cr.key)) crIn.play()
         SlideIn { id: crIn; target: cr }
         height: 28
-        radius: 6
+        radius: Tokens.radiusSm
         color: cr.r.me ? Th.widgetClocksMeBg : (crHover.hovered && !w.preview ? Th.widgetRowBgHover : "transparent")
         Accessible.role: cr.r.me ? Accessible.StaticText : Accessible.Button
         Accessible.name: cr.who.name + ", " + cr.zone + ", " + (cr.r.day ? cr.r.day + " " : "") + cr.time
@@ -266,11 +266,11 @@ Item {
         }
         Controls.ToolTip.text: cr.who.name + " · " + cr.zone + " · " + (cr.r.day ? cr.r.day + " " : "") + cr.time
         Controls.ToolTip.visible: crHover.hovered
-        Controls.ToolTip.delay: 500
+        Controls.ToolTip.delay: Tokens.tipDelay
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 8
-            spacing: 8
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space4
             Avatar {
                 Layout.preferredWidth: 20; Layout.preferredHeight: 20
                 Layout.alignment: Qt.AlignVCenter

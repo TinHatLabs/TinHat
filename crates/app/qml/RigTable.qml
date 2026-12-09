@@ -361,10 +361,10 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.topMargin: 10
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 6
+            anchors.topMargin: Tokens.space5
+            anchors.leftMargin: Tokens.space6
+            anchors.rightMargin: Tokens.space6
+            spacing: Tokens.space3
         }
     }
 
@@ -476,7 +476,7 @@ Item {
         Keys.onSpacePressed: if (sg.can) sg.activated()
         Controls.ToolTip.visible: sg.tip !== "" && sgMouse.containsMouse
         Controls.ToolTip.text: sg.tip
-        Controls.ToolTip.delay: 400
+        Controls.ToolTip.delay: Tokens.tipDelay
         Txt {
             id: sgText
             anchors.centerIn: parent
@@ -510,7 +510,7 @@ Item {
             : (bc.cardState === "wrong" ? rig.stampWord("called-wrong") : ""))
         implicitWidth: 150
         implicitHeight: Math.max(86, bcTop.implicitHeight + bcFoot.implicitHeight + 22)
-        radius: 8
+        radius: Tokens.radius
         color: Th.surfaceRaised
         border.width: bc.mine ? 2 : 1
         border.color: bc.mine || (bc.pickable && (bcMouse.containsMouse || bc.activeFocus)) ? Th.accentBright
@@ -537,13 +537,13 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.topMargin: 8
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            spacing: 4
+            anchors.topMargin: Tokens.space4
+            anchors.leftMargin: Tokens.space5
+            anchors.rightMargin: Tokens.space5
+            spacing: Tokens.space2
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: Tokens.space3
                 Txt {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
@@ -574,10 +574,10 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 8
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            spacing: 6
+            anchors.bottomMargin: Tokens.space4
+            anchors.leftMargin: Tokens.space5
+            anchors.rightMargin: Tokens.space5
+            spacing: Tokens.space3
             Txt {
                 text: bc.info.kind === "reel" ? rig.nw("reel_card", "Reel card") : rig.nw("payout_card", "Payout card")
                 px: 10
@@ -587,7 +587,7 @@ Item {
                 visible: !!bc.info.tax
                 implicitWidth: taxText.implicitWidth + 10
                 implicitHeight: taxText.implicitHeight + 2
-                radius: 4
+                radius: Tokens.radiusXs
                 color: "transparent"
                 border.width: 1
                 border.color: Th.borderStrong
@@ -657,7 +657,7 @@ Item {
             if (animate && Motion.durVeryLong > 0) { reel.roll = 1; rollAnim.restart() }
             else reel.roll = 0
         }
-        spacing: 4
+        spacing: Tokens.space2
         NudgeBtn {
             visible: reel.nudgeable
             anchors.horizontalCenter: parent.horizontalCenter
@@ -669,7 +669,7 @@ Item {
             id: win
             width: 96
             height: 108
-            radius: 12
+            radius: Tokens.radiusLg
             color: rig.art.reelWindow || Th.surfaceSunken
             border.width: 1
             border.color: rig.art.reelLine || Th.borderSubtle
@@ -812,13 +812,13 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.topMargin: 14
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
-            spacing: 10
+            anchors.topMargin: Tokens.space7
+            anchors.leftMargin: Tokens.space8
+            anchors.rightMargin: Tokens.space8
+            spacing: Tokens.space5
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 12
+                spacing: Tokens.space6
                 Txt { Layout.fillWidth: true; text: rig.nw("machine", "Machine"); font.bold: true; color: Th.textSecondary }
                 Rectangle {
                     implicitWidth: segRow.implicitWidth + 2
@@ -848,10 +848,10 @@ Item {
             }
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 12
+                spacing: Tokens.space6
                 Txt { Layout.fillWidth: true; text: rig.nw("bankroll_label", "Bankroll"); font.bold: true; color: Th.textSecondary }
                 RowLayout {
-                    spacing: 10
+                    spacing: Tokens.space5
                     RoundBtn {
                         label: "−"
                         a11y: rig.fill(rig.rw("bankroll"), { n: rig.hostBankroll - 1 })
@@ -859,7 +859,7 @@ Item {
                         onActivated: rig.hostBankroll = Math.max(3, rig.hostBankroll - 1)
                     }
                     Row {
-                        spacing: 4
+                        spacing: Tokens.space2
                         Accessible.role: Accessible.StaticText
                         Accessible.name: rig.fill(rig.rw("bankroll"), { n: rig.hostBankroll })
                         Coin { big: true; anchors.verticalCenter: parent.verticalCenter }
@@ -876,7 +876,7 @@ Item {
             RowLayout {
                 visible: !rig.hostLite
                 Layout.fillWidth: true
-                spacing: 12
+                spacing: Tokens.space6
                 Txt { text: rig.rw("patch_option"); font.bold: true; color: Th.textSecondary }
                 Item { Layout.fillWidth: true }
                 ThSwitch {
@@ -921,9 +921,9 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                spacing: 8
+                anchors.leftMargin: Tokens.space6
+                anchors.rightMargin: Tokens.space6
+                spacing: Tokens.space4
                 Txt {
                     Layout.fillWidth: true
                     text: rig.metaText
@@ -990,12 +990,12 @@ Item {
         Rectangle {
             objectName: "rigAwayMe"
             Layout.fillWidth: true
-            Layout.leftMargin: 12
-            Layout.rightMargin: 12
-            Layout.topMargin: 6
+            Layout.leftMargin: Tokens.space6
+            Layout.rightMargin: Tokens.space6
+            Layout.topMargin: Tokens.space3
             // `you` exists only for a joined player (contract); a spectator has none
             visible: !!rig.you && !!rig.you.away && rig.tableStatus !== "end" && rig.tableStatus !== "closed"
-            radius: 8
+            radius: Tokens.radius
             color: Th.surfaceOverlay
             border.width: 1
             border.color: Th.borderSubtle
@@ -1003,7 +1003,7 @@ Item {
             RowLayout {
                 id: awayRow
                 anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 10; anchors.rightMargin: 8
+                anchors.leftMargin: Tokens.space5; anchors.rightMargin: Tokens.space4
                 Txt {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
@@ -1031,9 +1031,9 @@ Item {
 
         Txt {
             Layout.fillWidth: true
-            Layout.leftMargin: 12
-            Layout.rightMargin: 12
-            Layout.topMargin: 6
+            Layout.leftMargin: Tokens.space6
+            Layout.rightMargin: Tokens.space6
+            Layout.topMargin: Tokens.space3
             visible: !!(rig.you && rig.you.at_cap)
             text: String(rig.wd("wallet", "at_cap_table", ""))
             px: 12
@@ -1056,7 +1056,7 @@ Item {
                 x: 12
                 y: 12
                 width: flick.width - 24
-                spacing: 12
+                spacing: Tokens.space6
 
                 Txt {
                     visible: !rig.view
@@ -1068,7 +1068,7 @@ Item {
                 Txt {
                     visible: rig.tableStatus === "closed"
                     Layout.fillWidth: true
-                    Layout.topMargin: 12
+                    Layout.topMargin: Tokens.space6
                     text: String(rig.wd("table", "closed", ""))
                     color: Th.textSecondary
                     horizontalAlignment: Text.AlignHCenter
@@ -1080,13 +1080,13 @@ Item {
                     visible: rig.tableStatus === "lobby"
                     Layout.fillWidth: true
                     Layout.maximumWidth: Number.POSITIVE_INFINITY   // a layout is otherwise capped by its children's sizes
-                    Layout.topMargin: 12
+                    Layout.topMargin: Tokens.space6
                     spacing: 18
                     ColumnLayout {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.maximumWidth: 460
                         Layout.fillWidth: true
-                        spacing: 6
+                        spacing: Tokens.space3
                         Txt {
                             Layout.fillWidth: true
                             text: rig.nw("lobby_title", "Rig the machine. Catch the riggers.")
@@ -1109,7 +1109,7 @@ Item {
                         readonly property int count: rig.activePlayers.length + Math.max(0, 3 - rig.activePlayers.length)
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredWidth: Math.min(body.width, lobbyPeople.count * 92 - 16)
-                        spacing: 16
+                        spacing: Tokens.space8
                         Repeater {
                             model: rig.tableStatus === "lobby" ? rig.activePlayers : []
                             Item {
@@ -1121,7 +1121,7 @@ Item {
                                 Column {
                                     id: lpCol
                                     width: parent.width
-                                    spacing: 6
+                                    spacing: Tokens.space3
                                     Face {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         who: lp.modelData.u
@@ -1179,7 +1179,7 @@ Item {
                             model: rig.tableStatus === "lobby" ? Math.max(0, 3 - rig.activePlayers.length) : 0
                             Column {
                                 width: 76
-                                spacing: 6
+                                spacing: Tokens.space3
                                 opacity: 0.5
                                 Rectangle {
                                     anchors.horizontalCenter: parent.horizontalCenter
@@ -1239,7 +1239,7 @@ Item {
                             Layout.alignment: Qt.AlignHCenter
                             Layout.fillWidth: false
                             Layout.preferredWidth: Math.min(body.width, 360)
-                            spacing: 6
+                            spacing: Tokens.space3
                             Repeater {
                                 model: rig.tableStatus === "end" && rig.tableEnd && rig.tableEnd.leaderboard ? rig.tableEnd.leaderboard : []
                                 Rectangle {
@@ -1249,7 +1249,7 @@ Item {
                                     readonly property bool boss: !!rig.tableEnd && rig.tableEnd.pit_boss === lead.modelData.u
                                     Layout.fillWidth: true
                                     implicitHeight: leadRow.implicitHeight + 16
-                                    radius: 8
+                                    radius: Tokens.radius
                                     color: Th.surfaceRaised
                                     border.width: 1
                                     border.color: lead.boss ? rig.trimC : Th.borderSubtle
@@ -1261,9 +1261,9 @@ Item {
                                         anchors.left: parent.left
                                         anchors.right: parent.right
                                         anchors.verticalCenter: parent.verticalCenter
-                                        anchors.leftMargin: 12
-                                        anchors.rightMargin: 12
-                                        spacing: 10
+                                        anchors.leftMargin: Tokens.space6
+                                        anchors.rightMargin: Tokens.space6
+                                        spacing: Tokens.space5
                                         Txt { Layout.preferredWidth: 18; text: String(lead.index + 1); font.bold: true; color: Th.textMuted }
                                         Face { who: lead.modelData.u; size: 28 }
                                         PrestigeToken { mxid: String(lead.modelData.u || ""); roomId: rig.roomId; gap: false; Layout.rightMargin: -6 }
@@ -1296,7 +1296,7 @@ Item {
                         // everyone else sees Back to Games (the web's rig-end-back). No same-table restart.
                         RowLayout {
                             Layout.alignment: Qt.AlignHCenter
-                            spacing: 8
+                            spacing: Tokens.space4
                             ThButton {
                                 id: endBack
                                 visible: !rig.isHost
@@ -1338,22 +1338,22 @@ Item {
                     visible: rig.inRound
                     Layout.fillWidth: true
                     columns: rig.wide ? 2 : 1
-                    columnSpacing: 12
-                    rowSpacing: 12
+                    columnSpacing: Tokens.space6
+                    rowSpacing: Tokens.space6
 
                     ColumnLayout {
                         id: mainCol
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignTop
-                        spacing: 12
+                        spacing: Tokens.space6
 
                         // ── the MACHINE ──
                         Item {
                             id: machine
                             Layout.fillWidth: true
-                            Layout.leftMargin: 4
-                            Layout.rightMargin: 4
-                            Layout.topMargin: 4
+                            Layout.leftMargin: Tokens.space2
+                            Layout.rightMargin: Tokens.space2
+                            Layout.topMargin: Tokens.space2
                             implicitHeight: machineCol.implicitHeight + 28
                             readonly property bool wideCtl: machine.width >= 540
                             Rectangle {   // the outer ring
@@ -1377,15 +1377,15 @@ Item {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.top: parent.top
-                                anchors.margins: 14
-                                spacing: 12
+                                anchors.margins: Tokens.space7
+                                spacing: Tokens.space6
 
                                 // who spins · Spin n of N · the bankroll
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    spacing: 8
+                                    spacing: Tokens.space4
                                     RowLayout {
-                                        spacing: 6
+                                        spacing: Tokens.space3
                                         Face { who: rig.rd ? String(rig.rd.spinner || "") : ""; size: 22 }
                                         PrestigeToken { mxid: rig.rd ? String(rig.rd.spinner || "") : ""; roomId: rig.roomId; gap: false; Layout.rightMargin: -2 }
                                         Txt {
@@ -1403,11 +1403,11 @@ Item {
                                     }
                                     Item { Layout.fillWidth: true }
                                     RowLayout {
-                                        spacing: 8
+                                        spacing: Tokens.space4
                                         Accessible.role: Accessible.StaticText
                                         Accessible.name: rig.fill(rig.rw("bankroll"), { n: rig.bankNow }) + (rig.bankNet !== 0 ? " " + rig.signed(rig.bankNet) : "")
                                         RowLayout {
-                                            spacing: 4
+                                            spacing: Tokens.space2
                                             Coin { big: true }
                                             Txt { text: String(rig.bankNow); px: 15; font.bold: true }
                                         }
@@ -1428,7 +1428,7 @@ Item {
                                     Row {
                                         id: reelRow
                                         anchors.horizontalCenter: parent.horizontalCenter
-                                        spacing: 10
+                                        spacing: Tokens.space5
                                         Repeater {
                                             id: reelRep
                                             model: 3
@@ -1446,7 +1446,7 @@ Item {
                                         id: payFlash
                                         visible: rig.payKey !== ""
                                         anchors.right: parent.right
-                                        anchors.rightMargin: 6
+                                        anchors.rightMargin: Tokens.space3
                                         y: -6
                                         implicitWidth: payText.implicitWidth + 20
                                         implicitHeight: payText.implicitHeight + 6
@@ -1491,13 +1491,13 @@ Item {
                                 GridLayout {
                                     Layout.fillWidth: true
                                     columns: machine.wideCtl ? 3 : 1
-                                    columnSpacing: 10
-                                    rowSpacing: 10
+                                    columnSpacing: Tokens.space5
+                                    rowSpacing: Tokens.space5
                                     RowLayout {
-                                        spacing: 6
+                                        spacing: Tokens.space3
                                         Accessible.role: Accessible.Grouping
                                         Accessible.name: rig.rw("dial")
-                                        Txt { text: rig.rw("dial"); font.bold: true; color: Th.textSecondary; Layout.rightMargin: 2 }
+                                        Txt { text: rig.rw("dial"); font.bold: true; color: Th.textSecondary; Layout.rightMargin: Tokens.space1 }
                                         DialBtn { n: 1 }
                                         DialBtn { n: 2 }
                                         DialBtn { n: 3 }
@@ -1505,7 +1505,7 @@ Item {
                                     Item { visible: machine.wideCtl; Layout.fillWidth: true }
                                     RowLayout {
                                         visible: rig.canTurn
-                                        spacing: 6
+                                        spacing: Tokens.space3
                                         ThButton {
                                             app: rig.app
                                             text: rig.pickMode === "call" ? rig.nw("pick_call", "Pick a card to call…")
@@ -1536,7 +1536,7 @@ Item {
                                             Accessible.name: text
                                             Accessible.description: Controls.ToolTip.text
                                             Controls.ToolTip.visible: walkBtn.hovered
-                                            Controls.ToolTip.delay: 400
+                                            Controls.ToolTip.delay: Tokens.tipDelay
                                             Controls.ToolTip.text: rig.rd && rig.rd.spin < rig.rd.walk_from
                                                                    ? rig.fill(rig.nw("walk_from", "You can walk from spin {n}"), { n: rig.rd.walk_from })
                                                                    : rig.nw("walk_tip", "Keep your bankroll and end the round")
@@ -1594,7 +1594,7 @@ Item {
                                 Flow {
                                     visible: rig.canTurn && rig.pickMode === "call"
                                     Layout.fillWidth: true
-                                    spacing: 6
+                                    spacing: Tokens.space3
                                     Txt {
                                         width: Math.min(implicitWidth, parent.width)
                                         height: 28
@@ -1617,7 +1617,7 @@ Item {
                                 Flow {
                                     visible: rig.canTurn && rig.pickMode === "audit"
                                     Layout.fillWidth: true
-                                    spacing: 6
+                                    spacing: Tokens.space3
                                     Repeater {
                                         model: rig.canTurn && rig.pickMode === "audit" ? rig.history : []
                                         PickChip {
@@ -1634,16 +1634,16 @@ Item {
                                     visible: !!auditBox.audit
                                     Layout.fillWidth: true
                                     implicitHeight: auditFlow.implicitHeight + 16
-                                    radius: 8
+                                    radius: Tokens.radius
                                     color: rig.art.shadeSoft || Th.surfaceSunken
                                     Flow {
                                         id: auditFlow
                                         anchors.left: parent.left
                                         anchors.right: parent.right
                                         anchors.verticalCenter: parent.verticalCenter
-                                        anchors.leftMargin: 10
-                                        anchors.rightMargin: 10
-                                        spacing: 10
+                                        anchors.leftMargin: Tokens.space5
+                                        anchors.rightMargin: Tokens.space5
+                                        spacing: Tokens.space5
                                         Txt {
                                             height: 22
                                             verticalAlignment: Text.AlignVCenter
@@ -1702,8 +1702,8 @@ Item {
                             readonly property int cols: Math.max(1, Math.min(Math.max(1, histGrid.slots), Math.floor((width + 6) / 68)))
                             readonly property real tileW: Math.floor((width - 6 * (histGrid.cols - 1)) / histGrid.cols)
                             columns: histGrid.cols
-                            columnSpacing: 6
-                            rowSpacing: 6
+                            columnSpacing: Tokens.space3
+                            rowSpacing: Tokens.space3
                             Repeater {
                                 model: histGrid.visible ? histGrid.slots : 0
                                 Rectangle {
@@ -1715,7 +1715,7 @@ Item {
                                     Layout.fillHeight: true
                                     Layout.minimumHeight: 58
                                     implicitHeight: htCol.implicitHeight + 12
-                                    radius: 8
+                                    radius: Tokens.radius
                                     color: Th.surfaceRaised
                                     border.width: 1
                                     border.color: ht.h && ht.h.result === "win" ? rig.winC : Th.borderSubtle
@@ -1730,10 +1730,10 @@ Item {
                                         anchors.left: parent.left
                                         anchors.right: parent.right
                                         anchors.top: parent.top
-                                        anchors.topMargin: 6
-                                        anchors.leftMargin: 4
-                                        anchors.rightMargin: 4
-                                        spacing: 2
+                                        anchors.topMargin: Tokens.space3
+                                        anchors.leftMargin: Tokens.space2
+                                        anchors.rightMargin: Tokens.space2
+                                        spacing: Tokens.space1
                                         Txt {
                                             width: parent.width
                                             text: String(ht.index + 1)
@@ -1823,8 +1823,8 @@ Item {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.top: parent.top
-                                anchors.margins: 12
-                                spacing: 8
+                                anchors.margins: Tokens.space6
+                                spacing: Tokens.space4
                                 Head {
                                     main: rig.phaseText("reveal")
                                     tail: revealCard.rv.up ? rig.nw("ended_up", "the Spinner ended UP") : rig.nw("ended_not_up", "the Spinner ended not up")
@@ -1836,8 +1836,8 @@ Item {
                                     readonly property int cols: Math.max(1, Math.floor((width + 8) / 168))
                                     readonly property real tileW: Math.floor((width - 8 * (slotGrid.cols - 1)) / slotGrid.cols)
                                     columns: slotGrid.cols
-                                    columnSpacing: 8
-                                    rowSpacing: 8
+                                    columnSpacing: Tokens.space4
+                                    rowSpacing: Tokens.space4
                                     Repeater {
                                         model: revealCard.rv.slots || []
                                         ColumnLayout {
@@ -1846,7 +1846,7 @@ Item {
                                             Layout.preferredWidth: slotGrid.tileW
                                             Layout.fillWidth: true   // a layout whose children cannot stretch never grows past their sum
                                             Layout.alignment: Qt.AlignTop
-                                            spacing: 4
+                                            spacing: Tokens.space2
                                             BoardCard {
                                                 Layout.fillWidth: true
                                                 cardId: String(slotItem.modelData.card)
@@ -1867,7 +1867,7 @@ Item {
                                 ColumnLayout {
                                     visible: revealCard.lines.length > 0
                                     Layout.fillWidth: true
-                                    spacing: 2
+                                    spacing: Tokens.space1
                                     Repeater {
                                         model: revealCard.lines
                                         Txt {
@@ -1885,14 +1885,14 @@ Item {
                                 ColumnLayout {
                                     visible: (revealCard.rv.spins || []).length > 0
                                     Layout.fillWidth: true
-                                    spacing: 2
+                                    spacing: Tokens.space1
                                     Repeater {
                                         model: revealCard.rv.spins || []
                                         Flow {
                                             id: replay
                                             required property var modelData
                                             Layout.fillWidth: true
-                                            spacing: 4
+                                            spacing: Tokens.space2
                                             Accessible.role: Accessible.StaticText
                                             Accessible.name: rig.fill(rig.nw("spin_label", "Spin {n}"), { n: replay.modelData.spin }) + ", " + rig.rw("dial") + " " + replay.modelData.bet
                                                              + ", " + rig.symNames(replay.modelData.honest) + " " + replay.modelData.honest_payout
@@ -1927,7 +1927,7 @@ Item {
                                 RowLayout {
                                     visible: !!revealCard.rv.seed
                                     Layout.fillWidth: true
-                                    spacing: 6
+                                    spacing: Tokens.space3
                                     Txt { text: rig.rw("seed"); px: 10.5; color: Th.textMuted; Layout.alignment: Qt.AlignTop; font.family: Th.fontMono }
                                     TextEdit {
                                         Layout.fillWidth: true
@@ -1952,7 +1952,7 @@ Item {
                         ColumnLayout {
                             visible: rig.inRound && rig.board.length > 0
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: Tokens.space4
                             Head {
                                 main: rig.rw("rule_board")
                                 tail: rig.rd ? rig.fill(rig.nw("board_counts", "{live} live · {open} could be"), { live: Number(rig.rd.mechanics || 0), open: rig.openBoard.length })
@@ -1966,8 +1966,8 @@ Item {
                                 readonly property int cols: Math.max(1, Math.floor((width + 8) / 158))
                                 readonly property real tileW: Math.floor((width - 8 * (boardGrid.cols - 1)) / boardGrid.cols)
                                 columns: boardGrid.cols
-                                columnSpacing: 8
-                                rowSpacing: 8
+                                columnSpacing: Tokens.space4
+                                rowSpacing: Tokens.space4
                                 Repeater {
                                     model: rig.board
                                     BoardCard {
@@ -1998,7 +1998,7 @@ Item {
                                 Accessible.role: Accessible.StaticText
                                 Accessible.name: rig.rw("seed_commit") + " " + seedLine.fullHash
                                 Controls.ToolTip.visible: seedHover.hovered && seedLine.fullHash !== ""
-                                Controls.ToolTip.delay: 400
+                                Controls.ToolTip.delay: Tokens.tipDelay
                                 Controls.ToolTip.text: seedLine.fullHash
                                 HoverHandler { id: seedHover }
                             }
@@ -2010,7 +2010,7 @@ Item {
                         Layout.alignment: Qt.AlignTop
                         Layout.fillWidth: !rig.wide
                         Layout.preferredWidth: rig.wide ? 250 : -1
-                        spacing: 12
+                        spacing: Tokens.space6
 
                         // ── at the table ──
                         Panel {
@@ -2028,7 +2028,7 @@ Item {
                                     readonly property int net: person.hasNet ? Number(rig.netMap[person.modelData.u]) : 0
                                     Layout.fillWidth: true
                                     Layout.minimumHeight: 28
-                                    spacing: 8
+                                    spacing: Tokens.space4
                                     opacity: person.modelData.connected === false ? 0.5 : (person.modelData.away ? 0.6 : 1)
                                     Face { who: person.modelData.u; size: 24 }
                                     PrestigeToken { mxid: String(person.modelData.u || ""); roomId: rig.roomId; gap: false; Layout.rightMargin: -4 }
@@ -2100,7 +2100,7 @@ Item {
                             RowLayout {
                                 visible: !rig.hideSecret && secret.deal.length > 0
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 Repeater {
                                     model: rig.hideSecret ? [] : secret.deal
                                     BoardCard {
@@ -2126,8 +2126,8 @@ Item {
                             RowLayout {
                                 visible: !rig.hideSecret && rig.isMech && rig.myCardId !== ""
                                 Layout.fillWidth: true
-                                Layout.topMargin: 2
-                                spacing: 8
+                                Layout.topMargin: Tokens.space1
+                                spacing: Tokens.space4
                                 Rectangle {   // MUTE (ARMED glows)
                                     id: muteBtn
                                     readonly property bool can: rig.phase === "turn" && (secret.armed || secret.mutesLeft > 0)
@@ -2161,8 +2161,8 @@ Item {
                                         anchors.left: parent.left
                                         anchors.right: parent.right
                                         anchors.verticalCenter: parent.verticalCenter
-                                        anchors.leftMargin: 8
-                                        anchors.rightMargin: 8
+                                        anchors.leftMargin: Tokens.space4
+                                        anchors.rightMargin: Tokens.space4
                                         horizontalAlignment: Text.AlignHCenter
                                         elide: Text.ElideRight
                                         text: secret.armed ? rig.rw("mute") + " " + rig.rw("armed")
@@ -2180,7 +2180,7 @@ Item {
                                 }
                                 Item { visible: !muteBtn.visible; Layout.fillWidth: true }
                                 RowLayout {
-                                    spacing: 6
+                                    spacing: Tokens.space3
                                     Accessible.role: Accessible.StaticText
                                     Accessible.name: rig.fill(rig.rw("rake"), { n: Number(rig.me.rake || 0) })
                                     Txt { text: rig.nw("rake_label", "Rake"); color: Th.textSecondary }
@@ -2211,7 +2211,7 @@ Item {
                             Flow {
                                 visible: !rig.hideSecret && secret.marketOpen
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 Repeater {
                                     model: !rig.hideSecret && secret.marketOpen ? [["up", 1], ["up", 2], ["not-up", 1], ["not-up", 2]] : []
                                     PickChip {
@@ -2246,7 +2246,7 @@ Item {
                             Flow {
                                 visible: !rig.hideSecret && secret.canWhisper
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 Repeater {
                                     model: !rig.hideSecret && secret.canWhisper ? rig.templateKeys : []
                                     PickChip {
@@ -2265,7 +2265,7 @@ Item {
                             Flow {
                                 visible: !rig.hideSecret && secret.canWhisper && rig.bluffPick
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 Repeater {
                                     model: !rig.hideSecret && secret.canWhisper && rig.bluffPick ? rig.otherPlayers : []
                                     PickChip {
@@ -2278,7 +2278,7 @@ Item {
                             RowLayout {
                                 visible: !rig.hideSecret && secret.canWhisper
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 ThTextField {
                                     id: whisperField
                                     Layout.fillWidth: true
@@ -2311,7 +2311,7 @@ Item {
                             Flow {
                                 visible: !rig.hideSecret && secret.canPeek
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 Repeater {
                                     model: !rig.hideSecret && secret.canPeek ? rig.peekTargets : []
                                     PickChip {
@@ -2325,7 +2325,7 @@ Item {
                             Flow {
                                 visible: !rig.hideSecret && secret.canPeek && rig.peekTarget !== ""
                                 Layout.fillWidth: true
-                                spacing: 6
+                                spacing: Tokens.space3
                                 Repeater {
                                     model: !rig.hideSecret && secret.canPeek && rig.peekTarget !== "" ? rig.openBoard : []
                                     PickChip {
@@ -2388,7 +2388,7 @@ Item {
                                 RowLayout {
                                     required property var modelData
                                     Layout.fillWidth: true
-                                    spacing: 6
+                                    spacing: Tokens.space3
                                     Txt {
                                         Layout.fillWidth: true
                                         text: String(modelData[0])
@@ -2408,6 +2408,7 @@ Item {
                     }
                 }
             }
+            FoxWheel {}
         }
     }
 }

@@ -98,8 +98,8 @@ Item {
     // the S / folded summary: up to 6 faces (20 px, status rings, 8 apart) + "+n"; nobody: "Nobody around"
     readonly property Component summaryComponent: Component {
         Row {
-            spacing: 8
-            WidgetText { visible: w.everyone.length === 0; role: "meta"; text: "Nobody around"; color: Th.widgetSummaryFg }
+            spacing: Tokens.space4
+            WidgetText { visible: w.everyone.length === 0; role: "meta"; text: qsTr("Nobody around"); color: Th.widgetSummaryFg }
             Repeater {
                 model: Math.min(6, w.everyone.length)
                 delegate: RingFace { required property int index; who: w.everyone[index]; size: 20 }
@@ -107,7 +107,7 @@ Item {
             Rectangle {
                 visible: w.everyone.length > 6
                 anchors.verticalCenter: parent.verticalCenter
-                height: 16; radius: 4; width: plusT.implicitWidth + 10
+                height: 16; radius: Tokens.radiusXs; width: plusT.implicitWidth + 10
                 color: Th.widgetChipBg
                 WidgetText { id: plusT; anchors.centerIn: parent; role: "chip"; text: "+" + (w.everyone.length - 6); color: Th.widgetChipFg }
             }
@@ -155,7 +155,7 @@ Item {
             width: parent.width; height: 44
             horizontalAlignment: Text.AlignHCenter
             role: "meta"
-            text: "Checking who's around…"
+            text: qsTr("Checking who's around…")
             color: Th.widgetMutedFg
         }
         // empty
@@ -165,15 +165,15 @@ Item {
             Column {
                 id: emptyCol
                 anchors.centerIn: parent
-                spacing: 2
-                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: "Nobody's around right now"; color: Th.widgetMetaFg }
-                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "meta"; text: "People who share their status show up here."; color: Th.widgetMutedFg }
+                spacing: Tokens.space1
+                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: qsTr("Nobody's around right now"); color: Th.widgetMetaFg }
+                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "meta"; text: qsTr("People who share their status show up here."); color: Th.widgetMutedFg }
             }
         }
         // Playing
         Group {
             visible: (w.ready || w.sample) && w.model.playing.length > 0
-            label: "Playing"
+            label: qsTr("Playing")
             count: w.model.playing.reduce(function (n, g) { return n + g.people.length }, 0)
             Repeater {
                 model: w.model.playing.length
@@ -183,7 +183,7 @@ Item {
         // In a call
         Group {
             visible: (w.ready || w.sample) && (w.model.inCall.length > 0 || w.model.callElsewhere.length > 0)
-            label: "In a call"
+            label: qsTr("In a call")
             count: w.model.inCall.reduce(function (n, g) { return n + g.people.length }, 0) + w.model.callElsewhere.length
             Repeater {
                 model: w.model.inCall.length
@@ -197,7 +197,7 @@ Item {
         // Online
         Group {
             visible: (w.ready || w.sample) && w.model.online.length > 0
-            label: "Online"
+            label: qsTr("Online")
             count: w.model.online.length
             Strip { visible: !w.large && w.model.online.length > 3; people: w.model.online }
             Repeater {
@@ -208,7 +208,7 @@ Item {
         // Away
         Group {
             visible: (w.ready || w.sample) && w.model.away.length > 0
-            label: "Away"
+            label: qsTr("Away")
             count: w.model.away.length
             Strip { visible: !w.large && w.model.away.length > 3; people: w.model.away }
             Repeater {
@@ -223,9 +223,9 @@ Item {
             RowLayout {
                 x: 8; y: 4
                 width: parent.width - 16; height: 26
-                spacing: 6
+                spacing: Tokens.space3
                 Rectangle { Layout.preferredWidth: 8; Layout.preferredHeight: 8; radius: 4; color: Th.accountAskDot }
-                WidgetText { Layout.fillWidth: true; role: "meta"; text: "You're hidden from others"; color: Th.widgetMutedFg }
+                WidgetText { Layout.fillWidth: true; role: "meta"; text: qsTr("You're hidden from others"); color: Th.widgetMutedFg }
                 Controls.AbstractButton {
                     id: turnOn
                     implicitWidth: turnT.implicitWidth + 12; implicitHeight: turnT.implicitHeight + 2
@@ -233,8 +233,8 @@ Item {
                     focusPolicy: Qt.TabFocus
                     enabled: !w.busy
                     opacity: w.busy ? 0.6 : 1
-                    background: Rectangle { radius: 5; color: (turnOn.hovered || turnOn.visualFocus) && turnOn.enabled ? Th.widgetUpNextTbdBgHover : "transparent" }
-                    contentItem: WidgetText { id: turnT; role: "meta"; semibold: true; text: w.busy ? "Turning on…" : "Turn on"; color: Th.widgetUpNextTbdFg; horizontalAlignment: Text.AlignHCenter }
+                    background: Rectangle { radius: Tokens.radiusSm; color: (turnOn.hovered || turnOn.visualFocus) && turnOn.enabled ? Th.widgetUpNextTbdBgHover : "transparent" }
+                    contentItem: WidgetText { id: turnT; role: "meta"; semibold: true; text: w.busy ? qsTr("Turning on…") : qsTr("Turn on"); color: Th.widgetUpNextTbdFg; horizontalAlignment: Text.AlignHCenter }
                     onClicked: if (w.app && w.app.presenceCtl) w.app.presenceCtl.chooseSharing(true)
                 }
             }
@@ -296,13 +296,13 @@ Item {
         Component.onCompleted: if (w.isFresh(rr.key)) rrIn.play()
         EnterDown { id: rrIn; target: rr }
         height: 40
-        radius: 8
+        radius: Tokens.radius
         color: rrMa.containsMouse && !w.preview ? Th.widgetRowBgHover : "transparent"
         MouseArea { id: rrMa; anchors.fill: parent; hoverEnabled: true; enabled: !w.preview; cursorShape: Qt.PointingHandCursor; onClicked: if (w.app) w.app.openRoomId(rr.g.room) }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 8
-            spacing: 8
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space4
             // Playing: the cover 24 × 36 (or the activity's emoji on the tile); In a call: the headset tile 24 × 24
             WidgetCover {
                 visible: rr.playing
@@ -316,7 +316,7 @@ Item {
             Rectangle {
                 visible: !rr.playing
                 Layout.preferredWidth: 24; Layout.preferredHeight: 24
-                radius: 6
+                radius: Tokens.radiusSm
                 color: Th.widgetAroundCallBg
                 ThIcon { anchors.centerIn: parent; width: 14; height: 14; app: w.app; name: "headphones-symbolic"; color: Th.widgetAroundCallIcon }
             }
@@ -325,7 +325,7 @@ Item {
                 WidgetText { width: parent.width; role: "strong"; text: rr.playing ? rr.g.game : rr.g.name; color: Th.widgetFg }
                 RowLayout {
                     width: parent.width
-                    spacing: 6
+                    spacing: Tokens.space3
                     WidgetText { visible: rr.playing; Layout.fillWidth: false; Layout.maximumWidth: parent.width - facesRow.width - 6; role: "meta"; text: "in " + rr.g.name; color: Th.widgetMetaFg }
                     Faces { id: facesRow; people: rr.g.people; size: 16; max: 4 }
                     Item { Layout.fillWidth: true }
@@ -335,16 +335,16 @@ Item {
                 visible: !rr.here && !!rr.padT
                 Layout.preferredHeight: 24
                 app: w.app
-                text: "Pad"
+                text: qsTr("Pad")
                 icon.name: "smartphone-symbolic"
                 implicitHeight: 24
-                leftPadding: 10; rightPadding: 10
+                leftPadding: Tokens.space5; rightPadding: Tokens.space5
                 opacity: rr.padT && rr.padT.ready ? 1 : 0.5
                 font.pointSize: ((Kirigami.Theme.defaultFont.pointSize > 0 ? Kirigami.Theme.defaultFont.pointSize : 10) * 0.85) * Th.textScale
                 font.weight: Font.DemiBold
                 Controls.ToolTip.text: rr.padT ? (rr.padT.ready ? "Control the call on " + rr.padT.name + " from here — sounds, mute, volumes" : w.app.padWhyLine(rr.padT)) : ""
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.delay: 300
+                Controls.ToolTip.delay: Tokens.tipDelay
                 onClicked: w.app.openPad(rr.g.room, rr.padT)
             }
             // (preview: shown but not clickable, like the web's disabled Join)
@@ -354,14 +354,14 @@ Item {
                 Layout.preferredHeight: 24
                 app: w.app
                 highlighted: true
-                text: "Join"
+                text: qsTr("Join")
                 implicitHeight: 24
-                leftPadding: 10; rightPadding: 10
+                leftPadding: Tokens.space5; rightPadding: Tokens.space5
                 font.pointSize: ((Kirigami.Theme.defaultFont.pointSize > 0 ? Kirigami.Theme.defaultFont.pointSize : 10) * 0.85) * Th.textScale
                 font.weight: Font.DemiBold
                 onClicked: w.join(rr.g.room)
             }
-            WidgetText { visible: rr.here; role: "meta"; text: "You're here"; color: Th.widgetMutedFg }
+            WidgetText { visible: rr.here; role: "meta"; text: qsTr("You're here"); color: Th.widgetMutedFg }
         }
     }
     // players: 16 px faces 12 apart (1.5 px ring), max 4 + "+n" (margin-left 4)
@@ -385,7 +385,7 @@ Item {
         Rectangle {
             visible: fc.people.length > fc.max
             anchors.verticalCenter: parent.verticalCenter
-            height: 16; radius: 4; width: moreT.implicitWidth + 10
+            height: 16; radius: Tokens.radiusXs; width: moreT.implicitWidth + 10
             color: Th.widgetChipBg
             WidgetText { id: moreT; anchors.centerIn: parent; role: "chip"; text: "+" + (fc.people.length - fc.max); color: Th.widgetChipFg }
         }
@@ -403,7 +403,7 @@ Item {
         Component.onCompleted: if (w.isFresh(pr.key)) prIn.play()
         EnterDown { id: prIn; target: pr }
         height: 26
-        radius: 6
+        radius: Tokens.radiusSm
         color: prMa.containsMouse && !w.preview ? Th.widgetRowBgHover : "transparent"
         MouseArea {
             id: prMa
@@ -417,8 +417,8 @@ Item {
         }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 8
-            spacing: 8
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space4
             Avatar {
                 Layout.preferredWidth: 20; Layout.preferredHeight: 20
                 app: w.app
@@ -447,7 +447,7 @@ Item {
                 maxWidth: pr.width * 0.5
                 pointSize: (Kirigami.Theme.defaultFont.pointSize > 0 ? Kirigami.Theme.defaultFont.pointSize : 10) * 0.85
             }
-            WidgetText { visible: !pr.chip && pr.elsewhere; role: "meta"; text: "In a call"; color: Th.widgetMetaFg }
+            WidgetText { visible: !pr.chip && pr.elsewhere; role: "meta"; text: qsTr("In a call"); color: Th.widgetMetaFg }
         }
     }
     // the M strip (> 3 people): 26 px faces with a 2 px presence ring outside a 1 px gap, gap 6, wrapping, at most two
@@ -457,8 +457,8 @@ Item {
         property var people: []
         readonly property var shown: st.people.slice(0, 14)
         width: bodyCol.width
-        leftPadding: 8; rightPadding: 8; topPadding: 4; bottomPadding: 6
-        spacing: 6
+        leftPadding: Tokens.space4; rightPadding: Tokens.space4; topPadding: Tokens.space2; bottomPadding: Tokens.space3
+        spacing: Tokens.space3
         clip: true
         height: visible ? Math.min(implicitHeight, 72) : 0
         Repeater {
@@ -468,7 +468,7 @@ Item {
         Rectangle {
             visible: st.people.length > st.shown.length
             height: 26; color: "transparent"; width: stripMore.implicitWidth + 10
-            Rectangle { anchors.centerIn: parent; width: parent.width; height: 16; radius: 4; color: Th.widgetChipBg }
+            Rectangle { anchors.centerIn: parent; width: parent.width; height: 16; radius: Tokens.radiusXs; color: Th.widgetChipBg }
             WidgetText { id: stripMore; anchors.centerIn: parent; role: "chip"; text: "+" + (st.people.length - st.shown.length); color: Th.widgetChipFg }
         }
     }
@@ -487,7 +487,7 @@ Item {
         TapHandler { enabled: rf.clickable && !w.preview; onTapped: w.dm(rf.who) }
         Controls.ToolTip.text: rf.who.name + " · " + (rf.who.pres && rf.who.pres.chip ? rf.who.pres.chip : (rf.who.pres ? String(rf.who.pres.label || "") : ""))
         Controls.ToolTip.visible: rfHover.hovered
-        Controls.ToolTip.delay: 300
+        Controls.ToolTip.delay: Tokens.tipDelay
     }
     // enter motion for rows (personSlide): opacity 0→1, y −4→0 (long, OutCubic), through a Translate
     component EnterDown: ParallelAnimation {
@@ -506,9 +506,9 @@ Item {
         modal: false
         property var who: null
         function openFor(p) { personMenu.who = p; personMenu.popup() }
-        Controls.MenuItem { text: "Message"; icon.name: "dialog-messages-symbolic"; onTriggered: if (personMenu.who) w.dm(personMenu.who) }
-        Controls.MenuItem { text: "Call"; icon.name: "call-start-symbolic"; onTriggered: if (personMenu.who) w.callWith(personMenu.who) }
-        Controls.MenuItem { text: "View profile"; icon.name: "user-identity-symbolic"; onTriggered: if (personMenu.who && w.app) w.app.openProfileFlyout(personMenu.who.mxid) }
+        Controls.MenuItem { text: qsTr("Message"); icon.name: "dialog-messages-symbolic"; onTriggered: if (personMenu.who) w.dm(personMenu.who) }
+        Controls.MenuItem { text: qsTr("Call"); icon.name: "call-start-symbolic"; onTriggered: if (personMenu.who) w.callWith(personMenu.who) }
+        Controls.MenuItem { text: qsTr("View profile"); icon.name: "user-identity-symbolic"; onTriggered: if (personMenu.who && w.app) w.app.openProfileFlyout(personMenu.who.mxid) }
         // account safety (safety.rs): the web's WhosAround PersonMenuItems
         Controls.MenuItem {
             visible: !!personMenu.who && !!w.app && !!w.app.safety
@@ -527,10 +527,10 @@ Item {
     }
 
     // ── hover 500 ms → the profile card (the house Popover: avatar 48 · name, id, their presence line) ──
-    Controls.Popup {
+    ThPopup {
         id: hoverCard
         parent: Controls.Overlay.overlay
-        padding: 12
+        padding: Tokens.space6
         modal: false
         focus: false
         closePolicy: Controls.Popup.CloseOnPressOutside | Controls.Popup.CloseOnEscape
@@ -551,11 +551,11 @@ Item {
         }
         background: Rectangle { color: Th.popoverBg; border.width: 1; border.color: Th.popoverBorder }
         contentItem: RowLayout {
-            spacing: 12
+            spacing: Tokens.space6
             Avatar { Layout.preferredWidth: 48; Layout.preferredHeight: 48; app: w.app; size: 48; seed: hoverCard.who ? hoverCard.who.mxid : ""; name: hoverCard.who ? hoverCard.who.name : ""; imageSource: hoverCard.who ? (hoverCard.who.avatar || "") : "" }
             Column {
                 Layout.minimumWidth: 240 - 48 - 12 - 24
-                spacing: 2
+                spacing: Tokens.space1
                 WidgetText { role: "strong"; text: hoverCard.who ? hoverCard.who.name : ""; color: Th.widgetFg }
                 WidgetText { role: "meta"; text: hoverCard.who ? hoverCard.who.mxid : ""; color: Th.widgetMetaFg }
                 PresenceLine {
@@ -575,7 +575,7 @@ Item {
         if (!w.wc) return none
         var lounge = "!lounge:sample.invalid", squad = "!squad:sample.invalid"
         var st = function (s, text, emoji, color) {
-            var o = { state: s, label: s === "call" ? "In a call" : (s === "away" ? "Away" : "Online") }
+            var o = { state: s, label: s === "call" ? qsTr("In a call") : (s === "away" ? qsTr("Away") : qsTr("Online")) }
             if (text) { o.chip = emoji + " " + text; o.chipColor = color; o.dot = color }
             return o
         }

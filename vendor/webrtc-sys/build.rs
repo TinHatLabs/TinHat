@@ -207,7 +207,7 @@ fn main() {
                                 .file("src/nvidia/nvidia_decoder_factory.cpp")
                                 .file("src/nvidia/nvidia_encoder_factory.cpp")
                                 .file("src/nvidia/cuda_context.cpp")
-                                // PATCH (Tin Hat 12.2.3, win-share-1223): the D3D11-mode NVENC session
+                                // PATCH (Tin Hat 12.2.3): the D3D11-mode NVENC session
                                 .file("src/nvidia/NvCodec/NvCodec/NvEncoder/NvEncoderD3D11.cpp")
                                 .file("src/nvidia/nvenc_d3d11_input.cpp")
                                 // tinhat_knobs.cpp: the real D3D11 upload self-test is in this build

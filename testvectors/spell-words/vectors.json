@@ -1,0 +1,29 @@
+{
+ "format": "tinhat-spell-words-vectors",
+ "v": 1,
+ "note": "ComposerSpellCheck.qml spellWords(text, caret, names): the words the composer's spell check looks at (docs/SPELLCHECK.md). caret -1 = not in the text.",
+ "cases": [
+  { "name": "plain words", "text": "Ths is a tset", "caret": -1, "want": ["Ths", "is", "tset"] },
+  { "name": "one-letter words skipped", "text": "a b cat", "caret": -1, "want": ["cat"] },
+  { "name": "the word being typed waits", "text": "hello wrld", "caret": 10, "want": ["hello"] },
+  { "name": "caret moved on: checked", "text": "hello wrld ", "caret": 11, "want": ["hello", "wrld"] },
+  { "name": "caret inside a word: checked", "text": "hello wrld", "caret": 8, "want": ["hello", "wrld"] },
+  { "name": "apostrophes belong to the word", "text": "don't won’t", "caret": -1, "want": ["don't", "won’t"] },
+  { "name": "hyphens split", "text": "well-known", "caret": -1, "want": ["well", "known"] },
+  { "name": "links skipped", "text": "see https://exampel.com/pathh and www.foo.bar ok", "caret": -1, "want": ["see", "and", "ok"] },
+  { "name": "e-mail skipped", "text": "mail jon.doe@exmaple.org now", "caret": -1, "want": ["mail", "now"] },
+  { "name": "mxid and alias skipped", "text": "ask @bob:home.test in #gamez:srv.test", "caret": -1, "want": ["ask", "in"] },
+  { "name": "@word skipped", "text": "hey @zorbo hi", "caret": -1, "want": ["hey", "hi"] },
+  { "name": "picked mention names skipped", "text": "thanks @Sara Kwon for it", "caret": -1, "names": ["Sara Kwon"], "want": ["thanks", "for", "it"] },
+  { "name": "emoji codes skipped", "text": "nice :thumbsup: :tada", "caret": -1, "want": ["nice", "tada"] },
+  { "name": "inline code skipped", "text": "run `cargo biuld` now", "caret": -1, "want": ["run", "now"] },
+  { "name": "code block skipped", "text": "look\n```\nfn mian() {}\n```\ndone", "caret": -1, "want": ["look", "done"] },
+  { "name": "unclosed code block skipped to the end", "text": "look ```fn mian", "caret": -1, "want": ["look"] },
+  { "name": "ALL-CAPS skipped", "text": "the NATO and GPU talk", "caret": -1, "want": ["the", "and", "talk"] },
+  { "name": "digits and underscores skipped", "text": "v12 abc_def mp3 word", "caret": -1, "want": ["word"] },
+  { "name": "accented letters", "text": "café naïve über", "caret": -1, "want": ["café", "naïve", "über"] },
+  { "name": "Cyrillic and Greek", "text": "привет γεια", "caret": -1, "want": ["привет", "γεια"] },
+  { "name": "empty", "text": "", "caret": 0, "want": [] },
+  { "name": "offsets are UTF-16", "text": "🦊 foxx", "caret": -1, "want": ["foxx"], "offsets": [[3, 7]] }
+ ]
+}

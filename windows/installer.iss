@@ -363,6 +363,11 @@ end;
 function PowerShellExe(): String;
 begin
   Result := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
+#ifdef GateBuild
+  // Gate-only build (never shipped): PowerShell "cannot start", so the waits that do not need it are what is tested.
+  if GetEnv('TH3GATE_NOPS') = '1' then
+    Result := ExpandConstant('{sys}\WindowsPowerShell\v1.0\th3gate-no-such-powershell.exe');
+#endif
 end;
 
 function RunHidden(const Exe, Params: String): Integer;
@@ -592,19 +597,49 @@ end;
 
 // The fallback when PowerShell cannot run the helper: taskkill, limited to this user.
 // The wait runs in a child process, so Setup keeps its window painted meanwhile.
-procedure WaitForTinHatExit(Seconds: Integer);
+// Tin Hat holds its single-instance lock with no sharing while it runs (main.rs, share_mode(0)), so while it is held any
+// open of it fails. Read-only, never created or changed here; a link is never followed.
+function LockHeldByTinHat(): Boolean;
+var
+  S: TFileStream;
 begin
-  RunHidden(PowerShellExe(),
+  Result := False;
+  if not FileExists(LockPath()) or not IsRealPath(LockPath()) then
+    exit;
+  try
+    S := TFileStream.Create(LockPath(), fmOpenRead or fmShareDenyNone);
+    S.Free;
+  except
+    Result := True;
+  end;
+end;
+
+procedure WaitForTinHatExit(Seconds: Integer);
+var
+  I: Integer;
+begin
+  if RunHidden(PowerShellExe(),
     '-NoProfile -NonInteractive -Command "$t = (Get-Date).AddSeconds(' + IntToStr(Seconds) + '); ' +
     '$s = (Get-Process -Id $PID).SessionId; ' +
     'while ((Get-Process tinhat -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $s }) -and ((Get-Date) -lt $t)) ' +
-    '{ Start-Sleep -Milliseconds 250 }"');
+    '{ Start-Sleep -Milliseconds 250 }"') <> -1 then
+    exit;
+  // PowerShell did not start (often the very reason the helper could not run): keep the grace period anyway, by
+  // watching the instance lock, so Tin Hat has its time to take the quit request before anything ends it by force.
+  Log(Format('could not start PowerShell to wait for Tin Hat - watching its lock instead (up to %d s)', [Seconds]));
+  for I := 1 to Seconds * 4 do begin
+    if not LockHeldByTinHat() then
+      exit;
+    Sleep(250);
+  end;
 end;
 
 function CloseWithTaskkill(): Boolean;
 var
-  Taskkill, Who: String;
+  Taskkill, Who, QuitReq: String;
   Rc: Integer;
+  QuitMade: Boolean;
+  H: Longint;
 begin
   Taskkill := ExpandConstant('{sys}\taskkill.exe');
   Who := '/FI "USERNAME eq ' + GetUserNameString() + '" ';
@@ -614,7 +649,27 @@ begin
   if not Result then
     exit;
   Log(Format('Tin Hat is running - asked it to close (taskkill exit %d)', [Rc]));
+  // Since the tray (12.3), WM_CLOSE only hides the window. Leave the quit request the app looks for once a second next
+  // to its single-instance lock (tray_ctl.rs QUIT_REQUEST_FILE; the same as tinhat-maint.ps1 "close"): it then quits
+  // as from the tray's Quit, leaving a call cleanly. An older Tin Hat ignores the file and quits on WM_CLOSE.
+  QuitReq := RootDir() + '\run\tinhat.quit';
+  QuitMade := False;
+  // As tinhat-maint.ps1 "close": only as a NEW, empty file. CREATE_NEW never opens an existing name (a request that is
+  // not ours, a hard link, a link planted there), so nothing is ever truncated; the app only looks for the name.
+  // (GENERIC_WRITE, no sharing, CREATE_NEW, normal + FILE_FLAG_OPEN_REPARSE_POINT.) The take-back below removes a request
+  // still there by that name: in this per-user folder that is ours, or another quit request, never anything else.
+  if FileExists(LockPath()) and IsRealPath(RootDir() + '\run') then begin
+    H := CreateFileW(QuitReq, $40000000, 0, 0, 1, $00200080, 0);
+    QuitMade := H <> -1;
+    if QuitMade then
+      CloseHandle(H);
+  end;
+  if QuitMade then
+    Log('left a quit request for Tin Hat');
   WaitForTinHatExit(12);
+  // Not taken (nothing listened): take it back, so no later start finds it (only our own file, still a real one).
+  if QuitMade and FileExists(QuitReq) and IsRealPath(QuitReq) then
+    DeleteFile(QuitReq);
   Rc := RunHidden(Taskkill, '/F ' + Who + '/IM ' + AppExe);
   Log(Format('taskkill /F exit %d', [Rc]));
   WaitForTinHatExit(5);

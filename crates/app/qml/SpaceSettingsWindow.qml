@@ -358,15 +358,15 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     // Dialogs (hoisted at the window)
     FileDialog {
         id: photoDialog
-        title: "Choose a space photo"
+        title: qsTr("Choose a space photo")
         nameFilters: ["Images (*.png *.jpg *.jpeg *.gif *.webp)"]
         onAccepted: win.applyPhoto(String(selectedFile))
     }
     ConfirmDialog {
         id: leaveConfirm
         app: win.app
-        dialogTitle: "Leave space?"
-        confirmText: "Leave"
+        dialogTitle: qsTr("Leave space?")
+        confirmText: qsTr("Leave")
         destructive: true
         message: "Leave \"" + win.spaceName + "\"? Its rooms stay joined; you'll need a new invite to get the space (and its calendar) back."
         onConfirmed: { win.leave(); win.close() }
@@ -374,8 +374,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     ConfirmDialog {
         id: kickConfirm
         app: win.app
-        dialogTitle: win.actorMembership === "invite" ? "Withdraw invite?" : "Remove from the space?"
-        confirmText: win.actorMembership === "invite" ? "Withdraw" : "Remove"
+        dialogTitle: win.actorMembership === "invite" ? qsTr("Withdraw invite?") : qsTr("Remove from the space?")
+        confirmText: win.actorMembership === "invite" ? qsTr("Withdraw") : qsTr("Remove")
         destructive: true
         askReason: win.actorMembership !== "invite"
         message: win.actorMembership === "invite"
@@ -386,8 +386,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     ConfirmDialog {
         id: banConfirm
         app: win.app
-        dialogTitle: "Ban from the space?"
-        confirmText: "Ban"
+        dialogTitle: qsTr("Ban from the space?")
+        confirmText: qsTr("Ban")
         destructive: true
         askReason: true
         message: "Ban " + win.actorName + " from " + (win.spaceName.length > 0 ? win.spaceName : "this space") + " and its rooms? They can't rejoin until unbanned."
@@ -396,8 +396,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     ConfirmDialog {
         id: deleteRoleConfirm
         app: win.app
-        dialogTitle: "Delete role?"
-        confirmText: "Delete"
+        dialogTitle: qsTr("Delete role?")
+        confirmText: qsTr("Delete")
         destructive: true
         message: "Delete \"" + win.dName + "\"? People who have it lose it; nothing else changes. Every room's permissions are re-synced."
         onConfirmed: { if (!win.editIsNew && win.editRoleId.length > 0) win.deleteRole(win.editRoleId) }
@@ -405,9 +405,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     ConfirmDialog {
         id: discardRoleConfirm
         app: win.app
-        dialogTitle: "Discard changes?"
-        confirmText: "Discard"
-        cancelText: "Keep editing"
+        dialogTitle: qsTr("Discard changes?")
+        confirmText: qsTr("Discard")
+        cancelText: qsTr("Keep editing")
         destructive: true
         message: "You have unsaved changes to " + (win.editIsNew ? "the new role" : "\"" + win.dName + "\"") + "."
         onConfirmed: {
@@ -428,14 +428,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     KeyMenu {
         id: memberMenu
         modal: true
-        margins: 6
+        margins: Tokens.space3
         Controls.MenuItem {
-            text: "View profile"
+            text: qsTr("View profile")
             icon.name: "user-identity"
             onTriggered: win.viewProfile(String(win.actor.mxid || ""))
         }
         Controls.MenuItem {
-            text: "Message"
+            text: qsTr("Message")
             icon.name: "mail-message-new-symbolic"
             visible: !!win.actor && win.actor.isMe !== true && win.actorMembership === "join"
             height: visible ? implicitHeight : 0
@@ -459,7 +459,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         Controls.MenuSeparator { visible: rolesItem.visible; height: visible ? implicitHeight : 0 }
         Controls.MenuItem {
             id: rolesItem
-            text: "Roles…"
+            text: qsTr("Roles…")
             icon.name: "security-medium-symbolic"
             visible: win.rolesActive && !!win.actor && win.actor.canEditRoles === true && win.actorMembership === "join"
             height: visible ? implicitHeight : 0
@@ -468,7 +468,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         Controls.MenuSeparator { visible: kickItem.visible || banItem.visible || unbanItem.visible; height: visible ? implicitHeight : 0 }
         Controls.MenuItem {
             id: kickItem
-            text: win.actorMembership === "invite" ? "Withdraw invite…" : "Remove from space…"
+            text: win.actorMembership === "invite" ? qsTr("Withdraw invite…") : qsTr("Remove from space…")
             icon.name: "im-kick-user-symbolic"
             visible: !!win.actor && win.actor.canKick === true && win.actorMembership !== "ban"
             height: visible ? implicitHeight : 0
@@ -476,7 +476,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         }
         Controls.MenuItem {
             id: banItem
-            text: "Ban from space…"
+            text: qsTr("Ban from space…")
             icon.name: "im-ban-user-symbolic"
             visible: !!win.actor && win.actor.canBan === true && win.actorMembership !== "ban"
             height: visible ? implicitHeight : 0
@@ -484,7 +484,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         }
         Controls.MenuItem {
             id: unbanItem
-            text: "Unban"
+            text: qsTr("Unban")
             icon.name: "checkmark-symbolic"
             visible: !!win.actor && win.actor.canBan === true && win.actorMembership === "ban"
             height: visible ? implicitHeight : 0
@@ -492,7 +492,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         }
         Controls.MenuSeparator {}
         Controls.MenuItem {
-            text: "Manage roles…"
+            text: qsTr("Manage roles…")
             icon.name: "configure-symbolic"
             onTriggered: win.tab = 2
         }
@@ -501,7 +501,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     KeyMenu {
         id: rolesMenu
         modal: true
-        margins: 6
+        margins: Tokens.space3
         property var actorRoles: []
         MenuSectionLabel { app: win.app; text: "Roles for " + win.actorName; width: Math.min(implicitWidth, 260); elide: Text.ElideRight }
         Repeater {
@@ -515,11 +515,11 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 text: String(modelData.name || modelData.id)
                 opacity: assignable ? 1.0 : 0.5
                 isChecked: () => rolesMenu.actorRoles.indexOf(roleToggle.modelData.id) >= 0
-                Controls.ToolTip.text: assignable ? "" : "You can't give a role ranked above yours"
+                Controls.ToolTip.text: assignable ? "" : qsTr("You can't give a role ranked above yours")
                 Controls.ToolTip.visible: hovered && !assignable
-                Controls.ToolTip.delay: 300
+                Controls.ToolTip.delay: Tokens.tipDelay
                 onTriggered: {
-                    if (!assignable) { win.toast("You can't give a role ranked above yours"); return }
+                    if (!assignable) { win.toast(qsTr("You can't give a role ranked above yours")); return }
                     var id = String(roleToggle.modelData.id)
                     var next = rolesMenu.actorRoles.filter(function (r) { return r !== id })
                     if (rolesMenu.actorRoles.indexOf(id) < 0) next.push(id)
@@ -530,14 +530,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         }
         Controls.MenuSeparator {}
         Controls.MenuItem {
-            text: "Manage roles…"
+            text: qsTr("Manage roles…")
             icon.name: "configure-symbolic"
             onTriggered: win.tab = 2
         }
     }
 
     // ---- invite popover ----
-    Controls.Popup {
+    ThPopup {
         id: invitePopover
         parent: Controls.Overlay.overlay
         modal: true
@@ -560,11 +560,11 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
             anchors.fill: parent
             spacing: Kirigami.Units.smallSpacing
             ThHeading { textFormat: Text.PlainText; level: 3; text: "Invite to " + (win.spaceName.length > 0 ? win.spaceName : "the space"); color: Th.invitePopoverFg; elide: Text.ElideRight; Layout.fillWidth: true }
-            HintLabel { app: win.app; Layout.fillWidth: true; font.pointSize: spacePicker.smallSize; text: "Search by name or username, or type someone's full address, like @name:their.server." }
+            HintLabel { app: win.app; Layout.fillWidth: true; font.pointSize: spacePicker.smallSize; text: qsTr("Search by name or username, or type someone's full address, like @name:their.server.") }
             PeoplePicker {
                 id: spacePicker
                 app: win.app
-                verb: "Invite"
+                verb: qsTr("Invite")
                 roomId: win.spaceId
                 Layout.fillWidth: true
                 Layout.topMargin: Kirigami.Units.smallSpacing
@@ -575,7 +575,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 Layout.fillWidth: true
                 Layout.topMargin: Kirigami.Units.smallSpacing
                 Item { Layout.fillWidth: true }
-                ThButton { app: win.app; flat: true; text: "Done"; onClicked: invitePopover.close() }
+                ThButton { app: win.app; flat: true; text: qsTr("Done"); onClicked: invitePopover.close() }
             }
         }
     }
@@ -610,7 +610,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     Layout.fillWidth: true
                     level: 3
                     horizontalAlignment: Text.AlignHCenter
-                    text: win.spaceName.length > 0 ? win.spaceName : "Space"
+                    text: win.spaceName.length > 0 ? win.spaceName : qsTr("Space")
                     color: Th.spaceSettingsTitleFg
                     elide: Text.ElideRight
                     maximumLineCount: 2
@@ -634,7 +634,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 ColumnLayout {
                     id: rail
                     Layout.fillWidth: true
-                    spacing: 2
+                    spacing: Tokens.space1
                     focus: true
                     Keys.onUpPressed: win.tab = (win.tab + win.tabs.length - 1) % win.tabs.length
                     Keys.onDownPressed: win.tab = (win.tab + 1) % win.tabs.length
@@ -687,14 +687,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                     Layout.fillWidth: true
                     app: win.app
                     flat: true
-                    text: "Leave space"
+                    text: qsTr("Leave space")
                     visible: !!(win.summary && win.summary.isMember === true)
                     onClicked: leaveConfirm.open()
                     // the flat house button paints accentBright; this one is destructive
                     contentItem: Row {
-                        spacing: 6
+                        spacing: Tokens.space3
                         ThIcon { anchors.verticalCenter: parent.verticalCenter; app: win.app; name: "go-previous-symbolic"; width: 16; height: 16; color: Th.spaceSettingsLeaveFg }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: "Leave space"; color: Th.spaceSettingsLeaveFg; font.pointSize: Kirigami.Theme.defaultFont.pointSize * Th.textScale; font.bold: true }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Leave space"); color: Th.spaceSettingsLeaveFg; font.pointSize: Kirigami.Theme.defaultFont.pointSize * Th.textScale; font.bold: true }
                     }
                 }
             }
@@ -713,7 +713,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 spacing: Kirigami.Units.largeSpacing
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 2
+                    spacing: Tokens.space1
                     ThHeading { textFormat: Text.PlainText; level: 2; text: win.tabs[win.tab].t; color: Th.spaceSettingsTitleFg }
                     Controls.Label { textFormat: Text.PlainText; Layout.fillWidth: true; text: win.tabs[win.tab].d; color: Th.spaceSettingsHintFg; elide: Text.ElideRight }
                 }
@@ -746,7 +746,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                 ThToolButton {
                     app: win.app
                     iconName: "view-refresh-symbolic"
-                    tip: "Refresh"
+                    tip: qsTr("Refresh")
                     onClicked: win.refreshRequested()
                 }
             }
@@ -794,9 +794,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     Behavior on opacity { NumberAnimation { duration: win.dur } }
                                     ColumnLayout {
                                         anchors.centerIn: parent
-                                        spacing: 2
+                                        spacing: Tokens.space1
                                         ThIcon { Layout.alignment: Qt.AlignHCenter; app: win.app; name: "insert-image-symbolic"; width: 20; height: 20; color: Th.spaceSettingsPhotoIcon; hovered: photoHover.hovered }
-                                        Controls.Label { text: "Change photo"; color: Th.spaceSettingsPhotoFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; font.bold: true }
+                                        Controls.Label { text: qsTr("Change photo"); color: Th.spaceSettingsPhotoFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; font.bold: true }
                                     }
                                 }
                                 HoverHandler { id: photoHover; enabled: win.canManageSpace; cursorShape: Qt.PointingHandCursor }
@@ -811,54 +811,54 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     app: win.app
                                     iconName: "dialog-close-symbolic"
                                     iconSize: 12
-                                    tip: "Remove photo"
+                                    tip: qsTr("Remove photo")
                                     onClicked: win.applyPhoto("")
                                 }
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 spacing: Kirigami.Units.smallSpacing
-                                SectionLabel { app: win.app; text: "Name" }
+                                SectionLabel { app: win.app; text: qsTr("Name") }
                                 ThTextField {
                                     id: nameField
                                     Layout.fillWidth: true
                                     enabled: win.canManageSpace
-                                    placeholderText: "Space name"
+                                    placeholderText: qsTr("Space name")
                                     onAccepted: if (win.overviewDirty) win.saveOverview()
                                 }
-                                SectionLabel { app: win.app; text: "Topic"; Layout.topMargin: Kirigami.Units.smallSpacing }
+                                SectionLabel { app: win.app; text: qsTr("Topic"); Layout.topMargin: Kirigami.Units.smallSpacing }
                                 ThTextArea {
                                     id: topicField
                                     Layout.fillWidth: true
                                     Layout.minimumHeight: Kirigami.Units.gridUnit * 4.6   // three lines
                                     enabled: win.canManageSpace
-                                    placeholderText: "What this space is for"
+                                    placeholderText: qsTr("What this space is for")
                                 }
-                                HintLabel { app: win.app; Layout.fillWidth: true; visible: !win.canManageSpace; text: "Only people with Manage space can change these." }
+                                HintLabel { app: win.app; Layout.fillWidth: true; visible: !win.canManageSpace; text: qsTr("Only people with Manage space can change these.") }
                                 // Save / Discard — only while something differs from the space.
                                 RowLayout {
                                     Layout.fillWidth: true
                                     Layout.topMargin: Kirigami.Units.smallSpacing
                                     visible: win.overviewDirty && win.canManageSpace
                                     spacing: Kirigami.Units.smallSpacing
-                                    GlowButton { app: win.app; text: "Save changes"; busy: win.busy; enabled: !win.busy && nameField.text.trim().length > 0; onClicked: win.saveOverview() }
-                                    ThButton { app: win.app; flat: true; text: "Discard"; onClicked: win.discardOverview() }
+                                    GlowButton { app: win.app; text: qsTr("Save changes"); busy: win.busy; enabled: !win.busy && nameField.text.trim().length > 0; onClicked: win.saveOverview() }
+                                    ThButton { app: win.app; flat: true; text: qsTr("Discard"); onClicked: win.discardOverview() }
                                     Item { Layout.fillWidth: true }
                                 }
                             }
                         }
 
                         Kirigami.Separator { Layout.fillWidth: true; Layout.maximumWidth: Kirigami.Units.gridUnit * 40 }
-                        SectionLabel { app: win.app; text: "Who can join" }
+                        SectionLabel { app: win.app; text: qsTr("Who can join") }
                         ThRadioButton {
                             id: ruleInvite
-                            text: "Invite only — people need an invite"
+                            text: qsTr("Invite only — people need an invite")
                             enabled: win.canManageSpace
                             onClicked: if (win.joinRule === "public") win.applyJoinRule("invite")
                         }
                         ThRadioButton {
                             id: rulePublic
-                            text: "Anyone with the link"
+                            text: qsTr("Anyone with the link")
                             enabled: win.canManageSpace
                             onClicked: if (win.joinRule !== "public") win.applyJoinRule("public")
                         }
@@ -868,12 +868,12 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             Layout.maximumWidth: Kirigami.Units.gridUnit * 40
                             visible: win.joinRule === "restricted" || win.joinRule === "knock"
                             text: win.joinRule === "restricted"
-                                ? "Right now members of a parent space can join on their own (restricted). Picking an option above replaces that."
-                                : "Right now people can knock to ask for an invite. Picking an option above replaces that."
+                                ? qsTr("Right now members of a parent space can join on their own (restricted). Picking an option above replaces that.")
+                                : qsTr("Right now people can knock to ask for an invite. Picking an option above replaces that.")
                         }
 
                         Kirigami.Separator { Layout.fillWidth: true; Layout.maximumWidth: Kirigami.Units.gridUnit * 40 }
-                        SectionLabel { app: win.app; text: "Space link" }
+                        SectionLabel { app: win.app; text: qsTr("Space link") }
                         RowLayout {
                             Layout.fillWidth: true
                             Layout.maximumWidth: Kirigami.Units.gridUnit * 40
@@ -883,11 +883,11 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 Layout.fillWidth: true
                                 readOnly: true
                                 text: (win.summary && win.summary.link) ? String(win.summary.link) : ""
-                                placeholderText: "No link yet"
+                                placeholderText: qsTr("No link yet")
                             }
                             ThButton {
                                 app: win.app
-                                text: "Copy"
+                                text: qsTr("Copy")
                                 icon.name: "edit-copy-symbolic"
                                 enabled: linkField.text.length > 0
                                 onClicked: win.copyLink(linkField.text)
@@ -897,7 +897,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             app: win.app
                             Layout.fillWidth: true
                             Layout.maximumWidth: Kirigami.Units.gridUnit * 40
-                            text: win.joinRule === "public" ? "Anyone with this link can join." : "People with this link still need an invite."
+                            text: win.joinRule === "public" ? qsTr("Anyone with this link can join.") : qsTr("People with this link still need an invite.")
                         }
 
                         Kirigami.Separator { Layout.fillWidth: true; Layout.maximumWidth: Kirigami.Units.gridUnit * 40 }
@@ -921,6 +921,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         }
                         Item { Layout.fillHeight: true; Layout.preferredHeight: Kirigami.Units.largeSpacing }
                     }
+                    FoxWheel {}
                 }
 
                 // ================================ Members ===================================
@@ -932,13 +933,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         ThTextField {
                             id: memberSearch
                             Layout.preferredWidth: Kirigami.Units.gridUnit * 16
-                            placeholderText: "Search by name or id…"
+                            placeholderText: qsTr("Search by name or id…")
                             onTextChanged: win.memberQuery = text
                             Keys.onEscapePressed: (event) => { if (text.length > 0) { text = ""; event.accepted = true } else event.accepted = false }
                         }
                         // filter pills — the CalendarWindow tab idiom
                         Row {
-                            spacing: 2
+                            spacing: Tokens.space1
                             Repeater {
                                 model: [
                                     { k: "all",     l: "All",     n: win.joinedCount },
@@ -957,15 +958,15 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     background: Rectangle {
                                         radius: 15
                                         color: pill.on ? Th.spaceSettingsFilterBgSelected : (pill.hovered ? Th.spaceSettingsFilterBgHover : "transparent")
-                                        border.width: pill.on ? 1 : 0
-                                        border.color: Th.spaceSettingsFilterBorderSelected
+                                        border.width: pill.visualFocus ? Tokens.focusRingWidth : (pill.on ? 1 : 0)
+                                        border.color: pill.visualFocus ? Th.spaceSettingsFilterBorderFocus : Th.spaceSettingsFilterBorderSelected
                                         Behavior on color { ColorAnimation { duration: win.dur } }
                                     }
                                     contentItem: Item {
                                         Row {
                                             id: pillRow
                                             anchors.centerIn: parent
-                                            spacing: 6
+                                            spacing: Tokens.space3
                                             Controls.Label { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: pill.modelData.l; color: pill.on ? Th.spaceSettingsFilterFgSelected : Th.spaceSettingsFilterFg; font.bold: pill.on }
                                             Controls.Label { textFormat: Text.PlainText; anchors.verticalCenter: parent.verticalCenter; text: pill.modelData.n; color: Th.spaceSettingsFilterCountFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                                         }
@@ -976,7 +977,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         Item { Layout.fillWidth: true }
                         GlowButton {
                             app: win.app
-                            text: "Invite"
+                            text: qsTr("Invite")
                             icon.name: "list-add-user"
                             visible: win.canInvite
                             onClicked: invitePopover.open()
@@ -988,7 +989,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
-                        spacing: 2
+                        spacing: Tokens.space1
                         model: win.visibleMembers
                         visible: win.visibleMembers.length > 0
                         Controls.ScrollBar.vertical: FoxScrollBar { app: win.app }
@@ -1071,7 +1072,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             font.bold: true
                                             elide: Text.ElideRight
                                         }
-                                        Controls.Label { visible: mrow.modelData.isMe === true; text: "you"; color: Th.spaceSettingsHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; font.italic: true }
+                                        Controls.Label { visible: mrow.modelData.isMe === true; text: qsTr("you"); color: Th.spaceSettingsHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; font.italic: true }
                                         Item { Layout.fillWidth: true }
                                     }
                                     Controls.Label {
@@ -1087,7 +1088,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 }
                                 // role chips
                                 Row {
-                                    spacing: 4
+                                    spacing: Tokens.space2
                                     visible: mrow.modelData.membership !== "ban"
                                     Repeater {
                                         model: mrow.modelData.roles || []
@@ -1112,7 +1113,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     Controls.Label {
                                         id: stateText
                                         anchors.centerIn: parent
-                                        text: mrow.modelData.membership === "invite" ? "Invited" : "Banned"
+                                        text: mrow.modelData.membership === "invite" ? qsTr("Invited") : qsTr("Banned")
                                         color: mrow.modelData.membership === "invite" ? Th.spaceSettingsMemberInvitedFg : Th.spaceSettingsMemberBannedFg
                                         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                     }
@@ -1120,12 +1121,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 ThToolButton {
                                     app: win.app
                                     iconName: "view-more-symbolic"
-                                    tip: "More"
+                                    tip: qsTr("More")
                                     opacity: (mma.containsMouse || hovered || mrow.isMenuTarget) ? 1 : 0.35
                                     onClicked: win.openMemberMenu(mrow.modelData, mrow)
                                 }
                             }
                         }
+                        FoxWheel {}
                     }
                     EmptyState {
                         Layout.fillWidth: true
@@ -1133,11 +1135,11 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         visible: win.visibleMembers.length === 0
                         app: win.theme
                         iconName: win.memberFilter === "banned" ? "im-ban-user-symbolic" : (win.memberFilter === "invited" ? "list-add-user" : "system-users-symbolic")
-                        title: win.memberQuery.trim().length > 0 ? "No matches"
-                             : (win.memberFilter === "invited" ? "Nobody's invited" : (win.memberFilter === "banned" ? "Nobody's banned" : (win.members.length === 0 && win.busy ? "Loading members…" : "Nobody here yet")))
-                        explanation: win.memberQuery.trim().length > 0 ? "Try part of a name, or the @user:server id."
-                                   : (win.memberFilter === "invited" ? (win.canInvite ? "Invite someone with the button above." : "Pending invites show up here.")
-                                   : (win.memberFilter === "banned" ? "People you ban from the space are listed here so you can unban them." : ""))
+                        title: win.memberQuery.trim().length > 0 ? qsTr("No matches")
+                             : (win.memberFilter === "invited" ? qsTr("Nobody's invited") : (win.memberFilter === "banned" ? qsTr("Nobody's banned") : (win.members.length === 0 && win.busy ? qsTr("Loading members…") : qsTr("Nobody here yet"))))
+                        explanation: win.memberQuery.trim().length > 0 ? qsTr("Try part of a name, or the @user:server id.")
+                                   : (win.memberFilter === "invited" ? (win.canInvite ? qsTr("Invite someone with the button above.") : qsTr("Pending invites show up here."))
+                                   : (win.memberFilter === "banned" ? qsTr("People you ban from the space are listed here so you can unban them.") : ""))
                     }
                 }
 
@@ -1151,7 +1153,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             anchors.centerIn: parent
                             width: Math.min(parent.width - Kirigami.Units.gridUnit * 2, Kirigami.Units.gridUnit * 28)
                             height: setupCol.implicitHeight + Kirigami.Units.gridUnit * 2
-                            radius: 12
+                            radius: Tokens.radiusLg
                             color: Th.rolesSetupBg
                             border.width: 1
                             border.color: Th.rolesSetupBorder
@@ -1161,25 +1163,25 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 anchors.margins: Kirigami.Units.gridUnit
                                 spacing: Kirigami.Units.largeSpacing
                                 ThIcon { Layout.alignment: Qt.AlignHCenter; app: win.app; name: "security-medium-symbolic"; width: 40; height: 40; color: Th.rolesSetupIcon; active: true }
-                                ThHeading { Layout.fillWidth: true; level: 3; horizontalAlignment: Text.AlignHCenter; text: "Roles aren't set up in this space"; color: Th.spaceSettingsTitleFg; wrapMode: Text.WordWrap }
+                                ThHeading { Layout.fillWidth: true; level: 3; horizontalAlignment: Text.AlignHCenter; text: qsTr("Roles aren't set up in this space"); color: Th.spaceSettingsTitleFg; wrapMode: Text.WordWrap }
                                 Controls.Label {
                                     Layout.fillWidth: true
                                     horizontalAlignment: Text.AlignHCenter
                                     wrapMode: Text.WordWrap
                                     color: Th.spaceSettingsHintFg
-                                    text: "Tin Hat will create Admin, Moderator and Everyone from the current admins and moderators. Nothing changes for anyone until you edit a role."
+                                    text: qsTr("Tin Hat will create Admin, Moderator and Everyone from the current admins and moderators. Nothing changes for anyone until you edit a role.")
                                 }
                                 GlowButton {
                                     Layout.alignment: Qt.AlignHCenter
                                     Layout.topMargin: Kirigami.Units.smallSpacing
                                     app: win.app
                                     visible: win.canManageRoles
-                                    text: "Set up roles"
+                                    text: qsTr("Set up roles")
                                     busy: win.busy
                                     enabled: !win.busy
                                     onClicked: win.setupRoles()
                                 }
-                                HintLabel { app: win.app; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; visible: !win.canManageRoles; text: "Ask an admin — only people with Manage roles can set this up." }
+                                HintLabel { app: win.app; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; visible: !win.canManageRoles; text: qsTr("Ask an admin — only people with Manage roles can set this up.") }
                             }
                         }
                     }
@@ -1198,13 +1200,13 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             ColumnLayout {
                                 Layout.preferredWidth: Kirigami.Units.gridUnit * 13
                                 Layout.fillHeight: true
-                                spacing: 2
+                                spacing: Tokens.space1
                                 ListView {
                                     id: roleList
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
                                     clip: true
-                                    spacing: 2
+                                    spacing: Tokens.space1
                                     model: win.roles
                                     Controls.ScrollBar.vertical: FoxScrollBar { app: win.app }
                                     delegate: Controls.ItemDelegate {
@@ -1254,13 +1256,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             Behavior on color { ColorAnimation { duration: win.dur } }
                                         }
                                     }
+                                    FoxWheel {}
                                 }
                                 ThButton {
                                     Layout.fillWidth: true
                                     app: win.app
                                     flat: true
                                     visible: win.canManageRoles
-                                    text: "New role"
+                                    text: qsTr("New role")
                                     icon.name: "list-add-symbolic"
                                     highlighted: win.editIsNew
                                     onClicked: win.newRole()
@@ -1291,7 +1294,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         Layout.fillWidth: true
                                         visible: !win.editEditable && (win.editIsNew || !!win.editRole)
                                         type: Kirigami.MessageType.Information
-                                        text: win.canManageRoles ? "You can't edit a role ranked at or above yours." : "Only people with Manage roles can edit roles. You can still look."
+                                        text: win.canManageRoles ? qsTr("You can't edit a role ranked at or above yours.") : qsTr("Only people with Manage roles can edit roles. You can still look.")
                                     }
                                     RowLayout {
                                         Layout.fillWidth: true
@@ -1299,21 +1302,22 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         ColumnLayout {
                                             Layout.fillWidth: true
                                             spacing: Kirigami.Units.smallSpacing
-                                            SectionLabel { app: win.app; text: "Name" }
+                                            SectionLabel { app: win.app; text: qsTr("Name") }
                                             ThTextField {
                                                 id: roleNameField
                                                 Layout.fillWidth: true
                                                 enabled: win.editEditable && !win.editIsEveryone
-                                                placeholderText: "Role name"
+                                                placeholderText: qsTr("Role name")
                                                 onTextEdited: win.dName = text
-                                                Controls.ToolTip.text: win.editIsEveryone ? "Everyone is the baseline role — it can't be renamed" : ""
+                                                Controls.ToolTip.text: win.editIsEveryone ? qsTr("Everyone is the baseline role — it can't be renamed") : ""
+                                                Controls.ToolTip.delay: Tokens.tipDelay
                                                 Controls.ToolTip.visible: hovered && win.editIsEveryone
                                             }
                                         }
                                         ColumnLayout {
                                             Layout.preferredWidth: Kirigami.Units.gridUnit * 9
                                             spacing: Kirigami.Units.smallSpacing
-                                            SectionLabel { app: win.app; text: "Rank" }
+                                            SectionLabel { app: win.app; text: qsTr("Rank") }
                                             RowLayout {
                                                 spacing: Kirigami.Units.smallSpacing
                                                 ThTextField {
@@ -1335,21 +1339,21 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                                 }
                                                 Controls.Label {
                                                     visible: win.editIsAdminRank || win.editIsEveryone
-                                                    text: win.editIsAdminRank ? "fixed" : "everyone"
+                                                    text: win.editIsAdminRank ? qsTr("fixed") : qsTr("everyone")
                                                     color: Th.spaceSettingsHintFg
                                                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                                 }
                                             }
                                         }
                                     }
-                                    HintLabel { app: win.app; Layout.fillWidth: true; text: "Higher ranks can manage lower ranks. Admin is 100." }
+                                    HintLabel { app: win.app; Layout.fillWidth: true; text: qsTr("Higher ranks can manage lower ranks. Admin is 100.") }
 
-                                    SectionLabel { app: win.app; text: "Colour"; Layout.topMargin: Kirigami.Units.smallSpacing }
+                                    SectionLabel { app: win.app; text: qsTr("Colour"); Layout.topMargin: Kirigami.Units.smallSpacing }
                                     RowLayout {
                                         Layout.fillWidth: true
                                         spacing: Kirigami.Units.smallSpacing
                                         Row {
-                                            spacing: 6
+                                            spacing: Tokens.space3
                                             Repeater {
                                                 model: win.swatches
                                                 delegate: Rectangle {
@@ -1378,7 +1382,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                             id: roleHexField
                                             Layout.preferredWidth: Kirigami.Units.gridUnit * 6
                                             enabled: win.editEditable
-                                            placeholderText: "#rrggbb"
+                                            placeholderText: qsTr("#rrggbb")
                                             validator: RegularExpressionValidator { regularExpression: /#?[0-9a-fA-F]{0,6}/ }
                                             onTextEdited: {
                                                 var t = text.trim(); if (t.length > 0 && t.charAt(0) !== "#") t = "#" + t
@@ -1391,27 +1395,27 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     // 10.4 (space tags): what the role looks like on people — always the colour + tag;
                                     // the member list grouping is the choice (Discord's "display separately").
                                     HintLabel {
-                                        app: win.app; Layout.fillWidth: true; Layout.topMargin: 2
+                                        app: win.app; Layout.fillWidth: true; Layout.topMargin: Tokens.space1
                                         visible: !win.editIsEveryone
-                                        text: win.editIsBuiltin ? "Admin and Moderator keep the colour for their badge only — names in chat stay as they are. Make a role of your own to colour and tag people."
-                                                                : "People with this role get their name in this colour and the role as a tag next to it, in chat and in the member list."
+                                        text: win.editIsBuiltin ? qsTr("Admin and Moderator keep the colour for their badge only — names in chat stay as they are. Make a role of your own to colour and tag people.")
+                                                                : qsTr("People with this role get their name in this colour and the role as a tag next to it, in chat and in the member list.")
                                     }
                                     ThCheckBox {
                                         visible: !win.editIsEveryone
                                         enabled: win.editEditable
-                                        text: "Show them as their own group in the member list"
+                                        text: qsTr("Show them as their own group in the member list")
                                         checked: win.dHoist
                                         onToggled: win.dHoist = checked
                                     }
-                                    SectionLabel { app: win.app; text: "Permissions"; Layout.topMargin: Kirigami.Units.largeSpacing }
-                                    HintLabel { app: win.app; Layout.fillWidth: true; visible: win.editIsEveryone; text: "Everyone's permissions are the baseline for every member." }
+                                    SectionLabel { app: win.app; text: qsTr("Permissions"); Layout.topMargin: Kirigami.Units.largeSpacing }
+                                    HintLabel { app: win.app; Layout.fillWidth: true; visible: win.editIsEveryone; text: qsTr("Everyone's permissions are the baseline for every member.") }
                                     Repeater {
                                         model: win.permGroups
                                         delegate: ColumnLayout {
                                             id: permGroup
                                             required property var modelData
                                             Layout.fillWidth: true
-                                            spacing: 2
+                                            spacing: Tokens.space1
                                             Controls.Label {
                                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                                 Layout.topMargin: Kirigami.Units.smallSpacing
@@ -1448,7 +1452,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                                                 win.togglePerm(permRow.key, checked)
                                                                 checked = Qt.binding(function () { return win.hasPerm(permRow.key) })
                                                             }
-                                                            Controls.ToolTip.text: win.editEditable ? "" : "You can't edit a role ranked at or above yours."
+                                                            Controls.ToolTip.text: win.editEditable ? "" : qsTr("You can't edit a role ranked at or above yours.")
+                                                            Controls.ToolTip.delay: Tokens.tipDelay
                                                             Controls.ToolTip.visible: hovered && !win.editEditable
                                                         }
                                                         ColumnLayout {
@@ -1474,14 +1479,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                                             border.color: permRow.honour ? Th.rolesEnforcementHonourBorder : Th.rolesEnforcementServerBorder
                                                             HoverHandler { id: chipHover }
                                                             Controls.ToolTip.visible: chipHover.hovered
-                                                            Controls.ToolTip.delay: 300
+                                                            Controls.ToolTip.delay: Tokens.tipDelay
                                                             Controls.ToolTip.text: permRow.honour
-                                                                ? "Honour system: Tin Hat hides or blocks this, but a modified client could ignore it."
-                                                                : "Server-enforced: your server refuses it — a modified client can't get around it."
+                                                                ? qsTr("Honour system: Tin Hat hides or blocks this, but a modified client could ignore it.")
+                                                                : qsTr("Server-enforced: your server refuses it — a modified client can't get around it.")
                                                             Controls.Label {
                                                                 id: chipText
                                                                 anchors.centerIn: parent
-                                                                text: permRow.honour ? "Honour system" : "Server-enforced"
+                                                                text: permRow.honour ? qsTr("Honour system") : qsTr("Server-enforced")
                                                                 color: permRow.honour ? Th.rolesEnforcementHonourFg : Th.rolesEnforcementServerFg
                                                                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                                             }
@@ -1494,6 +1499,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
 
                                     Item { Layout.preferredHeight: Kirigami.Units.largeSpacing }
                                 }
+                                FoxWheel {}
                             }
                             // Action bar — always visible while a role is open: unsaved-changes state on the
                             // left, Create / Save + Discard when dirty, Delete on the right.
@@ -1519,18 +1525,18 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     Controls.Label {
                                         Layout.fillWidth: true
                                         text: (win.roleDirty && win.editEditable)
-                                              ? (win.editIsNew ? (win.roleValid ? "New role — not created yet" : "Give the role a name to create it")
-                                                               : "Unsaved changes")
-                                              : "Changes apply to every room in this space"
+                                              ? (win.editIsNew ? (win.roleValid ? qsTr("New role — not created yet") : qsTr("Give the role a name to create it"))
+                                                               : qsTr("Unsaved changes"))
+                                              : qsTr("Changes apply to every room in this space")
                                         color: (win.roleDirty && win.editEditable) ? Th.rolesActionBarFgActive : Th.rolesActionBarFg
                                         font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                         elide: Text.ElideRight
                                     }
-                                    ThButton { app: win.app; flat: true; visible: win.roleDirty; text: "Discard"; onClicked: win.discardRoleNow() }
+                                    ThButton { app: win.app; flat: true; visible: win.roleDirty; text: qsTr("Discard"); onClicked: win.discardRoleNow() }
                                     GlowButton {
                                         app: win.app
                                         visible: win.roleDirty && win.editEditable
-                                        text: win.editIsNew ? "Create role" : "Save changes"
+                                        text: win.editIsNew ? qsTr("Create role") : qsTr("Save changes")
                                         busy: win.busy
                                         enabled: !win.busy && win.roleValid
                                         onClicked: win.saveRoleNow()
@@ -1539,9 +1545,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                         app: win.app
                                         flat: true
                                         visible: !win.editIsNew && !!win.editRole && win.editRole.deletable === true && !win.editIsEveryone && !win.roleDirty
-                                        text: "Delete role"
+                                        text: qsTr("Delete role")
                                         onClicked: deleteRoleConfirm.open()
-                                        contentItem: Text { text: "Delete role"; color: Th.rolesDeleteFg; font.pointSize: Kirigami.Theme.defaultFont.pointSize * Th.textScale; verticalAlignment: Text.AlignVCenter }
+                                        contentItem: Text { text: qsTr("Delete role"); color: Th.rolesDeleteFg; font.pointSize: Kirigami.Theme.defaultFont.pointSize * Th.textScale; verticalAlignment: Text.AlignVCenter }
                                     }
                                 }
                             }
@@ -1562,7 +1568,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 anchors.rightMargin: Kirigami.Units.smallSpacing
                                 spacing: Kirigami.Units.smallSpacing
                                 ThIcon { app: win.app; name: "view-list-details-symbolic"; width: 16; height: 16; color: Th.spaceSettingsHintFg }
-                                Controls.Label { Layout.fillWidth: true; text: "Roles apply to every room in this space"; color: Th.spaceSettingsHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; elide: Text.ElideRight }
+                                Controls.Label { Layout.fillWidth: true; text: qsTr("Roles apply to every room in this space"); color: Th.spaceSettingsHintFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale; elide: Text.ElideRight }
                                 Rectangle {
                                     visible: win.outOfSync > 0
                                     implicitWidth: oosText.implicitWidth + 14
@@ -1576,7 +1582,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                 ThButton {
                                     app: win.app
                                     visible: win.outOfSync > 0 && win.canManageRoles
-                                    text: "Sync now"
+                                    text: qsTr("Sync now")
                                     icon.name: "view-refresh-symbolic"
                                     implicitHeight: 28
                                     enabled: !win.busy
@@ -1605,7 +1611,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                             app: win.app
                             visible: win.rolesActive && win.canManageRoles
                             enabled: !win.busy && win.outOfSync > 0
-                            text: "Sync all"
+                            text: qsTr("Sync all")
                             icon.name: "view-refresh-symbolic"
                             onClicked: win.syncRooms()
                         }
@@ -1614,14 +1620,14 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         app: win.app
                         Layout.fillWidth: true
                         visible: !win.rolesActive
-                        text: "Set up roles (Roles tab) to keep every room's permissions in step with the space."
+                        text: qsTr("Set up roles (Roles tab) to keep every room's permissions in step with the space.")
                     }
                     ListView {
                         id: roomList
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
-                        spacing: 2
+                        spacing: Tokens.space1
                         model: win.rooms
                         visible: win.rooms.length > 0
                         Controls.ScrollBar.vertical: FoxScrollBar { app: win.app }
@@ -1667,7 +1673,7 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     color: Th.spaceSettingsRoomNotJoinedBg
                                     border.width: 1
                                     border.color: Th.spaceSettingsRoomNotJoinedBorder
-                                    Controls.Label { id: njText; anchors.centerIn: parent; text: "Not joined"; color: Th.spaceSettingsRoomNotJoinedFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                                    Controls.Label { id: njText; anchors.centerIn: parent; text: qsTr("Not joined"); color: Th.spaceSettingsRoomNotJoinedFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                                 }
                                 Rectangle {
                                     visible: win.rolesActive && rrow.modelData.joined !== false
@@ -1678,18 +1684,19 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                                     color: ok ? Th.spaceSettingsSyncChipOkBg : Th.spaceSettingsSyncChipStaleBg
                                     border.width: 1
                                     border.color: ok ? Th.spaceSettingsSyncChipOkBorder : Th.spaceSettingsSyncChipStaleBorder
-                                    Controls.Label { id: syncText; anchors.centerIn: parent; text: parent.ok ? "Synced" : "Out of sync"; color: parent.ok ? Th.spaceSettingsSyncChipOkFg : Th.spaceSettingsSyncChipStaleFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                                    Controls.Label { id: syncText; anchors.centerIn: parent; text: parent.ok ? qsTr("Synced") : qsTr("Out of sync"); color: parent.ok ? Th.spaceSettingsSyncChipOkFg : Th.spaceSettingsSyncChipStaleFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                                 }
                                 ThButton {
                                     app: win.app
                                     visible: win.rolesActive && rrow.modelData.canSync === true && rrow.modelData.synced !== true
                                     enabled: !win.busy
-                                    text: "Sync"
+                                    text: qsTr("Sync")
                                     implicitHeight: 28
                                     onClicked: win.syncRoom(String(rrow.modelData.id || ""))
                                 }
                             }
                         }
+                        FoxWheel {}
                     }
                     EmptyState {
                         Layout.fillWidth: true
@@ -1697,8 +1704,8 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
                         visible: win.rooms.length === 0
                         app: win.theme
                         iconName: "view-list-details-symbolic"
-                        title: win.busy ? "Loading rooms…" : "No rooms in this space yet"
-                        explanation: win.busy ? "" : "Rooms you create inside the space, or add to it, show up here."
+                        title: win.busy ? qsTr("Loading rooms…") : qsTr("No rooms in this space yet")
+                        explanation: win.busy ? "" : qsTr("Rooms you create inside the space, or add to it, show up here.")
                     }
                 }
                 // ================================ Games (round 2, F8) =======================

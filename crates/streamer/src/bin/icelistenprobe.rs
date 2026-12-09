@@ -1,4 +1,4 @@
-//! icelistenprobe — Tin Hat 12.2.3 (win-share-1223) gate: does an ICE gathering run open a LISTENING TCP socket on a non-loopback
+//! icelistenprobe — Tin Hat 12.2.3 gate: does an ICE gathering run open a LISTENING TCP socket on a non-loopback
 //! address? That listen is what raises the Windows Firewall "allow access" prompt (the 2026-11-26 bench: it took focus
 //! mid-game and minimized a fullscreen game). One PeerConnection with a data channel, a local offer, gathering
 //! continually for PROBE_SECS (default 6), then the probe lists:

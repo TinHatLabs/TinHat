@@ -3,7 +3,9 @@
 //! app, running while something shows it (the widget, an Up next event whose game has a server, a visible calendar
 //! card): QML calls `acquire()` / `release()`. Cadence = the widget's registry refresh (focused 15 s, unfocused 60 s,
 //! the window state from `setWindow`), 3 s while a power action is pending (≤ 3 min), nothing while hidden (one refresh
-//! when shown). A 403 (not a member of the governing space) rests the poller for 30 minutes. `power()` POSTs
+//! when shown). A 403 (not a member of the governing space, nor of any scoped server's rooms) rests the poller for 30
+//! minutes. `?scopes=1` (§9): this app knows scoped servers (older apps never get them); `contextView` = the view as
+//! the widget shows it where it is (the selected space / open room). `power()` POSTs
 //! `/api/gameservers/power` and, once the server accepted it, posts the announcement notice (§6).
 //!
 //! The shared logic is `tinhat_widgets::gameservers` (the web's src/widgets/gameservers.ts, proven identical by the
@@ -74,6 +76,10 @@ pub mod qobject {
         /// QML: view(statusJson) — a raw status (a QML sample) as the VIEW statusJson carries ("" = not a status).
         #[qinvokable]
         fn view(self: &GameServersController, status_json: &QString) -> QString;
+        /// QML: contextView(view, ctxJson) — §9: the view as the widget shows it here (ctx = {space, room, spaceRooms,
+        /// roomSpaces}): this context's scoped servers first, then the shared ones ("" = not a status).
+        #[qinvokable]
+        fn context_view(self: &GameServersController, view_json: &QString, ctx_json: &QString) -> QString;
         /// QML: summary(view) — the S / collapsed line (§3.3).
         #[qinvokable]
         fn summary(self: &GameServersController, view_json: &QString) -> QString;
@@ -165,6 +171,7 @@ pub fn view_of(st: &gs::GameStatus) -> Value {
         o.insert("v".into(), Value::from(1));
         o.insert("summary".into(), Value::String(gs::summary_of(st)));
         o.insert("upCount".into(), Value::from(st.servers.iter().filter(|s| gs::is_up(s)).count() as i64));
+        o.insert("poolUp".into(), Value::from(gs::pool_running(st) as i64)); // §9: the header's "n of cap" 
     }
     v
 }
@@ -201,7 +208,7 @@ enum Fetched {
 }
 
 async fn fetch() -> Fetched {
-    match call("GET", "/gameservers/status", None).await {
+    match call("GET", "/gameservers/status?scopes=1", None).await {
         Ok((200, v)) => match gs::read_status(&v) {
             Some(st) => Fetched::Status(st),
             None => Fetched::Failed,
@@ -302,7 +309,12 @@ async fn actor_name(room: &matrix_sdk::Room, me: &matrix_sdk::ruma::UserId) -> S
 
 /// Post the announcement (§6) in the configured room when this account is joined there; failures are logged only.
 async fn announce(st: gs::GameStatus, action: String, id: String, first: Option<String>) {
-    let Some(room_id) = st.announce_room.clone() else { return };
+    // §9: a scoped server's notice goes to its own room (never the governing space's), or nowhere
+    let room_id = match st.server(&id).and_then(|s| s.scope.as_ref()) {
+        Some(sc) => sc.announce_room.clone(),
+        None => st.announce_room.clone(),
+    };
+    let Some(room_id) = room_id else { return };
     let Some(client) = crate::session::client() else { return };
     let Ok(rid) = matrix_sdk::ruma::RoomId::parse(&room_id) else { return };
     let Some(room) = client.get_room(&rid) else { return };
@@ -452,6 +464,12 @@ impl qobject::GameServersController {
             Some(st) => QString::from(&view_of(&st).to_string()),
             None => QString::default(),
         }
+    }
+
+    pub fn context_view(&self, view_json: &QString, ctx_json: &QString) -> QString {
+        let Some(st) = read(&view_json.to_string()) else { return QString::default() };
+        let ctx = tinhat_theme::json::parse_json(&ctx_json.to_string()).map(|v| gs::ScopeCtx::from_json(&v)).unwrap_or_default();
+        QString::from(&view_of(&gs::context_status(&st, &ctx)).to_string())
     }
 
     pub fn summary(&self, view_json: &QString) -> QString {

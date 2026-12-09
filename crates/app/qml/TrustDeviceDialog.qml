@@ -9,7 +9,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app   // Th
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app: null
     property string deviceId: ""
@@ -26,7 +26,7 @@ Controls.Dialog {
 
     title: LinkGate.plain(dlg.words.title || "")   // the header draws AutoText (textformat-lint)
     modal: true
-    Controls.Overlay.modal: Rectangle { color: Th.dialogOverlayBg }   // D3: the theme's veil (VerifyDeviceDialog.qml)
+    Controls.Overlay.modal: ThVeil { color: Th.dialogOverlayBg }   // D3: the theme's veil (VerifyDeviceDialog.qml)
     parent: Controls.Overlay.overlay
     anchors.centerIn: parent
     closePolicy: dlg.busy ? Controls.Popup.NoAutoClose : Controls.Popup.CloseOnEscape
@@ -74,7 +74,7 @@ Controls.Dialog {
 
     ColumnLayout {
         width: dlg.boxWidth - dlg.leftPadding - dlg.rightPadding
-        spacing: 8
+        spacing: Tokens.space4
         Controls.Label {
             textFormat: Text.PlainText   // the device name is the server's text: never markup
             Layout.fillWidth: true
@@ -111,9 +111,9 @@ Controls.Dialog {
         RowLayout {
             id: footRow
             anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 8
+            anchors.leftMargin: Tokens.space6
+            anchors.rightMargin: Tokens.space6
+            spacing: Tokens.space4
             Item { Layout.fillWidth: true }
             ThButton {
                 app: dlg.app

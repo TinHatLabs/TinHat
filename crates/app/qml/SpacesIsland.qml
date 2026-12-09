@@ -24,7 +24,7 @@ Item {
         anchors.fill: parent
         visible: !island.horizontal
         // islands C3: the divider, the real spaces (drag to reorder) and add / join, spaced like the rail column
-        spacing: 4
+        spacing: Tokens.space2
 
         // divider between meta + real spaces — and, 10.6, the strip's divider (one, never two)
         Rectangle {
@@ -40,11 +40,12 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            spacing: 4
+            spacing: Tokens.space2
             interactive: contentHeight > height
             model: island.horizontal ? null : island.realModelRef
             boundsBehavior: Flickable.StopAtBounds
-            Controls.ScrollBar.vertical: Controls.ScrollBar { policy: Controls.ScrollBar.AsNeeded }
+            Controls.ScrollBar.vertical: FoxScrollBar { policy: Controls.ScrollBar.AsNeeded }
+            FoxWheel {}
         }
 
         // ── add / join ──────────────────────────────────────────────────────
@@ -55,7 +56,7 @@ Item {
         }
         Item {
             Layout.alignment: Qt.AlignHCenter
-            Layout.bottomMargin: 2
+            Layout.bottomMargin: Tokens.space1
             width: 68; height: 52
 
             Rectangle {
@@ -91,9 +92,9 @@ Item {
                 discSize: 46
                 onActivated: island.railRef.addRequested()
             }
-            Controls.ToolTip.text: "Join with a link, or make a space"
+            Controls.ToolTip.text: qsTr("Join with a link, or make a space")
             Controls.ToolTip.visible: addMa.containsMouse
-            Controls.ToolTip.delay: 400
+            Controls.ToolTip.delay: Tokens.tipDelay
         }
     }
 
@@ -102,7 +103,7 @@ Item {
         id: hrow
         anchors.fill: parent
         visible: island.horizontal
-        spacing: 4
+        spacing: Tokens.space2
         Rectangle {
             visible: island.railRef._real.length > 0 || island.dmModelRef.count > 0
             Layout.alignment: Qt.AlignVCenter
@@ -113,15 +114,17 @@ Item {
         }
         ListView {
             id: hList
+            Controls.ScrollBar.horizontal: FoxScrollBar {}
             Layout.fillWidth: true
             Layout.preferredHeight: 56
             Layout.alignment: Qt.AlignVCenter
             orientation: ListView.Horizontal
             clip: true
-            spacing: 4
+            spacing: Tokens.space2
             interactive: contentWidth > width
             model: island.horizontal ? island.realModelRef : null
             boundsBehavior: Flickable.StopAtBounds
+            FoxWheel {}
         }
         Rectangle {
             Layout.alignment: Qt.AlignVCenter
@@ -163,9 +166,9 @@ Item {
                 discSize: 46
                 onActivated: island.railRef.addRequested()
             }
-            Controls.ToolTip.text: "Join with a link, or make a space"
+            Controls.ToolTip.text: qsTr("Join with a link, or make a space")
             Controls.ToolTip.visible: hAddMa.containsMouse
-            Controls.ToolTip.delay: 400
+            Controls.ToolTip.delay: Tokens.tipDelay
         }
     }
 }

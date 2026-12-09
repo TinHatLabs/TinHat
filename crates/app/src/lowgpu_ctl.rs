@@ -4,12 +4,61 @@
 //! this object only carries them across the QML boundary, so the QML never re-types a number or a formula:
 //! the window state + motion switch (AppCore `realWinState` / `winState` = the render state / `animate`; 10.8.1: the
 //! unfocused rules only while "Save GPU while Tin Hat isn't focused" is on), the duration token's steps, the timer floor,
-//! the ring, the busy mark, the GIF run and the level-bar ease. Plus two platform facts: the OS "reduce motion"
-//! setting (Windows: Settings → Accessibility → Animation effects; Linux: QML reads KDE's animation speed through
-//! Kirigami.Units) and the frame meter switch (`TINHAT_FRAME_METER=1`: every window logs its frames/s — the gates).
+//! the ring, the busy mark, the GIF run and the level-bar ease. Plus three platform facts: the OS "reduce motion" and
+//! "high contrast" settings, followed live (os_a11y.rs, 12.3: Windows' Animation effects / contrast themes; on Linux the
+//! desktop settings portal — GNOME, KDE, also inside the Flatpak; the QML still reads KDE's animation speed through
+//! Kirigami.Units too) and the frame meter switch (`TINHAT_FRAME_METER=1`: every window logs its frames/s — the gates).
+//! And the Follow the system · On · Off rule of the two settings that follow the OS (lowgpu::FollowPref).
 
+use std::pin::Pin;
+
+use cxx_qt::Threading;
 use cxx_qt_lib::QString;
-use tinhat_widgets::lowgpu::{self, DurStep, WinState};
+use tinhat_widgets::lowgpu::{self, DurStep, FollowPref, WinState};
+
+/// How long the first read of the OS settings may hold up the controller's creation (Linux: the portal's first
+/// answer, a few ms on a desktop; so the first frame already follows them). Windows reads at once.
+const FIRST_READ: std::time::Duration = std::time::Duration::from_millis(400);
+
+impl cxx_qt::Initialize for qobject::LowGpuController {
+    fn initialize(mut self: Pin<&mut Self>) {
+        let qt = self.qt_thread();
+        let now = crate::os_a11y::watch(
+            move |s| {
+                let _ = qt.queue(move |mut o| {
+                    o.as_mut().set_platform_reduced_motion(s.reduced_motion);
+                    o.as_mut().set_platform_high_contrast(s.high_contrast);
+                    o.as_mut().set_platform_scheme(s.scheme as i32);
+                });
+            },
+            FIRST_READ,
+        );
+        self.as_mut().set_platform_reduced_motion(now.reduced_motion);
+        self.as_mut().set_platform_high_contrast(now.high_contrast);
+        self.as_mut().set_platform_scheme(now.scheme as i32);
+        // UI audit integration: the Quick Controls style is settled once the engine has imported QtQuick.Controls,
+        // which it has by the time QML creates this object
+        let style = quick_style_name();
+        eprintln!("[theme] Quick Controls style: {}", if style.is_empty() { "(unknown)" } else { &style });
+        self.as_mut().set_quick_style(QString::from(style.as_str()));
+    }
+}
+
+extern "C" {
+    fn tinhat_quick_style_name(buf: *mut std::os::raw::c_char, len: std::os::raw::c_int) -> std::os::raw::c_int;
+}
+
+/// The running Qt Quick Controls style's name (video_bridge.cpp `tinhat_quick_style_name`): "Basic", "org.kde.desktop" …
+fn quick_style_name() -> String {
+    let mut buf = [0 as std::os::raw::c_char; 128];
+    // SAFETY: the C++ side writes at most len-1 bytes and a NUL into buf
+    let n = unsafe { tinhat_quick_style_name(buf.as_mut_ptr(), buf.len() as std::os::raw::c_int) };
+    if n <= 0 {
+        return String::new();
+    }
+    // SAFETY: NUL-terminated by the C++ side
+    unsafe { std::ffi::CStr::from_ptr(buf.as_ptr()) }.to_string_lossy().into_owned()
+}
 
 #[cxx_qt::bridge]
 pub mod qobject {
@@ -22,8 +71,11 @@ pub mod qobject {
     extern "RustQt" {
         #[qobject]
         #[qml_element]
-        #[qproperty(bool, platform_reduced_motion)] // QML: platformReducedMotion — the OS asks for no animations (Windows; read at start)
+        #[qproperty(bool, platform_reduced_motion)] // QML: platformReducedMotion — the OS asks for no animations (live, os_a11y.rs)
+        #[qproperty(bool, platform_high_contrast)] //  QML: platformHighContrast — the OS asks for high contrast (live, os_a11y.rs)
+        #[qproperty(i32, platform_scheme)] //          QML: platformScheme — the OS's light/dark: 0 none, 1 dark, 2 light (os_a11y.rs)
         #[qproperty(bool, frame_meter)] //             QML: frameMeter — TINHAT_FRAME_METER=1: log every window's frames/s
+        #[qproperty(QString, quick_style)] //          QML: quickStyle — the running Quick Controls style ("Basic", "org.kde.desktop" …)
         type LowGpuController = super::LowGpuControllerRust;
 
         /// QML: computeWinState(visible, focused) → "focused" | "unfocused" | "hidden".
@@ -80,19 +132,38 @@ pub mod qobject {
         /// otherwise it blinks for 5 s after input — the C++ input filter).
         #[qinvokable]
         fn set_caret_reduced(self: &LowGpuController, on: bool);
+        /// QML: followIndex(raw) — a Follow-the-system setting's stored value (`reduce-motion`, `high-contrast`) → the
+        /// Settings menu's index: 0 Follow the system, 1 On, 2 Off (lowgpu::FollowPref).
+        #[qinvokable]
+        fn follow_index(self: &LowGpuController, raw: &QString) -> i32;
+        /// QML: followStored(index) — what Settings stores for the menu's index ("0" | "1" | "never").
+        #[qinvokable]
+        fn follow_stored(self: &LowGpuController, index: i32) -> QString;
+        /// QML: followOn(index, os) — on: the person's choice, else what the OS asks for.
+        #[qinvokable]
+        fn follow_on(self: &LowGpuController, index: i32, os: bool) -> bool;
     }
+
+    impl cxx_qt::Threading for LowGpuController {}
+    impl cxx_qt::Initialize for LowGpuController {}
 }
 
 pub struct LowGpuControllerRust {
     platform_reduced_motion: bool,
+    platform_high_contrast: bool,
+    platform_scheme: i32,
     frame_meter: bool,
+    quick_style: QString,
 }
 
 impl Default for LowGpuControllerRust {
     fn default() -> Self {
         Self {
-            platform_reduced_motion: crate::video::platform_reduced_motion(),
+            platform_reduced_motion: false, // initialize() reads the OS (os_a11y.rs)
+            platform_high_contrast: false,
+            platform_scheme: 0,
             frame_meter: std::env::var("TINHAT_FRAME_METER").map(|v| v == "1").unwrap_or(false),
+            quick_style: QString::default(), // initialize() asks Qt
         }
     }
 }
@@ -171,6 +242,15 @@ impl qobject::LowGpuController {
     }
     fn set_caret_reduced(&self, on: bool) {
         crate::video::caret_set_reduced(on);
+    }
+    fn follow_index(&self, raw: &QString) -> i32 {
+        FollowPref::parse(Some(raw.to_string().as_str())).index()
+    }
+    fn follow_stored(&self, index: i32) -> QString {
+        QString::from(FollowPref::from_index(index).stored())
+    }
+    fn follow_on(&self, index: i32, os: bool) -> bool {
+        lowgpu::follow_on(FollowPref::from_index(index), os)
     }
     fn log_frames(&self, window: &QString, frames: i32, secs: f64) {
         if !self.frame_meter {

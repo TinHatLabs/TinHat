@@ -21,7 +21,7 @@ Item {
     readonly property var ctl: adv.panel ? adv.panel.ctl : null
     readonly property bool hasPal: adv.doc ? ThemeEditorLib.hasPalette(adv.doc) : false
     readonly property string monoFamily: Th.fontMono   // the code font (type.code, else the platform monospace)
-    readonly property var badges: ({ text: "Text", fill: "Fill", border: "Border", icon: "Icon", shadow: "Shadow", other: "Other" })
+    readonly property var badges: ({ text: qsTr("Text"), fill: "Fill", border: "Border", icon: "Icon", shadow: "Shadow", other: "Other" })
 
     // every group (+ the token descriptions) — the list is fixed per kind of theme, so parse it once per kind
     property var _groupsCache: ({})
@@ -94,7 +94,7 @@ Item {
                 prow.push({ kind: isRole ? "role" : "token", id: picked[p].id, label: adv.ctl.label(isRole ? "role" : "token", picked[p].id) })
                 pb[picked[p].id] = adv.badges[picked[p].kind] || "Other"
             }
-            allGroups.push({ g: { id: "picked", section: "Picked", label: "Picked", rows: prow }, badges: pb })
+            allGroups.push({ g: { id: "picked", section: "Picked", label: qsTr("Picked"), rows: prow }, badges: pb })
         }
         for (var j = 0; j < shown.length; j++) allGroups.push({ g: shown[j], badges: null })
         var forceOpen = q.trim().length > 0 || adv.panel.changedOnly || !!adv.panel.onlyIds
@@ -160,8 +160,8 @@ Item {
             Layout.fillWidth: true
             Layout.leftMargin: 11
             Layout.rightMargin: 11
-            Layout.bottomMargin: 8
-            spacing: 8
+            Layout.bottomMargin: Tokens.space4
+            spacing: Tokens.space4
             Kirigami.SearchField {
                 id: search
                 Layout.fillWidth: true
@@ -170,25 +170,25 @@ Item {
                 text: adv.panel ? adv.panel.query : ""
                 onTextChanged: if (adv.panel && adv.panel.query !== text) adv.panel.query = text
             }
-            Controls.ToolButton {
+            ThToolButton {
                 visible: !!(adv.panel && adv.panel.onlyIds)
-                text: "Set by hand ✕"
+                text: qsTr("Set by hand ✕")
                 display: Controls.AbstractButton.TextOnly
                 checkable: true
                 checked: true
-                Controls.ToolTip.text: "Show every colour again"
+                Controls.ToolTip.text: qsTr("Show every colour again")
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.delay: 600
+                Controls.ToolTip.delay: Tokens.tipDelay
                 onClicked: adv.panel.onlyIds = null
             }
-            Controls.ToolButton {
-                text: "Changed"
+            ThToolButton {
+                text: qsTr("Changed")
                 display: Controls.AbstractButton.TextOnly
                 checkable: true
                 checked: adv.panel ? adv.panel.changedOnly : false
-                Controls.ToolTip.text: "Only the colours you changed"
+                Controls.ToolTip.text: qsTr("Only the colours you changed")
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.delay: 600
+                Controls.ToolTip.delay: Tokens.tipDelay
                 onClicked: { adv.panel.changedOnly = !adv.panel.changedOnly; checked = Qt.binding(() => adv.panel ? adv.panel.changedOnly : false) }
             }
         }
@@ -218,7 +218,7 @@ Item {
                     visible: it.modelData.t === "section"
                     x: 11
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 4
+                    anchors.bottomMargin: Tokens.space2
                     text: it.modelData.label || ""
                     color: Th.settingsThemeEditorGroupFg
                     font.bold: true
@@ -241,7 +241,7 @@ Item {
                         border.color: Th.settingsThemeCardBorderFocus
                     }
                     contentItem: RowLayout {
-                        spacing: 6
+                        spacing: Tokens.space3
                         Item { Layout.preferredWidth: 5 }
                         Kirigami.Icon {
                             Layout.preferredWidth: 16; Layout.preferredHeight: 16
@@ -293,7 +293,7 @@ Item {
                     Accessible.name: rowBtn.row ? rowBtn.row.label : ""
                     Controls.ToolTip.text: rowBtn.tip
                     Controls.ToolTip.visible: rowBtn.hovered && rowBtn.tip.length > 0
-                    Controls.ToolTip.delay: 600
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     onClicked: popover.openFor(rowBtn.target, rowBtn)
                     Keys.onReturnPressed: popover.openFor(rowBtn.target, rowBtn)
                     background: Rectangle {
@@ -303,11 +303,11 @@ Item {
                         border.color: Th.settingsThemeCardBorderFocus
                     }
                     contentItem: RowLayout {
-                        spacing: 8
+                        spacing: Tokens.space4
                         Item { Layout.preferredWidth: 11 }
                         ThemeEditorSwatch {
                             Layout.preferredWidth: 24; Layout.preferredHeight: 24
-                            radius: 5
+                            radius: Tokens.radiusSm
                             colour: rowBtn.row && adv.st.roles ? ThemeEditorLib.qmlColour(ThemeEditorLib.resolvedValue(adv.st, adv.doc, rowBtn.target)) : "transparent"
                         }
                         ColumnLayout {
@@ -336,7 +336,7 @@ Item {
                             visible: (it.modelData.badge || "").length > 0
                             Layout.preferredHeight: badgeText.implicitHeight
                             Layout.preferredWidth: badgeText.implicitWidth + 12
-                            radius: 8
+                            radius: Tokens.radius
                             color: "transparent"
                             border.width: 1
                             border.color: Th.settingsThemeEditorSwatchBorder
@@ -358,7 +358,7 @@ Item {
                             HoverHandler { id: warnHover }
                             Controls.ToolTip.text: rowBtn.warn
                             Controls.ToolTip.visible: warnHover.hovered
-                            Controls.ToolTip.delay: 300
+                            Controls.ToolTip.delay: Tokens.tipDelay
                         }
                         Rectangle {
                             visible: rowBtn.row !== null && adv.isChangedRow(rowBtn.row)
@@ -385,6 +385,7 @@ Item {
                       : (adv.panel && adv.panel.onlyIds ? "Nothing is set by hand." : (adv.panel && adv.panel.changedOnly ? "Nothing changed yet." : "Loading the colours…"))
                 color: Th.settingsHintFg
             }
+            FoxWheel {}
         }
     }
 

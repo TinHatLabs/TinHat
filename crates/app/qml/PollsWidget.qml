@@ -59,7 +59,7 @@ Item {
         newDialog.open()
     }
 
-    readonly property string summaryText: w.model.room.length === 0 ? "No room open"
+    readonly property string summaryText: w.model.room.length === 0 ? qsTr("No room open")
         : String(pollsCtl.summary(w.model.rows.length, w.model.rows.length > 0 ? String(w.model.rows[0].question) : ""))
     readonly property Component summaryComponent: Component { WidgetHeaderText { text: w.summaryText } }
     // M / L header: "+ New"
@@ -84,7 +84,7 @@ Item {
         Item {
             visible: w.model.room.length === 0
             width: parent.width; height: visible ? 44 : 0
-            WidgetText { anchors.centerIn: parent; role: "meta"; text: "Open a room to see its polls"; color: Th.widgetMutedFg }
+            WidgetText { anchors.centerIn: parent; role: "meta"; text: qsTr("Open a room to see its polls"); color: Th.widgetMutedFg }
         }
         // ── empty ──
         Item {
@@ -94,14 +94,14 @@ Item {
                 id: emptyCol
                 anchors.centerIn: parent
                 width: parent.width - 16
-                spacing: 2
-                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: "No open polls"; color: Th.widgetMetaFg }
+                spacing: Tokens.space1
+                WidgetText { anchors.horizontalCenter: parent.horizontalCenter; role: "text"; text: qsTr("No open polls"); color: Th.widgetMetaFg }
                 WidgetText {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     role: "meta"
-                    text: "Ask the room something — everyone votes right in the chat."
+                    text: qsTr("Ask the room something — everyone votes right in the chat.")
                     color: Th.widgetMutedFg
                 }
                 Item { width: 1; height: 4; visible: !w.preview }
@@ -135,7 +135,7 @@ Item {
         Component.onCompleted: if (w.isFresh(pr.key)) prIn.play()
         SlideIn { id: prIn; target: pr }
         height: 40
-        radius: 8
+        radius: Tokens.radius
         color: prMa.containsMouse && !w.preview ? Th.widgetRowBgHover : "transparent"
         border.width: prMa.activeFocus ? 1 : 0
         border.color: Th.widgetRingFocus
@@ -150,14 +150,14 @@ Item {
             cursorShape: Qt.PointingHandCursor
             onClicked: if (pr.r) w.jump(pr.r.id)
             Keys.onPressed: (k) => { if ((k.key === Qt.Key_Return || k.key === Qt.Key_Enter || k.key === Qt.Key_Space) && pr.r) { w.jump(pr.r.id); k.accepted = true } }
-            Controls.ToolTip.text: "Open the poll"
+            Controls.ToolTip.text: qsTr("Open the poll")
             Controls.ToolTip.visible: containsMouse && !w.preview
-            Controls.ToolTip.delay: 500
+            Controls.ToolTip.delay: Tokens.tipDelay
         }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 8
-            spacing: 8
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space4
             ThIcon {
                 Layout.preferredWidth: 14; Layout.preferredHeight: 14
                 Layout.alignment: Qt.AlignVCenter
@@ -184,13 +184,13 @@ Item {
         focusPolicy: Qt.TabFocus
         implicitWidth: nbRow.implicitWidth + (nb.label ? 20 : 14)
         implicitHeight: nb.label ? 24 : 20
-        opacity: nb.enabled ? 1 : 0.45
+        opacity: nb.enabled ? 1 : Tokens.disabledOpacity
         Accessible.name: "New poll"
-        Controls.ToolTip.text: w.model.room.length === 0 ? "Open a room to start a poll" : !w.model.canNew ? "You can't start polls in this room" : "Start a poll in this room"
+        Controls.ToolTip.text: w.model.room.length === 0 ? qsTr("Open a room to start a poll") : !w.model.canNew ? qsTr("You can't start polls in this room") : qsTr("Start a poll in this room")
         Controls.ToolTip.visible: nb.hovered
-        Controls.ToolTip.delay: 500
+        Controls.ToolTip.delay: Tokens.tipDelay
         background: Rectangle {
-            radius: 6
+            radius: Tokens.radiusSm
             color: nb.enabled && (nb.hovered || nb.down) ? Th.widgetPollsNewBgHover : "transparent"
             border.width: nb.visualFocus ? 1 : 0
             border.color: Th.widgetRingFocus
@@ -199,7 +199,7 @@ Item {
             Row {
                 id: nbRow
                 anchors.centerIn: parent
-                spacing: 4
+                spacing: Tokens.space2
                 ThIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 12; height: 12
@@ -211,7 +211,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     role: nb.label ? "meta" : "chip"
                     semibold: true
-                    text: nb.label ? "New poll" : "New"
+                    text: nb.label ? qsTr("New poll") : qsTr("New")
                     color: nb.enabled && nb.hovered ? Th.widgetPollsNewFgHover : Th.widgetPollsNewFg
                 }
             }

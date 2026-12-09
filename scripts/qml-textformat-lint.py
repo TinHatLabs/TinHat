@@ -33,7 +33,7 @@ STYLED_CONTROLS = {
     "Kirigami.Action", "Kirigami.InlineMessage", "Kirigami.PlaceholderMessage",
 }
 # a dialog's title is drawn by the style's / Kirigami's own header label (AutoText)
-DIALOGS = {"Controls.Dialog", "Kirigami.Dialog", "Kirigami.PromptDialog", "Kirigami.MenuDialog", "Kirigami.OverlaySheet"}
+DIALOGS = {"Controls.Dialog", "Kirigami.Dialog", "Kirigami.PromptDialog", "Kirigami.MenuDialog", "Kirigami.OverlaySheet", "ThDialog", "ThPromptDialog"}  # ui-audit ws06: the house bases of Controls.Dialog / Kirigami.PromptDialog
 # sec/trust-1026 owns these files (Media Party, soundboard): reported until that lane migrates them
 PENDING = set()   # 2026-10-26: WatchPartyWindow.qml and SoundboardPopover.qml migrated at the sec/desktop merge
 SAFE_IDENTS = {"qsTr", "qsTrId", "true", "false", "null", "undefined"}

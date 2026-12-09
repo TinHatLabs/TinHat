@@ -1,4 +1,4 @@
-//! Screen share P3, the receivers' half (share `claude/tinhat-android/SCREEN-SHARE.md` §4): the Android app shares
+//! Screen share P3, the receivers' half (Android screen share design §4): the Android app shares
 //! the screen from its NATIVE device, a second call participant of the same person whose `dev.tinhat.client` says
 //! `"role": "share", "companion_of": "<the person's main call device>"`. Receivers show that share as the person's own:
 //! no second avatar tile, no second name, the share tile right after the person's tile(s).

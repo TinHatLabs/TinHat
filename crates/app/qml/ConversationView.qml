@@ -95,7 +95,7 @@ Item {
         property var rowModel: null
         property string rowTitle: ""
         Controls.MenuItem {
-            text: "Edit buttons…"
+            text: qsTr("Edit buttons…")
             icon.name: "document-edit-symbolic"
             onTriggered: if (composerRowMenu.rowModel) composerRowMenu.rowModel.edit(composerRowMenu.rowTitle)
         }
@@ -235,7 +235,12 @@ Item {
     }
     property string _soundTail: ""   // 10.0: newest row id seen — a new REMOTE tail plays the receive sound
     property double _soundTailTs: 0   // 10.3: … and only when it is NEWER (a deleted tail slides back, no chime)
-    property string _messagesRaw: ""
+    // ws01 (timeline paging): the timeline arrives as deltas (Rust timeline_delta.rs, published with every
+    // messagesJson): queued in order by onMessagesDeltaChanged, applied by the mirror tick. A "full" delta, a gap in
+    // the chain or _needFull (room switch, ignore list) re-reads messagesJson whole.
+    property var _deltaQ: []
+    property bool _needFull: true
+    property double _msgRev: -1
     // Side store for the keyed-revision timeline model: row key -> { payload, rawJson }.
     // MUTATED in place, never reassigned mid-room, so the per-row `rev` bump is the ONLY
     // thing that re-evaluates a delegate's payload.
@@ -373,7 +378,7 @@ Item {
             }
         }
     }
-    Timer { id: vnGateQuit; interval: 3000; onTriggered: if (conv.app && conv.app.close) conv.app.close() }
+    Timer { id: vnGateQuit; interval: 3000; onTriggered: if (conv.app && conv.app.quitTinHat) conv.app.quitTinHat() }
     property var mTyping: []
     property string _typingRaw: ""
     property var mMembers: []
@@ -449,9 +454,9 @@ Item {
     }
     function _dayLabel(ts) {
         var d = new Date(ts), now = new Date()
-        if (_sameDay(ts, now.getTime())) return "Today"
+        if (_sameDay(ts, now.getTime())) return qsTr("Today")
         var y = new Date(now.getTime() - 86400000)
-        if (_sameDay(ts, y.getTime())) return "Yesterday"
+        if (_sameDay(ts, y.getTime())) return qsTr("Yesterday")
         return Qt.formatDate(d, conv.dayNeedsYear(ts, now.getTime()) ? "ddd, MMM d, yyyy" : "ddd, MMM d")   // A05.2
     }
 
@@ -482,7 +487,7 @@ Item {
     function _resetTimeline() {
         msgModel.clear()
         conv._msgById = ({})
-        conv._messagesRaw = ""
+        conv._needFull = true; conv._deltaQ = []
         conv.mMessages = []
         conv._soundTail = ""; conv._soundTailTs = 0
         conv._pinnedRaw = ""; conv.mPinned = []
@@ -553,6 +558,7 @@ Item {
     }
     // Different controller object => a fresh view of whatever room it holds.
     onRoomChanged: {
+        conv._pushImageBox()   // ui-audit ws09: the new room's pictures are fetched for this view's box
         if (msgModel && msgView && conv.room) conv._switchRoom(conv.room.roomId)
         conv.vnRefresh()   // voice notes: another RoomController (or none) — the voice controller follows at once
     }
@@ -598,6 +604,123 @@ Item {
         if (hadAnchor && msgModel.count !== c0) msgView.olderAnchor = -1
         // 9.3: count what arrived below a reader who has scrolled up.
         if (appended > 0 && !msgView.stickBottom && !msgView.settling) conv.newBelow += appended
+    }
+
+    // ws01: queue every delta in order (the tick applies them). Cheap: only the small delta string is read. A view
+    // that isn't ticking (hidden) stops queueing after 64 and re-reads once when it is shown.
+    Connections {
+        target: conv.room
+        ignoreUnknownSignals: true
+        function onMessagesDeltaChanged() {
+            if (conv._needFull) return   // the next tick reads the whole timeline anyway
+            if (conv._deltaQ.length >= 64) { conv._deltaQ = []; conv._needFull = true; return }
+            conv._deltaQ.push(String(conv.room.messagesDelta || ""))
+        }
+    }
+    function _latestRev() {
+        try { var d = JSON.parse(String(conv.room.messagesDelta || "")); return typeof d.rev === "number" ? d.rev : -1 } catch (e) { return -1 }
+    }
+
+    // BEGIN timeline-delta pure
+    // tools/timeline-delta-test.mjs runs this block on testvectors/timeline-delta/vectors.json; the Rust side that writes
+    // the deltas (src/timeline_delta.rs) is tested on the same file.
+    // The parsed deltas of one tick, or null when they don't chain from `rev` (a full delta, a gap, a bad string).
+    function timelineDeltaChain(texts, rev) {
+        var out = []
+        for (var i = 0; i < texts.length; i++) {
+            var d = null
+            try { d = JSON.parse(texts[i]) } catch (e) { d = null }
+            if (!d || d.full === true || d.base !== rev || typeof d.rev !== "number") return null
+            out.push(d); rev = d.rev
+        }
+        return out
+    }
+    // One delta onto `arr` (the rows the model holds, in its order). `keep(row)` = shown (the ignore filter). `m` does the
+    // model side: m.rows(next) is called BEFORE each model change with the rows the model will then hold (the delegates
+    // read their neighbours from it), then m.remove(i) (highest index first), m.insert(0, rows), m.append(rows),
+    // m.changed(i, row). Returns { rows, appended (the rows added at the end) }.
+    function applyTimelineDelta(arr, d, keep, m) {
+        var i
+        var rm = d.remove || []
+        if (rm.length > 0) {
+            var gone = ({}), at = [], kept = []
+            for (i = 0; i < rm.length; i++) gone[rm[i]] = true
+            for (i = 0; i < arr.length; i++) { if (gone[String(arr[i].id)] === true) at.push(i); else kept.push(arr[i]) }
+            if (at.length > 0) {
+                m.rows(kept)
+                for (i = at.length - 1; i >= 0; i--) m.remove(at[i], arr[at[i]])
+                arr = kept
+            }
+        }
+        var pre = []
+        for (i = 0; i < (d.prepend || []).length; i++) if (keep(d.prepend[i])) pre.push(d.prepend[i])
+        if (pre.length > 0) { arr = pre.concat(arr); m.rows(arr); m.insert(0, pre) }
+        var added = []
+        for (i = 0; i < (d.append || []).length; i++) if (keep(d.append[i])) added.push(d.append[i])
+        if (added.length > 0) { arr = arr.concat(added); m.rows(arr); m.append(added) }
+        var set = d.set || []
+        if (set.length > 0) {
+            var by = ({})
+            for (i = 0; i < set.length; i++) by[String(set[i].id)] = set[i]
+            var left = set.length, hit = []
+            arr = arr.slice()
+            for (i = arr.length - 1; i >= 0 && left > 0; i--) {
+                var nr = by[String(arr[i].id)]
+                if (nr === undefined) continue
+                left--
+                if (!keep(nr)) continue
+                arr[i] = nr
+                hit.push(i)
+            }
+            if (hit.length > 0) { m.rows(arr); for (i = 0; i < hit.length; i++) m.changed(hit[i], arr[hit[i]]) }
+        }
+        return { rows: arr, appended: added }
+    }
+    // END timeline-delta pure
+
+    // ws01: apply the queued deltas to mMessages + msgModel. Rows already in the model are never re-parsed or
+    // re-serialised: an older page is ONE insert at index 0 (one rowsInserted, one countChanged, in the page's order),
+    // new lines one append, a changed row (edit, reaction, receipt, redaction) bumps that row's rev only.
+    // false = can't (a full delta, a broken chain, a model out of step): the caller re-reads messagesJson whole.
+    function _applyDeltas() {
+        var ds = conv.timelineDeltaChain(conv._deltaQ, conv._msgRev)
+        conv._deltaQ = []
+        if (ds === null || conv.mMessages.length !== msgModel.count) return false
+        var byId = conv._msgById
+        var hadAnchor = msgView.olderAnchor >= 0
+        var c0 = msgModel.count
+        var appended = 0
+        var ign = []
+        try { ign = conv._ignoredRaw.length > 0 ? JSON.parse(conv._ignoredRaw) : [] } catch (e) { ign = [] }
+        function keep(r) { return !!r && (!ign.length || ign.indexOf(String(r.sender)) < 0) }
+        function items(rows) {
+            var out = []
+            for (var j = 0; j < rows.length; j++) {
+                byId[String(rows[j].id)] = ({ payload: rows[j], rawJson: JSON.stringify(rows[j]) })
+                out.push({ eventId: String(rows[j].id), rev: 0 })
+            }
+            return out
+        }
+        var m = {
+            rows: function (next) { conv.mMessages = next },
+            remove: function (i, row) { delete byId[String(row.id)]; msgModel.remove(i) },
+            insert: function (i, rows) { msgModel.insert(i, items(rows)) },
+            append: function (rows) { msgModel.append(items(rows)) },
+            changed: function (i, row) {
+                byId[String(row.id)] = ({ payload: row, rawJson: JSON.stringify(row) })
+                msgModel.setProperty(i, "rev", msgModel.get(i).rev + 1)
+            }
+        }
+        var arr = conv.mMessages
+        for (var k = 0; k < ds.length; k++) {
+            var res = conv.applyTimelineDelta(arr, ds[k], keep, m)
+            arr = res.rows
+            for (var a = 0; a < res.appended.length; a++) if (res.appended[a].sender !== conv.myId && !(res.appended[a].echo === true)) appended++
+            conv._msgRev = ds[k].rev
+        }
+        if (hadAnchor && msgModel.count !== c0) msgView.olderAnchor = -1
+        if (appended > 0 && !msgView.stickBottom && !msgView.settling) conv.newBelow += appended
+        return true
     }
 
     // BEGIN catching-up pure
@@ -741,18 +864,23 @@ Item {
                 // QA W1: a deleted pin is not counted or listed here (pins.rs shown_pins); the Pinned widget still shows it
                 try { conv.mPinned = conv._pinnedRaw.length > 0 ? JSON.parse(conv._pinnedRaw).filter(function (r) { return r.deleted !== true }) : [] } catch (e) { conv.mPinned = [] }
             }
-            if (conv.room.messagesJson !== conv._messagesRaw) {
-                conv._messagesRaw = conv.room.messagesJson
-                // 10.5.2 (timeline): a string that doesn't parse keeps the rows on screen. JSON.parse used
-                // to throw here AFTER _messagesRaw had taken the bad string, so every later tick compared
-                // equal and the conversation stayed blank until the next live load replaced it.
-                var parsed = null
-                try { parsed = conv._messagesRaw.length > 0 ? JSON.parse(conv._messagesRaw) : [] } catch (e) { parsed = null }
-                if (!Array.isArray(parsed)) {
-                    console.warn("[timeline] unreadable timeline JSON (" + conv._messagesRaw.length + " bytes) — kept what is on screen")
-                    parsed = conv.mMessages
-                } else parsed = conv._dropIgnored(parsed)
-                conv.mMessages = parsed
+            if (conv._needFull || conv._deltaQ.length > 0) {
+                // ws01: the queued deltas when they chain; else the whole timeline, as before
+                var viaDelta = !conv._needFull && conv._applyDeltas()
+                var parsed = conv.mMessages
+                if (!viaDelta) {
+                    conv._needFull = false; conv._deltaQ = []
+                    conv._msgRev = conv._latestRev()
+                    var raw = String(conv.room.messagesJson || "")
+                    // 10.5.2 (timeline): a string that doesn't parse keeps the rows on screen.
+                    parsed = null
+                    try { parsed = raw.length > 0 ? JSON.parse(raw) : [] } catch (e) { parsed = null }
+                    if (!Array.isArray(parsed)) {
+                        console.warn("[timeline] unreadable timeline JSON (" + raw.length + " bytes) — kept what is on screen")
+                        parsed = conv.mMessages
+                    } else parsed = conv._dropIgnored(parsed)
+                    conv.mMessages = parsed
+                }
                 var tu = false
                 for (var ti = 0; ti < parsed.length && !tu; ti++) if (parsed[ti].thread && parsed[ti].thread.unread > 0) tu = true
                 conv.mThreadsUnread = tu
@@ -772,8 +900,10 @@ Item {
                         && conv.app && conv.app.playUiSound) conv.app.playUiSound("receive")
                     conv._soundTail = tailId; conv._soundTailTs = tailTs
                 }
-                if (msgModel.count === 0) conv._rebuildTimeline(conv.mMessages)
-                else conv._syncTimeline(conv.mMessages)
+                if (!viaDelta) {
+                    if (msgModel.count === 0) conv._rebuildTimeline(conv.mMessages)
+                    else conv._syncTimeline(conv.mMessages)
+                }
                 if (conv._markerFrozen) conv._recomputeDivider()
             }
             // The marker is final once the first live load has landed (Rust publishes it before
@@ -931,6 +1061,29 @@ Item {
         }
     }
     TextViewerDialog { id: convTextViewer }
+    // ui-audit ws09: a lightbox opened on a thumbnail gets the full picture when room.openImage has it
+    property var _fullWanted: null   // {id, shown, host}
+    function _wantFull(id, shown, host) {
+        conv._fullWanted = { id: id, shown: shown, host: host }
+        if (conv.room) conv.room.openImage(id)
+    }
+    Connections {
+        target: conv.room
+        function onImageFullChanged() {
+            var w = conv._fullWanted
+            var r = null
+            try { r = JSON.parse(conv.room ? conv.room.imageFull : "") } catch (e) { r = null }
+            if (!w || !r || r.id !== w.id) return
+            conv._fullWanted = null
+            if (r.url && r.url.length > 0 && w.host && w.host.upgradeLightbox) w.host.upgradeLightbox(w.shown, r.url)
+        }
+    }
+    // ui-audit ws09: the picture box the timeline fetches for (a bubble's largest picture × the screen's ratio)
+    readonly property real _imgCapW: Math.max(0, (msgView.width - msgView.barGutter) * 0.74 - 24)
+    readonly property real _imgDpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
+    function _pushImageBox() { if (conv.room && conv._imgCapW > 0) conv.room.setImageBox(conv._imgCapW, 360, conv._imgDpr) }
+    on_ImgCapWChanged: conv._pushImageBox()
+    on_ImgDprChanged: conv._pushImageBox()
     // Mirror of room.mediaResolved for the inline video players.
     property var mResolvedMedia: ({})
     property string _resolvedRaw: ""
@@ -947,7 +1100,7 @@ Item {
     // account safety (safety.rs): what someone I ignore already sent stays off screen (the server sends no more); the
     // web's useRoomTimeline does the same. A change of the list re-reads the timeline.
     readonly property string _ignoredRaw: (conv.app && conv.app.settings) ? String(conv.app.settings.ignoredJson || "") : ""
-    on_IgnoredRawChanged: conv._messagesRaw = ""   // the next poll re-parses (and filters) the timeline
+    on_IgnoredRawChanged: conv._needFull = true   // the next poll re-parses (and filters) the timeline
     function _dropIgnored(rows) {
         var ign = []
         try { ign = conv._ignoredRaw.length > 0 ? JSON.parse(conv._ignoredRaw) : [] } catch (e) { ign = [] }
@@ -992,13 +1145,13 @@ Item {
     property string _saveId: ""
     FileDialog {
         id: saveMediaDialog
-        title: "Save attachment"
+        title: qsTr("Save attachment")
         fileMode: FileDialog.SaveFile
         onAccepted: if (conv._saveId.length > 0) conv.room.saveMediaAs(conv._saveId, String(selectedFile))
     }
     FileDialog {
         id: attachDialog
-        title: "Send a file or image"
+        title: qsTr("Send a file or image")
         fileMode: FileDialog.OpenFiles
         onAccepted: { for (var i = 0; i < selectedFiles.length; i++) conv.stageFile(String(selectedFiles[i])) }
     }
@@ -1058,9 +1211,9 @@ Item {
             msgView.kbHold = false
             if (!msgView.activeFocus) { msgView.kbIndex = -1; msgView.kbEventId = "" }
         })
-        Controls.Menu {
+        ThMenuBase {
             id: reactSub
-            title: "React"
+            title: qsTr("React")
             enabled: !conv.ctxMsgRedacted && !conv.ctxMsgEcho
             Repeater {
                 model: ["👍", "❤️", "😂", "🔥", "🎉", "🦊"]
@@ -1072,13 +1225,13 @@ Item {
             }
             Controls.MenuSeparator {}
             Controls.MenuItem {
-                text: "More…"
+                text: qsTr("More…")
                 icon.name: "list-add-symbolic"
                 onTriggered: reactPicker.open()
             }
         }
         Controls.MenuItem {
-            text: "Reply"
+            text: qsTr("Reply")
             icon.name: "mail-reply-sender-symbolic"
             visible: !conv.ctxMsgRedacted && !conv.ctxMsgEcho
             height: visible ? implicitHeight : 0
@@ -1086,14 +1239,14 @@ Item {
         }
         Controls.MenuItem {
             // threads (docs/THREADS.md): open (or start) this message's thread in the Threads panel
-            text: "Reply in thread"
+            text: qsTr("Reply in thread")
             icon.name: "dialog-messages-symbolic"
             visible: conv.ctxMsgCanThread
             height: visible ? implicitHeight : 0
             onTriggered: conv.threadOpenRequested(conv.ctxMsgId, null)
         }
         Controls.MenuItem {
-            text: "Edit"
+            text: qsTr("Edit")
             icon.name: "document-edit-symbolic"
             // 10.1 (TH-MSG-01): never on media — an edit sends m.text, which REPLACES the attachment.
             visible: conv.ctxMsgMine && !conv.ctxMsgRedacted && !conv.ctxMsgEcho && !conv.ctxMsgIsMedia && !conv.ctxMsgIsDice && !conv.ctxMsgIsPoll
@@ -1101,14 +1254,14 @@ Item {
             onTriggered: conv.startEdit(conv.ctxMsgId, conv.ctxMsgBody)
         }
         Controls.MenuItem {
-            text: conv.ctxMsgPinned ? "Unpin" : "Pin message"
+            text: conv.ctxMsgPinned ? qsTr("Unpin") : qsTr("Pin message")
             icon.name: "window-pin-symbolic"   // 10.1 (TH-ICON-01): "pin-symbolic" is not in the pack
             visible: conv.mCanPin && !conv.ctxMsgRedacted && !conv.ctxMsgEcho
             height: visible ? implicitHeight : 0
             onTriggered: conv.room.pinMessage(conv.ctxMsgId, !conv.ctxMsgPinned)
         }
         Controls.MenuItem {
-            text: "Save as…"
+            text: qsTr("Save as…")
             icon.name: "document-save-symbolic"
             visible: conv.ctxMsgIsMedia && !conv.ctxMsgRedacted && !conv.ctxMsgEcho
             height: visible ? implicitHeight : 0
@@ -1117,7 +1270,7 @@ Item {
         Controls.MenuItem {
             // Memories photos (docs/MEMORIES-PHOTOS.md): my own image onto / off my Memories list; removing
             // never deletes the message (the web's "memories-photo" menu item, the same words)
-            text: LinkGate.plain(conv.ctxMsgInMemories ? "Remove from Memories" : "Add to Memories")
+            text: LinkGate.plain(conv.ctxMsgInMemories ? qsTr("Remove from Memories") : qsTr("Add to Memories"))
             icon.name: conv.ctxMsgInMemories ? "list-remove-symbolic" : "image-x-generic"
             visible: conv.ctxMsgIsImage && conv.ctxMsgMine && !conv.ctxMsgRedacted && !conv.ctxMsgEcho && conv.ctxMsgId.indexOf("$") === 0
             height: visible ? implicitHeight : 0
@@ -1134,7 +1287,7 @@ Item {
             onTriggered: { conv.copyText(conv.ctxMsgBody); conv._toast("Text copied", "short") }   // A39.5: as Copy link does
         }
         Controls.MenuItem {
-            text: "Copy link"
+            text: qsTr("Copy link")
             icon.name: "link-symbolic"
             visible: !conv.ctxMsgEcho
             height: visible ? implicitHeight : 0
@@ -1159,7 +1312,7 @@ Item {
         }
         Controls.MenuSeparator {}
         Controls.MenuItem {
-            text: "Delete"
+            text: qsTr("Delete")
             icon.name: "delete-symbolic"
             // A30.0: a moderator (the room's redact level) may delete anyone's message, as the role promises
             visible: (conv.ctxMsgMine || (!!conv.room && conv.room.canRedactOthers === true)) && !conv.ctxMsgRedacted && !conv.ctxMsgEcho
@@ -1192,10 +1345,10 @@ Item {
     ConfirmDialog {
         id: msgDeleteConfirm
         app: conv.app
-        dialogTitle: "Delete message?"
-        confirmText: "Delete"
+        dialogTitle: qsTr("Delete message?")
+        confirmText: qsTr("Delete")
         destructive: true
-        message: "Delete this message for everyone?"
+        message: qsTr("Delete this message for everyone?")
         onConfirmed: conv.room.redactMessage(conv.ctxMsgId)
     }
     // P21: "/word" that isn't a command asks before it goes out as text (web Composer.tsx + lib/markdown.ts
@@ -1271,12 +1424,12 @@ Item {
             anchors.fill: parent
             visible: parent.containsDrag
             color: Th.dropInlineBg
-            radius: 8
+            radius: Tokens.radius
             border.width: 2
             border.color: Th.dropInlineBorder
             Controls.Label {
                 anchors.centerIn: parent
-                text: "Drop to attach — you can add a message before it goes"
+                text: qsTr("Drop to attach — you can add a message before it goes")
                 color: Th.dropInlineFg
                 font.bold: true
             }
@@ -1302,7 +1455,7 @@ Item {
             var o = JSON.parse(raw)
             return JSON.parse(conv.app.ambience.parse(JSON.stringify(o.content), o.sender))
         }
-        // sun-gamebg: the game people here play, where the room set no background of its own (docs: testvectors/gamebg)
+        // the game people here play, where the room set no background of its own (docs: testvectors/gamebg)
         artShown: chatGameArt.hasArt
         GameArtLayer {
             id: chatGameArt
@@ -1432,13 +1585,20 @@ Item {
             property real wheelRun: 0   // px asked for in the current run (the gate reads it)
             NumberAnimation {
                 id: wheelAnim
-                target: msgView; property: "contentY"
+                target: msgView; property: "_glideY"   // ws02: drives contentY through _glideShift (below)
                 duration: Motion.durSlow; easing.type: Easing.OutCubic
                 onFinished: msgView._afterScroll()
             }
+            // UI audit ws02: the glide animates _glideY and contentY follows it plus _glideShift, so when rows land above
+            // the reader and the anchor has to move the content (TimelineAnchor.moved), the glide is shifted by the same
+            // amount and runs on — it used to be stopped by every page landing.
+            property real _glideY: 0
+            property real _glideShift: 0
+            on_GlideYChanged: if (wheelAnim.running) contentY = _glideY + _glideShift
+            function _shiftGlide(dy) { if (wheelAnim.running) { _glideShift += dy; wheelGoal += dy } }
             function _clampY(y) { return Math.max(originY, Math.min(y, originY + Math.max(0, contentHeight - height))) }
             // Scroll by `dy` px: animated (wheel notches, PgUp/PgDn — successive notches extend
-            // the same run, so five quick clicks glide five steps) or immediate (touchpad).
+            // the same run, so five quick clicks glide five steps) or immediate (touchpads, sub-notch wheels).
             function scrollBy(dy, animate) {
                 settling = false; settleTimer.stop()
                 var from = wheelAnim.running ? wheelGoal : contentY
@@ -1448,6 +1608,7 @@ Item {
                 wheelAnim.stop()
                 if (!animate || Math.abs(goal - contentY) < 2) { contentY = goal; _afterScroll(); return }
                 wheelGoal = goal
+                _glideShift = 0
                 wheelAnim.from = contentY; wheelAnim.to = goal; wheelAnim.start()
             }
             // What onMovementEnded does for drags/flicks, for programmatic moves (wheel, keys,
@@ -1479,16 +1640,18 @@ Item {
                 return -1
             }
             // 10.1 (TL-14): pull the next page while there is still a screen and a half above the
-            // reader, anchored on the row under the top edge (+ its sub-row offset) so the page
-            // lands without a lurch. Was: only at the very top, anchored on the first row.
+            // reader. Was: only at the very top.
+            // UI audit ws02: where the page lands is anchorKeeper's job (the row under the top edge, held to the pixel,
+            // whatever moment the rows arrive in); olderAnchor only marks "a page asked for by scrolling is in flight"
+            // for the code that reads it (the bottom pin, the receive sound, the auto-fill). It used to anchor on the
+            // probe at x = contentX — the leftMargin gutter, always -1 — so it fell back to row 0 and the page landed
+            // with row 0 at the top: a jump of up to a screen and a half, and the glide stopped.
             function _maybeLoadOlder() {
                 if (!(conv.mHasMore && !conv.mLoadingOlder && conv.room)) return
                 if ((contentY - originY) >= height * 1.5) return
-                var ti = _topIndexProbe()
-                if (ti < 0) ti = 0
-                var it = itemAtIndex(ti)
-                olderAnchorOff = it ? (contentY - it.y) : 0
-                olderAnchor = count - ti
+                olderAnchorOff = 0
+                olderAnchor = count
+                _anchorProbeArm()
                 conv.room.loadOlder()
             }
             property real olderAnchorOff: 0
@@ -1520,12 +1683,35 @@ Item {
                 if (conv._scrollLog) console.log("[scroll] y=" + Math.round(contentY - originY) + "/" + Math.round(Math.max(0, contentHeight - height))
                                                  + " run=" + Math.round(wheelRun) + " atEnd=" + atYEnd + " atTop=" + atYBeginning)
             }
-            WheelHandler {
-                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                onWheel: (ev) => {
-                    if (ev.pixelDelta.y !== 0) msgView.scrollBy(-ev.pixelDelta.y, false)
-                    else if (ev.angleDelta.y !== 0) msgView.scrollBy(-(ev.angleDelta.y / 120) * msgView.wheelStep, true)
+            // ws01 (timeline paging): ask for the next older page DURING a glide — a wheel run (each notch extends
+            // the animation, so onFinished only comes when the reader pauses), a flick or a drag — the moment the
+            // view comes within _maybeLoadOlder's distance of the top, not when the movement ends. A reader gliding
+            // up used to reach the top and wait there for the page. Reads the controller's own loadingOlder (the
+            // mirrored flag lags a tick), so a page in flight is never asked for twice.
+            Connections {
+                target: msgView
+                function onContentYChanged() {
+                    if (!(msgView.moving || wheelAnim.running) || msgView.olderAnchor >= 0) return
+                    if (!conv.room || conv.room.loadingOlder || !conv.mHasMore) return
+                    if ((msgView.contentY - msgView.originY) >= msgView.height * 1.5) return
+                    msgView._maybeLoadOlder()
                 }
+            }
+            // ui-audit ws03: the wheel. Notches glide wheelStep each; sub-notch angleDelta (Windows precision touchpads,
+            // high-resolution wheels) and pixelDelta move 1:1 at once. The rules: TimelineWheel.qml.
+            TimelineWheel {
+                scroller: msgView
+                notchPx: msgView.wheelStep
+                log: conv._scrollLog
+            }
+            // --tinhat-scrolllog (ui-audit ws03): one "[wy]" line per position change next to the "[wheel]" lines above,
+            // so a gate can measure the distance asked vs moved, the lag behind the input and the tail after it. y = contentY
+            // (what moves on screen); originY is printed apart: it shifts whenever the list re-estimates the rows above
+            // (variable row heights) while nothing visible moves.
+            Connections {
+                target: msgView
+                enabled: conv._scrollLog
+                function onContentYChanged() { console.log("[wy] t=" + Date.now() + " y=" + msgView.contentY.toFixed(2) + " oy=" + msgView.originY.toFixed(2)) }
             }
 
             property bool stickBottom: true
@@ -1536,7 +1722,9 @@ Item {
                 return contentHeight <= height
                     || (contentY - originY) >= contentHeight - height - bottomSlack   // originY-relative
             }
-            onContentYChanged: if (!settling) stickBottom = calcNearBottom()
+            // ws02: not while the anchor holds a row — a page that arrives as a rebuild empties the model for a moment, and
+            // "near the bottom" of an empty list latched the pin, which then threw the reader to the end
+            onContentYChanged: if (!settling && !anchorKeeper.busy) stickBottom = calcNearBottom()
             // P2 a: every scroll may bring the NEW line on screen (the pill goes then)
             Connections {
                 target: msgView
@@ -1592,6 +1780,67 @@ Item {
                         })
                 }
             }
+            // UI audit ws02: what a page landing does to the reader, measured (--tinhat-scrolllog only). Armed when a
+            // scroll asks for an older page. The first model change of the landing (the view has not applied it yet, so
+            // this is what is on screen) takes the row under the top edge and its screen y; then the row's screen y is
+            // sampled 8 times, one frame (16 ms) apart, whatever happens in between (inserted rows, a
+            // reset, a deferred fix-up). One "[anchor] landed" line per page: the frame-by-frame moves of that row (a
+            // glide moves it a few px a frame; a jump shows as one big move or as "gone" = not even instantiated, more
+            // than the view's cache away), and whether a wheel/key glide or a flick ran before and after.
+            property bool _probeArmed: false
+            property string _probeId: ""
+            property real _probePre: 0
+            property bool _probeGlidePre: false
+            property bool _probeFlickPre: false
+            property int _probeCount0: 0
+            property var _probeYs: []
+            function _anchorProbeArm() {
+                if (!conv._scrollLog || _probeId.length > 0) return
+                _probeArmed = true
+                console.log("[anchor] page asked: rows=" + count + " y=" + Math.round(contentY - originY)
+                            + " glide=" + wheelAnim.running + " flick=" + flicking)
+            }
+            function _probeYOf(id) {
+                for (var r = 0; r < count; r++) if (msgModel.get(r).eventId === id) { var it = itemAtIndex(r); return it ? it.y - contentY : NaN }
+                return NaN
+            }
+            function _anchorProbeBefore() {
+                if (!_probeArmed || _probeId.length > 0) return
+                var i = _rowAtTop()
+                var it = i >= 0 ? itemAtIndex(i) : null
+                if (!it) return
+                _probeId = msgModel.get(i).eventId
+                _probePre = it.y - contentY
+                _probeCount0 = count
+                _probeGlidePre = wheelAnim.running
+                _probeFlickPre = flicking
+                _probeYs = []
+            }
+            function _anchorProbeFrame() {
+                if (_probeId.length === 0) return
+                var ys = _probeYs
+                ys.push(_probeYOf(_probeId))
+                _probeYs = ys
+                if (ys.length < 8) return
+                var moves = [], prev = _probePre
+                for (var k = 0; k < ys.length; k++) { moves.push(isNaN(ys[k]) ? "gone" : String(Math.round((ys[k] - prev) * 10) / 10)); if (!isNaN(ys[k])) prev = ys[k] }
+                if (count > _probeCount0) {
+                    console.log("[anchor] landed: +" + (count - _probeCount0) + " rows; top row y " + Math.round(_probePre * 10) / 10
+                                + " moves per frame " + moves.join(" ")
+                                + " | glide " + _probeGlidePre + "->" + wheelAnim.running + " flick " + _probeFlickPre + "->" + flicking)
+                    _probeArmed = false
+                }
+                _probeId = ""
+            }
+            Connections {
+                target: msgModel
+                enabled: msgView._probeArmed
+                function onRowsAboutToBeInserted() { msgView._anchorProbeBefore() }
+                function onRowsAboutToBeRemoved() { msgView._anchorProbeBefore() }
+                function onModelAboutToBeReset() { msgView._anchorProbeBefore() }
+            }
+            // ~one sample a frame (16 ms) — a Timer, so an idle window (no frames) still finishes the line
+            Timer { interval: 16; repeat: true; running: msgView._probeId.length > 0; onTriggered: msgView._anchorProbeFrame() }
             // 10.1 (TL-04): rows appended at the tail move nothing above the reader — only a
             // change of the FIRST row (a prepend / rebuild) needs the top row re-anchored.
             property string _firstId: ""
@@ -1600,17 +1849,32 @@ Item {
                 var first = count > 0 ? msgModel.get(0).eventId : ""
                 var prepended = _firstId.length > 0 && first !== _firstId
                 _firstId = first
-                if (olderAnchor >= 0) {
-                    wheelAnim.stop()
-                    positionViewAtIndex(Math.max(0, count - olderAnchor), ListView.Beginning)
-                    if (olderAnchorOff > 0) contentY += olderAnchorOff
+                // UI audit ws02: rows that arrived or left above a reader who is not at the bottom (an older page, a
+                // hunt, a rebuild) leave the row under the top edge where it was, to the pixel; a running glide or
+                // flick runs on. Replaces the olderAnchor index jump (wheelAnim.stop + positionViewAtIndex on every
+                // row) and the topIndex re-anchor (topIndex was always -1: the gutter probe).
+                if (anchorKeeper.restore() || anchorKeeper.busy) {
                 } else if (stickBottom) {
                     positionViewAtEnd()
                     // One receipt per sync BATCH, not per row (deferred + deduped).
                     if (conv.reader && conv.attending && !_markReadQueued) { _markReadQueued = true; Qt.callLater(msgView._markReadAtBottom) }
-                } else if (prepended && topIndex >= 0 && topIndex < count) {
-                    positionViewAtIndex(topIndex, ListView.Beginning)
                 }
+            }
+            TimelineAnchor {
+                id: anchorKeeper
+                view: msgView
+                model: msgModel
+                enabled: !msgView.stickBottom
+                onMoved: (dy) => msgView._shiftGlide(dy)
+            }
+            Connections {
+                target: msgModel
+                function onRowsAboutToBeInserted() { anchorKeeper.capture() }
+                function onRowsAboutToBeRemoved() { anchorKeeper.capture() }
+                function onModelAboutToBeReset() { anchorKeeper.capture() }
+                function onRowsInserted(parent, first, last) { anchorKeeper.inserted(first, last) }
+                function onRowsRemoved(parent, first, last) { anchorKeeper.removed(first, last) }
+                function onModelReset() { anchorKeeper.reset() }
             }
             property bool _markReadQueued: false
             function _markReadAtBottom() { _markReadQueued = false; if (conv.reader && conv.attending && conv.room) conv.room.markRead() }
@@ -1631,7 +1895,7 @@ Item {
             Timer { id: settleTimer; interval: 900; onTriggered: msgView.settling = false }
             onMovingChanged: if (moving) { settling = false; settleTimer.stop() }
             onDraggingChanged: if (dragging) { settling = false; settleTimer.stop() }
-            function pinBottom() { if ((stickBottom || settling) && olderAnchor < 0) positionViewAtEnd() }
+            function pinBottom() { if ((stickBottom || settling) && olderAnchor < 0 && !anchorKeeper.busy) positionViewAtEnd() }
             onContentHeightChanged: {
                 if (settling) {
                     if (Date.now() - _settleStart > 4000) settling = false
@@ -1655,15 +1919,27 @@ Item {
 
             // 10.1 (TL-14): the start of the conversation is a stable header row — hitting the
             // beginning used to look exactly like a load that stopped working.
+            // UI audit ws02: while older history exists the header is placeholder rows instead (TimelineSkeleton) —
+            // where the next page lands; they breathe while it loads. Hidden after a failed page (the status says so).
             header: Item {
                 width: msgView.width
-                height: (!conv.mHasMore && msgView.count > 0) ? Kirigami.Units.gridUnit * 2.4 : 0
+                readonly property bool skeleton: conv.mHasMore && msgView.count > 0 && conv.mStatus.length === 0
+                height: (!conv.mHasMore && msgView.count > 0) ? Kirigami.Units.gridUnit * 2.4
+                      : skeleton ? skel.implicitHeight : 0
                 visible: height > 0
                 Controls.Label {
                     anchors.centerIn: parent
-                    text: "This is the start of the conversation"
+                    visible: !conv.mHasMore
+                    text: qsTr("This is the start of the conversation")
                     color: Th.timelineStartFg
                     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
+                }
+                TimelineSkeleton {
+                    id: skel
+                    width: parent.width - msgView.barGutter
+                    height: implicitHeight
+                    visible: parent.skeleton
+                    loading: conv.mLoadingOlder
                 }
             }
             // D09.3: "Waiting for Sam to join" under the last message of a DM the other person hasn't accepted yet
@@ -1711,12 +1987,12 @@ Item {
                 border.color: Th.timelineJumpBorderUnread
                 Accessible.role: Accessible.Button
                 Accessible.name: "Jump to NEW"
-                Accessible.description: "Jump to where you left off"
+                Accessible.description: qsTr("Jump to where you left off")
                 Accessible.onPressAction: conv.jumpToNew()
                 Row {
                     id: newPillRow
                     anchors.centerIn: parent
-                    spacing: 6
+                    spacing: Tokens.space3
                     ThIcon {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 16; height: 16
@@ -1741,9 +2017,9 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: conv.jumpToNew()
                 }
-                Controls.ToolTip.text: "Jump to where you left off"
+                Controls.ToolTip.text: qsTr("Jump to where you left off")
                 Controls.ToolTip.visible: newPillMa.containsMouse
-                Controls.ToolTip.delay: 500
+                Controls.ToolTip.delay: Tokens.tipDelay
             }
 
             // Jump-to-latest chip (pinned to the viewport). 9.3: says how many arrived below.
@@ -1764,7 +2040,7 @@ Item {
                 Row {
                     id: jumpRow
                     anchors.centerIn: parent
-                    spacing: 6
+                    spacing: Tokens.space3
                     Controls.Label {
                         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                         anchors.verticalCenter: parent.verticalCenter
@@ -1790,9 +2066,9 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: msgView.jumpToLatest()
                 }
-                Controls.ToolTip.text: conv.newBelow > 0 ? "Jump to the new messages" : "Jump to the latest message"
+                Controls.ToolTip.text: conv.newBelow > 0 ? qsTr("Jump to the new messages") : qsTr("Jump to the latest message")
                 Controls.ToolTip.visible: jumpMa.containsMouse
-                Controls.ToolTip.delay: 500
+                Controls.ToolTip.delay: Tokens.tipDelay
             }
 
             delegate: Item {
@@ -1829,7 +2105,7 @@ Item {
                 Column {
                     id: col
                     width: parent.width
-                    spacing: 2
+                    spacing: Tokens.space1
                     // P22: the space above a new sender's group follows the person's density (Compact ½, Comfortable ×2)
                     topPadding: msgDelegate.grouped ? 1 : Th.gap(Kirigami.Units.smallSpacing)
 
@@ -1845,7 +2121,7 @@ Item {
                             text: conv._dayLabel(msgDelegate.modelData.ts)
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                             color: Th.timelineDayPillFg
-                            leftPadding: 10; rightPadding: 10; topPadding: 2; bottomPadding: 2
+                            leftPadding: Tokens.space5; rightPadding: Tokens.space5; topPadding: Tokens.space1; bottomPadding: Tokens.space1
                             background: Rectangle { color: Th.timelineDayPillBg; radius: height / 2 }
                         }
                     }
@@ -1857,7 +2133,7 @@ Item {
                         height: visible ? 18 : 0
                         Rectangle {
                             anchors.left: parent.left; anchors.right: newTag.left
-                            anchors.rightMargin: 6
+                            anchors.rightMargin: Tokens.space3
                             anchors.verticalCenter: parent.verticalCenter
                             height: 1
                             // the token's alpha stays the item's opacity (docs/MIGRATING-THEME.md §3.8)
@@ -1867,9 +2143,9 @@ Item {
                         Controls.Label {
                             id: newTag
                             anchors.right: parent.right
-                            anchors.rightMargin: 4
+                            anchors.rightMargin: Tokens.space2
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "NEW"
+                            text: qsTr("NEW")
                             font.bold: true
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.85 * Th.textScale
                             color: Th.timelineNewLineFg
@@ -1893,6 +2169,7 @@ Item {
                         formatted: msgDelegate.modelData.formatted !== undefined ? msgDelegate.modelData.formatted : ""
                         msgtype: msgDelegate.modelData.msgtype !== undefined ? msgDelegate.modelData.msgtype : "m.text"
                         media: msgDelegate.modelData.media !== undefined ? msgDelegate.modelData.media : ""
+                        mediaFull: msgDelegate.modelData.mediaFull !== false   // ui-audit ws09 (absent = an older row: the file)
                         mediaBusy: conv.room ? String(conv.room.mediaBusy || "") : ""   // 10.1 (TH-MSG-13)
                         mimetype: msgDelegate.modelData.mimetype !== undefined ? msgDelegate.modelData.mimetype : ""
                         canOpen: msgDelegate.modelData.canOpen === true   // security review 2026-10-26 (viewer.rs)
@@ -1906,6 +2183,7 @@ Item {
                             var h_ = (conv.host && conv.host.openLightbox) ? conv.host : conv.app   // 10.1 (TH-FLOAT-08)
                             if (h_ && h_.openLightbox) h_.openLightbox(url, w, h, alt)
                         }
+                        onFullImageWanted: (id, shown) => conv._wantFull(id, shown, (conv.host && conv.host.openLightbox) ? conv.host : conv.app)
                         onMediaClicked: (id) => conv.room.openMedia(id)
                         onSaveRequested: (eventId, suggestedName) => conv.askSaveMedia(eventId, suggestedName)
                         onVideoPlayRequested: (id) => conv.room.resolveMedia(id)
@@ -1989,12 +2267,12 @@ Item {
                     // a link to a room this account isn't in (RoomMissing.qml; the web's roomMissing.ts says the same)
                     readonly property bool _missing: roomMissing.isMissing(conv.mStatus)
                     iconName: conv.mStatus.length > 0 && !_missing ? "network-disconnect-symbolic" : (conv.waitingFor.length > 0 ? "contact-new-symbolic" : "dialog-messages-symbolic")
-                    title: _loading ? "" : (_missing ? roomMissing.title : conv.mStatus.length > 0 ? "Couldn't load this conversation" : (conv.waitingFor.length > 0 ? conv.waitingFor : "No messages"))
-                    explanation: _loading ? "" : (conv.mStatus.length > 0 ? conv.mStatus : (conv.waitingFor.length > 0 ? conv.waitingExplain : "Say something to get started."))
+                    title: _loading ? "" : (_missing ? roomMissing.title : conv.mStatus.length > 0 ? qsTr("Couldn't load this conversation") : (conv.waitingFor.length > 0 ? conv.waitingFor : qsTr("No messages")))
+                    explanation: _loading ? "" : (conv.mStatus.length > 0 ? conv.mStatus : (conv.waitingFor.length > 0 ? conv.waitingExplain : qsTr("Say something to get started.")))
                     // QOL A29.0 / A29.3: the loading state says what loads; a failed load is no dead end (a missing room has
                     // its own way back instead of Try again)
                     loadingLabel: "Loading messages…"
-                    actionText: !_loading && conv.mStatus.length > 0 && !_missing ? "Try again" : ""
+                    actionText: !_loading && conv.mStatus.length > 0 && !_missing ? qsTr("Try again") : ""
                     onActionClicked: { conv.room.refresh() }
                     action: _missing && conv.primary ? missingBack : null
                 }
@@ -2015,7 +2293,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
                 color: Th.timelineEmptyFg
-                text: "No messages yet — say something."
+                text: qsTr("No messages yet — say something.")
             }
             ThBusyIndicator {   // 11.0 (GPU.md §2.5): still
                 parent: msgView   // 10.1 (TH-TL-07)
@@ -2123,7 +2401,7 @@ Item {
                 Behavior on implicitHeight { NumberAnimation { duration: Motion.durSlow; easing.type: Easing.OutCubic } }
                 Behavior on opacity { NumberAnimation { duration: Motion.dur } }
                 color: Th.replyBg
-                radius: 6
+                radius: Tokens.radiusSm
                 RowLayout {
                     id: ctxBarRow
                     anchors.fill: parent
@@ -2135,7 +2413,7 @@ Item {
                         spacing: 0
                         Controls.Label {
                             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
-                            text: conv.editToId.length > 0 ? "Editing message" : ("Replying to " + (conv.replyToName.length > 0 ? conv.replyToName : "a message"))
+                            text: conv.editToId.length > 0 ? qsTr("Editing message") : ("Replying to " + (conv.replyToName.length > 0 ? conv.replyToName : "a message"))
                             color: Th.replyTitleFg
                             font.bold: true
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
@@ -2150,11 +2428,11 @@ Item {
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                         }
                     }
-                    Controls.ToolButton {
+                    ThToolButton {
                         icon.name: "window-close-symbolic"
                         Controls.ToolTip.text: "Cancel (Esc)"
                         Controls.ToolTip.visible: hovered
-                        Controls.ToolTip.delay: 400
+                        Controls.ToolTip.delay: Tokens.tipDelay
                         // L1 A09.0: the ✕ does what Escape does: drop the reply/edit target, keep the typed text
                         // and the staged files (it used to wipe both on one click)
                         onClicked: { conv.cancelTarget(); composer.forceActiveFocus() }
@@ -2169,7 +2447,7 @@ Item {
                 Layout.rightMargin: Kirigami.Units.smallSpacing
                 Layout.topMargin: visible ? Kirigami.Units.smallSpacing : 0
                 visible: conv.staged.length > 0
-                spacing: 6
+                spacing: Tokens.space3
                 Repeater {
                     model: conv.staged
                     delegate: Rectangle {
@@ -2177,7 +2455,7 @@ Item {
                         required property int index
                         width: modelData.isImage ? 96 : Math.min(240, fileChip.implicitWidth + 40)
                         height: modelData.isImage ? 96 : 40
-                        radius: 8
+                        radius: Tokens.radius
                         color: Th.composerStagedBg
                         border.width: 1
                         border.color: Th.composerStagedBorder
@@ -2195,9 +2473,9 @@ Item {
                         RowLayout {
                             id: fileChip
                             anchors.fill: parent
-                            anchors.leftMargin: 8; anchors.rightMargin: 30
+                            anchors.leftMargin: Tokens.space4; anchors.rightMargin: 30
                             visible: !modelData.isImage
-                            spacing: 6
+                            spacing: Tokens.space3
                             Kirigami.Icon { source: "document-send-symbolic"; Layout.preferredWidth: 18; Layout.preferredHeight: 18 }
                             Controls.Label { textFormat: Text.PlainText; Layout.fillWidth: true; text: modelData.name; elide: Text.ElideMiddle; color: Th.composerStagedFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                             Controls.Label { textFormat: Text.PlainText; visible: text.length > 0; text: conv.fmtSize(modelData.size); color: Th.composerStagedFg; opacity: 0.7; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
@@ -2211,7 +2489,7 @@ Item {
                         }
                         Controls.ToolTip.text: modelData.name + (conv.fmtSize(modelData.size).length > 0 ? " · " + conv.fmtSize(modelData.size) : "")
                         Controls.ToolTip.visible: chipHover.hovered
-                        Controls.ToolTip.delay: 500
+                        Controls.ToolTip.delay: Tokens.tipDelay
                         HoverHandler { id: chipHover }
                     }
                 }
@@ -2258,7 +2536,7 @@ Item {
                 Layout.bottomMargin: conv._islandBox ? 0 : 9
                 // islands C2 (ISLANDS-ARCH §4.2): a whole number of pixels at 1-3 lines (the dock host measures it)
                 implicitHeight: Math.ceil(composerGrid.implicitHeight) + 8
-                radius: 12
+                radius: Tokens.radiusLg
                 // 9.3: a real field in Legacy too — the Basic style (Windows, the rig) draws no frame,
                 // so the composer was a bare placeholder line floating over the typing strip.
                 color: conv._islandBox ? "transparent" : Th.composerBg
@@ -2271,8 +2549,8 @@ Item {
             RowLayout {
                 id: composerGrid
                 anchors.fill: parent
-                anchors.margins: 4
-                spacing: 2
+                anchors.margins: Tokens.space2
+                spacing: Tokens.space1
 
                 // 11.0 buttons: the composer's left row (composer.start: the + by default) — a one-row grid in the
                 // composer's first cell; the row's order places the composer's own buttons (Layout.column), anything
@@ -2289,7 +2567,7 @@ Item {
                         visible: crowStart.shows("composer.attach")
                         app: conv.app
                         iconName: "list-add-symbolic"
-                        tip: "Attach a file or image (or drag one into the chat)"
+                        tip: qsTr("Attach a file or image (or drag one into the chat)")
                         enabled: conv.room && conv.room.roomId.length > 0
                         onClicked: attachDialog.open()
                     }
@@ -2310,6 +2588,7 @@ Item {
                 }
             // ---- Composer (multiline; Enter sends, Shift+Enter newline) ----
             Controls.ScrollView {
+                Controls.ScrollBar.vertical: FoxScrollBar {}
                 Layout.fillWidth: true
                 Layout.minimumWidth: Kirigami.Units.gridUnit * 8   // 10.1 (TH-CONV-12): the input wins the shrink fight
                 Layout.maximumHeight: Kirigami.Units.gridUnit * 8
@@ -2320,6 +2599,19 @@ Item {
                     color: palette.text
                     placeholderTextColor: palette.placeholderText
                     Component.onCompleted: { background = null; leftPadding = 10; rightPadding = 10; topPadding = 7; bottomPadding = 6 }
+                    // ws10b spell check (docs/SPELLCHECK.md): ComposerSpellCheck draws the underline and owns the menu on every
+                    // style (its right-button area takes the press before the Basic/Fusion stock menu or Breeze's own can open;
+                    // it switches Qt 6.9+'s stock menu off with a Qt-6.8-safe Binding, see there). The Breeze
+                    // style's own Sonnet highlighter stays off even when KDE's "spell check by default" is on.
+                    Kirigami.SpellCheck.enabled: false
+                    ComposerSpellCheck {
+                        id: composerSpell
+                        anchors.fill: parent
+                        target: composer
+                        app: conv.app
+                        pasteHandler: function () { return conv.pasteAttachments() }
+                        mentionNames: composer._mentions.map(function (m) { return m.name })
+                    }
                     property bool _typingActive: false
                     // @mentions picked from autocomplete: [{name, userId}].
                     property var _mentions: []
@@ -2407,8 +2699,8 @@ Item {
                         return false
                     }
                     wrapMode: TextEdit.Wrap
-                    placeholderText: conv.editToId.length > 0 ? "Edit your message…"
-                        : (conv.replyToId.length > 0 ? "Reply…" : (conv.threadRoot.length > 0 ? "Reply in thread…" : "Message " + conv._shownName))
+                    placeholderText: conv.editToId.length > 0 ? qsTr("Edit your message…")
+                        : (conv.replyToId.length > 0 ? qsTr("Reply…") : (conv.threadRoot.length > 0 ? qsTr("Reply in thread…") : "Message " + conv._shownName))
                     // a11y pass: a screen reader names the field after what it is for (the web's aria-label)
                     Accessible.name: placeholderText
                     Keys.onUpPressed: (event) => {
@@ -2461,6 +2753,8 @@ Item {
                         if (event.key === Qt.Key_PageUp) { msgView.pageBy(-1); event.accepted = true }
                         else if (event.key === Qt.Key_PageDown) { msgView.pageBy(1); event.accepted = true }
                         else if (event.matches(StandardKey.Paste)) { if (conv.pasteAttachments()) event.accepted = true }
+                        // ws10b: the Menu key / Shift+F10 open the composer's menu (spelling suggestions) at the caret
+                        else if (event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier))) { composerSpell.openAtCaret(); event.accepted = true }
                     }
                     Keys.onReturnPressed: (event) => composer._enter(event)
                     Keys.onEnterPressed: (event) => composer._enter(event)
@@ -2475,18 +2769,19 @@ Item {
                     onTextChanged: { conv.composerTextChanged(); composer._updateMention() }
 
                     // @mention autocomplete — focus:false so typing stays in the composer.
-                    Controls.Popup {
+                    ThPopup {
                         id: mentionPopup
                         focus: false
                         y: -height - 4
                         x: 0
                         width: 280
                         height: Math.min(Math.max(mentionList.count, 1) * 34 + 8, 210)
-                        padding: 4
+                        padding: Tokens.space2
                         closePolicy: Controls.Popup.CloseOnPressOutside
-                        background: Rectangle { color: Th.composerAutocompleteBg; border.color: Th.composerAutocompleteBorder; border.width: 1; radius: 8 }
+                        background: Rectangle { color: Th.composerAutocompleteBg; border.color: Th.composerAutocompleteBorder; border.width: 1; radius: Tokens.radius }
                         ListView {
                             id: mentionList
+                            Controls.ScrollBar.vertical: FoxScrollBar {}
                             anchors.fill: parent
                             clip: true
                             model: []
@@ -2498,7 +2793,7 @@ Item {
                                 highlighted: ListView.isCurrentItem
                                 onClicked: composer._pickMention(modelData)
                                 contentItem: RowLayout {
-                                    spacing: 6
+                                    spacing: Tokens.space3
                                     Avatar {
                                         app: conv.app; size: 24
                                         name: modelData.name !== undefined ? modelData.name : ""
@@ -2514,27 +2809,29 @@ Item {
                                     Controls.Label {
                                         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                         Layout.fillWidth: true
-                                        text: modelData.room === true ? "@room — everyone here" : (modelData.name !== undefined ? modelData.name : "")
+                                        text: modelData.room === true ? qsTr("@room — everyone here") : (modelData.name !== undefined ? modelData.name : "")
                                         color: Th.composerAutocompleteFg
                                         elide: Text.ElideRight
                                     }
                                 }
                             }
+                            FoxWheel {}
                         }
                     }
                     // 9.3: :emoji: autocomplete.
-                    Controls.Popup {
+                    ThPopup {
                         id: emojiPopup
                         focus: false
                         y: -height - 4
                         x: 0
                         width: 260
                         height: Math.min(Math.max(emojiList.count, 1) * 30 + 8, 250)
-                        padding: 4
+                        padding: Tokens.space2
                         closePolicy: Controls.Popup.CloseOnPressOutside
-                        background: Rectangle { color: Th.composerAutocompleteBg; border.color: Th.composerAutocompleteBorder; border.width: 1; radius: 8 }
+                        background: Rectangle { color: Th.composerAutocompleteBg; border.color: Th.composerAutocompleteBorder; border.width: 1; radius: Tokens.radius }
                         ListView {
                             id: emojiList
+                            Controls.ScrollBar.vertical: FoxScrollBar {}
                             anchors.fill: parent
                             clip: true
                             model: []
@@ -2546,7 +2843,7 @@ Item {
                                 highlighted: ListView.isCurrentItem
                                 onClicked: composer._pickEmoji(modelData)
                                 contentItem: RowLayout {
-                                    spacing: 8
+                                    spacing: Tokens.space4
                                     Controls.Label { textFormat: Text.PlainText; text: modelData.e; font.pixelSize: Th.px(18) }
                                     Controls.Label {
                                         textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
@@ -2558,9 +2855,11 @@ Item {
                                     }
                                 }
                             }
+                            FoxWheel {}
                         }
                     }
                 }
+                FoxWheel {}
             }
             // 11.0 buttons: the composer's right row (composer.end) — a one-row GridLayout (was a RowLayout; the same
             // geometry) so the row's order places the composer's own buttons; anything else is an ActionButton.
@@ -2577,7 +2876,7 @@ Item {
                     visible: crowEnd.shows("composer.emoji")
                     app: conv.app
                     iconName: "face-smile-symbolic"
-                    tip: "Insert emoji (type :name: for quick search)"
+                    tip: qsTr("Insert emoji (type :name: for quick search)")
                     onClicked: conv.openPopupAt(bubbleEmojiPicker, bubbleEmojiButton)
                     EmojiPicker {
                         id: bubbleEmojiPicker
@@ -2597,17 +2896,17 @@ Item {
                     Layout.row: 0; Layout.column: Math.max(0, crowEnd.colOf("composer.gif"))
                     app: conv.app
                     iconName: "image-x-generic"
-                    label: "GIF"
+                    label: qsTr("GIF")
                     visible: crowEnd.shows("composer.gif") && conv.gif !== null
-                    tip: "Send a GIF"
+                    tip: qsTr("Send a GIF")
                     onClicked: conv.openGifAt(bubbleGifButton)
-                    Controls.Popup {
+                    ThPopup {
                         id: bubbleGifPopup
                         y: -height - 6
                         x: conv.popupX(parent, width)
                         width: 430   // 10.1 (TH-VIS-05): three columns, not two clipped ones
                         height: 430
-                        padding: 8
+                        padding: Tokens.space4
                         modal: false
                         focus: true
                         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside
@@ -2632,15 +2931,15 @@ Item {
                             color: Th.gifBg
                             border.color: Th.gifBorder
                             border.width: 1
-                            radius: 10
+                            radius: Tokens.radiusMd
                         }
                         ColumnLayout {
                             anchors.fill: parent
-                            spacing: 6
+                            spacing: Tokens.space3
                             Kirigami.SearchField {
                                 id: bubbleGifSearch
                                 Layout.fillWidth: true
-                                placeholderText: "Search GIFs…"
+                                placeholderText: qsTr("Search GIFs…")
                                 Kirigami.Theme.inherit: false
                                 Kirigami.Theme.backgroundColor: Th.gifSearchBg
                                 Kirigami.Theme.textColor: Th.gifSearchFg
@@ -2668,7 +2967,7 @@ Item {
                                     Rectangle {
                                         anchors.fill: parent
                                         anchors.margins: 3
-                                        radius: 6
+                                        radius: Tokens.radiusSm
                                         clip: true
                                         color: Th.gifTileBg
                                         Kirigami.ShadowedImage {
@@ -2690,14 +2989,15 @@ Item {
                                         }
                                     }
                                 }
+                                FoxWheel {}
                             }
                             Controls.Label {
                                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignHCenter
                                 visible: bubbleGifPopup.gifs.length === 0
-                                text: (conv.gif && conv.gif.loading) ? "Loading…"
-                                    : (conv.gif && conv.gif.error.length > 0 ? conv.gif.error : "No GIFs")
+                                text: (conv.gif && conv.gif.loading) ? qsTr("Loading…")
+                                    : (conv.gif && conv.gif.error.length > 0 ? conv.gif.error : qsTr("No GIFs"))
                                 color: Th.gifStatusFg
                                 font.pixelSize: Math.round(Kirigami.Theme.smallFont.pixelSize * Th.textScale)
                             }
@@ -2714,7 +3014,7 @@ Item {
                             Controls.Label {
                                 Layout.fillWidth: true
                                 horizontalAlignment: Text.AlignRight
-                                text: "Powered by GIPHY"
+                                text: qsTr("Powered by GIPHY")
                                 color: Qt.alpha(Th.gifCreditFg, 1)   // the token's alpha is the item's opacity (§3.8)
                                 opacity: Th.gifCreditFg.a
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.85 * Th.textScale
@@ -2730,54 +3030,55 @@ Item {
                     opacity: crowEnd.dimmed("soundboard.open") ? 0.5 : 1
                     app: conv.app
                     iconName: "audio-speakers-symbolic"
-                    tip: "Soundboard — Ctrl+Shift+S"
+                    tip: qsTr("Soundboard — Ctrl+Shift+S")
                     enabled: conv.room && conv.room.roomId.length > 0
                     onClicked: { conv.app.soundboardCtl.refresh(conv.room.roomId); conv.app.soundboardPanel.openOrRaise() }
                 }
 
                 // 9.3: pinned messages, when there are any.
-                Controls.ToolButton {
+                ThToolButton {
                     id: pinnedButton
                     Layout.row: 0; Layout.column: Math.max(0, crowEnd.colOf("room.pinned.open"))
                     visible: crowEnd.shows("room.pinned.open") && conv.pinnedCount > 0
                     text: LinkGate.plain("📌 " + conv.pinnedCount)
                     display: Controls.AbstractButton.TextOnly
-                    Controls.ToolTip.text: "Pinned messages"
+                    Controls.ToolTip.text: qsTr("Pinned messages")
                     Controls.ToolTip.visible: hovered
-                    Controls.ToolTip.delay: 400
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     onClicked: conv.openPopupAt(pinnedPopup, pinnedButton)
-                    Controls.Popup {
+                    ThPopup {
                         id: pinnedPopup
                         y: -height - 6
                         x: conv.popupX(parent, width)
                         width: 360
                         height: Math.min(420, pinnedList.contentHeight + 46)
-                        padding: 8
+                        padding: Tokens.space4
                         modal: false
                         focus: true
                         closePolicy: Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside
-                        background: Rectangle { color: Th.composerPinnedBg; border.color: Th.composerPinnedBorder; border.width: 1; radius: 10 }
+                        background: Rectangle { color: Th.composerPinnedBg; border.color: Th.composerPinnedBorder; border.width: 1; radius: Tokens.radiusMd }
                         ColumnLayout {
                             anchors.fill: parent
-                            spacing: 4
-                            Controls.Label { text: "Pinned messages"; color: Th.composerPinnedTitleFg; font.bold: true }
+                            spacing: Tokens.space2
+                            Controls.Label { text: qsTr("Pinned messages"); color: Th.composerPinnedTitleFg; font.bold: true }
                             ListView {
                                 id: pinnedList
+                                Controls.ScrollBar.vertical: FoxScrollBar {}
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 clip: true
                                 model: conv.mPinned
-                                spacing: 4
+                                spacing: Tokens.space2
                                 delegate: Rectangle {
                                     required property var modelData
                                     width: ListView.view ? ListView.view.width : 0
                                     height: pinCol.implicitHeight + 12
-                                    radius: 6
+                                    radius: Tokens.radiusSm
                                     color: pinMa.containsMouse ? Th.composerPinnedRowBgHover : "transparent"
                                     ColumnLayout {
                                         id: pinCol
                                         anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                                        anchors.margins: 6
+                                        anchors.margins: Tokens.space3
                                         spacing: 1
                                         RowLayout { spacing: 0   // mini games v1: the author's prestige token
                                         PrestigeToken { mxid: String(modelData.sender || ""); roomId: conv.room ? String(conv.room.roomId || "") : "" }
@@ -2793,6 +3094,7 @@ Item {
                                         onClicked: { pinnedPopup.close(); conv._jumpTo(modelData.id) }
                                     }
                                 }
+                                FoxWheel {}
                             }
                         }
                     }
@@ -2807,23 +3109,23 @@ Item {
                     opacity: (conv.vnInCall || conv.vs.busyElsewhere === true) ? 0.5 : 1
                     app: conv.app
                     iconName: "audio-input-microphone-symbolic"
-                    tip: conv.vnInCall ? "You're in a call — voice messages are off until you leave"
-                         : (conv.vs.busyElsewhere === true ? "A voice message is being recorded in another room" : "Record a voice message")
+                    tip: conv.vnInCall ? qsTr("You're in a call — voice messages are off until you leave")
+                         : (conv.vs.busyElsewhere === true ? qsTr("A voice message is being recorded in another room") : qsTr("Record a voice message"))
                     Accessible.name: "Record a voice message"
-                    Accessible.description: conv.vnInCall ? "You're in a call — voice messages are off until you leave"
-                                            : (conv.vs.busyElsewhere === true ? "A voice message is being recorded in another room" : "")
+                    Accessible.description: conv.vnInCall ? qsTr("You're in a call — voice messages are off until you leave")
+                                            : (conv.vs.busyElsewhere === true ? qsTr("A voice message is being recorded in another room") : "")
                     onClicked: conv.vnStart()
                 }
                 GlowButton {
                     Layout.row: 0; Layout.column: Math.max(0, crowEnd.colOf("composer.send"))
                     visible: crowEnd.shows("composer.send") && !conv.vnShowMic
                     app: conv.app
-                    text: conv.width < 360 ? "" : (conv.editToId.length > 0 ? "Save" : "Send")
+                    text: conv.width < 360 ? "" : (conv.editToId.length > 0 ? qsTr("Save") : qsTr("Send"))
                     icon.name: "document-send-symbolic"
                     enabled: composer.text.trim().length > 0 || conv.staged.length > 0
-                    Controls.ToolTip.text: conv.editToId.length > 0 ? "Save the edit" : "Send (Enter · Shift+Enter for a new line)"
+                    Controls.ToolTip.text: conv.editToId.length > 0 ? qsTr("Save the edit") : qsTr("Send (Enter · Shift+Enter for a new line)")
                     Controls.ToolTip.visible: hovered
-                    Controls.ToolTip.delay: 600
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     onClicked: conv.sendComposer()
                 }
                 Repeater {
@@ -3018,7 +3320,7 @@ Item {
         // under an armed reply used to leave the reply ARMED — and the next line you typed was
         // quietly threaded under a message from ten minutes ago. Ask for a line of text instead.
         if (plan === "reply-needs-text") {
-            if (conv.app && conv.app.notify) conv.app.notify("Type something to go with the reply, or cancel the reply first", "short")
+            if (conv.app && conv.app.notify) conv.app.notify(qsTr("Type something to go with the reply, or cancel the reply first"), "short")
             return
         }
         // A09.4: an empty edit is refused (it used to close the edit and do nothing)

@@ -11,7 +11,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import dev.tinhat.app
 
-Controls.Dialog {
+ThDialog {
     id: dlg
     property var app: null
     signal deleted()
@@ -72,13 +72,13 @@ Controls.Dialog {
 
     ColumnLayout {
         width: dlg.boxWidth - dlg.leftPadding - dlg.rightPadding
-        spacing: 8
+        spacing: Tokens.space4
         Repeater {
             model: dlg.lines
             RowLayout {
                 required property var modelData
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: Tokens.space3
                 Controls.Label { text: "•"; Layout.alignment: Qt.AlignTop }
                 Controls.Label {
                     textFormat: Text.PlainText
@@ -91,7 +91,7 @@ Controls.Dialog {
         Controls.Label {
             textFormat: Text.PlainText
             Layout.fillWidth: true
-            Layout.topMargin: 4
+            Layout.topMargin: Tokens.space2
             text: String(dlg.w.deletePassword || "")
             color: Th.settingsHintFg
             wrapMode: Text.Wrap
@@ -100,7 +100,7 @@ Controls.Dialog {
             id: pw
             Layout.fillWidth: true
             enabled: !dlg.busy
-            placeholderText: "Account password"
+            placeholderText: qsTr("Account password")
             echoMode: TextInput.Password
             Accessible.name: "Account password"
             onAccepted: dlg.submit()
@@ -120,9 +120,9 @@ Controls.Dialog {
         RowLayout {
             id: delRow
             anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 8
+            anchors.leftMargin: Tokens.space6
+            anchors.rightMargin: Tokens.space6
+            spacing: Tokens.space4
             Item { Layout.fillWidth: true }
             ThButton {
                 app: dlg.app
@@ -133,7 +133,7 @@ Controls.Dialog {
             }
             ThButton {
                 app: dlg.app
-                text: "Cancel"
+                text: qsTr("Cancel")
                 enabled: !dlg.busy
                 onClicked: dlg.close()
             }

@@ -10,7 +10,7 @@ Controls.Label {
     textFormat: Text.PlainText   // security review 2026-10-26 (M7): a caption is text, never markup
     leftPadding: Kirigami.Units.largeSpacing
     topPadding: Kirigami.Units.smallSpacing
-    bottomPadding: 2
+    bottomPadding: Tokens.space1
     color: Th.menuSectionFg
     font.bold: true
     font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale   // ENGINE.md §10: the theme's text size

@@ -43,7 +43,15 @@ QQC2_MEMBERS = {
     "Menu": set("title count currentIndex contentModel contentData delegate cascade overlap icon popup dismiss itemAt "
                 "addItem insertItem removeItem takeItem menuAt addMenu insertMenu removeMenu takeMenu actionAt addAction "
                 "insertAction removeAction takeAction open close opened modal dim closePolicy margins".split()),
+    # ui-audit integration: ws07's ThTextField is `T.TextField {` (LoginField aliases its text after the ws07 sweep)
+    "TextField": set("text placeholderText placeholderTextColor echoMode displayText readOnly maximumLength inputMask "
+                     "validator acceptableInput inputMethodHints selectByMouse selectedText selectionStart selectionEnd "
+                     "cursorPosition cursorVisible color selectionColor selectedTextColor horizontalAlignment "
+                     "verticalAlignment wrapMode length passwordCharacter passwordMaskDelay persistentSelection "
+                     "textEdited accepted editingFinished selectAll select deselect copy cut paste undo redo insert "
+                     "remove clear".split()),
 }
+HOUSE_BASES = {"ThMenuBase": "Menu"}   # our thin base types rooted at a QQC2 type (ui-audit ws06)
 ROOT = re.compile(r"^(?:[A-Za-z_]\w*\.)?([A-Z]\w*)\s*\{", re.M)
 
 
@@ -66,6 +74,8 @@ def members(type_name):
     root = ROOT.search(text)
     if root and root.group(0).split("{")[0].strip().startswith(("Controls.", "QQC2.", "T.")) and root.group(1) in QQC2_MEMBERS:
         names |= QQC2_CONTROL | QQC2_MEMBERS[root.group(1)]
+    elif root and root.group(1) in HOUSE_BASES:   # ui-audit ws06: ThMenuBase = `Controls.Menu {` + the house enter/exit
+        names |= QQC2_CONTROL | QQC2_MEMBERS[HOUSE_BASES[root.group(1)]]
     # members of the root object's own base types are out of scope (Item.visible …): only flag what looks like ours
     _members[type_name] = names
     return names

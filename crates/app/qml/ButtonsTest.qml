@@ -14,15 +14,15 @@ Window {
     width: 1560; height: 1720
     visible: true
     color: Th.surfaceWindow
-    title: "Tin Hat buttons test"
+    title: qsTr("Tin Hat buttons test")
 
     readonly property string outDir: String(Qt.application.arguments.filter(function (a) { return a.indexOf("--buttonstest-out=") === 0 })[0] || "").substring(18)
 
     // what the house components read from `app` (FallbackTheme's sizes, the icon pack, the actions engine)
-    readonly property real radiusSm: 5
-    readonly property real radius: 8
-    readonly property real radiusLg: 12
-    readonly property real radiusXl: 16
+    readonly property real radiusSm: Tokens.radiusSm
+    readonly property real radius: Tokens.radius
+    readonly property real radiusLg: Tokens.radiusLg
+    readonly property real radiusXl: Tokens.radiusXl
     readonly property int dur: Motion.dur
     readonly property var font: ({ family: "" })
     property var mIconPack: null
@@ -98,10 +98,10 @@ Window {
         anchors.fill: parent
         color: Th.surfaceWindow
         GridLayout {
-            anchors { left: parent.left; top: parent.top; margins: 16 }
+            anchors { left: parent.left; top: parent.top; margins: Tokens.space8 }
             columns: 2
-            columnSpacing: 12
-            rowSpacing: 8
+            columnSpacing: Tokens.space6
+            rowSpacing: Tokens.space4
             Repeater {
                 model: win.rows.length * 2
                 delegate: Item {
@@ -113,7 +113,7 @@ Window {
                     readonly property bool inCall: index % 2 === 1
                     RowLayout {
                         id: rowLine
-                        spacing: 12
+                        spacing: Tokens.space6
                         Label { textFormat: Text.PlainText; text: r[2] + (inCall ? " — in a call" : " — idle") }
                         PreviewRow {
                             inCall: parent.parent.inCall
@@ -135,7 +135,7 @@ Window {
                     readonly property string sc: index % 2 === 0 ? "S" : "M"
                     RowLayout {
                         id: islandLine
-                        spacing: 12
+                        spacing: Tokens.space6
                         Label { textFormat: Text.PlainText; text: "buttons island — " + parent.parent.look + " " + parent.parent.sc }
                         PreviewRow {
                             Layout.preferredWidth: 1250
@@ -146,9 +146,9 @@ Window {
                     }
                 }
             }
-            Label { text: "buttons island — idle" }
+            Label { text: qsTr("buttons island — idle") }
             PreviewRow { inCall: false; wrap: true; Layout.preferredWidth: 1250; rowKind: "buttons.main"; value: ({ look: "iconLabel", scale: "S", items: win.island }) }
-            Label { text: "edit mode (hidden items faint)" }
+            Label { text: qsTr("edit mode (hidden items faint)") }
             PreviewRow { inCall: false; editing: true; rowKind: "buttons.main"
                          value: ({ items: [{ a: "call.leave", hideWhenOff: true }, { a: "call.teleport", hideWhenOff: true }, { a: "soundboard.open" }] }) }
         }

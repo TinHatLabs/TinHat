@@ -20,7 +20,7 @@ Controls.ApplicationWindow {
     id: win
     width: 1100; height: 720
     visible: true
-    title: "Tin Hat ambience gallery"
+    title: qsTr("Tin Hat ambience gallery")
     color: Th.windowBg
     Kirigami.Theme.inherit: false
     Kirigami.Theme.textColor: Th.textPrimary
@@ -140,7 +140,7 @@ Controls.ApplicationWindow {
         // open Particles ▸ the way a click does: the row's triggered → QQuickMenu opens its submenu
         Qt.callLater(function () { var row = fakeAppMenu.itemAt(3); if (row) { fakeAppMenu.currentIndex = 3; row.triggered() } })
     }
-    Controls.Button {
+    ThButton {
         id: menuBtn
         visible: win.kbdMode
         x: 24; y: 16
@@ -152,28 +152,28 @@ Controls.ApplicationWindow {
         id: fakeAppMenu
         modal: false
         closePolicy: win.kbdMode ? (Controls.Popup.CloseOnEscape | Controls.Popup.CloseOnPressOutside) : Controls.Popup.NoAutoClose
-        Controls.MenuItem { text: "Settings…"; icon.name: "settings-configure" }
-        Controls.MenuItem { text: "Edit layout…"; icon.name: "window-symbolic" }
-        Controls.Menu { title: "Theme"; icon.name: "preferences-desktop-color"; Controls.MenuItem { text: "OLED" } }
+        Controls.MenuItem { text: qsTr("Settings…"); icon.name: "settings-configure" }
+        Controls.MenuItem { text: qsTr("Edit layout…"); icon.name: "window-symbolic" }
+        ThMenuBase { title: qsTr("Theme"); icon.name: "preferences-desktop-color"; Controls.MenuItem { text: "OLED" } }
         ParticlesMenu {
             id: particlesMenu
             app: win
             roomCtl: fakeRoom
         }
         Controls.MenuSeparator {}
-        Controls.MenuItem { text: "About Tin Hat"; icon.name: "help-about-symbolic" }
-        Controls.MenuItem { text: "Sign out"; icon.name: "system-log-out-symbolic" }
+        Controls.MenuItem { text: qsTr("About Tin Hat"); icon.name: "help-about-symbolic" }
+        Controls.MenuItem { text: qsTr("Sign out"); icon.name: "system-log-out-symbolic" }
     }
 
     readonly property var msgs: [
-        { who: "ava", name: "Ava", text: "Anyone up for a round tonight?", time: "18:02", day: "Today" },
-        { who: "ava", name: "Ava", text: "I was thinking the new co-op map, it looked great in the trailer", time: "18:02" },
-        { who: "me", name: "Me", text: "I'm in after dinner. 9 pm?", time: "18:05" },
-        { who: "kai", name: "Kai", text: "9 works. I'll bring the snacks and the bad jokes", time: "18:07" },
-        { who: "noor", name: "Noor", text: "Count me in! Still downloading the patch though, it's huge", time: "18:11" },
-        { who: "me", name: "Me", text: "No rush, we'll wait in the lobby", time: "18:12" },
-        { who: "ava", name: "Ava", text: "Perfect. Let's meet in the voice room at 8:55 🎮", time: "18:15" },
-        { who: "kai", name: "Kai", text: "See you there", time: "18:16" }
+        { who: "ava", name: "Ava", text: qsTr("Anyone up for a round tonight?"), time: "18:02", day: "Today" },
+        { who: "ava", name: "Ava", text: qsTr("I was thinking the new co-op map, it looked great in the trailer"), time: "18:02" },
+        { who: "me", name: "Me", text: qsTr("I'm in after dinner. 9 pm?"), time: "18:05" },
+        { who: "kai", name: "Kai", text: qsTr("9 works. I'll bring the snacks and the bad jokes"), time: "18:07" },
+        { who: "noor", name: "Noor", text: qsTr("Count me in! Still downloading the patch though, it's huge"), time: "18:11" },
+        { who: "me", name: "Me", text: qsTr("No rush, we'll wait in the lobby"), time: "18:12" },
+        { who: "ava", name: "Ava", text: qsTr("Perfect. Let's meet in the voice room at 8:55 🎮"), time: "18:15" },
+        { who: "kai", name: "Kai", text: qsTr("See you there"), time: "18:16" }
     ]
 
     Rectangle {
@@ -190,10 +190,11 @@ Controls.ApplicationWindow {
         }
         ListView {
             id: list
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             anchors.fill: parent
             anchors.margins: 0
-            leftMargin: 4; rightMargin: 16
-            spacing: 4
+            leftMargin: Tokens.space2; rightMargin: Tokens.space8
+            spacing: Tokens.space2
             verticalLayoutDirection: ListView.BottomToTop
             model: win.msgs.length
             delegate: Item {
@@ -215,7 +216,7 @@ Controls.ApplicationWindow {
                 Column {
                     id: col
                     width: parent.width
-                    spacing: 2
+                    spacing: Tokens.space1
                     topPadding: row.grouped ? 1 : 4
                     Item {
                         width: parent.width; height: row.m.day ? 30 : 0; visible: !!row.m.day
@@ -227,7 +228,7 @@ Controls.ApplicationWindow {
                             text: row.m.day || ""
                             color: Th.timelineDayPillFg
                             font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
-                            leftPadding: 10; rightPadding: 10; topPadding: 2; bottomPadding: 2
+                            leftPadding: Tokens.space5; rightPadding: Tokens.space5; topPadding: Tokens.space1; bottomPadding: Tokens.space1
                             background: Rectangle { color: Th.timelineDayPillBg; radius: height / 2 }
                         }
                     }
@@ -243,7 +244,7 @@ Controls.ApplicationWindow {
                         Column {
                             id: inner
                             x: row.mine ? parent.width - width : 42
-                            spacing: 2
+                            spacing: Tokens.space1
                             Controls.Label {
                                 textFormat: Text.PlainText
                                 id: nameLbl
@@ -275,7 +276,7 @@ Controls.ApplicationWindow {
                                 Controls.Label {
                                     textFormat: Text.PlainText
                                     id: stamp
-                                    anchors.right: parent.right; anchors.rightMargin: 12
+                                    anchors.right: parent.right; anchors.rightMargin: Tokens.space6
                                     y: txt.y + txt.height
                                     text: row.m.time
                                     font.pointSize: Kirigami.Theme.smallFont.pointSize * 0.85 * Th.textScale
@@ -286,6 +287,7 @@ Controls.ApplicationWindow {
                     }
                 }
             }
+            FoxWheel {}
         }
     }
 }

@@ -5,6 +5,9 @@
 // calendar event for the game; admins (`manage_game_servers`, checked by the server on every request) start, stop and
 // restart servers (GameServerPower: the confirmations and the "Stop X and start Y" switch). S / collapsed = one line;
 // M = the running servers as cards + "Other games (n)" (collapsed); L = every server as a card.
+// §9 scoped servers: only in the context of their rooms (the rail's space, its rooms, the open room, the open room's
+// parent space: controller.contextView), first and always as cards (offline too: Start is right there), with their own
+// canManage; never in "Start a game…", Other games or the header's "n of cap".
 //
 // Data: the controller's statusJson (a VIEW: the read status + per-server chip / players line / uptime / bars / size,
 // computed by crates/widgets gameservers.rs = the web's gameservers.ts). Samples (the gallery's preview without data,
@@ -41,12 +44,28 @@ Item {
     readonly property var sampleModel: w.sample ? w.sampleOf(w.sampleKey) : null
     readonly property bool ready: w.sample ? w.sampleModel.ready : w.liveReady
     readonly property string error: w.sample ? w.sampleModel.error : w.liveError
-    readonly property string viewText: w.sample ? w.sampleModel.viewText : w.liveText
+    // §9: where the widget is (the web's useScopeCtx)
+    readonly property string railKey: w.app && w.app.nav ? String(w.app.nav.activeSpace || "") : ""
+    readonly property string roomId: w.app && w.app.room ? String(w.app.room.roomId || "") : ""
+    readonly property string ctxJson: {
+        // spaceRooms = the rooms of the list the rail shows (a space's, or Home's), as on the web
+        var rooms = []
+        var rs = (w.app && w.app.mNavRooms) ? w.app.mNavRooms : []
+        for (var i = 0; i < rs.length; i++) if (rs[i] && rs[i].id) rooms.push(String(rs[i].id))
+        var parent = (w.roomId && w.app && w.app.nav) ? String(w.app.nav.spaceOf(w.roomId) || "") : ""
+        return JSON.stringify({ space: w.railKey, room: w.roomId, spaceRooms: rooms, roomSpaces: parent.charAt(0) === "!" ? [parent] : [] })
+    }
+    readonly property string contextText: (w.ctl && w.liveText.length > 0) ? String(w.ctl.contextView(w.liveText, w.ctxJson)) : ""
+    readonly property string viewText: w.sample ? w.sampleModel.viewText : w.contextText
     readonly property var view: { try { return w.viewText.length > 0 ? JSON.parse(w.viewText) : null } catch (e) { return null } }
     readonly property var servers: w.view && w.view.servers ? w.view.servers : []
     readonly property bool canManage: !!w.view && w.view.canManage === true && !w.preview
-    readonly property var upList: w.servers.filter(function (s) { return s.up === true })
-    readonly property var downList: w.servers.filter(function (s) { return s.up !== true })
+    function canManageOf(sv) { return !!sv && sv.canManage === true && !w.preview }
+    readonly property var hereList: w.servers.filter(function (s) { return !!s.scope })   // §9: this context's scoped servers
+    readonly property var upList: w.servers.filter(function (s) { return !s.scope && s.up === true })
+    readonly property var downList: w.servers.filter(function (s) { return !s.scope && s.up !== true })
+    // §9: no shared servers for this account (not a governing member) and no scoped one here
+    readonly property bool nothingHere: !!w.view && w.view.member === false && w.servers.length === 0
     // the calendar's events (the "Next:" line): WidgetsController.eventsJson, or the sample's
     readonly property var wc: w.hostRef ? w.hostRef.widgets : null
     readonly property string eventsText: w.sample ? JSON.stringify(w.sampleModel.events) : (w.wc ? String(w.wc.eventsJson) : "")
@@ -54,13 +73,13 @@ Item {
     property double now: Date.now()
     onViewTextChanged: w.now = Date.now()
 
-    readonly property bool live: w.upList.length > 0
-    readonly property string summaryText: !w.ready ? "Checking…" : (w.error === "not-member" ? "Only for the members of its space"
-        : (w.view ? String(w.view.summary) : "Can't reach the game servers"))
+    readonly property bool live: w.servers.some(function (s) { return s.up === true })
+    readonly property string summaryText: !w.ready ? qsTr("Checking…") : ((w.error === "not-member" || w.nothingHere) ? qsTr("Only for the members of its space")
+        : (w.view ? String(w.view.summary) : qsTr("Can't reach the game servers")))
     // (the header Loader sizes its item: a bare Text there never showed — WidgetHeaderText, W1's shared fix, elides)
     readonly property Component summaryComponent: Component { WidgetHeaderText { text: w.summaryText } }
     // the header's extra (M / L): "1 of 2 running" while something runs
-    readonly property Component extraComponent: (!!w.view && w.upList.length > 0) ? runningC : null
+    readonly property Component extraComponent: (!!w.view && w.view.member !== false && w.upList.length > 0) ? runningC : null
     Component {
         id: runningC
         WidgetHeaderText { role: "num"; text: w.view ? w.upList.length + " of " + w.view.cap + " running" : "" }
@@ -83,7 +102,7 @@ Item {
     }
 
     // rowSlide for a card that appears (after the first fill)
-    readonly property var upIds: w.upList.map(function (s) { return s.id })
+    readonly property var upIds: w.hereList.concat(w.upList).map(function (s) { return s.id })
     property var prevIds: null
     onUpIdsChanged: Qt.callLater(function () { w.prevIds = w.upIds })
     function isFresh(id) { return w.prevIds !== null && w.prevIds.indexOf(id) < 0 }
@@ -95,8 +114,8 @@ Item {
     function dayWord(ms) {
         var days = Math.round((w.dayStart(ms) - w.dayStart(w.now)) / 86400000)
         var d = new Date(ms)
-        if (days === 0) return "Today"
-        if (days === 1) return "Tomorrow"
+        if (days === 0) return qsTr("Today")
+        if (days === 1) return qsTr("Tomorrow")
         if (days > 1 && days < 7) return w.dows[d.getDay()]
         return w.dows[d.getDay()] + " " + d.getDate() + " " + w.mons[d.getMonth()]
     }
@@ -114,14 +133,14 @@ Item {
     }
     function coverOf(sv) { return sv && sv.cover ? String(sv.cover) : "" }
     function toneColor(t) { return t === "online" ? Th.widgetServersStateOnline : (t === "busy" ? Th.widgetServersStateBusy : Th.widgetServersStateOffline) }
-    function copy(text) { if (w.app && !w.preview) { w.app.copyToClipboard(text); w.app.showPassiveNotification("Copied", 2000) } }
+    function copy(text) { if (w.app && !w.preview) { w.app.copyToClipboard(text); w.app.showPassiveNotification(qsTr("Copied"), 2000) } }
     function busyOf(sv) { return !!sv.pending || sv.state === "starting" || sv.state === "stopping" }
 
     GameServerPower { id: power; app: w.app; viewText: w.viewText; preview: w.preview || w.sample }
 
     property bool othersOpen: false
     readonly property bool large: w.size === "L" && !w.preview
-    readonly property var cards: w.large ? w.upList.concat(w.downList) : w.upList
+    readonly property var cards: w.large ? w.hereList.concat(w.upList, w.downList) : w.hereList.concat(w.upList)
     readonly property var others: w.large ? [] : w.downList
 
     implicitHeight: col.implicitHeight
@@ -129,19 +148,19 @@ Item {
     Column {
         id: col
         x: 6; width: parent.width - 12
-        spacing: 6
+        spacing: Tokens.space3
 
         // ── not read yet / members only / no answer (a quiet 44 px band) ──
         Item {
-            visible: !w.ready || w.error === "not-member" || (!w.view && w.ready)
+            visible: !w.ready || w.error === "not-member" || w.nothingHere || (!w.view && w.ready)
             width: parent.width; height: 44
             Row {
                 anchors.centerIn: parent
-                spacing: 4
+                spacing: Tokens.space2
                 WidgetText {
                     anchors.verticalCenter: parent.verticalCenter
                     role: "meta"
-                    text: !w.ready ? "Checking the game servers…" : (w.error === "not-member" ? "Only for the members of its space" : "Can't reach the game servers ·")
+                    text: !w.ready ? qsTr("Checking the game servers…") : ((w.error === "not-member" || w.nothingHere) ? qsTr("Only for the members of its space") : qsTr("Can't reach the game servers ·"))
                     color: Th.widgetMutedFg
                 }
                 Controls.AbstractButton {
@@ -152,7 +171,7 @@ Item {
                     enabled: !w.preview && !w.sample
                     hoverEnabled: true
                     focusPolicy: Qt.TabFocus
-                    contentItem: WidgetText { id: retryTxt; role: "meta"; semibold: true; text: "Retry"; color: Th.accentBright; font.underline: retry.hovered || retry.visualFocus }
+                    contentItem: WidgetText { id: retryTxt; role: "meta"; semibold: true; text: qsTr("Retry"); color: Th.accentBright; font.underline: retry.hovered || retry.visualFocus }
                     onClicked: if (w.ctl) w.ctl.refresh()
                 }
             }
@@ -160,13 +179,13 @@ Item {
 
         // ── nothing running ──
         Item {
-            visible: !!w.view && w.upList.length === 0
+            visible: !!w.view && !w.nothingHere && w.upList.length === 0 && w.hereList.length === 0
             width: parent.width
             height: Math.max(64, emptyCol.implicitHeight + 12)
             Column {
                 id: emptyCol
                 anchors.centerIn: parent
-                spacing: 4
+                spacing: Tokens.space2
                 ThIcon {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: 20; height: 20
@@ -177,7 +196,7 @@ Item {
                 WidgetText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     role: "text"
-                    text: "No game running"
+                    text: qsTr("No game running")
                     color: Th.widgetMetaFg
                 }
                 StartLink { anchors.horizontalCenter: parent.horizontalCenter; visible: w.canManage }
@@ -202,13 +221,13 @@ Item {
                 hoverEnabled: true
                 focusPolicy: Qt.TabFocus
                 Accessible.name: "Other games (" + w.others.length + ")"
-                background: Rectangle { radius: 6; color: (othersBtn.hovered || othersBtn.visualFocus) ? Th.widgetRowBgHover : "transparent" }
+                background: Rectangle { radius: Tokens.radiusSm; color: (othersBtn.hovered || othersBtn.visualFocus) ? Th.widgetRowBgHover : "transparent" }
                 contentItem: Item {
                     Row {
                         id: othersRow
                         anchors.verticalCenter: parent.verticalCenter
                         x: 4
-                        spacing: 4
+                        spacing: Tokens.space2
                         ThIcon {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 12; height: 12
@@ -235,13 +254,13 @@ Item {
     // ── "Start a game…": every offline server that can start, with its memory size and the LAN chip ──
     component StartLink: Controls.AbstractButton {
         id: sl
-        readonly property var startable: w.servers.filter(function (s) { return s.state === "offline" && !s.pending && !s.unavailable })
+        readonly property var startable: w.servers.filter(function (s) { return !s.scope && s.state === "offline" && !s.pending && !s.unavailable })
         implicitWidth: slTxt.implicitWidth; implicitHeight: slTxt.implicitHeight + 4
         enabled: !w.preview && !w.sample && sl.startable.length > 0
-        opacity: sl.enabled || w.sample ? 1 : 0.5
+        opacity: sl.enabled || w.sample ? 1 : Tokens.disabledOpacity
         hoverEnabled: true
         focusPolicy: Qt.TabFocus
-        contentItem: WidgetText { id: slTxt; role: "meta"; semibold: true; text: "Start a game…"; color: Th.accentBright; font.underline: sl.hovered || sl.visualFocus }
+        contentItem: WidgetText { id: slTxt; role: "meta"; semibold: true; text: qsTr("Start a game…"); color: Th.accentBright; font.underline: sl.hovered || sl.visualFocus }
         onClicked: picker.popup(sl, 0, sl.height)
         KeyMenu {
             id: picker
@@ -254,7 +273,7 @@ Item {
                     text: LinkGate.plain(mi.modelData.name)
                     icon.name: "media-playback-start-symbolic"
                     contentItem: RowLayout {
-                        spacing: 6
+                        spacing: Tokens.space3
                         WidgetText { Layout.fillWidth: true; role: "text"; text: mi.modelData.name; color: Th.widgetFg }
                         WidgetText { role: "num"; text: String(mi.modelData.size); color: Th.widgetMutedFg }
                         LanChip { visible: mi.modelData.outside !== true; brief: true }
@@ -269,13 +288,13 @@ Item {
         id: lc
         property bool brief: false
         implicitWidth: lcTxt.implicitWidth + 10; implicitHeight: 16
-        radius: 4
+        radius: Tokens.radiusXs
         color: Th.widgetServersLanBg
-        WidgetText { id: lcTxt; anchors.centerIn: parent; role: "chip"; text: lc.brief ? "LAN only" : "Ports closed — LAN only"; color: Th.widgetServersLanFg }
+        WidgetText { id: lcTxt; anchors.centerIn: parent; role: "chip"; text: lc.brief ? qsTr("LAN only") : qsTr("Ports closed — LAN only"); color: Th.widgetServersLanFg }
         HoverHandler { id: lcHover }
-        Controls.ToolTip.text: "People outside this network can't join — ask the server's owner to open the ports"
+        Controls.ToolTip.text: qsTr("People outside this network can't join — ask the server's owner to open the ports")
         Controls.ToolTip.visible: lcHover.hovered
-        Controls.ToolTip.delay: 500
+        Controls.ToolTip.delay: Tokens.tipDelay
     }
 
     component Bar: RowLayout {
@@ -283,7 +302,7 @@ Item {
         property string label: ""
         property real pm: 0
         property string value: ""
-        spacing: 4
+        spacing: Tokens.space2
         WidgetText { role: "label"; text: bar.label; color: Th.widgetMutedFg }
         Rectangle {
             Layout.fillWidth: true
@@ -310,7 +329,7 @@ Item {
         readonly property var next: w.nextOf(card.sv)
         property bool shown: false
         height: foot.y + foot.height + 8
-        radius: 8
+        radius: Tokens.radius
         color: Th.widgetServersCardBg
         border.width: 1
         border.color: Th.widgetServersCardBorder
@@ -325,7 +344,7 @@ Item {
         WidgetCover {
             x: 8; y: 8
             width: 32; height: 48
-            radius: 4
+            radius: Tokens.radiusXs
             source: w.coverOf(card.sv)
             emoji: card.sv && card.sv.emoji ? card.sv.emoji : "🎮"
             fadeDur: w.hostRef ? w.hostRef.durVeryLong : 0
@@ -335,26 +354,26 @@ Item {
             id: txtCol
             x: 8 + 32 + 10; y: 8
             width: parent.width - x - 8
-            spacing: 2
+            spacing: Tokens.space1
             RowLayout {   // name + the admin buttons
                 width: parent.width
                 height: 22
-                spacing: 2
+                spacing: Tokens.space1
                 WidgetText { Layout.fillWidth: true; role: "strong"; text: card.sv ? card.sv.name : ""; color: Th.widgetFg }
                 GameServerIconButton {
-                    visible: w.canManage && card.offline && !card.sv.pending
+                    visible: w.canManageOf(card.sv) && card.offline && !card.sv.pending
                     app: w.app; iconName: "media-playback-start-symbolic"; label: card.sv ? "Start " + card.sv.name : ""
                     enabled: !w.sample && !card.sv.unavailable
                     onClicked: power.run("start", card.sv.id)
                 }
                 GameServerIconButton {
-                    visible: w.canManage && !(card.offline && !card.sv.pending)
+                    visible: w.canManageOf(card.sv) && !(card.offline && !card.sv.pending)
                     app: w.app; iconName: "view-refresh-symbolic"; label: card.sv ? "Restart " + card.sv.name : ""
                     enabled: !w.sample && card.running && !w.busyOf(card.sv)
                     onClicked: power.run("restart", card.sv.id)
                 }
                 GameServerIconButton {
-                    visible: w.canManage && !(card.offline && !card.sv.pending)
+                    visible: w.canManageOf(card.sv) && !(card.offline && !card.sv.pending)
                     app: w.app; iconName: "media-playback-stop-symbolic"; label: card.sv ? "Stop " + card.sv.name : ""
                     enabled: !w.sample && !w.busyOf(card.sv)
                     onClicked: power.run("stop", card.sv.id)
@@ -388,7 +407,7 @@ Item {
             RowLayout {   // CPU / RAM
                 visible: !card.offline
                 width: parent.width
-                spacing: 10
+                spacing: Tokens.space5
                 Bar { Layout.fillWidth: true; label: "CPU"; pm: card.sv ? card.sv.cpuPm : 0; value: card.sv ? card.sv.cpuText : "" }
                 Bar { Layout.fillWidth: true; label: "RAM"; pm: card.sv ? card.sv.memPm : 0; value: card.sv ? card.sv.memText : "" }
             }
@@ -398,17 +417,17 @@ Item {
             x: 8
             y: Math.max(8 + 48, txtCol.y + txtCol.height) + 6
             width: parent.width - 16
-            spacing: 4
+            spacing: Tokens.space2
             RowLayout {   // the join row: address + copy · password (masked) + show / hide + copy
                 width: parent.width
                 height: 24
-                spacing: 2
+                spacing: Tokens.space1
                 WidgetText { Layout.maximumWidth: parent.width * 0.62; role: "num"; text: card.sv ? card.sv.join.address : ""; color: Th.widgetFg }
-                GameServerIconButton { app: w.app; iconName: "edit-copy-symbolic"; label: "Copy address"; enabled: !w.preview && !w.sample; onClicked: w.copy(String(card.sv.join.address)) }
+                GameServerIconButton { app: w.app; iconName: "edit-copy-symbolic"; label: qsTr("Copy address"); enabled: !w.preview && !w.sample; onClicked: w.copy(String(card.sv.join.address)) }
                 Item { Layout.fillWidth: true; Layout.minimumWidth: 6 }
                 WidgetText {
                     visible: !!card.sv && card.sv.join.password === null
-                    role: "meta"; text: "No password"; color: Th.widgetMutedFg
+                    role: "meta"; text: qsTr("No password"); color: Th.widgetMutedFg
                 }
                 WidgetText {
                     visible: !!card.sv && card.sv.join.password !== null
@@ -422,20 +441,20 @@ Item {
                     visible: !!card.sv && card.sv.join.password !== null
                     app: w.app
                     iconName: card.shown ? "view-hidden-symbolic" : "view-visible-symbolic"
-                    label: card.shown ? "Hide password" : "Show password"
+                    label: card.shown ? qsTr("Hide password") : qsTr("Show password")
                     enabled: !w.preview && !w.sample
                     onClicked: card.shown = !card.shown
                 }
                 GameServerIconButton {
                     visible: !!card.sv && card.sv.join.password !== null
-                    app: w.app; iconName: "edit-copy-symbolic"; label: "Copy password"; enabled: !w.preview && !w.sample
+                    app: w.app; iconName: "edit-copy-symbolic"; label: qsTr("Copy password"); enabled: !w.preview && !w.sample
                     onClicked: w.copy(String(card.sv.join.password))
                 }
             }
             RowLayout {   // the LAN chip + the info line
                 visible: !!card.sv && (card.sv.info.length > 0 || card.sv.outside !== true)
                 width: parent.width
-                spacing: 6
+                spacing: Tokens.space3
                 LanChip { visible: !!card.sv && card.sv.outside !== true }
                 WidgetText {
                     Layout.fillWidth: true
@@ -448,7 +467,7 @@ Item {
                     HoverHandler { id: infoHover }
                     Controls.ToolTip.text: card.sv ? card.sv.info : ""
                     Controls.ToolTip.visible: infoHover.hovered && !w.large
-                    Controls.ToolTip.delay: 500
+                    Controls.ToolTip.delay: Tokens.tipDelay
                 }
             }
             Controls.AbstractButton {   // "Next: Valheim night · Wed 7:00 PM" → the event
@@ -471,7 +490,7 @@ Item {
             WidgetText {   // L: the next backup / restart
                 visible: w.large && !!card.sv && !!card.sv.next
                 role: "meta"
-                text: card.sv && card.sv.next ? (card.sv.next.what === "backup" ? "Backup " : "Restart ") + w.dayWord(card.sv.next.at) + " " + w.timeOf(card.sv.next.at) : ""
+                text: card.sv && card.sv.next ? (card.sv.next.what === "backup" ? qsTr("Backup ") : "Restart ") + w.dayWord(card.sv.next.at) + " " + w.timeOf(card.sv.next.at) : ""
                 color: Th.widgetMutedFg
             }
         }
@@ -482,13 +501,13 @@ Item {
         id: orow
         property var sv
         height: 26
-        radius: 6
+        radius: Tokens.radiusSm
         color: orHover.hovered ? Th.widgetRowBgHover : "transparent"
         HoverHandler { id: orHover }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 8; anchors.rightMargin: 4
-            spacing: 8
+            anchors.leftMargin: Tokens.space4; anchors.rightMargin: Tokens.space2
+            spacing: Tokens.space4
             WidgetCover {
                 implicitWidth: 16; implicitHeight: 24
                 Layout.preferredWidth: 16; Layout.preferredHeight: 24
@@ -501,7 +520,7 @@ Item {
             WidgetText { role: "meta"; text: orow.sv && orow.sv.chip ? orow.sv.chip.text : ""; color: Th.widgetMutedFg }
             LanChip { visible: !!orow.sv && orow.sv.outside !== true; brief: true }
             GameServerIconButton {
-                visible: w.canManage
+                visible: w.canManageOf(orow.sv)
                 app: w.app; iconName: "media-playback-start-symbolic"; label: orow.sv ? "Start " + orow.sv.name : ""
                 enabled: !w.sample && !!orow.sv && orow.sv.state === "offline" && !orow.sv.pending && !orow.sv.unavailable
                 onClicked: power.run("start", orow.sv.id)
@@ -522,15 +541,15 @@ Item {
         }
         var list = [
             srv("8e6c2f05", "Valheim Vanilla", "Valheim", 892970, "🪓", 8192, 2456, { outside: true,
-                info: "Steam only · unlisted. Modded: install the same mods as the server (see the pinned message), or it refuses you." }),
+                info: qsTr("Steam only · unlisted. Modded: install the same mods as the server (see the pinned message), or it refuses you.") }),
             srv("6c3f9a02", "Project Zomboid B42 Vanilla", "Project Zomboid", 108600, "🧟", 14336, 16261, { outside: true, cpu: { used: 0, limit: 1600 },
-                info: "Workshop mods download automatically when you join." }),
-            srv("7d4a1b93", "Palworld", "Palworld", 1623730, "🐾", 16384, 8211, { cpu: { used: 0, limit: 1600 }, info: "Unlisted — join with the address (direct connect)." }),
+                info: qsTr("Workshop mods download automatically when you join.") }),
+            srv("7d4a1b93", "Palworld", "Palworld", 1623730, "🐾", 16384, 8211, { cpu: { used: 0, limit: 1600 }, info: qsTr("Unlisted — join with the address (direct connect).") }),
             srv("5b2d7e40", "Satisfactory", "Satisfactory", 526870, "🏭", 8192, 7777, { cpu: { used: 0, limit: 1600 },
-                join: { address: "play.example.com:7777", password: null }, info: "Add it in the Server Manager with the address." }),
+                join: { address: "play.example.com:7777", password: null }, info: qsTr("Add it in the Server Manager with the address.") }),
             srv("a1c0de77", "Abiotic Factor", "Abiotic Factor", 427410, "🧪", 6144, 7779, { cpu: { used: 0, limit: 400 } }),
             srv("e2b4c6d8", "FTB Skies 2", "Minecraft", null, "⛏️", 10240, 25565, { cpu: { used: 0, limit: 600 },
-                join: { address: "play.example.com:25565", password: null }, info: "The FTB Skies 2 modpack — install the same version from the FTB or CurseForge app." })
+                join: { address: "play.example.com:25565", password: null }, info: qsTr("The FTB Skies 2 modpack — install the same version from the FTB or CurseForge app.") })
         ]
         function running(sv, players, used, memMB) {
             var o = {}; for (var k in sv) o[k] = sv[k]
@@ -539,13 +558,19 @@ Item {
             o.next = { what: "backup", at: w.dayAt(n + 86400000, 4, 40) }
             return o
         }
-        if (key !== "empty" && key !== "empty-member") list[0] = running(list[0], { count: 3, names: ["Darrow", "Sable", "Wren"] }, 17.6, 2028)
+        if (key !== "empty" && key !== "empty-member" && key !== "scoped-only") list[0] = running(list[0], { count: 3, names: ["Darrow", "Sable", "Wren"] }, 17.6, 2028)
         if (key === "two") list[1] = running(list[1], { count: 1, names: ["Rowan"] }, 54.2, 6310)
+        // §9: a server only one room sees (the web's samples "scoped" / "scoped-only")
+        if (key === "scoped" || key === "scoped-only")
+            list.unshift(srv("3d3df201", "Enshrouded Home", "Enshrouded", 1203220, "🏡", 12288, 15647, { canManage: true,
+                scope: { rooms: ["!cove:sample.invalid"], announceRoom: null }, info: qsTr("Our own world — LAN only, no password."),
+                join: { address: "play.example.com:15647", password: null } }))
+        if (key === "scoped-only") list.splice(1)
         var up = list.filter(function (s) { return s.state !== "offline" })
-        var st = { v: 1, at: n, space: "!sample:sample.invalid", announceRoom: null,
+        var st = { v: 1, at: n, member: key !== "scoped-only", space: "!sample:sample.invalid", announceRoom: null,
                    canManage: key === "admin" || key === "two" || key === "empty", cap: 2, running: up.length, memoryBudgetMB: 30720,
                    memoryUsedMB: up.reduce(function (a, s) { return a + s.memory.limitMB }, 0), stale: false, servers: list, job: null }
-        var events = [{ container: "!lounge:sample.invalid", id: "ev-valheim", title: "Valheim night", kind: "session",
+        var events = [{ container: "!lounge:sample.invalid", id: "ev-valheim", title: qsTr("Valheim night"), kind: "session",
                         start: w.dayAt(n + 2 * 86400000, 19, 0), end: w.dayAt(n + 2 * 86400000, 22, 0), canceled: false, game: "Valheim", gameId: "steam:892970" }]
         if (key === "loading") return { ready: false, error: "", viewText: "", events: [] }
         if (key === "members-only") return { ready: true, error: "not-member", viewText: "", events: [] }

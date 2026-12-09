@@ -49,7 +49,7 @@ Item {
     readonly property string layout: (embed && embed.layout) ? embed.layout : "video"
     readonly property string src:    (embed && embed.src)    ? embed.src    : ""
     readonly property string poster: (embed && embed.poster) ? embed.poster : ""
-    readonly property string label:  (embed && embed.label)  ? embed.label  : "Link"
+    readonly property string label:  (embed && embed.label)  ? embed.label  : qsTr("Link")
     readonly property bool isImage:  mode === "image"
     // M9 (security review 2026-10-26): a GIF from a host other than Giphy waits for a click (embeds.rs `autoload`;
     // a descriptor without the field — an older cached timeline — waits too)
@@ -116,13 +116,13 @@ Item {
             opacity: 0
             visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: Motion.durVeryLong } }
-            Controls.Label { id: fsHintText; anchors.centerIn: parent; text: "Press Esc to exit full screen"; color: Th.embedOverlayFg; font.bold: true }
+            Controls.Label { id: fsHintText; anchors.centerIn: parent; text: qsTr("Press Esc to exit full screen"); color: Th.embedOverlayFg; font.bold: true }
         }
         Timer { id: fsHintTimer; interval: 2600; onTriggered: fsHint.opacity = 0 }
         Rectangle {
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 14
+            anchors.margins: Tokens.space7
             z: 2
             width: 34; height: 34; radius: width / 2
             color: fsExitMa.containsMouse ? Th.embedFullscreenExitBgHover : Th.embedFullscreenExitBg
@@ -130,9 +130,9 @@ Item {
             border.color: fsExitMa.containsMouse ? Th.embedFullscreenBorderHover : Th.embedFullscreenBorder
             opacity: (fsExitMa.containsMouse || fsHint.opacity > 0) ? 1 : 0.35
             Behavior on opacity { NumberAnimation { duration: card.theme.dur } }
-            Controls.ToolTip.text: "Exit full screen (Esc)"
+            Controls.ToolTip.text: qsTr("Exit full screen (Esc)")
             Controls.ToolTip.visible: fsExitMa.containsMouse
-            Controls.ToolTip.delay: 400
+            Controls.ToolTip.delay: Tokens.tipDelay
             ThIcon { anchors.centerIn: parent; width: 16; height: 16; app: card.app; name: "view-restore-symbolic"; color: Th.embedOverlayFg; isMask: true }
             MouseArea { id: fsExitMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.leaveFullscreen(true) }
         }
@@ -190,9 +190,9 @@ Item {
         }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 8
+            anchors.leftMargin: Tokens.space6
+            anchors.rightMargin: Tokens.space6
+            spacing: Tokens.space4
             ThIcon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; app: card.app; name: "image-x-generic-symbolic"; color: Th.embedOverlayFg; isMask: true }
             Controls.Label {
                 Layout.fillWidth: true
@@ -258,9 +258,9 @@ Item {
                 scale: posterMa.containsMouse ? 1.08 : 1.0
                 Behavior on scale { NumberAnimation { duration: card.theme.dur; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: card.theme.dur } }
-                Controls.ToolTip.text: "Play"
+                Controls.ToolTip.text: qsTr("Play")
                 Controls.ToolTip.visible: posterMa.containsMouse
-                Controls.ToolTip.delay: 400
+                Controls.ToolTip.delay: Tokens.tipDelay
                 ThIcon {   // 0.8.30: pack glyph (was a typeset ▶)
                     anchors.centerIn: parent
                     anchors.horizontalCenterOffset: 2
@@ -276,27 +276,27 @@ Item {
             Row {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                anchors.margins: 8
-                spacing: 4
+                anchors.margins: Tokens.space4
+                spacing: Tokens.space2
                 visible: card.partyOffer
                 z: 4
                 Rectangle {
-                    width: mpAddLbl.implicitWidth + 24; height: mpAddLbl.implicitHeight + 6; radius: 5
+                    width: mpAddLbl.implicitWidth + 24; height: mpAddLbl.implicitHeight + 6; radius: Tokens.radiusSm
                     color: mpAddMa.containsMouse ? Th.embedControlBgHover : Th.embedChipBg
                     Row {
                         anchors.centerIn: parent
-                        spacing: 4
+                        spacing: Tokens.space2
                         ThIcon { width: 14; height: 14; anchors.verticalCenter: parent.verticalCenter; app: card.app; name: "video-television-symbolic"; color: Th.embedOverlayFg; isMask: true }
-                        Controls.Label { id: mpAddLbl; text: "Add to Media Party"; color: Th.embedOverlayFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
+                        Controls.Label { id: mpAddLbl; text: qsTr("Add to Media Party"); color: Th.embedOverlayFg; font.bold: true; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                     }
                     MouseArea { id: mpAddMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.app.mediaPartyAdd(card.roomId, card.linkUrl, false) }
                 }
                 Rectangle {
-                    width: 26; height: mpAddLbl.implicitHeight + 6; radius: 5
+                    width: 26; height: mpAddLbl.implicitHeight + 6; radius: Tokens.radiusSm
                     color: mpPlayMa.containsMouse ? Th.embedControlBgHover : Th.embedChipBg
-                    Controls.ToolTip.text: "Play now in the Media Party"
+                    Controls.ToolTip.text: qsTr("Play now in the Media Party")
                     Controls.ToolTip.visible: mpPlayMa.containsMouse
-                    Controls.ToolTip.delay: 400
+                    Controls.ToolTip.delay: Tokens.tipDelay
                     ThIcon { anchors.centerIn: parent; width: 14; height: 14; app: card.app; name: "media-playback-start"; color: Th.embedOverlayFg; isMask: true }
                     MouseArea { id: mpPlayMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.app.mediaPartyAdd(card.roomId, card.linkUrl, true) }
                 }
@@ -305,7 +305,7 @@ Item {
             Rectangle {
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
-                anchors.margins: 8
+                anchors.margins: Tokens.space4
                 radius: card.theme.radiusSm
                 color: Th.embedChipBg
                 implicitWidth: platLabel.implicitWidth + 12
@@ -348,8 +348,8 @@ Item {
         Row {
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 6
-            spacing: 4
+            anchors.margins: Tokens.space3
+            spacing: Tokens.space2
             visible: card.activated
             z: 5
             // 22px dark circles — the app's one drawn-close size (matches the chat-head ✕).
@@ -359,9 +359,9 @@ Item {
                 scale: extMa.containsMouse ? 1.1 : 1.0
                 Behavior on scale { NumberAnimation { duration: card.theme.dur; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: card.theme.dur } }
-                Controls.ToolTip.text: "Open link"
+                Controls.ToolTip.text: qsTr("Open link")
                 Controls.ToolTip.visible: extMa.containsMouse
-                Controls.ToolTip.delay: 400
+                Controls.ToolTip.delay: Tokens.tipDelay
                 Controls.Label {
                     anchors.centerIn: parent; text: "↗"; color: Th.embedOverlayFg; font.pixelSize: Th.px(12)
                 }
@@ -379,9 +379,9 @@ Item {
                 scale: dismissMa.containsMouse ? 1.1 : 1.0
                 Behavior on scale { NumberAnimation { duration: card.theme.dur; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: card.theme.dur } }
-                Controls.ToolTip.text: "Dismiss"
+                Controls.ToolTip.text: qsTr("Dismiss")
                 Controls.ToolTip.visible: dismissMa.containsMouse
-                Controls.ToolTip.delay: 400
+                Controls.ToolTip.delay: Tokens.tipDelay
                 ThIcon {   // 0.8.30: pack glyph (was a typeset ✕)
                     anchors.centerIn: parent; width: 12; height: 12
                     app: card.app; name: "window-close-symbolic"; color: Th.embedOverlayFg; isMask: true

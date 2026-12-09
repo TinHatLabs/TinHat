@@ -1,0 +1,168 @@
+{
+  "about": "A hold button's latch (security review round 4, UI-1 round 2). Shared by Tin Hat desktop (crates/app/qml/ActionButton.qml, between the BEGIN hold-latch pure / END hold-latch pure markers: holdStep) and Tin Hat Web (src/actions/ui/holdLatch.ts holdStep); keep this file byte-identical in both repos. holdStep(state {held, disposed}, op) -> {st, emit}: op 'down' starts a hold (emit 'down') unless one is held or the button is disposed; every other op (up, cancel, lostcapture, disable, hide, reparent, unmount, or anything unknown) ends a held hold exactly once (emit 'up'); 'unmount' also disposes the button (no press after it). Each case replays `ops` from {held: false, disposed: false} and lists what was emitted. A release ('up') always runs the action's handler even when the action is no longer available (both apps' run paths), so it can only end what its press began.",
+  "cases": [
+    {
+      "name": "press and release",
+      "ops": [
+        "down",
+        "up"
+      ],
+      "out": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "name": "release without a press does nothing",
+      "ops": [
+        "up",
+        "cancel",
+        "unmount"
+      ],
+      "out": []
+    },
+    {
+      "name": "a second press while held is ignored",
+      "ops": [
+        "down",
+        "down",
+        "up"
+      ],
+      "out": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "name": "two releases end it once",
+      "ops": [
+        "down",
+        "up",
+        "up",
+        "cancel"
+      ],
+      "out": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "name": "unmounted mid-hold releases",
+      "ops": [
+        "down",
+        "unmount"
+      ],
+      "out": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "name": "re-rendered into a new place mid-hold releases",
+      "ops": [
+        "down",
+        "reparent"
+      ],
+      "out": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "name": "dimmed / edit mode mid-hold releases",
+      "ops": [
+        "down",
+        "disable",
+        "up"
+      ],
+      "out": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "name": "hidden mid-hold releases",
+      "ops": [
+        "down",
+        "hide"
+      ],
+      "out": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "name": "the pointer taken away releases",
+      "ops": [
+        "down",
+        "lostcapture"
+      ],
+      "out": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "name": "cancelled releases",
+      "ops": [
+        "down",
+        "cancel"
+      ],
+      "out": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "name": "an unknown op releases (fail safe)",
+      "ops": [
+        "down",
+        "something-new"
+      ],
+      "out": [
+        "down",
+        "up"
+      ]
+    },
+    {
+      "name": "no press after unmount",
+      "ops": [
+        "unmount",
+        "down",
+        "up"
+      ],
+      "out": []
+    },
+    {
+      "name": "pressed again after a release",
+      "ops": [
+        "down",
+        "up",
+        "down",
+        "unmount",
+        "down"
+      ],
+      "out": [
+        "down",
+        "up",
+        "down",
+        "up"
+      ]
+    },
+    {
+      "name": "a re-parent keeps the button usable",
+      "ops": [
+        "down",
+        "reparent",
+        "down",
+        "up"
+      ],
+      "out": [
+        "down",
+        "up",
+        "down",
+        "up"
+      ]
+    }
+  ]
+}

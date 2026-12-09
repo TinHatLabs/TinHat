@@ -18,7 +18,7 @@ Item {
     required property var host             // the DockHost (its size: the thumbnails, the narrow rules)
     property var editLayer: null           // the EditLayer (Tab order)
     property Item overlay: null            // the item the panels' outside-click catcher covers (the shell body)
-    property real radius: 12
+    property real radius: Tokens.radiusLg
     objectName: "editToolbar"
     height: 52
 
@@ -65,11 +65,11 @@ Item {
         signal clicked()
         height: 32
         width: b.showLabel ? Math.max(b.accent ? 72 : 0, row.implicitWidth + 20) : 32
-        radius: 8
+        radius: Tokens.radius
         color: b.accent ? Th.accentBase : (ma.containsMouse && !b.isDisabled ? Th.surfaceHover : "transparent")
         border.width: b.accent && ma.containsMouse ? 1 : 0
         border.color: Th.accentBright
-        opacity: b.isDisabled ? 0.4 : 1
+        opacity: b.isDisabled ? Tokens.disabledOpacity : 1
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: b.label
@@ -79,7 +79,7 @@ Item {
         Rectangle {   // keyboard focus ring
             anchors.fill: parent
             anchors.margins: -3
-            radius: 10
+            radius: Tokens.radiusMd
             color: "transparent"
             border.width: 2
             border.color: Th.borderFocus
@@ -88,7 +88,7 @@ Item {
         Row {
             id: row
             anchors.centerIn: parent
-            spacing: 6
+            spacing: Tokens.space3
             Kirigami.Icon {
                 visible: b.iconName.length > 0
                 anchors.verticalCenter: parent.verticalCenter
@@ -126,7 +126,7 @@ Item {
         }
         Controls.ToolTip.visible: ma.containsMouse && (b.tip.length > 0 || !b.showLabel)
         Controls.ToolTip.text: b.tip.length > 0 ? b.tip : b.label
-        Controls.ToolTip.delay: 600
+        Controls.ToolTip.delay: Tokens.tipDelay
         MouseArea {
             id: ma
             anchors.fill: parent
@@ -151,7 +151,7 @@ Item {
     // ---- the bar ----
     Rectangle {   // the static shadow (0 4 16): two soft steps, no effect item
         anchors.fill: bar
-        anchors.topMargin: 4
+        anchors.topMargin: Tokens.space2
         anchors.bottomMargin: -4
         radius: bar.radius
         color: Th.editmodeToolbarShadow
@@ -174,31 +174,31 @@ Item {
             id: items
             x: 6
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 4
+            spacing: Tokens.space2
             Text {
                 visible: tb.nameChip
                 anchors.verticalCenter: parent.verticalCenter
-                leftPadding: 6
-                rightPadding: 6
+                leftPadding: Tokens.space3
+                rightPadding: Tokens.space3
                 width: Math.min(implicitWidth, 220)
                 elide: Text.ElideRight
                 textFormat: Text.StyledText
                 font.pixelSize: Th.px(13)
                 color: Th.textSecondary
-                text: (tb.em.readOnly ? "Viewing" : "Editing") + ": <b><font color=\"" + Th.textPrimary + "\">" + tb.em.name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</font></b>"
+                text: (tb.em.readOnly ? qsTr("Viewing") : "Editing") + ": <b><font color=\"" + Th.textPrimary + "\">" + tb.em.name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</font></b>"
             }
             Sep { visible: tb.nameChip && !tb.em.readOnly }
             TBtn {
                 id: undoBtn
                 visible: !tb.em.readOnly
-                iconName: "edit-undo-symbolic"; label: "Undo"; showLabel: false; tip: "Undo (Ctrl+Z)"
+                iconName: "edit-undo-symbolic"; label: qsTr("Undo"); showLabel: false; tip: qsTr("Undo (Ctrl+Z)")
                 isDisabled: !tb.em.canUndo
                 onClicked: tb.em.undo()
                 Keys.onBacktabPressed: { if (tb.editLayer) tb.editLayer.focusLast() }
             }
             TBtn {
                 visible: !tb.em.readOnly
-                iconName: "edit-redo-symbolic"; label: "Redo"; showLabel: false; tip: "Redo (Ctrl+Shift+Z)"
+                iconName: "edit-redo-symbolic"; label: qsTr("Redo"); showLabel: false; tip: qsTr("Redo (Ctrl+Shift+Z)")
                 isDisabled: !tb.em.canRedo
                 onClicked: tb.em.redo()
             }
@@ -207,47 +207,47 @@ Item {
                 id: presetsBtn
                 objectName: "editTool:presets"
                 visible: !tb.em.readOnly
-                iconName: "view-grid-symbolic"; label: "Presets"; showLabel: tb.labels
+                iconName: "view-grid-symbolic"; label: qsTr("Presets"); showLabel: tb.labels
                 onClicked: tb.panel = tb.panel === "presets" ? "" : "presets"
             }
             TBtn {
                 id: addBtn
                 objectName: "editTool:add-island"
                 visible: !tb.em.readOnly
-                iconName: "window-new"; label: "Add island"; showLabel: tb.labels
+                iconName: "window-new"; label: qsTr("Add island"); showLabel: tb.labels
                 badge: tb.em.hidden.length
                 onClicked: tb.panel = tb.panel === "add" ? "" : "add"
             }
             TBtn {
                 visible: !tb.em.readOnly
-                iconName: "list-add-symbolic"; label: "Add widget"; showLabel: tb.labels
+                iconName: "list-add-symbolic"; label: qsTr("Add widget"); showLabel: tb.labels
                 onClicked: { tb.closePanels(); tb.em.addWidget() }
             }
             TBtn {
                 id: buttonBtn
                 objectName: "editTool:add-button"
                 visible: !tb.em.readOnly
-                iconName: "media-playback-start-symbolic"; label: "Add button"; showLabel: tb.labels
+                iconName: "media-playback-start-symbolic"; label: qsTr("Add button"); showLabel: tb.labels
                 onClicked: { tb.btnQuery = ""; tb.panel = tb.panel === "button" ? "" : "button" }
             }
             TBtn {
                 id: drawerBtn
                 objectName: "editTool:add-drawer"
                 visible: !tb.em.readOnly
-                iconName: "sidebar-expand-left-symbolic"; label: "Add drawer"; showLabel: tb.labels
+                iconName: "sidebar-expand-left-symbolic"; label: qsTr("Add drawer"); showLabel: tb.labels
                 onClicked: tb.panel = tb.panel === "drawer" ? "" : "drawer"
             }
             Sep { visible: !tb.em.readOnly }
             TBtn {
                 visible: !tb.em.readOnly
-                iconName: "view-refresh-symbolic"; label: "Reset"; showLabel: tb.labels; tip: "Reset to Classic"
+                iconName: "view-refresh-symbolic"; label: qsTr("Reset"); showLabel: tb.labels; tip: qsTr("Reset to Classic")
                 onClicked: { tb.closePanels(); tb.em.reset() }
             }
             Sep { visible: !tb.em.readOnly }
             TBtn {
                 id: cancelBtn
                 visible: !tb.em.readOnly
-                label: "Cancel"
+                label: qsTr("Cancel")
                 onClicked: {
                     tb.em.cancelDrag()
                     if (tb.em.dirty) tb.panel = "confirm"
@@ -258,7 +258,7 @@ Item {
                 id: doneBtn
                 objectName: "editTool:done"
                 accent: true
-                label: tb.em.readOnly ? "Close" : "Done"
+                label: tb.em.readOnly ? qsTr("Close") : qsTr("Done")
                 // A17.2: the key layout.edit has now (web editmode/hints.ts doneTip: the same words)
                 readonly property var editKeys: (tb.em.app && tb.em.app.actions) ? tb.em.app.actions.keysFor("layout.edit") : []
                 tip: tb.em.readOnly ? "" : ((tb.em.dirty ? "Save and close" : "Close") + (editKeys.length > 0 ? " (" + editKeys[0] + ")" : ""))
@@ -287,7 +287,7 @@ Item {
     }
     component Panel: Rectangle {
         parent: panelLayer
-        radius: 10
+        radius: Tokens.radiusMd
         color: Th.surfaceOverlay
         border.width: 1
         border.color: Th.borderStrong
@@ -313,11 +313,11 @@ Item {
         y: pos.y
         height: Math.min(presetCol.implicitHeight + 8, tb._room(y))
         readonly property var presets: [
-            { id: "classic", name: "Classic", line: "Spaces and rooms on the left, the room on the right." },
-            { id: "compact", name: "Compact", line: "Tighter gaps and a narrower room list." },
-            { id: "callFirst", name: "Call-first", line: "The call takes the big spot; chat sits beside it." },
-            { id: "sideMonitor", name: "Side monitor", line: "For a tall, narrow window: spaces across the top." },
-            { id: "handheld", name: "Handheld", line: "Rooms and widgets share a column as tabs." }
+            { id: "classic", name: "Classic", line: qsTr("Spaces and rooms on the left, the room on the right.") },
+            { id: "compact", name: "Compact", line: qsTr("Tighter gaps and a narrower room list.") },
+            { id: "callFirst", name: "Call-first", line: qsTr("The call takes the big spot; chat sits beside it.") },
+            { id: "sideMonitor", name: "Side monitor", line: qsTr("For a tall, narrow window: spaces across the top.") },
+            { id: "handheld", name: "Handheld", line: qsTr("Rooms and widgets share a column as tabs.") }
         ]
         property var thumbs: ({})
         function refresh() {
@@ -344,8 +344,9 @@ Item {
             presetsPanel.thumbs = out
         }
         Flickable {   // a short window: the list scrolls inside the body (never past its edge: see panelLayer)
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             anchors.fill: parent
-            anchors.margins: 4
+            anchors.margins: Tokens.space2
             contentHeight: presetCol.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -361,7 +362,7 @@ Item {
                         objectName: "editPreset:" + modelData.id
                         width: presetCol.width
                         height: 72
-                        radius: 8
+                        radius: Tokens.radius
                         color: pma.containsMouse ? Th.surfaceHover : "transparent"
                         Rectangle {   // the schematic
                             id: thumb
@@ -369,7 +370,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 96
                             height: 60
-                            radius: 4
+                            radius: Tokens.radiusXs
                             color: Th.editmodePresetBg
                             clip: true
                             Repeater {
@@ -384,18 +385,18 @@ Item {
                         }
                         Column {
                             anchors.left: thumb.right
-                            anchors.leftMargin: 10
+                            anchors.leftMargin: Tokens.space5
                             anchors.right: check.left
-                            anchors.rightMargin: 4
+                            anchors.rightMargin: Tokens.space2
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: 2
+                            spacing: Tokens.space1
                             Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.pixelSize: Th.px(13); font.weight: Font.DemiBold; color: Th.textPrimary; text: prow.modelData.name }
                             Text { textFormat: Text.PlainText; width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; font.pixelSize: Th.px(12); color: Th.textSecondary; text: prow.modelData.line }
                         }
                         Kirigami.Icon {
                             id: check
                             anchors.right: parent.right
-                            anchors.rightMargin: 4
+                            anchors.rightMargin: Tokens.space2
                             anchors.verticalCenter: parent.verticalCenter
                             width: 16; height: 16
                             source: "checkmark-symbolic"
@@ -415,19 +416,20 @@ Item {
                     visible: tb.em.formJson !== tb.em.startJson
                     width: presetCol.width
                     height: visible ? 44 : 0
-                    radius: 8
+                    radius: Tokens.radius
                     color: prevMa.containsMouse ? Th.surfaceHover : "transparent"
                     Kirigami.Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; source: "edit-undo-symbolic"; color: Th.textPrimary; isMask: true }
                     Column {
                         x: 36
                         width: parent.width - 42
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { font.pixelSize: Th.px(13); font.weight: Font.DemiBold; color: Th.textPrimary; text: "Previous" }
-                        Text { width: parent.width; elide: Text.ElideRight; font.pixelSize: Th.px(12); color: Th.textSecondary; text: "What you had when you opened edit mode." }
+                        Text { font.pixelSize: Th.px(13); font.weight: Font.DemiBold; color: Th.textPrimary; text: qsTr("Previous") }
+                        Text { width: parent.width; elide: Text.ElideRight; font.pixelSize: Th.px(12); color: Th.textSecondary; text: qsTr("What you had when you opened edit mode.") }
                     }
                     MouseArea { id: prevMa; anchors.fill: parent; hoverEnabled: true; onClicked: { tb.closePanels(); tb.em.preset("previous") } }
                 }
             }
+            FoxWheel {}
         }
     }
 
@@ -444,8 +446,9 @@ Item {
         y: pos.y
         height: Math.min(addCol.implicitHeight + 12, panelLayer.height * 0.6, tb._room(y))
         Flickable {
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             anchors.fill: parent
-            anchors.margins: 6
+            anchors.margins: Tokens.space3
             contentHeight: addCol.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -456,11 +459,11 @@ Item {
                 Text {
                     visible: tb.em.hidden.length === 0
                     width: parent.width
-                    padding: 10
+                    padding: Tokens.space5
                     wrapMode: Text.Wrap
                     font.pixelSize: Th.px(12)
                     color: Th.textSecondary
-                    text: "Nothing hidden. Hide an island from its ⋯ menu to keep it here."
+                    text: qsTr("Nothing hidden. Hide an island from its ⋯ menu to keep it here.")
                 }
                 Repeater {
                     model: tb.em.hidden
@@ -471,7 +474,7 @@ Item {
                         objectName: "editHidden:" + modelData
                         width: addCol.width
                         height: 44
-                        radius: 8
+                        radius: Tokens.radius
                         color: rowMa.containsMouse ? Th.surfaceHover : "transparent"
                         Kirigami.Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; source: hrow.t.icon; color: Th.textPrimary; isMask: true }
                         Column {
@@ -509,9 +512,9 @@ Item {
                         TBtn {
                             id: restoreBtn
                             anchors.right: parent.right
-                            anchors.rightMargin: 4
+                            anchors.rightMargin: Tokens.space2
                             anchors.verticalCenter: parent.verticalCenter
-                            label: "Restore"
+                            label: qsTr("Restore")
                             onClicked: { tb.closePanels(); tb.em.restore(hrow.modelData) }
                         }
                     }
@@ -520,19 +523,20 @@ Item {
                     objectName: "editHidden:new-buttons"
                     width: addCol.width
                     height: 44
-                    radius: 8
+                    radius: Tokens.radius
                     color: nbMa.containsMouse ? Th.surfaceHover : "transparent"
                     Kirigami.Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; source: "list-add-symbolic"; color: Th.textPrimary; isMask: true }
                     Column {
                         x: 40
                         width: parent.width - 48
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { font.pixelSize: Th.px(13); font.weight: Font.DemiBold; color: Th.textPrimary; text: "New button island" }
-                        Text { width: parent.width; elide: Text.ElideRight; font.pixelSize: Th.px(12); color: Th.textSecondary; text: "A button row you fill yourself, Stream Deck style" }
+                        Text { font.pixelSize: Th.px(13); font.weight: Font.DemiBold; color: Th.textPrimary; text: qsTr("New button island") }
+                        Text { width: parent.width; elide: Text.ElideRight; font.pixelSize: Th.px(12); color: Th.textSecondary; text: qsTr("A button row you fill yourself, Stream Deck style") }
                     }
                     MouseArea { id: nbMa; anchors.fill: parent; hoverEnabled: true; onClicked: { tb.closePanels(); tb.em.newButtonIsland() } }
                 }
             }
+            FoxWheel {}
         }
     }
 
@@ -571,18 +575,18 @@ Item {
             id: btnHead
             x: 8; y: 8
             width: parent.width - 16
-            spacing: 8
+            spacing: Tokens.space4
             Row {
-                spacing: 4
-                Text { anchors.verticalCenter: parent.verticalCenter; rightPadding: 4; font.pixelSize: Th.px(12); color: Th.textSecondary; text: "Look" }
+                spacing: Tokens.space2
+                Text { anchors.verticalCenter: parent.verticalCenter; rightPadding: Tokens.space2; font.pixelSize: Th.px(12); color: Th.textSecondary; text: qsTr("Look") }
                 Repeater {
-                    model: [{ id: "icon", label: "Icon" }, { id: "iconLabel", label: "Icon and label" }, { id: "label", label: "Label" }]
+                    model: [{ id: "icon", label: qsTr("Icon") }, { id: "iconLabel", label: qsTr("Icon and label") }, { id: "label", label: qsTr("Label") }]
                     delegate: Rectangle {
                         required property var modelData
                         objectName: "editLook:" + modelData.id
                         height: 26
                         width: lookText.implicitWidth + 16
-                        radius: 6
+                        radius: Tokens.radiusSm
                         color: tb.btnLook === modelData.id ? Th.accentBase : (lookMa.containsMouse ? Th.surfaceHover : "transparent")
                         border.width: 1
                         border.color: tb.btnLook === modelData.id ? Th.accentBase : Th.borderStrong
@@ -594,26 +598,27 @@ Item {
                         Accessible.role: Accessible.RadioButton
                         Accessible.name: modelData.label
                         Accessible.checked: tb.btnLook === modelData.id
-                        Rectangle { anchors.fill: parent; anchors.margins: -3; radius: 8; color: "transparent"; border.width: 2; border.color: Th.borderFocus; visible: parent.activeFocus }
+                        Rectangle { anchors.fill: parent; anchors.margins: -3; radius: Tokens.radius; color: "transparent"; border.width: 2; border.color: Th.borderFocus; visible: parent.activeFocus }
                     }
                 }
             }
-            Controls.TextField {
+            ThTextField {
                 id: btnSearch
                 objectName: "editButtonSearch"
                 width: parent.width
-                placeholderText: "Search actions…"
+                placeholderText: qsTr("Search actions…")
                 text: tb.btnQuery
                 onTextEdited: tb.btnQuery = text
             }
         }
         Flickable {
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             anchors.top: btnHead.bottom
-            anchors.topMargin: 6
+            anchors.topMargin: Tokens.space3
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.margins: 4
+            anchors.margins: Tokens.space2
             contentHeight: btnCol.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -624,11 +629,11 @@ Item {
                 Text {
                     visible: buttonPanel.rows.length === 0
                     width: parent.width
-                    padding: 10
+                    padding: Tokens.space5
                     wrapMode: Text.Wrap
                     font.pixelSize: Th.px(12)
                     color: Th.textSecondary
-                    text: "No action matches."
+                    text: qsTr("No action matches.")
                 }
                 Repeater {
                     model: buttonPanel.rows
@@ -638,13 +643,13 @@ Item {
                         objectName: modelData.head ? "editButtonGroup:" + modelData.label : "editButtonAction:" + modelData.item.a
                         width: btnCol.width
                         height: modelData.head ? 26 : 32
-                        radius: 6
+                        radius: Tokens.radiusSm
                         color: !modelData.head && bMa.containsMouse ? Th.surfaceHover : "transparent"
                         Text {
                             visible: brow.modelData.head
                             x: 8
                             anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 4
+                            anchors.bottomMargin: Tokens.space2
                             font.pixelSize: Th.px(11)
                             font.weight: Font.DemiBold
                             font.capitalization: Font.AllUppercase
@@ -675,7 +680,7 @@ Item {
                         function activate() { var em = tb.em, a = brow.modelData.item.a, look = tb.btnLook, t = tb; em.newActionButton({ a: a }, look); t.closePanels() }
                         Keys.onReturnPressed: if (!modelData.head) brow.activate()
                         Keys.onSpacePressed: if (!modelData.head) brow.activate()
-                        Rectangle { anchors.fill: parent; radius: 6; color: "transparent"; border.width: 2; border.color: Th.borderFocus; visible: parent.activeFocus }
+                        Rectangle { anchors.fill: parent; radius: Tokens.radiusSm; color: "transparent"; border.width: 2; border.color: Th.borderFocus; visible: parent.activeFocus }
                         MouseArea {
                             id: bMa
                             enabled: !brow.modelData.head
@@ -687,6 +692,7 @@ Item {
                     }
                 }
             }
+            FoxWheel {}
         }
     }
 
@@ -710,8 +716,9 @@ Item {
         ]
         height: Math.min(drawerCol.implicitHeight + 16, tb._room(y))
         Flickable {
+            Controls.ScrollBar.vertical: FoxScrollBar {}
             anchors.fill: parent
-            anchors.margins: 8
+            anchors.margins: Tokens.space4
             contentHeight: drawerCol.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -719,17 +726,17 @@ Item {
             Column {
                 id: drawerCol
                 width: parent.width
-                spacing: 6
-                Text { width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Th.px(12); color: Th.textSecondary; text: "A button opens the island in a drawer under it. Pick its icon, then the island." }
+                spacing: Tokens.space3
+                Text { width: parent.width; wrapMode: Text.Wrap; font.pixelSize: Th.px(12); color: Th.textSecondary; text: qsTr("A button opens the island in a drawer under it. Pick its icon, then the island.") }
                 Flow {
                     width: parent.width
-                    spacing: 4
+                    spacing: Tokens.space2
                     Repeater {
                         model: drawerPanel.icons
                         delegate: Rectangle {
                             required property var modelData
                             objectName: "editDrawerIcon:" + modelData.id
-                            width: 28; height: 28; radius: 6
+                            width: 28; height: 28; radius: Tokens.radiusSm
                             color: tb.drawerIcon === modelData.id ? Th.accentBase : (icMa.containsMouse ? Th.surfaceHover : "transparent")
                             border.width: 1
                             border.color: tb.drawerIcon === modelData.id ? Th.accentBase : Th.borderStrong
@@ -740,7 +747,7 @@ Item {
                             Keys.onReturnPressed: tb.drawerIcon = modelData.id
                             Keys.onSpacePressed: tb.drawerIcon = modelData.id
                             Accessible.checked: tb.drawerIcon === modelData.id
-                            Rectangle { anchors.fill: parent; anchors.margins: -3; radius: 8; color: "transparent"; border.width: 2; border.color: Th.borderFocus; visible: parent.activeFocus }
+                            Rectangle { anchors.fill: parent; anchors.margins: -3; radius: Tokens.radius; color: "transparent"; border.width: 2; border.color: Th.borderFocus; visible: parent.activeFocus }
                             Accessible.role: Accessible.RadioButton
                             Accessible.name: parent ? modelData.id : ""
                         }
@@ -756,7 +763,7 @@ Item {
                         objectName: "editDrawerTarget:" + modelData
                         width: drawerCol.width
                         height: 44
-                        radius: 8
+                        radius: Tokens.radius
                         color: dMa.containsMouse ? Th.surfaceHover : "transparent"
                         Kirigami.Icon { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; source: drow.t.icon; color: Th.textPrimary; isMask: true }
                         Column {
@@ -765,7 +772,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.pixelSize: Th.px(13); font.weight: Font.DemiBold; color: Th.textPrimary; text: drow.t.name }
                             Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.pixelSize: Th.px(12); color: Th.textSecondary
-                                   text: drow.isHidden ? "Hidden now — a drawer brings it back" : "Moves into the drawer" }
+                                   text: drow.isHidden ? qsTr("Hidden now — a drawer brings it back") : qsTr("Moves into the drawer") }
                         }
                         function activate() { var em = tb.em, r = drow.modelData, ic = tb.drawerIcon, t = tb; em.newDrawer(r, ic); t.closePanels() }
                         activeFocusOnTab: true
@@ -773,11 +780,12 @@ Item {
                         Keys.onSpacePressed: drow.activate()
                         Accessible.role: Accessible.Button
                         Accessible.name: t.name
-                        Rectangle { anchors.fill: parent; radius: 8; color: "transparent"; border.width: 2; border.color: Th.borderFocus; visible: parent.activeFocus }
+                        Rectangle { anchors.fill: parent; radius: Tokens.radius; color: "transparent"; border.width: 2; border.color: Th.borderFocus; visible: parent.activeFocus }
                         MouseArea { id: dMa; anchors.fill: parent; hoverEnabled: true; onClicked: drow.activate() }
                     }
                 }
             }
+            FoxWheel {}
         }
     }
 
@@ -795,13 +803,13 @@ Item {
             id: confirmCol
             x: 12
             y: 10
-            spacing: 10
-            Text { font.pixelSize: Th.px(13); color: Th.textPrimary; text: "Discard your layout changes?" }
+            spacing: Tokens.space5
+            Text { font.pixelSize: Th.px(13); color: Th.textPrimary; text: qsTr("Discard your layout changes?") }
             Row {
                 anchors.right: parent.right
-                spacing: 6
-                TBtn { label: "Keep editing"; onClicked: tb.closePanels() }
-                TBtn { objectName: "editTool:discard"; label: "Discard"; danger: true; onClicked: { tb.closePanels(); tb.em.cancel() } }
+                spacing: Tokens.space3
+                TBtn { label: qsTr("Keep editing"); onClicked: tb.closePanels() }
+                TBtn { objectName: "editTool:discard"; label: qsTr("Discard"); danger: true; onClicked: { tb.closePanels(); tb.em.cancel() } }
             }
         }
     }

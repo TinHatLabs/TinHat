@@ -31,6 +31,7 @@ pub mod qobject {
         #[qproperty(QString, room_id)] //       QML: roomId
         #[qproperty(QString, room_name)] //     QML: roomName
         #[qproperty(QString, messages_json)] // QML: messagesJson — JSON [{sender,body,ts,id}]
+        #[qproperty(QString, messages_delta)] // QML: messagesDelta — ws01: what changed with the last messagesJson (timeline_delta.rs); set just before it
         #[qproperty(QString, read_tail)] // QML: readTail — 12.1.17 round 2: a hidden photo newer than every row ("" = none)
         #[qproperty(QString, status)] //        QML: status (errors)
         #[qproperty(QString, op_failed_json)] // QML: opFailedJson — L1: the last refused edits / deletes, newest last (at most 8: push_failure) [{seq, room, kind ("edit" | "delete"), id, text, cls (fail_class)}]; the view handles each new seq once and puts a refused edit back in the box
@@ -68,6 +69,7 @@ pub mod qobject {
         #[qproperty(QString, background_image)] //  QML: backgroundImage — file URL of the background's own image when core imageShown said yes ("" = the preset)
         #[qproperty(QString, background_image_cells)] // QML: backgroundImageCells — its colour cells (every pixel, ambience::image_cells) as JSON
         #[qproperty(QString, media_resolved)] //    QML: mediaResolved — {"id","url"} for INLINE playback (no launch)
+        #[qproperty(QString, image_full)] //        QML: imageFull — {"id","url"} the full picture openImage fetched for the lightbox (ui-audit ws09; url "" = failed)
         #[qproperty(QString, read_marker_id)] //     QML: readMarkerId — the event my read receipt sat on when the room opened (9.3 unread divider)
         #[qproperty(QString, pinned_json)] //        QML: pinnedJson — [{id,senderName,body,ts, sender,avatar,kind,text,pinIndex}] pinned messages present in the window (9.3; widgets W1 added the last five)
         #[qproperty(i32, pinned_count)] //           QML: pinnedCount — how many events the room has pinned (widgets W1: the Pinned widget's count)
@@ -217,6 +219,17 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "resolveMedia"]
         fn resolve_media(self: Pin<&mut RoomController>, event_id: &QString);
+        /// QML: room.openImage(eventId) — ui-audit ws09: the FULL picture of an m.image whose bubble shows a thumbnail
+        /// (row `mediaFull` false), for the lightbox: fetched like an inline image (its bytes checked, at most
+        /// INLINE_IMAGE_MAX) and published on `imageFull`.
+        #[qinvokable]
+        #[cxx_name = "openImage"]
+        fn open_image(self: Pin<&mut RoomController>, event_id: &QString);
+        /// QML: room.setImageBox(capW, capH, dpr) — ui-audit ws09: the timeline's picture box (a bubble's largest picture,
+        /// logical px) and the screen's device pixel ratio; pictures are fetched for that box (inline_image.rs).
+        #[qinvokable]
+        #[cxx_name = "setImageBox"]
+        fn set_image_box(self: &RoomController, cap_w: f64, cap_h: f64, dpr: f64);
         /// QML: roomController.markRead() — send our read receipt for the newest loaded
         /// message. Called only when that message is actually visible at the bottom of a
         /// focused timeline (NOT from the sync loop), to avoid a receipt-echo storm.
@@ -460,6 +473,9 @@ pub struct RoomControllerRust {
     room_id: QString,
     room_name: QString,
     messages_json: QString,
+    messages_delta: QString,
+    // ws01: the rows the view was last given, for the next delta (timeline_delta.rs)
+    shown: crate::timeline_delta::Shown,
     read_tail: QString,
     status: QString,
     op_failed_json: QString,
@@ -484,6 +500,7 @@ pub struct RoomControllerRust {
     media_text: QString,
     media_busy: QString,
     media_resolved: QString,
+    image_full: QString,
     can_change_photo: bool,
     background_json: QString,
     can_set_background: bool,
@@ -531,9 +548,27 @@ pub struct RoomControllerRust {
     loaded_limit: Arc<AtomicUsize>,
     // A35.4: Jump to latest came while an older page was loading — shrink the window once it has landed.
     trim_pending: bool,
+    // UI audit integration (ws10a's first-click jump): how many ROWS the last applied load really held (the unit of
+    // `loaded_limit`; window_rows_held). A first fetch delivers a whole server page (100) for a want of 50, so
+    // `loaded_limit` can lag the window; an older page is asked for from the deeper of the two (older_page_want), or it
+    // adds no rows.
+    last_window_len: usize,
 }
 
 impl qobject::RoomController {
+    /// ws01: every change of the timeline goes through here: the delta first (QML queues it on its change
+    /// signal), then the full JSON (Rust's own helpers and QML's fallback read that).
+    fn publish_json(self: Pin<&mut Self>, json: &str) {
+        let rows = crate::timeline_delta::split_rows(json);
+        self.publish_rows(rows, json.to_owned());
+    }
+
+    fn publish_rows(mut self: Pin<&mut Self>, rows: Option<Vec<crate::timeline_delta::Row>>, json: String) {
+        let delta = self.as_mut().rust_mut().shown.publish(rows);
+        self.as_mut().set_messages_delta(QString::from(&delta));
+        self.as_mut().set_messages_json(QString::from(&json));
+    }
+
     pub fn link_claim(&self, formatted: &QString, link: &QString) -> QString {
         match crate::richtext::link_claim(&formatted.to_string(), &link.to_string()) {
             Some((claimed, real)) => QString::from(&serde_json::json!({ "claimed": claimed, "real": real }).to_string()),
@@ -633,8 +668,8 @@ impl qobject::RoomController {
             snapshot.as_ref().map_or_else(|| "none".to_string(), |s| format!("{} rows", s.1))
         );
         match snapshot {
-            Some((cached, _)) => self.as_mut().set_messages_json(QString::from(&cached)),
-            None => self.as_mut().set_messages_json(QString::default()),
+            Some((cached, _)) => self.as_mut().publish_json(&cached),
+            None => self.as_mut().publish_json(""),
         }
         self.as_mut().set_status(QString::default());
         self.as_mut().set_typing_json(QString::default());
@@ -647,6 +682,7 @@ impl qobject::RoomController {
         let limit = self.as_mut().rust().loaded_limit.clone();
         limit.store(DEFAULT_WINDOW, Ordering::Relaxed);
         self.as_mut().rust_mut().trim_pending = false;
+        self.as_mut().rust_mut().last_window_len = 0;
 
         // Cancel the previous room's live + typing subscriptions.
         if let Some(t) = self.as_mut().rust_mut().sub_task.take() {
@@ -1106,12 +1142,13 @@ impl qobject::RoomController {
             return; // already at the start of history
         }
         self.as_mut().set_loading_older(true);
-        let want = self
-            .as_mut()
-            .rust()
-            .loaded_limit
-            .fetch_add(WINDOW_STEP, Ordering::Relaxed)
-            + WINDOW_STEP;
+        // UI audit integration: from what the window really holds — a page asked for at `loaded_limit + step` while the
+        // window already held more added NO rows, and the message jump's hunt waited for a landing that never came
+        // (ws10a: the first click on an older search result did nothing; the second, one more step deeper, landed)
+        let have = self.rust().last_window_len;
+        let limit = self.as_mut().rust().loaded_limit.clone();
+        let want = older_page_want(limit.load(Ordering::Relaxed), have);
+        limit.store(want, Ordering::Relaxed);
 
         let gen = self.rust().open_gen;
         let qt = self.qt_thread();
@@ -1390,6 +1427,40 @@ impl qobject::RoomController {
         });
     }
 
+    /// ui-audit ws09: the full picture for the lightbox (the bubble shows a thumbnail). Same fetch as a full inline image.
+    pub fn open_image(self: Pin<&mut Self>, event_id: &QString) {
+        let event_id = event_id.to_string();
+        let room_id = self.room_id().to_string();
+        if event_id.is_empty() || room_id.is_empty() {
+            return;
+        }
+        let qt = self.qt_thread();
+        crate::bridge::runtime().spawn(async move {
+            let win_arc = timeline_window_for(&room_id);
+            let (content, mime) = {
+                let win = win_arc.lock().await;
+                let Some(v) = win.events.iter().find(|v| v.get("event_id").and_then(|e| e.as_str()) == Some(&event_id)) else {
+                    return;
+                };
+                let c = v.get("content").cloned().unwrap_or_default();
+                let mime = c.get("info").and_then(|i| i.get("mimetype")).and_then(|m| m.as_str()).map(String::from);
+                (c, mime)
+            };
+            let url = fetch_media(content, &event_id, mime.as_deref(), MediaUse::InlineImage).await.unwrap_or_default();
+            let json = serde_json::json!({ "id": event_id, "url": url }).to_string();
+            let _ = qt.queue(move |mut o| {
+                if o.room_id().to_string() == room_id {
+                    o.as_mut().set_image_full(QString::from(&json));
+                }
+            });
+        });
+    }
+
+    /// ui-audit ws09: the timeline view's picture box (inline_image::set_box).
+    pub fn set_image_box(&self, cap_w: f64, cap_h: f64, dpr: f64) {
+        crate::inline_image::set_box(cap_w, cap_h, dpr);
+    }
+
     /// Save an attachment to a location the user picked.
     pub fn save_media_as(mut self: Pin<&mut Self>, event_id: &QString, dest: &QString) {
         let event_id = event_id.to_string();
@@ -1650,7 +1721,7 @@ impl qobject::RoomController {
         let (rels, enders, can) = (self.rust().poll_rels.clone(), self.rust().poll_enders.clone(), self.rust().poll_can_redact);
         attach_poll_cards(&mut msgs, &rels, &enders, &me, can);
         let polls = poll_rows(&msgs).to_string();
-        self.as_mut().set_messages_json(QString::from(&serde_json::Value::Array(msgs).to_string()));
+        self.as_mut().publish_json(&serde_json::Value::Array(msgs).to_string());
         self.as_mut().set_polls_json(QString::from(&polls));
     }
 
@@ -1673,7 +1744,7 @@ impl qobject::RoomController {
         let _ = echo_store_take(&room_id, &txn);
         let cur = self.messages_json().to_string();
         if let Some(u) = remove_row(&cur, &format!("~{txn}")) {
-            self.as_mut().set_messages_json(QString::from(&u));
+            self.as_mut().publish_json(&u);
         }
     }
 
@@ -1724,7 +1795,7 @@ impl qobject::RoomController {
         if is_poll {
             self.as_mut().set_polls_json(QString::from(&poll_rows_json(&next)));
         }
-        self.as_mut().set_messages_json(QString::from(&next));
+        self.as_mut().publish_json(&next);
         let qt = self.qt_thread();
         let is_voice = matches!(echo.kind, EchoKind::Voice(_));
         // 4-3: the send goes through the client of the session that made it, never a later one
@@ -1759,7 +1830,7 @@ impl qobject::RoomController {
                             if is_poll {
                                 o.as_mut().set_polls_json(QString::from(&poll_rows_json(&u)));
                             }
-                            o.as_mut().set_messages_json(QString::from(&u));
+                            o.as_mut().publish_json(&u);
                         }
                     }
                 }
@@ -1779,7 +1850,7 @@ impl qobject::RoomController {
                             if is_poll {
                                 o.as_mut().set_polls_json(QString::from(&poll_rows_json(&u)));
                             }
-                            o.as_mut().set_messages_json(QString::from(&u));
+                            o.as_mut().publish_json(&u);
                         }
                     }
                 }
@@ -1798,7 +1869,7 @@ impl qobject::RoomController {
         // a send failure and so unreact knows not to try to redact it on the server.
         let prev = self.messages_json().to_string();
         if let Some(updated) = apply_optimistic_react(&prev, &eid, &key, true) {
-            self.as_mut().set_messages_json(QString::from(&updated));
+            self.as_mut().publish_json(&updated);
         }
         let qt = self.qt_thread();
         crate::bridge::runtime().spawn(async move {
@@ -1808,7 +1879,7 @@ impl qobject::RoomController {
                 let _ = qt.queue(move |mut o| {
                     let cur = o.messages_json().to_string();
                     if let Some(rolled) = apply_optimistic_react(&cur, &eid, &key, false) {
-                        o.as_mut().set_messages_json(QString::from(&rolled));
+                        o.as_mut().publish_json(&rolled);
                     }
                 });
             }
@@ -1823,7 +1894,7 @@ impl qobject::RoomController {
         // can re-add it.
         let prev = self.messages_json().to_string();
         let rollback = remove_optimistic_react(&prev, &rid).map(|(updated, target, key)| {
-            self.as_mut().set_messages_json(QString::from(&updated));
+            self.as_mut().publish_json(&updated);
             (target, key)
         });
         // A purely-optimistic chip (never confirmed by the server) has no real redactable
@@ -1840,7 +1911,7 @@ impl qobject::RoomController {
                     let _ = qt.queue(move |mut o| {
                         let cur = o.messages_json().to_string();
                         if let Some(re) = apply_optimistic_react(&cur, &target, &key, true) {
-                            o.as_mut().set_messages_json(QString::from(&re));
+                            o.as_mut().publish_json(&re);
                         }
                     });
                 }
@@ -1964,7 +2035,7 @@ impl qobject::RoomController {
             m["embeds"] = serde_json::json!(crate::embeds::extract_embeds(&t2));
             m["onlyEmbed"] = serde_json::json!(crate::embeds::body_is_only_embed(&t2));
         }) {
-            self.as_mut().set_messages_json(QString::from(&u));
+            self.as_mut().publish_json(&u);
         }
         crate::bridge::runtime().spawn(async move {
             if let Err(e) = do_edit(&room_id, &eid, &text, emote, &mentions, &notify).await {
@@ -1991,7 +2062,7 @@ impl qobject::RoomController {
             m["redacted"] = serde_json::json!(true);
             m["pinned"] = serde_json::json!(false); // QA W1: a deleted message carries no 📌
         }) {
-            self.as_mut().set_messages_json(QString::from(&u));
+            self.as_mut().publish_json(&u);
         }
         crate::bridge::runtime().spawn(async move {
             if let Err(e) = do_redact(&room_id, &eid).await {
@@ -4589,7 +4660,12 @@ async fn do_unreact(room_id: &str, reaction_id: &str) -> Result<(), String> {
 
 /// Default timeline window (messages) shown on open; grows by WINDOW_STEP via load_older.
 const DEFAULT_WINDOW: usize = 50;
-const WINDOW_STEP: usize = 50;
+// ws01 (2026-12-06): 100 by measurement. 10,000-message lab room, 60 s of fast wheel up, xcb: 50 / 100 / 150 / 200 rows
+// per page reached 4,400-5,460 / 6,250 / 6,830 / 7,060 rows with a median wait per page of 0.61-0.68 / 0.60 / 1.06 /
+// 1.54 s; each landing costs one long frame (~0.3 s, layout) whatever its size, ~13 / 10 / 6.6 / 5.2 per 1,000 rows.
+// The server's /messages cost is linear in events, so a bigger page only trades the wait for fewer landings; 100 keeps
+// the wait of 50. Tin Hat Web asks for 100 events per page (ConversationView.tsx loadOlder).
+const WINDOW_STEP: usize = 100;
 
 /// A35.4: the window depth once the reader is back at the newest: the default again (load_older grows it a page at a
 /// time; only a room open used to shrink it, so after a deep scroll-back every live pass reloaded the whole depth).
@@ -4597,9 +4673,43 @@ fn window_after_jump_to_latest(_current: usize) -> usize {
     DEFAULT_WINDOW
 }
 
+/// UI audit integration: the depth an older page asks for — one step past the deeper of what was wanted and what the
+/// window really holds (a first fetch is a whole server page: 100 events for a want of 50), so every older page asks
+/// the server for events the view doesn't have yet.
+fn older_page_want(wanted: usize, window_holds: usize) -> usize {
+    wanted.max(window_holds) + WINDOW_STEP
+}
+
+/// UI audit integration: what the window holds, in the unit of a want: the main view's rendered ROWS (sync_window
+/// walks back until `msg_rows >= want`), not its events — reactions, edits, call keys and state ride along in the
+/// window, so counting events made every older page ask for all of them again plus a step and the pages grew
+/// (10k lab room: +152, +209, +295, +529 rows a page instead of ~100). A thread's panel keeps its event count (its
+/// rows are the thread's events; is_rendered_row leaves thread replies out of the MAIN view's count).
+fn window_rows_held(win: &TimelineWindow, src_len: usize, main_view: bool) -> usize {
+    if main_view {
+        win.msg_rows
+    } else {
+        src_len
+    }
+}
+
 #[cfg(test)]
 mod window_tests {
-    use super::{window_after_jump_to_latest, DEFAULT_WINDOW, WINDOW_STEP};
+    use super::{older_page_want, window_after_jump_to_latest, DEFAULT_WINDOW, WINDOW_STEP};
+
+    /// UI audit integration (ws10a's first-click jump): the room opened with want 50 and the first fetch held 100
+    /// events; the first older page asked for 50 + step = what was already there (main's step of 50: 100 ≤ 100), added
+    /// no rows, and the jump's hunt never saw a page land. Every older page now asks past what the window holds.
+    #[test]
+    fn an_older_page_asks_past_what_the_window_already_holds() {
+        assert_eq!(older_page_want(DEFAULT_WINDOW, 100), 100 + WINDOW_STEP);
+        assert!(older_page_want(DEFAULT_WINDOW, 100) > 100);
+        // a window kept from an earlier visit, deeper than the reset want (room A → B → A after a deep scroll)
+        assert_eq!(older_page_want(DEFAULT_WINDOW, 1_000), 1_000 + WINDOW_STEP);
+        // nothing applied yet / the window behind the want: the want leads
+        assert_eq!(older_page_want(DEFAULT_WINDOW, 0), DEFAULT_WINDOW + WINDOW_STEP);
+        assert_eq!(older_page_want(350, 250), 350 + WINDOW_STEP);
+    }
 
     #[test]
     fn jumping_to_the_latest_shrinks_a_deep_window_back_to_the_default() {
@@ -4888,6 +4998,8 @@ fn classify_update(update: &matrix_sdk::sync::RoomUpdate) -> UpdateClass {
 pub(crate) struct Loaded {
     name: String,
     json: String,
+    /// ws01: the same rows one by one (None: a row without an id; the view then re-reads `json` whole)
+    rows: Option<Vec<crate::timeline_delta::Row>>,
     call_active: bool,
     watch_party_on: bool,
     has_more: bool,
@@ -4909,18 +5021,21 @@ pub(crate) struct Loaded {
     previews_wanted: Vec<(String, String)>,
     /// 12.1.17 round 2: the view's newest event when it is a photo the chat hides ("" = a row is the newest)
     read_tail: String,
+    /// UI audit integration: how many rows the window held (RoomControllerRust::last_window_len, window_rows_held)
+    window_len: usize,
 }
 
 impl Loaded {
     fn apply(self, mut o: Pin<&mut qobject::RoomController>) {
         o.as_mut().set_room_name(QString::from(&self.name));
-        o.as_mut().set_messages_json(QString::from(&self.json));
+        o.as_mut().publish_rows(self.rows, self.json);
         o.as_mut().set_call_active(self.call_active);
         o.as_mut().set_watch_party_on(self.watch_party_on);
         o.as_mut().set_has_more(self.has_more);
         o.as_mut().set_game_code_json(QString::from(&self.game_code));
         o.as_mut().set_pinned_json(QString::from(&self.pinned_json));
         o.as_mut().set_pinned_count(self.pinned_count);
+        o.as_mut().rust_mut().last_window_len = self.window_len;
         o.as_mut().set_dice_json(QString::from(&self.dice_json));
         o.as_mut().set_polls_json(QString::from(&self.polls_json));
         o.as_mut().set_read_tail(QString::from(&self.read_tail));
@@ -4966,7 +5081,7 @@ fn spawn_preview_fill(
                         if let Some(u) = patch_row(&cur, &id, |m| {
                             m["preview"] = p.clone();
                         }) {
-                            o.as_mut().set_messages_json(QString::from(&u));
+                            o.as_mut().publish_json(&u);
                         }
                     });
                 }
@@ -5640,6 +5755,7 @@ async fn load_room_data(room: &Room, want: usize, view: &str) -> Result<Loaded, 
         evs
     };
     let src: &Vec<serde_json::Value> = if view.is_empty() { &win.events } else { &thread_events };
+    let window_len = window_rows_held(&win, src.len(), view.is_empty()); // UI audit integration: load_older asks past it
     let plan = crate::threads_rows::thread_plan(src, if view.is_empty() { None } else { Some(view) });
     eprintln!(
         "[room] {} window: {} pages / {} scanned this pass -> {} events / {} rows (want={want}, more={has_more}, frontier={}){}",
@@ -6097,16 +6213,23 @@ async fn load_room_data(room: &Room, want: usize, view: &str) -> Result<Loaded, 
     // file:// urls back in by index (buffer_unordered completes out of order).
     if !pending_media.is_empty() {
         use futures_util::StreamExt;
-        let resolved: Vec<(usize, String)> = futures_util::stream::iter(pending_media)
+        // ui-audit ws09: a picture comes at the bubble's size (inline_image.rs: the server's thumbnail, or the event's
+        // own encrypted one); `mediaFull` = false tells the bubble the lightbox must fetch the full file (openImage)
+        let resolved: Vec<(usize, String, bool)> = futures_util::stream::iter(pending_media)
             .map(|(i, c, id, mime)| async move {
-                let purpose = if c.get("msgtype").and_then(|m| m.as_str()) == Some("m.image") { MediaUse::InlineImage } else { MediaUse::PrefetchAudio };
-                (i, fetch_media(c, &id, mime.as_deref(), purpose).await.unwrap_or_default())
+                if c.get("msgtype").and_then(|m| m.as_str()) == Some("m.image") {
+                    let (url, full) = crate::inline_image::fetch_inline(c, &id, mime.as_deref()).await;
+                    (i, url, full)
+                } else {
+                    (i, fetch_media(c, &id, mime.as_deref(), MediaUse::PrefetchAudio).await.unwrap_or_default(), true)
+                }
             })
             .buffer_unordered(4)
             .collect()
             .await;
-        for (i, url) in resolved {
+        for (i, url, full) in resolved {
             msgs[i]["media"] = serde_json::json!(url);
+            msgs[i]["mediaFull"] = serde_json::json!(full);
         }
     }
     // Fold edits into their target messages (replace body/formatted, mark edited).
@@ -6353,10 +6476,16 @@ async fn load_room_data(room: &Room, want: usize, view: &str) -> Result<Loaded, 
     // widgets W3: the dice rows (server rows + my echoes) for the Dice widget's room history; the open polls for Polls
     let dice_json = dice_rows(&msgs).to_string();
     let polls_json = poll_rows(&msgs).to_string();
-    let json = serde_json::to_string(&msgs).map_err(|e| e.to_string())?;
+    // ws01: serialised row by row (the view takes only what changed: timeline_delta.rs), joined into the same bytes
+    let rows: Option<Vec<crate::timeline_delta::Row>> = msgs.iter().map(crate::timeline_delta::row_of).collect();
+    let json = match &rows {
+        Some(r) => crate::timeline_delta::join_rows(r),
+        None => serde_json::to_string(&msgs).map_err(|e| e.to_string())?,
+    };
     Ok(Loaded {
         name,
         json,
+        rows,
         call_active,
         has_more,
         game_code,
@@ -6372,6 +6501,7 @@ async fn load_room_data(room: &Room, want: usize, view: &str) -> Result<Loaded, 
         own_avatar,
         previews_wanted,
         read_tail,
+        window_len,
     })
 }
 
@@ -7032,7 +7162,7 @@ pub(crate) fn forget_session() {
 }
 
 
-fn sanitize_id(s: &str) -> String {
+pub(crate) fn sanitize_id(s: &str) -> String {
     s.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect()
 }
 
@@ -7552,7 +7682,9 @@ fn media_fallback(status: u16, body: &str) -> bool {
 /// `info.size` is the sender's word). Authenticated media endpoint with this account's token (the SDK's choice too),
 /// the legacy one only when the server doesn't know it; an encrypted file is decrypted (and its hash checked) after,
 /// from the at-most-`max` ciphertext. A local echo still in the send queue comes from the SDK's own store.
-async fn download_media_capped(source: &matrix_sdk::ruma::events::room::MediaSource, max: u64) -> Result<Vec<u8>, MediaRefused> {
+/// ui-audit ws09: `thumb` = Some((w, h)) asks the server's thumbnailer for a `method=scale` thumbnail of at most that box
+/// instead (inline_image.rs); only ever for unencrypted media: an encrypted source with `thumb` is refused here.
+pub(crate) async fn download_media_capped(source: &matrix_sdk::ruma::events::room::MediaSource, max: u64, thumb: Option<(u32, u32)>) -> Result<Vec<u8>, MediaRefused> {
     use matrix_sdk::media::{MediaFormat, MediaRequestParameters};
     use matrix_sdk::ruma::events::room::MediaSource;
     let client = crate::session::client().ok_or(MediaRefused::Failed)?;
@@ -7561,22 +7693,29 @@ async fn download_media_capped(source: &matrix_sdk::ruma::events::room::MediaSou
         MediaSource::Encrypted(f) => f.url.clone(),
     };
     let (server, media_id) = uri.parts().map_err(|_| MediaRefused::Failed)?;
+    if thumb.is_some() && (matches!(source, MediaSource::Encrypted(_)) || server.as_str() == "send-queue.localhost") {
+        return Err(MediaRefused::Failed);
+    }
     if server.as_str() == "send-queue.localhost" {
         let req = MediaRequestParameters { source: source.clone(), format: MediaFormat::File };
         let b = client.media().get_media_content(&req, true).await.map_err(|_| MediaRefused::Failed)?;
         return if b.len() as u64 > max { Err(MediaRefused::TooBig) } else { Ok(b) };
     }
     let token = client.access_token().ok_or(MediaRefused::Failed)?;
+    let what = if thumb.is_some() { "thumbnail" } else { "download" };
     let endpoint = |path: &[&str]| -> Result<url::Url, MediaRefused> {
         let mut u = client.homeserver();
         u.set_query(None);
         u.set_fragment(None);
-        u.path_segments_mut().map_err(|_| MediaRefused::Failed)?.pop_if_empty().extend(path).push(server.as_str()).push(media_id);
+        u.path_segments_mut().map_err(|_| MediaRefused::Failed)?.pop_if_empty().extend(path).push(what).push(server.as_str()).push(media_id);
+        if let Some((w, h)) = thumb {
+            u.query_pairs_mut().append_pair("width", &w.to_string()).append_pair("height", &h.to_string()).append_pair("method", "scale");
+        }
         Ok(u)
     };
     let http = crate::proxy::http(None);
     let mut resp = http
-        .get(endpoint(&["_matrix", "client", "v1", "media", "download"])?)
+        .get(endpoint(&["_matrix", "client", "v1", "media"])?)
         .header("Authorization", format!("Bearer {token}"))
         .send()
         .await
@@ -7588,7 +7727,7 @@ async fn download_media_capped(source: &matrix_sdk::ruma::events::room::MediaSou
             return Err(MediaRefused::Failed);
         }
         resp = http
-            .get(endpoint(&["_matrix", "media", "v3", "download"])?)
+            .get(endpoint(&["_matrix", "media", "v3"])?)
             .send()
             .await
             .map_err(|_| MediaRefused::Failed)?;
@@ -7670,7 +7809,7 @@ pub(crate) async fn fetch_media(content: serde_json::Value, event_id: &str, mime
         MessageType::Audio(m) => m.source,
         _ => return Err(MediaRefused::Failed),
     };
-    let bytes = download_media_capped(&source, media_budget(purpose)).await?;
+    let bytes = download_media_capped(&source, media_budget(purpose), None).await?;
     let ext = validate_media(purpose, want, &bytes, bytes.len() as u64)?;
     let path = dir.join(format!("{id}.{ext}"));
     tokio::fs::create_dir_all(&dir).await.map_err(|_| MediaRefused::Failed)?;
@@ -8059,6 +8198,32 @@ mod tests {
         assert!(win.msg_rows >= 50, "went back into the room and got {} rows ({back:?})", win.msg_rows);
         assert_eq!(newest_row_id(&win), "$m119", "the newest message is on screen");
         assert!(back.scanned <= 720 + SCAN_BUDGET, "still bounded: {back:?}");
+    }
+
+    /// UI audit integration: an older page asks one step past the window's ROWS. The window also carries events that
+    /// are no rows (here call keys, like reactions and edits); counting those made each page ask for all of them again
+    /// plus a step, so the pages grew with the depth.
+    #[test]
+    fn an_older_page_counts_rows_not_events() {
+        let mut room = FakeRoom::new();
+        for _ in 0..400 {
+            room.message();
+            room.call_key();
+            room.call_key();
+        }
+        let mut win = TimelineWindow::new();
+        pass(&mut win, 50, &room);
+        let held = super::window_rows_held(&win, win.events.len(), true);
+        assert_eq!(held, win.msg_rows, "the main view holds rows");
+        assert!(win.events.len() > held, "the window carries non-row events: {} events / {held} rows", win.events.len());
+        let want = super::older_page_want(super::DEFAULT_WINDOW, held);
+        assert_eq!(want, held + super::WINDOW_STEP, "one step past what is shown");
+        let before = win.msg_rows;
+        pass(&mut win, want, &room);
+        let added = win.msg_rows - before;
+        assert!(added >= super::WINDOW_STEP && added < 2 * super::WINDOW_STEP, "one page of rows, not more: +{added}");
+        // a thread's panel counts its own events
+        assert_eq!(super::window_rows_held(&win, 7, false), 7);
     }
 
     #[test]
@@ -8590,7 +8755,7 @@ mod photo_location_tests {
     /// refuse_picture_bytes (not one), then be added here with what it sends.
     #[test]
     fn every_request_body_is_a_known_kind_r3_1() {
-        const KNOWN: [(&str, &str); 36] = [
+        const KNOWN: [(&str, &str); 39] = [
             // mini games: the play API's JSON bodies (moves, tables, wallet) + the OpenID exchanges for a play session
             // (the play client's and the prestige store's): never a user's file
             ("play_net.rs:call", "JSON"), ("play_net.rs:sign_in", "JSON: the OpenID token for a play session"),
@@ -8602,11 +8767,14 @@ mod photo_location_tests {
             ("invites.rs:call", "JSON"), ("livekit.rs:post_sfu_get", "JSON"), ("logship.rs:ship_bug_report", "app log text"),
             ("logship.rs:ship_previous_session_log", "app log text"), ("moderation.rs:post_json_auth", "JSON"),
             ("notif_actions.rs:session_locked", "D-Bus"), ("notify.rs:body_for_server", "notification text"),
-            ("notify.rs:caps", "D-Bus"), ("notify.rs:here", "D-Bus"), ("notify.rs:notify_action_replacing", "notification text"),
+            ("notify.rs:caps", "D-Bus"), ("notify.rs:here", "D-Bus"),
+            ("os_a11y.rs:run", "D-Bus: reads the settings portal's SettingChanged (12.3, UI audit ws11); sends nothing"), ("notify.rs:notify_action_replacing", "notification text"),
             ("notify.rs:notify_call", "notification text"), ("notify.rs:notify_message", "notification text"),
             ("password.rs:change_password", "JSON"), ("presence.rs:api", "JSON"), ("presence.rs:probe_idle", "D-Bus"),
             ("ringglue.rs:decline", "JSON"), ("safety.rs:delete_account_inner", "JSON"), ("safety.rs:send_report", "JSON"),
             ("safety.rs:set_ignored", "JSON"), ("settings.rs:raw_login", "JSON"), ("settings.rs:set_profile_field", "JSON"),
+            ("tray_sni.rs:notice", "D-Bus: the tray's one-time \"still running\" notice (12.3): the app's own words; reads its reply"),
+            ("tray_sni.rs:run", "D-Bus: the Linux tray's StatusNotifierItem + menu (12.3): reads the watcher's signals; sends nothing of the user's"),
             ("soundboard.rs:upload_clip", "the clip: refuse_picture_bytes"),
         ];
         fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {

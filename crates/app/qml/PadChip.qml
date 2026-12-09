@@ -30,7 +30,7 @@ Rectangle {
     border.color: Th.padChipBorder
     HoverHandler { id: chipHover }
     Controls.ToolTip.visible: chipHover.hovered
-    Controls.ToolTip.delay: 300
+    Controls.ToolTip.delay: Tokens.tipDelay
     // the device name shown literally, never as markup: tooltips are PlainText (AppCore._plainTooltips) and
     // LinkGate.tipText escapes when they couldn't be made so (launch-gate's review #8: no "<html>" wrapper of our own)
     Controls.ToolTip.text: LinkGate.tipText(chip.name + " is controlling this call with Pad (sounds, mute, volumes). × disconnects it for this call.")
@@ -38,7 +38,7 @@ Rectangle {
     Accessible.name: "Pad · " + chip.name
     Row {
         anchors.left: parent.left
-        anchors.leftMargin: 8
+        anchors.leftMargin: Tokens.space4
         anchors.verticalCenter: parent.verticalCenter
         spacing: 5
         Controls.Label {
@@ -72,7 +72,7 @@ Rectangle {
             Keys.onEnterPressed: (e) => { e.accepted = true; chip.disconnect() }
             HoverHandler { cursorShape: Qt.PointingHandCursor }
             background: Rectangle {
-                radius: 10
+                radius: Tokens.radiusMd
                 color: xBtn.hovered || xBtn.down ? Th.padChipBgHover : "transparent"
                 border.width: xBtn.visualFocus ? 2 : 0
                 border.color: Th.buttonIconRingFocus   // the icon buttons' keyboard focus ring

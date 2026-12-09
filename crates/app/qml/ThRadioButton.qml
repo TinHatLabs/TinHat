@@ -14,8 +14,8 @@ T.RadioButton {
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
                              implicitContentHeight + topPadding + bottomPadding,
                              implicitIndicatorHeight + topPadding + bottomPadding)
-    spacing: 8
-    padding: 2
+    spacing: Tokens.space4
+    padding: Tokens.space1
     hoverEnabled: true
     font.pointSize: Kirigami.Theme.defaultFont.pointSize * Th.textScale   // ENGINE.md §10: the theme's text size
 
@@ -25,8 +25,8 @@ T.RadioButton {
         y: (rb.height - height) / 2
         radius: 10
         color: rb.hovered ? Th.toggleIndicatorBgHover : Th.toggleIndicatorBg
-        border.width: rb.activeFocus ? 2 : 1
-        border.color: rb.checked || rb.activeFocus ? Th.toggleIndicatorBorderChecked : Th.toggleIndicatorBorder
+        border.width: rb.visualFocus ? Tokens.focusRingWidth : 1
+        border.color: rb.checked || rb.visualFocus ? Th.toggleIndicatorBorderChecked : Th.toggleIndicatorBorder
         Rectangle {
             anchors.centerIn: parent
             width: 10; height: 10; radius: 5
@@ -40,7 +40,7 @@ T.RadioButton {
         text: rb.text
         font: rb.font
         color: rb.enabled ? Th.toggleFg : Th.toggleFgDisabled
-        opacity: rb.enabled ? 1.0 : 0.6
+        opacity: rb.enabled ? 1 : Tokens.disabledOpacity
         verticalAlignment: Text.AlignVCenter
         leftPadding: rb.indicator.width + rb.spacing
     }

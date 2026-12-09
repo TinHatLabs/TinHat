@@ -389,6 +389,18 @@ fn every_vector_matches_the_reference() {
                     .unwrap_or(Value::Null);
                 ck.check(f, &i.to_string(), got, &c["expect"]);
             }
+        } else if f == "gameservers/scope.json" {
+            // §9 (0.3.23)
+            for (i, c) in cases(&v).iter().enumerate() {
+                let st = gs::context_status(&gs::read_status(&c["status"]).expect("a status"), &gs::ScopeCtx::from_json(&c["ctx"]));
+                let got = serde_json::json!({
+                    "ids": st.servers.iter().map(|s| s.id.clone()).collect::<Vec<_>>(),
+                    "pool": num(gs::pool_running(&st) as f64),
+                    "manage": st.servers.iter().map(|s| s.can_manage).collect::<Vec<_>>(),
+                    "member": st.member,
+                });
+                ck.check(f, &i.to_string(), got, &c["expect"]);
+            }
         } else if f == "recent/pins.json" {
             for (i, c) in cases(&v).iter().enumerate() {
                 let got = Value::Array(pin_order(&c["content"]).into_iter().map(Value::String).collect());

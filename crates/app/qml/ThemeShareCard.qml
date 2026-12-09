@@ -45,7 +45,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 10
+        radius: Tokens.radiusMd
         color: card.ok ? (card.k.bg || "transparent") : "transparent"
         border.width: 1
         border.color: card.mine ? Th.bubbleThemeShareBorderOwn : Th.bubbleThemeShareBorder
@@ -55,11 +55,11 @@ Item {
         id: col
         x: 12; y: 12
         width: card.width - 24
-        spacing: 8
+        spacing: Tokens.space4
 
         // 1. the caption: the glyph (the card's bright accent; refused: the warning) + "Tin Hat theme"
         RowLayout {
-            spacing: 6
+            spacing: Tokens.space3
             Kirigami.Icon {
                 Layout.preferredWidth: 16; Layout.preferredHeight: 16
                 source: card.ok ? "preferences-desktop-color" : "dialog-warning"
@@ -67,7 +67,7 @@ Item {
                 isMask: true
             }
             Controls.Label {
-                text: "Tin Hat theme"
+                text: qsTr("Tin Hat theme")
                 color: card.ok ? card.k.fg2 : (card.mine ? Th.bubbleThemeShareRefusedFgOwn : Th.bubbleThemeShareRefusedFg)
                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
             }
@@ -85,7 +85,7 @@ Item {
         ColumnLayout {
             visible: card.ok
             Layout.fillWidth: true
-            spacing: 2
+            spacing: Tokens.space1
             Controls.Label {
                 textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
                 Layout.fillWidth: true
@@ -108,14 +108,14 @@ Item {
         Flow {
             visible: card.ok
             Layout.fillWidth: true
-            spacing: 4
+            spacing: Tokens.space2
             Accessible.ignored: true
             Repeater {
                 model: card.ok ? (card.row.swatchColours || []) : []
                 delegate: Rectangle {
                     required property var modelData
                     width: 18; height: 18
-                    radius: 4
+                    radius: Tokens.radiusXs
                     color: modelData
                     border.width: 1
                     border.color: card.k.border || "transparent"
@@ -125,12 +125,12 @@ Item {
         // 5. Try · Keep
         RowLayout {
             visible: card.ok
-            spacing: 8
+            spacing: Tokens.space4
             ThemeShareButton {
                 k: card.k
-                text: card.trying ? "Stop" : "Try for 30 s"
+                text: card.trying ? qsTr("Stop") : qsTr("Try for 30 s")
                 Accessible.name: card.trying ? "Stop trying " + card.name : "Try " + card.name
-                tip: card.editorOpen ? "Close the theme editor to try another theme" : ""
+                tip: card.editorOpen ? qsTr("Close the theme editor to try another theme") : ""
                 enabled: !card.editorOpen
                 onClicked: {
                     if (card.trying) card.app.endThemeTrial(true)
@@ -140,7 +140,7 @@ Item {
             ThemeShareButton {
                 k: card.k
                 primary: true
-                text: card.keepState === "keep" ? "Keep" : (card.keepState === "use" ? "Use" : "In use")
+                text: card.keepState === "keep" ? qsTr("Keep") : (card.keepState === "use" ? qsTr("Use") : qsTr("In use"))
                 Accessible.name: "Keep " + card.name
                 enabled: card.keepState !== "inUse"
                 onClicked: card.app.keepTheme(card.row.themeJson)

@@ -6224,7 +6224,7 @@ impl qobject::CallController {
 
     pub fn watch_call(mut self: Pin<&mut Self>, room_id: &QString) {
         // 12.1.6: Watch is OFF (assembly-042 release review: rejoin paths could still capture the microphone of a
-        // watching device; share claude/tinhat-pad/WATCH-1217.md). The op is refused; it returns in 12.1.7.
+        // watching device). The op is refused; it returns in 12.1.7.
         if !WATCH_AVAILABLE {
             eprintln!("[call] watch refused: not available in this version");
             self.as_mut().set_status(QString::from(WATCH_OFF_NOTE));
@@ -6886,7 +6886,11 @@ pub async fn leave_for_sign_out() {
 /// testvectors/join-fail.json). A36.1: the call service's (lk-jwt-service) own errors get plain words, never its raw text.
 pub(crate) fn join_fail_reason(raw: &str) -> String {
     let l = raw.to_ascii_lowercase();
-    if l.contains("timed out") || l.contains("timeout") || l.contains("deadline") {
+    // (mic-less-join) no microphone, no call: say why and the way out — first, so the capture's own "never started"
+    // never reads as a call-server problem
+    if let Some(w) = mic_fail_words(&l) {
+        w.to_string()
+    } else if l.contains("timed out") || l.contains("timeout") || l.contains("deadline") {
         "the call server didn't answer. Check your connection and try again.".to_string()
     } else if l.contains("already") && (l.contains("call") || l.contains("participant") || l.contains("identity")) {
         "you're already in this call on another device.".to_string()
@@ -6904,6 +6908,30 @@ pub(crate) fn join_fail_reason(raw: &str) -> String {
         "the call server had a problem. Try again in a moment.".to_string()
     } else {
         raw.to_string()
+    }
+}
+
+/// The three microphone failures that stop a join (web callrules.ts MIC_*_WORDS — the same words).
+pub(crate) const MIC_DENIED_WORDS: &str = "Tin Hat isn't allowed to use your microphone. Allow microphone access and try again (you can stay muted in the call).";
+pub(crate) const MIC_NONE_WORDS: &str = "no microphone was found. Connect one and try again (you can stay muted in the call).";
+pub(crate) const MIC_DIDNT_START_WORDS: &str =
+    "your microphone didn't start. Allow microphone access or check it's connected, then try again (you can stay muted in the call).";
+
+/// `l` = the lower-cased raw error; None = not a microphone failure. Only the join's mic step ("mic: …") or a text
+/// that names the microphone counts (web micFailWords).
+fn mic_fail_words(l: &str) -> Option<&'static str> {
+    if !l.starts_with("mic:") && !l.contains("microphone") {
+        return None;
+    }
+    let any = |ws: &[&str]| ws.iter().any(|w| l.contains(w));
+    if any(&["notallowed", "not allowed", "permission", "denied", "dismissed"]) {
+        Some(MIC_DENIED_WORDS)
+    } else if any(&["notfound", "not found", "no microphone", "no device", "no audio input"]) {
+        Some(MIC_NONE_WORDS)
+    } else if any(&["didn't start", "never started", "could not start", "notreadable", "not readable", "notsupported", "not supported"]) {
+        Some(MIC_DIDNT_START_WORDS)
+    } else {
+        None
     }
 }
 

@@ -73,6 +73,62 @@ pub const UNFOCUSED_SAVER_PREF: &str = "call-unfocused-saver";
 pub fn unfocused_saver_on(raw: Option<&str>) -> bool {
     matches!(raw, Some("1") | Some("true"))
 }
+// ---- following the OS (12.3, UI audit ws11): Reduce motion and High contrast -----------------------------------------
+
+/// Settings → Appearance → "Reduce motion" — the pref key (the 10.1 switch's key, kept).
+pub const REDUCE_MOTION_PREF: &str = "reduce-motion";
+/// Settings → Appearance → "High contrast" — the pref key.
+pub const HIGH_CONTRAST_PREF: &str = "high-contrast";
+/// A setting that follows the OS unless the person chose: Follow the system (default) · On · Off.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FollowPref {
+    System,
+    On,
+    Off,
+}
+impl FollowPref {
+    /// From the stored value: "1" (or "true") = On, "never" = Off even when the OS asks, anything else = System —
+    /// absent, "", and "0": before 12.3 Reduce motion was a switch whose off ("0") meant "follow the OS", so it stays so.
+    pub fn parse(raw: Option<&str>) -> FollowPref {
+        match raw {
+            Some("1") | Some("true") => FollowPref::On,
+            Some("never") => FollowPref::Off,
+            _ => FollowPref::System,
+        }
+    }
+    /// What Settings stores: System "0", On "1", Off "never" (an older app reads "never" as "follow the OS").
+    pub fn stored(self) -> &'static str {
+        match self {
+            FollowPref::System => "0",
+            FollowPref::On => "1",
+            FollowPref::Off => "never",
+        }
+    }
+    /// The Settings menu's index: 0 Follow the system, 1 On, 2 Off.
+    pub fn index(self) -> i32 {
+        match self {
+            FollowPref::System => 0,
+            FollowPref::On => 1,
+            FollowPref::Off => 2,
+        }
+    }
+    pub fn from_index(i: i32) -> FollowPref {
+        match i {
+            1 => FollowPref::On,
+            2 => FollowPref::Off,
+            _ => FollowPref::System,
+        }
+    }
+}
+/// Is it on: the person's choice, else what the OS asks for.
+pub fn follow_on(pref: FollowPref, os: bool) -> bool {
+    match pref {
+        FollowPref::On => true,
+        FollowPref::Off => false,
+        FollowPref::System => os,
+    }
+}
+
 /// The RENDER state: the window state every drawing rule acts on (the motion switch, GIFs, meters, timers, call video,
 /// previews, widget / stats refresh). The real state, except that a visible-but-unfocused window renders as focused
 /// unless the saver is on; hidden stays hidden either way (nothing of it is on screen). What depends on REAL focus —
@@ -335,6 +391,28 @@ mod tests {
     #[test]
     fn animate_only_focused_unreduced() {
         assert!(animate_for(Focused, false) && !animate_for(Focused, true) && !animate_for(Unfocused, false) && !animate_for(Hidden, false));
+    }
+
+    // following the OS (12.3): Reduce motion / High contrast — Follow the system · On · Off
+    #[test]
+    fn follow_pref_parse() {
+        use FollowPref::*;
+        assert!(FollowPref::parse(None) == System && FollowPref::parse(Some("")) == System && FollowPref::parse(Some("0")) == System);
+        assert!(FollowPref::parse(Some("1")) == On && FollowPref::parse(Some("true")) == On && FollowPref::parse(Some("never")) == Off);
+        assert!(REDUCE_MOTION_PREF == "reduce-motion" && HIGH_CONTRAST_PREF == "high-contrast");
+    }
+    #[test]
+    fn follow_pref_round_trip() {
+        for p in [FollowPref::System, FollowPref::On, FollowPref::Off] {
+            assert_eq!(FollowPref::parse(Some(p.stored())), p);
+            assert_eq!(FollowPref::from_index(p.index()), p);
+        }
+        assert_eq!(FollowPref::from_index(7), FollowPref::System);
+    }
+    #[test]
+    fn follow_on_rules() {
+        assert!(follow_on(FollowPref::System, true) && !follow_on(FollowPref::System, false));
+        assert!(follow_on(FollowPref::On, false) && !follow_on(FollowPref::Off, true));
     }
 
     // the render state (10.8.1: the unfocused rules only while the option is on; default off)

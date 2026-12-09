@@ -1,0 +1,513 @@
+{
+ "_doc": "ws01 (UI audit, timeline paging): the timeline's row deltas. Each sequence = the row lists one RoomController publishes in turn (steps) and the delta each publish writes (deltas). Rust (crates/app/src/timeline_delta.rs) checks it writes these deltas; ConversationView.qml's 'timeline-delta pure' block (tools/timeline-delta-test.mjs) checks applying them to the previous step's rows gives the next step's rows, minus the ignored senders'. Rows compare as JSON values (key order is not part of the format).",
+ "sequences": [
+  {
+   "name": "older pages are prepends only (one insert each)",
+   "ignored": [],
+   "steps": [
+    [
+     {
+      "id": "$c",
+      "sender": "@u1:lab",
+      "body": "row $c"
+     },
+     {
+      "id": "$d",
+      "sender": "@u1:lab",
+      "body": "row $d"
+     }
+    ],
+    [
+     {
+      "id": "$a",
+      "sender": "@u1:lab",
+      "body": "row $a"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "row $b"
+     },
+     {
+      "id": "$c",
+      "sender": "@u1:lab",
+      "body": "row $c"
+     },
+     {
+      "id": "$d",
+      "sender": "@u1:lab",
+      "body": "row $d"
+     }
+    ],
+    [
+     {
+      "id": "$z",
+      "sender": "@u2:lab",
+      "body": "row $z"
+     },
+     {
+      "id": "$a",
+      "sender": "@u1:lab",
+      "body": "row $a"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "row $b"
+     },
+     {
+      "id": "$c",
+      "sender": "@u1:lab",
+      "body": "row $c"
+     },
+     {
+      "id": "$d",
+      "sender": "@u1:lab",
+      "body": "row $d"
+     }
+    ]
+   ],
+   "deltas": [
+    {
+     "rev": 1,
+     "full": true
+    },
+    {
+     "rev": 2,
+     "base": 1,
+     "remove": [],
+     "prepend": [
+      {
+       "id": "$a",
+       "sender": "@u1:lab",
+       "body": "row $a"
+      },
+      {
+       "id": "$b",
+       "sender": "@u1:lab",
+       "body": "row $b"
+      }
+     ],
+     "append": [],
+     "set": []
+    },
+    {
+     "rev": 3,
+     "base": 2,
+     "remove": [],
+     "prepend": [
+      {
+       "id": "$z",
+       "sender": "@u2:lab",
+       "body": "row $z"
+      }
+     ],
+     "append": [],
+     "set": []
+    }
+   ]
+  },
+  {
+   "name": "edits, reactions, deletions and new lines on loaded rows",
+   "ignored": [],
+   "steps": [
+    [
+     {
+      "id": "$a",
+      "sender": "@u1:lab",
+      "body": "row $a"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "row $b"
+     },
+     {
+      "id": "$c",
+      "sender": "@u1:lab",
+      "body": "row $c"
+     }
+    ],
+    [
+     {
+      "id": "$a",
+      "sender": "@u1:lab",
+      "body": "row $a"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "row $b (edited)"
+     },
+     {
+      "id": "$c",
+      "sender": "@u1:lab",
+      "body": "row $c"
+     },
+     {
+      "id": "$e",
+      "sender": "@u2:lab",
+      "body": "row $e"
+     }
+    ],
+    [
+     {
+      "id": "$a",
+      "sender": "@u1:lab",
+      "body": "row $a"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "row $b (edited)"
+     },
+     {
+      "id": "$e",
+      "sender": "@u2:lab",
+      "body": "row $e"
+     }
+    ],
+    [
+     {
+      "id": "$a",
+      "sender": "@u1:lab",
+      "body": "row $a"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "row $b (edited)"
+     },
+     {
+      "id": "$e",
+      "sender": "@u2:lab",
+      "body": "row $e"
+     },
+     {
+      "id": "~t1",
+      "sender": "@me:lab",
+      "body": "hi",
+      "echo": true
+     }
+    ],
+    [
+     {
+      "id": "$a",
+      "sender": "@u1:lab",
+      "body": "row $a"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "row $b (edited)"
+     },
+     {
+      "id": "$e",
+      "sender": "@u2:lab",
+      "body": "row $e"
+     },
+     {
+      "id": "$s1",
+      "sender": "@me:lab",
+      "body": "hi"
+     }
+    ]
+   ],
+   "deltas": [
+    {
+     "rev": 1,
+     "full": true
+    },
+    {
+     "rev": 2,
+     "base": 1,
+     "remove": [],
+     "prepend": [],
+     "append": [
+      {
+       "id": "$e",
+       "sender": "@u2:lab",
+       "body": "row $e"
+      }
+     ],
+     "set": [
+      {
+       "id": "$b",
+       "sender": "@u1:lab",
+       "body": "row $b (edited)"
+      }
+     ]
+    },
+    {
+     "rev": 3,
+     "base": 2,
+     "remove": [
+      "$c"
+     ],
+     "prepend": [],
+     "append": [],
+     "set": []
+    },
+    {
+     "rev": 4,
+     "base": 3,
+     "remove": [],
+     "prepend": [],
+     "append": [
+      {
+       "id": "~t1",
+       "sender": "@me:lab",
+       "body": "hi",
+       "echo": true
+      }
+     ],
+     "set": []
+    },
+    {
+     "rev": 5,
+     "base": 4,
+     "remove": [
+      "~t1"
+     ],
+     "prepend": [],
+     "append": [
+      {
+       "id": "$s1",
+       "sender": "@me:lab",
+       "body": "hi"
+      }
+     ],
+     "set": []
+    }
+   ]
+  },
+  {
+   "name": "a reorder, a replaced window or an empty view is full",
+   "ignored": [],
+   "steps": [
+    [
+     {
+      "id": "$a",
+      "sender": "@u1:lab",
+      "body": "row $a"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "row $b"
+     }
+    ],
+    [
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "row $b"
+     },
+     {
+      "id": "$a",
+      "sender": "@u1:lab",
+      "body": "row $a"
+     }
+    ],
+    [
+     {
+      "id": "$x",
+      "sender": "@u1:lab",
+      "body": "row $x"
+     }
+    ],
+    [],
+    [
+     {
+      "id": "$x",
+      "sender": "@u1:lab",
+      "body": "row $x"
+     }
+    ],
+    [
+     {
+      "id": "$x",
+      "sender": "@u1:lab",
+      "body": "row $x"
+     },
+     {
+      "id": "$a",
+      "sender": "@u1:lab",
+      "body": "row $a"
+     }
+    ]
+   ],
+   "deltas": [
+    {
+     "rev": 1,
+     "full": true
+    },
+    {
+     "rev": 2,
+     "full": true
+    },
+    {
+     "rev": 3,
+     "full": true
+    },
+    {
+     "rev": 4,
+     "full": true
+    },
+    {
+     "rev": 5,
+     "full": true
+    },
+    {
+     "rev": 6,
+     "base": 5,
+     "remove": [],
+     "prepend": [],
+     "append": [
+      {
+       "id": "$a",
+       "sender": "@u1:lab",
+       "body": "row $a"
+      }
+     ],
+     "set": []
+    }
+   ]
+  },
+  {
+   "name": "an ignored sender's rows never reach the model",
+   "ignored": [
+    "@ig:lab"
+   ],
+   "steps": [
+    [
+     {
+      "id": "$ia",
+      "sender": "@ig:lab",
+      "body": "row $ia"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "row $b"
+     }
+    ],
+    [
+     {
+      "id": "$iz",
+      "sender": "@ig:lab",
+      "body": "row $iz"
+     },
+     {
+      "id": "$y",
+      "sender": "@u2:lab",
+      "body": "row $y"
+     },
+     {
+      "id": "$ia",
+      "sender": "@ig:lab",
+      "body": "row $ia"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "row $b"
+     }
+    ],
+    [
+     {
+      "id": "$iz",
+      "sender": "@ig:lab",
+      "body": "row $iz"
+     },
+     {
+      "id": "$y",
+      "sender": "@u2:lab",
+      "body": "row $y"
+     },
+     {
+      "id": "$ia",
+      "sender": "@ig:lab",
+      "body": "edited"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "again"
+     }
+    ],
+    [
+     {
+      "id": "$y",
+      "sender": "@u2:lab",
+      "body": "row $y"
+     },
+     {
+      "id": "$ia",
+      "sender": "@ig:lab",
+      "body": "edited"
+     },
+     {
+      "id": "$b",
+      "sender": "@u1:lab",
+      "body": "again"
+     }
+    ]
+   ],
+   "deltas": [
+    {
+     "rev": 1,
+     "full": true
+    },
+    {
+     "rev": 2,
+     "base": 1,
+     "remove": [],
+     "prepend": [
+      {
+       "id": "$iz",
+       "sender": "@ig:lab",
+       "body": "row $iz"
+      },
+      {
+       "id": "$y",
+       "sender": "@u2:lab",
+       "body": "row $y"
+      }
+     ],
+     "append": [],
+     "set": []
+    },
+    {
+     "rev": 3,
+     "base": 2,
+     "remove": [],
+     "prepend": [],
+     "append": [],
+     "set": [
+      {
+       "id": "$ia",
+       "sender": "@ig:lab",
+       "body": "edited"
+      },
+      {
+       "id": "$b",
+       "sender": "@u1:lab",
+       "body": "again"
+      }
+     ]
+    },
+    {
+     "rev": 4,
+     "base": 3,
+     "remove": [
+      "$iz"
+     ],
+     "prepend": [],
+     "append": [],
+     "set": []
+    }
+   ]
+  }
+ ]
+}

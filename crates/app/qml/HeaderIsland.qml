@@ -98,6 +98,9 @@ ColumnLayout {
         threadsOpen: island.rightPanelRef.threadsShown === true
         threadsUnread: !!app.conversationView && app.conversationView.mThreadsUnread === true
         onThreadsRequested: island.rightPanelRef.threadsShown ? island.rightPanelRef.close() : island.rightPanelRef.openThread("", null)
+        // message search (docs/SEARCH.md): the Search tab (closes the panel when it shows search already)
+        searchOpen: island.rightPanelRef.searchShown === true
+        onSearchRequested: island.rightPanelRef.searchShown ? island.rightPanelRef.close() : island.rightPanelRef.openSearch()
         onInfoRequested: island.rightPanelRef.opened ? island.rightPanelRef.close() : island.rightPanelRef.open()
         // Settings ▾ — refresh the device lists, then open the consolidated menu.
         onSettingsRequested: { app.refreshDeviceMenus(); island.devicesMenuRef.popup() }
@@ -113,7 +116,7 @@ ColumnLayout {
         Layout.margins: Kirigami.Units.smallSpacing
         visible: island.guestsShown
         implicitHeight: guestsCol.implicitHeight + 12
-        radius: 12
+        radius: Tokens.radiusLg
         color: Th.accountAskBg
         border.width: 1
         border.color: Th.accountAskBorder
@@ -124,13 +127,13 @@ ColumnLayout {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: 12
-            anchors.rightMargin: 8
-            spacing: 2
+            anchors.leftMargin: Tokens.space6
+            anchors.rightMargin: Tokens.space4
+            spacing: Tokens.space1
             RowLayout {
                 Layout.fillWidth: true
                 Layout.minimumHeight: 32
-                spacing: 12
+                spacing: Tokens.space6
                 ThIcon { Layout.preferredWidth: 16; Layout.preferredHeight: 16; app: island.app; name: "system-users-symbolic"; color: Th.accountAskIcon; isMask: true }
                 Controls.Label {
                     textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
@@ -158,13 +161,13 @@ ColumnLayout {
                     id: waitRow
                     required property var modelData
                     Layout.fillWidth: true
-                    spacing: 2
+                    spacing: Tokens.space1
                     // a hairline between the state line and each waiting guest
                     Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Th.accountAskBorder }
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.minimumHeight: 32
-                        spacing: 12
+                        spacing: Tokens.space6
                         Controls.Label {
                             Layout.fillWidth: true
                             leftPadding: 28   // lines up with the state text (past the 16 px icon and the 12 px gap)
@@ -245,24 +248,24 @@ ColumnLayout {
                 id: padBtn
                 visible: !!island.padT
                 app: island.app
-                text: "Pad"
+                text: qsTr("Pad")
                 icon.name: "smartphone-symbolic"
                 opacity: island.padT && island.padT.ready ? 1 : 0.5   // greyed, still clickable: the click explains
                 Controls.ToolTip.text: island.padT && island.padT.ready
                     ? "Control the call on " + island.padT.name + " from here — sounds, mute, volumes"
                     : island.app.padWhyLine(island.padT)
                 Controls.ToolTip.visible: hovered
-                Controls.ToolTip.delay: 300
+                Controls.ToolTip.delay: Tokens.tipDelay
                 onClicked: island.app.openPad(island.app.room.roomId, island.padT)
             }
             GlowButton {
                 app: island.app
-                text: island.inOtherCall ? "Switch" : (app.mConnecting ? "Joining…" : "Join")
+                text: island.inOtherCall ? "Switch" : (app.mConnecting ? qsTr("Joining…") : qsTr("Join"))
                 busy: app.mConnecting   // 10.1 (TH-MOTION-05): the header's call button already did this
                 enabled: !app.mConnecting
-                Controls.ToolTip.text: island.inOtherCall ? "Leave your call and join this one" : ""
+                Controls.ToolTip.text: island.inOtherCall ? qsTr("Leave your call and join this one") : ""
                 Controls.ToolTip.visible: island.inOtherCall && hovered
-                Controls.ToolTip.delay: 300
+                Controls.ToolTip.delay: Tokens.tipDelay
                 onClicked: island.inOtherCall ? app.callctl.switchCall(app.room.roomId) : app.callctl.joinCallPressed(app.room.roomId)
             }
         }
@@ -286,10 +289,10 @@ ColumnLayout {
             anchors.rightMargin: Kirigami.Units.smallSpacing
             spacing: Kirigami.Units.smallSpacing
             ThIcon { Layout.preferredWidth: 16; Layout.preferredHeight: 16; app: island.app; name: "video-television-symbolic"; color: Th.bannerWatchPartyIcon; isMask: true }
-            Controls.Label { Layout.fillWidth: true; elide: Text.ElideRight; text: "A Media Party is on in this room"; color: Th.bannerWatchPartyFg }
+            Controls.Label { Layout.fillWidth: true; elide: Text.ElideRight; text: qsTr("A Media Party is on in this room"); color: Th.bannerWatchPartyFg }
             ThButton {
                 app: island.app
-                text: "Join"
+                text: qsTr("Join")
                 onClicked: {
                     if (!app.watchCtl.inParty) app.watchCtl.joinParty(app.room.roomId)
                     if (island.watchPartyWindowRef.openOrRaise) island.watchPartyWindowRef.openOrRaise(); else island.watchPartyWindowRef.show()

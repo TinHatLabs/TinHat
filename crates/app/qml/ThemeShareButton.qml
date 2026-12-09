@@ -17,18 +17,18 @@ Controls.AbstractButton {
     implicitWidth: label.implicitWidth + 24
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
-    opacity: enabled ? 1.0 : 0.55
+    opacity: enabled ? 1 : Tokens.disabledOpacity
     Accessible.role: Accessible.Button
     Controls.ToolTip.text: b.tip
     Controls.ToolTip.visible: b.tip.length > 0 && hoverHandler.hovered
-    Controls.ToolTip.delay: 600
+    Controls.ToolTip.delay: Tokens.tipDelay
     // a disabled button still shows its tooltip (the web's title on a disabled button)
     HoverHandler { id: hoverHandler }
 
     background: Item {
         Rectangle {
             anchors.fill: parent
-            radius: 6
+            radius: Tokens.radiusSm
             color: b.primary ? ((b.hovered && b.enabled) ? (b.k.bright || "transparent") : (b.k.accent || "transparent"))
                              : ((b.hovered && b.enabled) ? (b.k.hover || "transparent") : (b.k.raised || "transparent"))
             border.width: b.primary ? 0 : 1

@@ -1,4 +1,4 @@
-//! DM ringing, the desktop's half of the client glue (share `claude/tinhat-android/RINGING.md` §5): the callee's device
+//! DM ringing, the desktop's half of the client glue (DM ringing design §5): the callee's device
 //! sends the room event `dev.tinhat.call.decline` `{ring}` (encrypted in an encrypted DM; the mobile core's
 //! `send_call_decline`, ring = the caller's call.member event id the server rang with). The caller's call shows
 //! "<name> declined" and plays the end tone; the callee's OTHER devices drop their incoming card.

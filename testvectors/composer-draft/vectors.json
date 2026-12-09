@@ -1,0 +1,1244 @@
+{
+  "about": "The composer's draft rules (L1 'don't lose what I typed': A09.0 the reply/edit bar's X = Esc, A09.1 an edit sets the unsent draft aside and gives it back, A09.4 an unchanged edit (the same text but trailing whitespace, no person picked) is not sent and an empty one is refused, A20.0 a failed edit comes back into the box) plus the plain words for a failed edit / delete / GIF. Shared by Tin Hat desktop (crates/app/qml/ConversationView.qml between the BEGIN composer-draft pure / END composer-draft pure markers: draftStep, draftToKeep, failText; failClass in crates/app/src/room.rs) and Tin Hat Web (src/features/chat/lib/composerDraft.ts); keep this file byte-identical in both repos. draftStep(state, op) -> {st, fx}: state {text, marks, target ('' | 'reply' | 'edit'), id, body, stash (null | {text, marks})}. ops: type {text, marks?}, reply {id, body}, edit {id, body}, cancel, send {files?} (fx: none | send | reply | reply-needs-text | edit | unchanged | empty-edit), failed {id, text} (a sent edit came back refused; fx: put-back | kept-out). Each case replays `ops` from `start`, lists every op's fx, and gives the final state. keep: draftToKeep(state) = what the room remembers as its draft. fail: failText(kind, class, putBack). classes: the error text -> class (failClass: the desktop reads the SDK's error text, the web the error's errcode/httpStatus/message). same: draftSame(asked, now) — L8 P21 + 4-4: \"Send as text\" sends only when the room, the text, the reply/edit target, the picked people and the staged files are what the question was asked about (the set-aside draft doesn't count); otherwise nothing is sent. classes also pin that a photo that couldn't be cleaned (the desktop's \"photo location: \" errors, the web's ExifStripError) is never a network failure, so it never resends by itself.",
+  "cases": [
+    {
+      "name": "A09.0 cancel a reply keeps the text (the X and Esc are the same)",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "type",
+          "text": "half a thought"
+        },
+        {
+          "op": "reply",
+          "id": "$p",
+          "body": "parent"
+        },
+        {
+          "op": "cancel"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        ""
+      ],
+      "end": {
+        "text": "half a thought",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A09.0 cancel with nothing armed changes nothing",
+      "start": {
+        "text": "kept",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "cancel"
+        }
+      ],
+      "fx": [
+        ""
+      ],
+      "end": {
+        "text": "kept",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A09.1 starting an edit sets the draft aside",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "type",
+          "text": "my draft",
+          "marks": [
+            "@b"
+          ]
+        },
+        {
+          "op": "edit",
+          "id": "$m",
+          "body": "old words"
+        }
+      ],
+      "fx": [
+        "",
+        ""
+      ],
+      "end": {
+        "text": "old words",
+        "marks": [],
+        "target": "edit",
+        "id": "$m",
+        "body": "old words",
+        "stash": {
+          "text": "my draft",
+          "marks": [
+            "@b"
+          ]
+        }
+      }
+    },
+    {
+      "name": "A09.1 cancelling the edit brings the draft back",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "type",
+          "text": "my draft",
+          "marks": [
+            "@b"
+          ]
+        },
+        {
+          "op": "edit",
+          "id": "$m",
+          "body": "old words"
+        },
+        {
+          "op": "type",
+          "text": "old words!"
+        },
+        {
+          "op": "cancel"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "end": {
+        "text": "my draft",
+        "marks": [
+          "@b"
+        ],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A09.1 saving the edit brings the draft back",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "type",
+          "text": "my draft"
+        },
+        {
+          "op": "edit",
+          "id": "$m",
+          "body": "old"
+        },
+        {
+          "op": "type",
+          "text": "new"
+        },
+        {
+          "op": "send"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        "",
+        "edit"
+      ],
+      "end": {
+        "text": "my draft",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A09.1 an edit from an empty box leaves it empty",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "edit",
+          "id": "$m",
+          "body": "old"
+        },
+        {
+          "op": "cancel"
+        }
+      ],
+      "fx": [
+        "",
+        ""
+      ],
+      "end": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A09.1 a second edit keeps the first draft aside",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "type",
+          "text": "draft"
+        },
+        {
+          "op": "edit",
+          "id": "$1",
+          "body": "one"
+        },
+        {
+          "op": "edit",
+          "id": "$2",
+          "body": "two"
+        },
+        {
+          "op": "cancel"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "end": {
+        "text": "draft",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A09.1 replying while editing puts the draft back under the reply",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "type",
+          "text": "draft"
+        },
+        {
+          "op": "edit",
+          "id": "$1",
+          "body": "one"
+        },
+        {
+          "op": "reply",
+          "id": "$p",
+          "body": "parent"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        ""
+      ],
+      "end": {
+        "text": "draft",
+        "marks": [],
+        "target": "reply",
+        "id": "$p",
+        "body": "parent",
+        "stash": null
+      }
+    },
+    {
+      "name": "A09.1 a reply's text survives an edit and its cancel, the reply target does not",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "type",
+          "text": "answer"
+        },
+        {
+          "op": "reply",
+          "id": "$p",
+          "body": "parent"
+        },
+        {
+          "op": "edit",
+          "id": "$1",
+          "body": "one"
+        },
+        {
+          "op": "cancel"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "end": {
+        "text": "answer",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A09.4 an unchanged edit is not sent",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "edit",
+          "id": "$m",
+          "body": "same"
+        },
+        {
+          "op": "type",
+          "text": "same "
+        },
+        {
+          "op": "send"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        "unchanged"
+      ],
+      "end": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A09.4 a new leading indent is a change (code)",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "edit",
+          "id": "$m",
+          "body": "code"
+        },
+        {
+          "op": "type",
+          "text": "    code"
+        },
+        {
+          "op": "send"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        "edit"
+      ],
+      "end": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A09.4 a mention picked while editing is a change",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "edit",
+          "id": "$m",
+          "body": "hi @Bo"
+        },
+        {
+          "op": "type",
+          "text": "hi @Bo",
+          "marks": [
+            "@bo"
+          ]
+        },
+        {
+          "op": "send"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        "edit"
+      ],
+      "end": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A09.4 an empty edit is refused and stays open",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "type",
+          "text": "draft"
+        },
+        {
+          "op": "edit",
+          "id": "$m",
+          "body": "old"
+        },
+        {
+          "op": "type",
+          "text": "  "
+        },
+        {
+          "op": "send",
+          "files": 1
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        "",
+        "empty-edit"
+      ],
+      "end": {
+        "text": "  ",
+        "marks": [],
+        "target": "edit",
+        "id": "$m",
+        "body": "old",
+        "stash": {
+          "text": "draft",
+          "marks": []
+        }
+      }
+    },
+    {
+      "name": "send: plain text empties the box",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "type",
+          "text": "hello"
+        },
+        {
+          "op": "send"
+        }
+      ],
+      "fx": [
+        "",
+        "send"
+      ],
+      "end": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "send: nothing to send",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "send"
+        }
+      ],
+      "fx": [
+        "none"
+      ],
+      "end": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "send: files alone go",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "send",
+          "files": 2
+        }
+      ],
+      "fx": [
+        "send"
+      ],
+      "end": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "send: a reply needs text when files are staged",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "reply",
+          "id": "$p",
+          "body": "parent"
+        },
+        {
+          "op": "send",
+          "files": 1
+        }
+      ],
+      "fx": [
+        "",
+        "reply-needs-text"
+      ],
+      "end": {
+        "text": "",
+        "marks": [],
+        "target": "reply",
+        "id": "$p",
+        "body": "parent",
+        "stash": null
+      }
+    },
+    {
+      "name": "send: a reply goes and the target is consumed",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "reply",
+          "id": "$p",
+          "body": "parent"
+        },
+        {
+          "op": "type",
+          "text": "yes"
+        },
+        {
+          "op": "send"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        "reply"
+      ],
+      "end": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A20.0 a failed edit comes back into an empty box",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "edit",
+          "id": "$m",
+          "body": "old"
+        },
+        {
+          "op": "type",
+          "text": "fixed typo"
+        },
+        {
+          "op": "send"
+        },
+        {
+          "op": "failed",
+          "id": "$m",
+          "text": "fixed typo"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        "edit",
+        "put-back"
+      ],
+      "end": {
+        "text": "fixed typo",
+        "marks": [],
+        "target": "edit",
+        "id": "$m",
+        "body": "",
+        "stash": {
+          "text": "",
+          "marks": []
+        }
+      }
+    },
+    {
+      "name": "A20.0 a failed edit sets a new draft aside, cancel brings it back",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "type",
+          "text": "next line"
+        },
+        {
+          "op": "failed",
+          "id": "$m",
+          "text": "fixed typo"
+        },
+        {
+          "op": "cancel"
+        }
+      ],
+      "fx": [
+        "",
+        "put-back",
+        ""
+      ],
+      "end": {
+        "text": "next line",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A20.0 a failed edit comes back even unchanged-looking (its old text is unknown)",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "failed",
+          "id": "$m",
+          "text": "x"
+        },
+        {
+          "op": "send"
+        }
+      ],
+      "fx": [
+        "put-back",
+        "edit"
+      ],
+      "end": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      }
+    },
+    {
+      "name": "A20.0 a failed edit never takes over a reply or another edit",
+      "start": {
+        "text": "",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "ops": [
+        {
+          "op": "reply",
+          "id": "$p",
+          "body": "parent"
+        },
+        {
+          "op": "type",
+          "text": "answer"
+        },
+        {
+          "op": "failed",
+          "id": "$m",
+          "text": "lost?"
+        }
+      ],
+      "fx": [
+        "",
+        "",
+        "kept-out"
+      ],
+      "end": {
+        "text": "answer",
+        "marks": [],
+        "target": "reply",
+        "id": "$p",
+        "body": "parent",
+        "stash": null
+      }
+    }
+  ],
+  "keep": [
+    {
+      "name": "plain draft",
+      "state": {
+        "text": "abc",
+        "marks": [],
+        "target": "",
+        "id": "",
+        "body": "",
+        "stash": null
+      },
+      "draft": "abc"
+    },
+    {
+      "name": "a reply's draft",
+      "state": {
+        "text": "abc",
+        "marks": [],
+        "target": "reply",
+        "id": "$p",
+        "body": "p",
+        "stash": null
+      },
+      "draft": "abc"
+    },
+    {
+      "name": "an edit keeps the draft set aside, never the old message",
+      "state": {
+        "text": "old",
+        "marks": [],
+        "target": "edit",
+        "id": "$m",
+        "body": "old",
+        "stash": {
+          "text": "mine",
+          "marks": []
+        }
+      },
+      "draft": "mine"
+    },
+    {
+      "name": "an edit with nothing aside",
+      "state": {
+        "text": "old",
+        "marks": [],
+        "target": "edit",
+        "id": "$m",
+        "body": "old",
+        "stash": null
+      },
+      "draft": ""
+    }
+  ],
+  "fail": [
+    {
+      "kind": "edit",
+      "class": "network",
+      "putBack": true,
+      "text": "Your edit wasn't saved (no connection). It's back in the message box."
+    },
+    {
+      "kind": "edit",
+      "class": "network",
+      "putBack": false,
+      "text": "Your edit wasn't saved (no connection)."
+    },
+    {
+      "kind": "edit",
+      "class": "other",
+      "putBack": true,
+      "text": "Your edit wasn't saved. It's back in the message box."
+    },
+    {
+      "kind": "edit",
+      "class": "forbidden",
+      "putBack": false,
+      "text": "Your edit wasn't saved (you don't have permission here)."
+    },
+    {
+      "kind": "edit",
+      "class": "rate",
+      "putBack": true,
+      "text": "Your edit wasn't saved (the server is busy, try again in a moment). It's back in the message box."
+    },
+    {
+      "kind": "delete",
+      "class": "network",
+      "putBack": false,
+      "text": "The message wasn't deleted (no connection)."
+    },
+    {
+      "kind": "delete",
+      "class": "other",
+      "putBack": false,
+      "text": "The message wasn't deleted."
+    },
+    {
+      "kind": "gif",
+      "class": "too-large",
+      "putBack": false,
+      "text": "Your GIF wasn't sent (it's too large for the server)."
+    },
+    {
+      "kind": "gif",
+      "class": "other",
+      "putBack": false,
+      "text": "Your GIF wasn't sent."
+    }
+  ],
+  "classes": [
+    {
+      "error": "M_FORBIDDEN",
+      "class": "forbidden"
+    },
+    {
+      "error": "HTTP 403 Forbidden",
+      "class": "forbidden"
+    },
+    {
+      "error": "M_TOO_LARGE",
+      "class": "too-large"
+    },
+    {
+      "error": "413 Payload Too Large",
+      "class": "too-large"
+    },
+    {
+      "error": "M_LIMIT_EXCEEDED",
+      "class": "rate"
+    },
+    {
+      "error": "429 Too Many Requests",
+      "class": "rate"
+    },
+    {
+      "error": "error sending request: connection refused",
+      "class": "network"
+    },
+    {
+      "error": "operation timed out",
+      "class": "network"
+    },
+    {
+      "error": "dns error: failed to lookup",
+      "class": "network"
+    },
+    {
+      "error": "Network request failed",
+      "class": "network"
+    },
+    {
+      "error": "M_UNKNOWN: boom",
+      "class": "other"
+    },
+    {
+      "error": "",
+      "class": "other"
+    },
+    {
+      "error": "photo location: connection reset while reading the image",
+      "class": "other"
+    }
+  ],
+  "same": [
+    {
+      "name": "nothing changed: Send as text sends what was asked about",
+      "asked": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "now": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "same": true
+    },
+    {
+      "name": "the set-aside draft changes nothing the send uses",
+      "asked": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "now": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": {
+            "text": "x",
+            "marks": []
+          }
+        },
+        "files": []
+      },
+      "same": true
+    },
+    {
+      "name": "4-4: a refused edit came back into the box while asked",
+      "asked": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "now": {
+        "room": "!r",
+        "state": {
+          "text": "fixed typo",
+          "marks": [],
+          "target": "edit",
+          "id": "$m",
+          "body": "",
+          "stash": {
+            "text": "/unknown private draft",
+            "marks": []
+          }
+        },
+        "files": []
+      },
+      "same": false
+    },
+    {
+      "name": "the text changed",
+      "asked": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "now": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft!",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "same": false
+    },
+    {
+      "name": "a reply target came or went",
+      "asked": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "now": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "reply",
+          "id": "$p",
+          "body": "parent",
+          "stash": null
+        },
+        "files": []
+      },
+      "same": false
+    },
+    {
+      "name": "a person was picked",
+      "asked": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "now": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [
+            "@bo"
+          ],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "same": false
+    },
+    {
+      "name": "a file was staged",
+      "asked": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "now": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": [
+          "f1"
+        ]
+      },
+      "same": false
+    },
+    {
+      "name": "another room",
+      "asked": {
+        "room": "!r",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "now": {
+        "room": "!other",
+        "state": {
+          "text": "/unknown private draft",
+          "marks": [],
+          "target": "",
+          "id": "",
+          "body": "",
+          "stash": null
+        },
+        "files": []
+      },
+      "same": false
+    }
+  ]
+}

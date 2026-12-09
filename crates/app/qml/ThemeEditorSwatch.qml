@@ -7,7 +7,7 @@ import dev.tinhat.app   // Th: settings.themeEditor.swatch.*
 Item {
     id: sw
     property color colour: "transparent"
-    property real radius: 5
+    property real radius: Tokens.radiusSm
     property int ringWidth: 1
     property color ringColour: Th.settingsThemeEditorSwatchBorder
 

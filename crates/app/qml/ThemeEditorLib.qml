@@ -127,8 +127,8 @@ QtObject {
     /// The label of a target (`ctl` = ThemeEditorController: editor-labels.json).
     function targetLabel(ctl, t) {
         switch (t.kind) {
-        case "background": return "Background"
-        case "accent": return "Accent"
+        case "background": return qsTr("Background")
+        case "accent": return qsTr("Accent")
         case "palette": return ctl.label("palette", t.id)
         case "role": return ctl.label("role", t.id)
         case "token": return ctl.label("token", t.id)
@@ -194,18 +194,18 @@ QtObject {
     function errorText(code) {
         var s = String(code), i = s.indexOf(":"), head = i < 0 ? s : s.substring(0, i)
         switch (head) {
-        case "bad-colour": return "That isn't a colour Tin Hat can use here."
+        case "bad-colour": return qsTr("That isn't a colour Tin Hat can use here.")
         case "bad-expr": return "That expression doesn't read: " + s.substring(i + 1).trim() + "."
         case "refused": {
             var rest = s.substring(i + 1).trim()
-            if (rest.indexOf("cycle") === 0) return "That would make the colour depend on itself."
-            if (rest.indexOf("undefined-ref") === 0) return "That expression names a colour this theme doesn't have."
-            if (rest.indexOf("too-large") === 0) return "The theme would be larger than 8 KB."
-            if (rest.indexOf("too-many-overrides") === 0) return "The theme would change more than 400 colours."
-            if (rest.indexOf("url") === 0) return "Themes can't contain web links."
+            if (rest.indexOf("cycle") === 0) return qsTr("That would make the colour depend on itself.")
+            if (rest.indexOf("undefined-ref") === 0) return qsTr("That expression names a colour this theme doesn't have.")
+            if (rest.indexOf("too-large") === 0) return qsTr("The theme would be larger than 8 KB.")
+            if (rest.indexOf("too-many-overrides") === 0) return qsTr("The theme would change more than 400 colours.")
+            if (rest.indexOf("url") === 0) return qsTr("Themes can't contain web links.")
             return "Tin Hat can't use that (" + rest + ")."
         }
-        case "no-palette": return "This theme has no terminal palette."
+        case "no-palette": return qsTr("This theme has no terminal palette.")
         }
         return "Tin Hat can't use that (" + s + ")."
     }

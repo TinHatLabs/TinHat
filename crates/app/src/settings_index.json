@@ -493,6 +493,13 @@
    "keywords": "nav sidebar corner dock oled room list"
   },
   {
+   "id": "appearance.high-contrast",
+   "pane": "appearance",
+   "section": "Contrast",
+   "label": "High contrast",
+   "keywords": "contrast high contrast accessibility borders readable forced colours colors"
+  },
+  {
    "id": "appearance.reduce-motion",
    "pane": "appearance",
    "section": "Motion",
@@ -505,6 +512,13 @@
    "section": "Motion",
    "label": "Play GIFs automatically",
    "keywords": "gif gifs animated autoplay animation"
+  },
+  {
+   "id": "appearance.spell-check",
+   "pane": "appearance",
+   "section": "Spelling",
+   "label": "Check spelling as you type",
+   "keywords": "spell spelling spellcheck dictionary typo typos misspelled misspelling autocorrect"
   },
   {
    "id": "appearance.gpu-saver",
@@ -533,6 +547,14 @@
    "section": "Desktop notifications",
    "label": "When someone starts a call",
    "keywords": "call alert ring"
+  },
+  {
+   "id": "notifications.close-to-tray",
+   "pane": "notifications",
+   "section": "Tray",
+   "label": "Keep running in the tray when I close the window",
+   "keywords": "tray system tray notification area minimize minimise background close quit exit taskbar",
+   "desktopOnly": true
   },
   {
    "id": "notifications.sound-open-room",

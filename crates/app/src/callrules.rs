@@ -1,6 +1,6 @@
 //! callrules.rs — the pure call rules of the calls round (security review M1 + M2), the same rules as Tin Hat Web's
 //! `src/features/calls/callrules.ts` and the mobile core's `src/callrules.rs` (one product: the same verdict for the
-//! same input). Contract: share `claude/tinhat-security-review/fixes/calls-round/DESIGN.md` §2–§4. The shared vectors
+//! same input). Contract: the calls-round design, §2–§4. The shared vectors
 //! `testvectors/calls.json` are owned here; web and core copy them byte for byte.
 //!
 //! - M1, who hosts the call ([`focus_decision`]): the oldest live membership's call service, as in 12.0.x, now judged
@@ -622,7 +622,7 @@ where
     rep
 }
 
-// ---- Pad Watch: the subscribe-only Watch token (share claude/tinhat-pad/WATCH-LEASE/DESIGN.md §1.5) -----------------
+// ---- Pad Watch: the subscribe-only Watch token (Watch lease design §1.5) -----------------
 
 /// The LiveKit identity suffix of a Watch connection: `<mxid>:<device>~watch` (only the server's Watch route mints it;
 /// never `#`: LiveKit's own `publish=X` join parameter appends `#X` to any identity, publish rights and all).

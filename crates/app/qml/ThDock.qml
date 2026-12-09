@@ -158,7 +158,7 @@ Item {
         Accessible.onPressAction: dock._toggleFromHandle()
         Controls.ToolTip.text: dock.ariaLabel
         Controls.ToolTip.visible: handleMa.containsMouse && dock.ariaLabel.length > 0 && !dock.opened
-        Controls.ToolTip.delay: 500
+        Controls.ToolTip.delay: Tokens.tipDelay
     }
 
     // ---- the reveal panel ----
