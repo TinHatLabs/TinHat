@@ -87,6 +87,8 @@ Rectangle {
     property bool adminOpen: false
     property string _probeId: ""
     readonly property string spaceOfCall: gp.sp ? String(gp.sp.space || "") : ""
+    // the toast box (refused moves, restarts, a table's own notes); 4 s
+    function showToast(text) { toast.text = text; toastTimer.restart() }
     function probeAdmin() {
         gp.amAdmin = false
         if (!gp.play || gp.flags.admin !== true || gp.spaceOfCall === "") return
@@ -741,7 +743,9 @@ Rectangle {
                 visible: active
                 sourceComponent: HoldemTable {
                     app: gp.app
-                    onToast: function (text) { toast.text = text; toastTimer.restart() }
+                    // through gp: inside this component a bare `toast` is HoldemTable's own signal, not the toast box
+                    // (docs/HOUSE-CONTROLS-SCOPE.md)
+                    onToast: function (text) { gp.showToast(text) }
                     tuneOffered: gp.tuneOffered
                     onTuneRequested: gp.tuneOpen = true
                     roomId: gp.tableRoom

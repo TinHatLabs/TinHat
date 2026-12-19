@@ -252,6 +252,15 @@ if [ $? -ne 0 ] || ! echo "$spt" | grep -q "VERDICT: PASS"; then
     fatal=$((fatal + 1))
 fi
 
+# 12.3.1: the handlers fixed for the house-control scope rule (docs/HOUSE-CONTROLS-SCOPE.md) do what they say: the share
+# popover's Stop sharing stops the screen and the sound, More settings… opens the call settings, a Hold'em table's toast
+# shows in the game panel (real controls, real clicks, offscreen).
+hsf=$(bash "$HERE/house-scope-fixes-test.sh" "$(pwd)" 2>&1)
+if [ $? -ne 0 ] || ! echo "$hsf" | grep -q "VERDICT: PASS"; then
+    echo "$hsf" | grep -E "FAIL|rror" | head -10 | sed "s/^/QMLLINT FAIL: house-scope-fixes: /"
+    fatal=$((fatal + 1))
+fi
+
 # ui/ws07-controls (2026-12-06): every push button, tool button and single-line field is a house control (a stock one
 # only by scripts/house-controls-allow.json, with its reason), and the house controls work from the keyboard, ring on
 # visualFocus only, draw their states with the theme tokens and carry accessible names (qmltestrunner, offscreen).
@@ -259,6 +268,22 @@ hcl=$(python3 "$HERE/house-controls-lint.py" "$(pwd)" 2>&1)
 if [ $? -ne 0 ]; then
     echo "$hcl" | grep -E "FAIL" | head -10 | sed "s/^/QMLLINT FAIL: house-controls: /"
     fatal=$((fatal + 1))
+fi
+# 12.3.1 (docs/HOUSE-CONTROLS-SCOPE.md): a control's own members shadow the call site's names in handlers written on it
+# (a bare `app` in a ThButton's onClicked is the button's own null property: 12.3.0's Stop sharing never stopped the
+# sound). The lint with its planted cases, and the lookup order it relies on, checked on this Qt.
+shl=$(python3 "$HERE/qml-shadow-lint.py" --selftest 2>&1 && python3 "$HERE/qml-shadow-lint.py" "$(pwd)" 2>&1)
+if [ $? -ne 0 ]; then
+    echo "$shl" | grep -E "FAIL|WRONG" | head -10 | sed "s/^/QMLLINT FAIL: shadow: /"
+    fatal=$((fatal + 1))
+fi
+if [ -x "$QMLRUN" ]; then
+    sot=$(QT_QPA_PLATFORM=offscreen QT_ASSUME_STDERR_HAS_CONSOLE=1 QT_LOGGING_RULES="qml.debug=true;js.debug=true" \
+        timeout 60 "$QMLRUN" "$HERE/qml-scope-order-test.qml" 2>&1)
+    if [ $? -ne 0 ] || ! echo "$sot" | grep -q "VERDICT: PASS"; then
+        echo "$sot" | grep -E "WRONG|rror" | head -10 | sed "s/^/QMLLINT FAIL: scope-order: /"
+        fatal=$((fatal + 1))
+    fi
 fi
 hct=$(bash "$HERE/house-controls-test.sh" "$(pwd)" 2>&1)
 if [ $? -ne 0 ] || ! echo "$hct" | grep -q "VERDICT: PASS"; then
@@ -368,7 +393,7 @@ python3 "$HERE/../tools/i18n/qml_i18n.py" lint --baseline "$HERE/../tools/i18n/b
 python3 "$HERE/../tools/i18n/ts_tool.py" plurals "$HERE/../crates/app/i18n/tinhat_en.ts" "$PWD" 2>&1 | tail -n 10 | sed "s/^/QMLLINT REPORT: /"
 
 if [ "$fatal" -eq 0 ]; then
-    echo "QMLLINT PASS: no syntax / not-a-type / FINAL-override / alias-target / reserved-name / textFormat / window-keys / identity-rule / share-custom-quick / share-encoder-text / share-capture-text / share-popover / house-controls / veil-style / background-sheet / composer-spell / game-card-ended-call / tile-gestures / pad-words / screen-fit / a11y-tip / qol-parked / personal-row / clip-probe / text-scale / ui-tokens / window-font-scope / popup-base / timeline-anchor errors (${layout} layout-positioning warnings, non-fatal)"
+    echo "QMLLINT PASS: no syntax / not-a-type / FINAL-override / alias-target / reserved-name / textFormat / window-keys / identity-rule / share-custom-quick / share-encoder-text / share-capture-text / share-popover / house-scope-fixes / house-controls / shadow / scope-order / veil-style / background-sheet / composer-spell / game-card-ended-call / tile-gestures / pad-words / screen-fit / a11y-tip / qol-parked / personal-row / clip-probe / text-scale / ui-tokens / window-font-scope / popup-base / timeline-anchor errors (${layout} layout-positioning warnings, non-fatal)"
     exit 0
 fi
 echo "QMLLINT FAIL: $fatal file(s) would fail to load"

@@ -1740,7 +1740,63 @@ pub async fn start_music(url: &str) -> Result<()> {
 
 /// #7 MUSIC: stop the music stream (unpublish + tear down). Idempotent NO-OP if not playing.
 pub fn stop_music() {
+    {
+        let _slots = aux_tracks().lock().unwrap(); // 12.3.1: marked under the slot lock (store_aux)
+        MUSIC_STOPS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
     teardown_aux(AuxKind::Music.track_name());
+}
+
+/// 12.3.1 (share_sound): [`stop_music`]'s stop for a "No audio" pick while a screen share starts (it stops the sound
+/// going out now, and any start of it on its way): `since` (that share's) is moved past THIS stop only, and only if no
+/// other stop came since; the call is kept. The sound itself: [`teardown_music_after_pick`], right after.
+pub fn mark_music_stop_for_pick(since: &mut MusicSince) {
+    let _slots = aux_tracks().lock().unwrap();
+    let before = music_gens();
+    MUSIC_STOPS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    *since = past_own_stop(*since, before, music_gens());
+}
+/// 12.3.1 (release review i): a pick's stop, marked at the click: every start of the sound still on its way is void from
+/// here. The sound going out is taken down by the pick's worker ([`teardown_music_for_pick`]), so the UI thread never
+/// waits for a capture's stop (up to 1.5 s). (Review D1) `clicked` = the stops read at the click, BEFORE the state that
+/// authorised the pick: it is moved past THIS stop only, and only if no other stop came since (a share that ended by
+/// itself in between keeps it behind: its start sees that stop). Returns the teardown's token (the stops right after
+/// this one). One step under the slot lock.
+pub fn void_music_starts_for_pick(clicked: &mut MusicSince) -> MusicSince {
+    let _slots = aux_tracks().lock().unwrap();
+    let before = music_gens();
+    MUSIC_STOPS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    let after = music_gens();
+    *clicked = past_own_stop(*clicked, before, after);
+    MusicSince(after, clicked.1)
+}
+/// The sound going out, taken down for the pick whose token is `since` (from its [`void_music_starts_for_pick`]),
+/// unless a stop came since (a newer pick or "No audio": the slot is theirs then). Decided under the slot lock.
+pub fn teardown_music_for_pick(since: &MusicSince) {
+    let slot = AuxKind::Music.track_name();
+    let handle = {
+        let mut tracks = aux_tracks().lock().unwrap();
+        if music_gens().0 != since.0 .0 {
+            None
+        } else {
+            tracks.remove(slot)
+        }
+    };
+    if let Some(h) = handle {
+        retire_aux(slot, h, true);
+    }
+}
+/// The rest of [`stop_music`] after [`mark_music_stop_for_pick`]: the music slot taken down.
+pub fn teardown_music_after_pick() {
+    teardown_aux(AuxKind::Music.track_name());
+}
+/// `since` moved past one stop (`before` → `after`) only if it had seen every stop up to it; the call is kept.
+fn past_own_stop(since: MusicSince, before: MusicGens, after: MusicGens) -> MusicSince {
+    if before.0 == since.0 .0 && before.1 == since.0 .1 {
+        MusicSince(after, since.1)
+    } else {
+        since
+    }
 }
 
 /// #7 MUSIC: is the music 2nd-track currently live? Goes false once a finite music file hits
@@ -1851,8 +1907,8 @@ pub(crate) fn audio_src_fragment(node: Option<&str>) -> String {
             // PipeWire's `<sink>.monitor` loopback naming, mapped to WASAPI loopback.
             Some(n) if n.ends_with(".monitor") => {
                 let dev = n.trim_end_matches(".monitor");
-                // Exclude OUR OWN process from the loopback. A plain endpoint
-                // loopback re-captures everything Tin Hat itself plays on that
+                #[cfg(windows)] let dev = crate::win_share_outputs::endpoint_of(dev); // 12.3.1: "Everything" has no endpoint (the fallback below takes the default output)
+                // Exclude OUR OWN process from the loopback. A plain endpoint loopback re-captures everything Tin Hat itself plays on that
                 // endpoint — every remote voice, soundboard clip and join sound — and
                 // publishes it straight back into the call ~200 ms late, so peers hear
                 // themselves whenever someone shares audio. Windows 10 20H1+ has process
@@ -1880,6 +1936,29 @@ pub(crate) fn audio_src_fragment(node: Option<&str>) -> String {
             None => format!("pipewiresrc stream-properties=\"props,{PW_NO_RESTORE}\""),
         }
     }
+}
+
+/// 12.3.1 (share-sound fallback): the capture head of a sound picked to be SHARED (the only head publish_aux_pipewire
+/// uses). On the native PipeWire head a chosen target is captured or nothing is: `node.dont-fallback` (an app that is gone,
+/// a device that is gone: "target not found", the start fails, the person sees "Audio share failed"), and an OUTPUT pick
+/// ("Everything", "<device> — output" = "<sink>.monitor", which PipeWire has no node for) targets the sink itself with
+/// `stream.capture.sink`, as the echo reference does (tap_head). Windows and the PulseAudio-compat head keep
+/// audio_src_fragment: pipewire-pulse resolves "<sink>.monitor", and a device it can't find is refused before the start
+/// by audio_source_exists (pulse ignores the no-fallback key: proven on a private graph, n35 12-17).
+fn share_sound_head(node: &str) -> String {
+    if cfg!(windows) || (pulse_head_wanted() && !node.starts_with("app:") && !node.starts_with("pid:")) {
+        return audio_src_fragment(Some(node));
+    }
+    if let Some(serial) = node.strip_prefix("app:") {
+        return format!("pipewiresrc target-object=\"{serial}\" stream-properties=\"props,{PW_NO_RESTORE},{PW_NO_FALLBACK}\"");
+    }
+    // list_audio_sources offers "<sink>.monitor" only for a listed Audio/Sink (a source literally named so is skipped there)
+    if let Some(sink) = node.strip_suffix(".monitor").filter(|s| !s.is_empty()) {
+        return format!(
+            "pipewiresrc target-object=\"{sink}\" stream-properties=\"props,stream.capture.sink=(boolean)true,{PW_NO_RESTORE},{PW_NO_FALLBACK}\""
+        );
+    }
+    format!("pipewiresrc target-object=\"{node}\" stream-properties=\"props,{PW_NO_RESTORE},{PW_NO_FALLBACK}\"")
 }
 
 /// `loopback-mode=exclude-process-tree loopback-target-pid=<us>` when this GStreamer's
@@ -3822,7 +3901,9 @@ pub fn list_audio_inputs() -> Vec<(String, String)> {
 /// monitors ONLY, which hid the user's real inputs and forced sharing the whole desktop.)
 pub fn list_audio_sources() -> Vec<(String, String)> {
     let mut out = Vec::new();
-    for (node, label) in list_devices("Audio/Sink") {
+    // 12.3.1: "Everything" is the first listed output (StreamPopover.everythingId), so the DEFAULT output comes first:
+    // it shares what the person hears, not whichever output enumerates first. Windows: no default here, order unchanged.
+    for (node, label) in default_output_first(list_devices("Audio/Sink"), default_audio_sink().as_deref()) {
         out.push((format!("{node}.monitor"), format!("{label} — output")));
     }
     // The node we capture as the call mic: the explicit override, else the PipeWire system default
@@ -3838,6 +3919,15 @@ pub fn list_audio_sources() -> Vec<(String, String)> {
         out.push((node, format!("{label} — input")));
     }
     out
+}
+
+/// 12.3.1: the default output first, the rest in their listed order (no default, or a default not listed: unchanged).
+fn default_output_first(mut sinks: Vec<(String, String)>, default: Option<&str>) -> Vec<(String, String)> {
+    if let Some(i) = default.and_then(|d| sinks.iter().position(|(n, _)| n == d)) {
+        let d = sinks.remove(i);
+        sinks.insert(0, d);
+    }
+    sinks
 }
 
 /// The PipeWire system-default `Audio/Source` node name (what a bare `pipewiresrc` binds to), so
@@ -3878,9 +3968,18 @@ fn audio_source_exists(node: &str) -> bool {
     if node.trim().is_empty() {
         return false;
     }
-    // Per-app ids are validated by the app-side enumerator at pick time; if the
-    // program has since quit, the capture pipeline fails loudly and the share stops.
-    if node.starts_with("app:") || node.starts_with("pid:") {
+    // 12.3.1 (share-sound fallback): an app id is checked NOW (it may have quit since the pick); pw-dump unreadable = not known, the start goes on and its no-fallback head records that app or nothing. Windows pid ids: unchanged.
+    #[cfg(windows)] if crate::win_share_outputs::is_everything(node) { return true; } // 12.3.1: Everything (process loopback, else the default output) is always there
+    if let Some(serial) = node.strip_prefix("app:") {
+        if cfg!(windows) {
+            return true;
+        }
+        return app_stream_exists(serial).unwrap_or_else(|| {
+            eprintln!("[aux/music] can't read PipeWire's graph to check {node}: starting (it records that app or nothing)");
+            true
+        });
+    }
+    if node.starts_with("pid:") {
         return true;
     }
     if let Some(sink) = node.strip_suffix(".monitor") {
@@ -3890,6 +3989,39 @@ fn audio_source_exists(node: &str) -> bool {
         // Fall through: a genuine Audio/Source literally named "*.monitor" is still valid.
     }
     list_devices("Audio/Source").iter().any(|(n, _)| n == node)
+}
+
+/// 12.3.1: is the PipeWire stream `app:<serial>` there now (a Stream/Output/Audio node with that object.serial)?
+/// A serial is never reused while PipeWire runs, so a program started again is a different id. None = pw-dump unreadable.
+fn app_stream_exists(serial: &str) -> Option<bool> {
+    let out = std::process::Command::new("pw-dump").stderr(std::process::Stdio::null()).output().ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    let objects = match serde_json::from_str::<serde_json::Value>(&text) {
+        Ok(serde_json::Value::Array(a)) => a,
+        _ => pw_dump_objects_lenient(&text).0,
+    };
+    if objects.is_empty() {
+        return None;
+    }
+    Some(app_stream_in(&objects, serial))
+}
+
+/// [`app_stream_exists`] over pw-dump's objects.
+fn app_stream_in(objects: &[serde_json::Value], serial: &str) -> bool {
+    objects.iter().any(|o| {
+        let Some(p) = o.pointer("/info/props") else { return false };
+        let ser = match p.get("object.serial") {
+            Some(serde_json::Value::String(s)) => s.clone(),
+            Some(serde_json::Value::Number(n)) => n.to_string(),
+            _ => return false,
+        };
+        o.get("type").and_then(|t| t.as_str()) == Some("PipeWire:Interface:Node")
+            && p.get("media.class").and_then(|v| v.as_str()) == Some("Stream/Output/Audio")
+            && ser == serial
+    })
 }
 
 // ── #1 Music share-source (a SELECTED + REMEMBERED PipeWire source) ───────────
@@ -3941,6 +4073,19 @@ pub fn set_music_source(node: Option<String>) {
 /// is the PRIMARY music UX (share an audio output you pick), distinct from `start_music`'s
 /// URL path. NO-OP (logs) if not in a call. Auto-unpublishes if the source pipeline errors.
 pub async fn start_music_source(node: Option<String>) -> Result<()> {
+    start_music_source_as(node, crate::share_sound::Owner::Own).await
+}
+
+/// 12.3.1 (testvectors/share-sound): [`start_music_source`] with an owner. `Owner::Screen` = picked in the share
+/// picker for the live screen share: [`teardown_owned_aux`] ends it with that share. The app starts an owned sound
+/// only after the screen share's video is published, with the call locked.
+pub async fn start_music_source_as(node: Option<String>, owner: crate::share_sound::Owner) -> Result<()> {
+    start_music_source_since(node, owner, music_stops_now()).await
+}
+
+/// 12.3.1: [`start_music_source_as`] that is void if the sound (or, for an owned one, its screen share) was stopped
+/// after `since`, which the caller takes when the person picked: a pick that waited for the call can't outlive a Stop.
+pub async fn start_music_source_since(node: Option<String>, owner: crate::share_sound::Owner, since: MusicSince) -> Result<()> {
     if aux_participant().lock().unwrap().is_none() {
         eprintln!("[aux/music] not in a call — join a call to share audio (no-op)");
         return Ok(());
@@ -3952,12 +4097,20 @@ pub async fn start_music_source(node: Option<String>) -> Result<()> {
         "no music share-source selected — pick an audio source first",
     )?;
     if !audio_source_exists(&chosen) {
-        anyhow::bail!(
-            "share-source '{chosen}' isn't available right now — pick another \
-             (refusing to silently fall back to the microphone)"
-        );
+        eprintln!("[aux/music] share-source '{chosen}' isn't available right now (refusing to silently fall back to the microphone)");
+        anyhow::bail!("{}", share_gone_words(&chosen));
     }
-    publish_aux_pipewire(AuxKind::Music, &chosen).await
+    publish_aux_pipewire(AuxKind::Music, &chosen, owner == crate::share_sound::Owner::Screen, since.0, since.1).await
+}
+
+/// 12.3.1: what follows "Audio share failed: " when the picked sound is not there at the start, in the person's terms
+/// (never the raw id; the log line keeps the explanation).
+pub fn share_gone_words(node: &str) -> &'static str {
+    if node.starts_with("app:") || node.starts_with("pid:") {
+        "that app isn't running any more. Pick another sound."
+    } else {
+        "that device isn't available any more. Pick another sound."
+    }
 }
 
 /// 10.1.3: ONE process-wide device monitor, started once and never stopped. Every enumeration
@@ -4079,6 +4232,10 @@ pub fn prefer_native_audio() -> &'static std::sync::atomic::AtomicBool {
 /// in the desktop's volume applet, or a route to a device that is gone, would silence a stream
 /// that is otherwise connected and running. The app manages its own gains and targets.
 const PW_NO_RESTORE: &str = "state.restore-props=(boolean)false,state.restore-target=(boolean)false";
+/// 12.3.1 (share-sound fallback): a capture for a CHOSEN target links to that target or to nothing. Without it
+/// WirePlumber links a capture whose target it can't find to the DEFAULT SOURCE (the microphone): seen with an app
+/// that quit before the share started, and with every output pick, whose "<sink>.monitor" is no PipeWire node name.
+const PW_NO_FALLBACK: &str = "node.dont-fallback=(boolean)true";
 const PA_NO_RESTORE: &str = "state.restore-props=false,state.restore-target=false";
 /// 10.5.2: the same markers as WirePlumber actually reads them. Neither constant above ever reached
 /// it intact: an untyped `false` (and `(boolean)false`) is a GStreamer BOOLEAN, which gstpipewire hands
@@ -4608,6 +4765,12 @@ struct AuxAudioHandle {
     /// loop on an explicit stop (NULLing the pipeline posts no EOS, so the watcher needs an
     /// out-of-band exit signal or it leaks one OS thread per stopped/replaced aux track).
     stop: Arc<std::sync::atomic::AtomicBool>,
+    /// 12.3.1 (share_sound): started from the share picker for a screen share, so it ends with that share
+    /// ([`teardown_owned_aux`]). On the handle, not keyed to the video's sid: a quality change / republish keeps it.
+    owned_by_screen: bool,
+    /// 12.3.1 (share_sound): what this publish captures (the PipeWire node or the URL): "the same sound is already live" is
+    /// decided from this, never from the saved choice (that changes before a start succeeds)
+    source_id: String,
 }
 
 /// Process-global registry of live 2nd-audio-track publishes, keyed by slot. Process-global
@@ -6365,12 +6528,152 @@ fn retire_aux(slot: &'static str, h: AuxAudioHandle, current: bool) {
             rt.spawn(async move {
                 // Bounded like every other network teardown op — a dead SFU otherwise
                 // accumulates one hung detached task per soundboard stop/replace.
-                let _ = tokio::time::timeout(std::time::Duration::from_secs(3), p.unpublish_track(&sid)).await;
-                eprintln!("[aux/{slot}] unpublished");
+                match tokio::time::timeout(std::time::Duration::from_millis(AUX_UNPUBLISH_WAIT_MS), p.unpublish_track(&sid)).await {
+                    Ok(Ok(_)) => eprintln!("[aux/{slot}] unpublished"),
+                    // 12.3.1 (fail closed): the capture is already NULLed above, so nothing of this computer's sound
+                    // goes out any more; the call just didn't confirm it. The person is told (aux_unconfirmed_rev).
+                    Ok(Err(e)) => aux_unconfirmed(slot, &format!("unpublish failed: {e}")),
+                    Err(_) => aux_unconfirmed(slot, "unpublish timed out"),
+                }
             });
         } else {
-            eprintln!("[aux/{slot}] no runtime handle — track left published (should not happen)");
+            aux_unconfirmed(slot, "no runtime handle — track left published (should not happen)");
         }
+    }
+}
+
+/// 12.3.1 (testvectors/share-sound unpublishWaitMs): how long a stopped sound share waits for the call to confirm.
+const AUX_UNPUBLISH_WAIT_MS: u64 = 3000;
+
+/// 12.3.1 (fail closed): bumps when a stopped SHARED SOUND (the music slot) was stopped here but the call did not
+/// confirm its unpublish (an error, the bounded wait ran out, no runtime). The app polls it and shows the share-sound
+/// vectors' `notConfirmed` words. The soundboard's one-shots are not counted (they end by themselves).
+static AUX_UNCONFIRMED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn aux_unconfirmed(slot: &str, why: &str) {
+    eprintln!("[aux/{slot}] stopped on this computer, but the call did not confirm it: {why}");
+    if slot == AuxKind::Music.track_name() {
+        AUX_UNCONFIRMED.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+/// See [`AUX_UNCONFIRMED`].
+pub fn aux_unconfirmed_rev() -> u64 {
+    AUX_UNCONFIRMED.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+/// 12.3.1 (share_sound): sound-share starts in flight. A replace removes the old handle and then awaits the new
+/// publish, so the slot is empty for a moment while sound keeps going out: the UI's "sharing sound" state is
+/// `share_sound::sound_shown(is_music_playing(), is_music_starting())`, never a flag a moment like that can clear.
+/// A mark counts only for the call it was made in and until a stop voids its start ([`starting_mark_counts`]): a start
+/// voided by a Leave or a Stop whose publish await still runs never shows as "sharing sound", in this call or the next.
+struct StartingMark {
+    id: u64,
+    since: MusicSince,
+    owned: bool,
+}
+fn starting_marks() -> &'static Mutex<Vec<StartingMark>> {
+    static M: OnceLock<Mutex<Vec<StartingMark>>> = OnceLock::new();
+    M.get_or_init(Default::default)
+}
+fn starting_mark_counts(m: &StartingMark, session_now: Option<u64>) -> bool {
+    m.since.1.is_some() && m.since.1 == session_now && !music_stopped_since(AuxKind::Music.track_name(), m.since.0, m.owned)
+}
+
+/// Held while a sound-share start runs (taken by the app BEFORE it spawns the start, dropped when the start ended).
+pub struct MusicStarting(u64);
+impl Drop for MusicStarting {
+    fn drop(&mut self) {
+        starting_marks().lock().unwrap().retain(|m| m.id != self.0);
+    }
+}
+fn mark_starting(since: &MusicSince, owned: bool) -> MusicStarting {
+    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let id = N.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+    starting_marks().lock().unwrap().push(StartingMark { id, since: *since, owned });
+    MusicStarting(id)
+}
+/// `since` = the stops (and the call) the start was picked under (the same value the start itself is given).
+pub fn music_starting(since: &MusicSince) -> MusicStarting {
+    mark_starting(since, false)
+}
+/// A start of the screen share's own sound: shown as owned while it starts (the screen button's tip must not say "your
+/// sound keeps going" for the sound that ends with the share).
+pub fn music_starting_owned(since: &MusicSince) -> MusicStarting {
+    mark_starting(since, true)
+}
+pub fn is_music_starting_owned() -> bool {
+    let session_now = crate::capture_lease::session();
+    starting_marks().lock().unwrap().iter().any(|m| m.owned && starting_mark_counts(m, session_now))
+}
+/// See [`StartingMark`].
+pub fn is_music_starting() -> bool {
+    let session_now = crate::capture_lease::session();
+    starting_marks().lock().unwrap().iter().any(|m| starting_mark_counts(m, session_now))
+}
+
+/// 12.3.1 (share_sound): is the shared sound going out now owned by the screen share?
+pub fn is_music_owned() -> bool {
+    aux_tracks().lock().unwrap().get(AuxKind::Music.track_name()).is_some_and(|h| h.owned_by_screen)
+}
+
+/// 12.3.1 (share_sound): a screen share ended (any path): its own sound ends with it, now. The person's own sound is
+/// left alone (the app announces it). Runs FIRST in [`CallSession::stop_screenshare`] (before the video's unbounded
+/// unpublish), in every branch of [`CallSession::restart_screenshare`] where the share stays over, and in the app's
+/// start-failure branch. Idempotent; safe from any thread. True = an owned sound was stopped.
+pub fn teardown_owned_aux() -> bool {
+    let slot = AuxKind::Music.track_name();
+    let handle = {
+        let mut tracks = aux_tracks().lock().unwrap();
+        OWNED_STOPS.fetch_add(1, std::sync::atomic::Ordering::SeqCst); // an owned start still in flight is void too
+        let owner = tracks.get(slot).map(|h| {
+            if h.owned_by_screen {
+                crate::share_sound::Owner::Screen
+            } else {
+                crate::share_sound::Owner::Own
+            }
+        });
+        match crate::share_sound::on_screen_end(owner) {
+            crate::share_sound::OnEnd::Stop => tracks.remove(slot),
+            crate::share_sound::OnEnd::KeepAndSay | crate::share_sound::OnEnd::Nothing => None,
+        }
+    };
+    match handle {
+        Some(h) => {
+            eprintln!("[aux/{slot}] the screen share ended: its sound ends with it");
+            retire_aux(slot, h, true);
+            true
+        }
+        None => false,
+    }
+}
+
+/// 12.3.1 (share_sound): stops counted per kind, so a start in flight can tell that a stop came after it began.
+/// `MUSIC_STOPS`: the shared sound was stopped (stop_music: the speaker button, the pill, "No audio", the popover).
+/// `OWNED_STOPS`: a screen share ended (teardown_owned_aux): a start of THAT share's sound is void; the person's own
+/// sound starting meanwhile is not. Both are bumped with the slot lock held; the start compares them under the same lock.
+static MUSIC_STOPS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static OWNED_STOPS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+#[derive(Clone, Copy)]
+struct MusicGens(u64, u64);
+fn music_gens() -> MusicGens {
+    MusicGens(MUSIC_STOPS.load(std::sync::atomic::Ordering::SeqCst), OWNED_STOPS.load(std::sync::atomic::Ordering::SeqCst))
+}
+/// The stops at the moment the person picked a sound (see [`start_music_source_since`]), and the call it was picked in
+/// (its capture session): the start takes its lease of THAT call, so it can never land in a call joined since.
+#[derive(Clone, Copy)]
+pub struct MusicSince(MusicGens, Option<u64>);
+pub fn music_stops_now() -> MusicSince {
+    MusicSince(music_gens(), crate::capture_lease::session())
+}
+impl MusicSince {
+    /// 12.3.1 (release review 6b): the call (capture session) this was read in; None = no call.
+    pub fn session(&self) -> Option<u64> {
+        self.1
+    }
+    /// 12.3.1 (release review i): a screen share ended (any path) since this was read.
+    pub fn screen_stopped_since(&self) -> bool {
+        music_gens().1 != self.0 .1
     }
 }
 
@@ -6379,12 +6682,35 @@ fn retire_aux(slot: &'static str, h: AuxAudioHandle, current: bool) {
 /// handle — its pipeline kept playing into a track that stayed published for the rest of the call (encoder + two
 /// libwebrtc threads, a bus thread, the feeder), and its EOS later tore down the newer sound. Publishes of a slot are
 /// serialized now ([`aux_publish_gate`]); a handle that is displaced anyway is retired properly.
-fn store_aux(slot: &'static str, h: AuxAudioHandle) {
-    let displaced = aux_tracks().lock().unwrap().insert(slot, h);
+/// 12.3.1 (share_sound): unless (music slot) a stop came since `since`: then the handle comes back to be retired. Still
+/// the one store, called as the lease's commit (`lease.commit_with(|| store_aux(slot, …))`) by the PipeWire share.
+fn store_aux(slot: &'static str, h: AuxAudioHandle, since: MusicGens, owned_by_screen: bool) -> Option<AuxAudioHandle> {
+    let displaced = {
+        let mut tracks = aux_tracks().lock().unwrap();
+        if slot == AuxKind::Music.track_name() {
+            let now = music_gens();
+            if now.0 != since.0 || (owned_by_screen && now.1 != since.1) {
+                return Some(h);
+            }
+        }
+        tracks.insert(slot, h)
+    };
     if let Some(old) = displaced {
         eprintln!("[aux/{slot}] a newer publish displaced a live one — retiring the older track");
         retire_aux(slot, old, false);
     }
+    None
+}
+
+/// 12.3.1 (share_sound): the early look at the stops (no lock: [`store_aux`] stays the deciding check, under the slot lock).
+fn music_stopped_since(slot: &'static str, since: MusicGens, owned_by_screen: bool) -> bool {
+    let now = music_gens();
+    slot == AuxKind::Music.track_name() && (now.0 != since.0 || (owned_by_screen && now.1 != since.1))
+}
+
+/// 12.3.1 (share_sound): the source of the sound going out now (None = none).
+pub fn music_live_source() -> Option<String> {
+    aux_tracks().lock().unwrap().get(AuxKind::Music.track_name()).map(|h| h.source_id.clone())
 }
 
 /// One publish at a time per aux slot (10.8, see [`store_aux`]): held across teardown → publish → store.
@@ -6399,6 +6725,7 @@ fn aux_publish_gate(slot: &'static str) -> Arc<tokio::sync::Mutex<()>> {
 /// E2EE key), and starts the fetch/decode pipeline. The mic track + its source are untouched.
 /// NO-OP error if not in a call. Idempotent per slot.
 async fn publish_aux(kind: AuxKind, url: &str) -> Result<()> {
+    let gens = music_gens(); // 12.3.1: a stop from now on voids this start
     // 12.1.8 (Astra r2): this work belongs to the call it was asked in — the participant then; a leave + a new call
     // (a watch) meanwhile voids it (the slot mutex doesn't cover a call teardown)
     let origin = aux_participant().lock().unwrap().as_ref().map(|p| p.sid());
@@ -6487,7 +6814,13 @@ async fn publish_aux(kind: AuxKind, url: &str) -> Result<()> {
         };
     eprintln!("[aux/{slot}] published + playing {url}");
     clear_republished_sid(slot); // fresh publish: the cached sid is current again
-    store_aux(slot, AuxAudioHandle { pipeline, task, source, sid, stop });
+    // 12.3.1 (share_sound): a stop pressed while this started wins: it is retired here instead of going out
+    let h = AuxAudioHandle { pipeline, task, source, sid, stop, owned_by_screen: false, source_id: url.to_string() };
+    if let Some(h) = store_aux(slot, h, gens, false) {
+        retire_aux(slot, h, false);
+        eprintln!("[aux/{slot}] stopped while it was starting — not registered");
+        anyhow::bail!("the sound was stopped while it was starting");
+    }
     Ok(())
 }
 
@@ -6497,13 +6830,15 @@ async fn publish_aux(kind: AuxKind, url: &str) -> Result<()> {
 /// ::Unknown, riding the existing E2EE key) — only the capture pipeline differs: a
 /// `pipewiresrc` on `node` instead of `uridecodebin` on a URL. The mic track is untouched.
 /// NO-OP error if not in a call. Idempotent per slot.
-async fn publish_aux_pipewire(kind: AuxKind, node: &str) -> Result<()> {
+async fn publish_aux_pipewire(kind: AuxKind, node: &str, owned_by_screen: bool, gens: MusicGens, session: Option<u64>) -> Result<()> {
+    // 12.3.1: `gens` = the stops when the person picked; a stop since then (the sound's, or its screen share's for an
+    // owned one) voids this start. `session` = the call it was picked in: its lease is of that call only
     // 12.1.8 (Astra r2): this work belongs to the call it was asked in — the participant then; a leave + a new call
     // (a watch) meanwhile voids it (the slot mutex doesn't cover a call teardown)
     let origin = aux_participant().lock().unwrap().as_ref().map(|p| p.sid());
     // Layer 2 (Astra r3 #3): and it holds a lease of that call session to its store — a teardown (the session ends) or a
     // Watch press voids it, and what it built is NULLed instead of registering after the teardown drained the slots
-    let lease = crate::capture_lease::session()
+    let lease = session
         .and_then(|kg| crate::capture_lease::take(crate::capture_lease::Kind::ShareAudio, Some(kg)))
         .ok_or_else(|| anyhow::anyhow!("You're watching — tap Talk first"))?;
     let slot = kind.track_name();
@@ -6514,6 +6849,12 @@ async fn publish_aux_pipewire(kind: AuxKind, node: &str) -> Result<()> {
     if capture_barred() {
         anyhow::bail!("You're watching — tap Talk first");
     }
+    // 12.3.1: a start that is void already (its call ended, or a stop came since the pick) replaces nothing: the sound
+    // going out now (the person's own, or a newer one) stays
+    if !lease.valid() || music_stopped_since(slot, gens, owned_by_screen) {
+        eprintln!("[aux/{slot}] void before it began (the call ended or a stop came since the pick) — nothing replaced");
+        anyhow::bail!("the sound was stopped while it was starting");
+    }
     teardown_aux(slot);
 
     let participant = aux_participant()
@@ -6523,6 +6864,18 @@ async fn publish_aux_pipewire(kind: AuxKind, node: &str) -> Result<()> {
         .context("not in a call (no active participant for 2nd audio track)")?;
     if Some(participant.sid()) != origin || capture_barred() {
         anyhow::bail!("the call changed while this was starting — not published");
+    }
+    // a start made to hang (lab selftest builds only): the Leave-during-a-start row
+    #[cfg(tinhat_env_selftests)]
+    if let Some(ms) = std::env::var("TINHAT_TEST_AUX_PUBLISH_HANG_MS").ok().and_then(|v| v.parse::<u64>().ok()) {
+        eprintln!("[aux/{slot}] selftest: the publish waits {ms} ms");
+        tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
+    }
+    // 12.3.1: the call is ending (a Leave ended its leases at once, without waiting for the call): no publish. Checked
+    // again once published, and the capture can only open under a valid lease.
+    if !lease.valid() {
+        eprintln!("[aux/{slot}] the call is ending — not published");
+        anyhow::bail!("the call ended while this was starting — not published");
     }
 
     let source = NativeAudioSource::new(
@@ -6553,12 +6906,19 @@ async fn publish_aux_pipewire(kind: AuxKind, node: &str) -> Result<()> {
         anyhow::bail!("the call changed while this was starting — not published");
     }
     let sid = publication.sid();
+    // 12.3.1 (share_sound): a stop that came while it published voids it BEFORE its capture opens, so not one sample of
+    // a stopped sound goes out (the store below re-checks under the slot lock for a stop during the capture's start)
+    if music_stopped_since(slot, gens, owned_by_screen) {
+        let _ = tokio::time::timeout(std::time::Duration::from_secs(3), participant.unpublish_track(&sid)).await;
+        eprintln!("[aux/{slot}] stopped while it was publishing — not captured");
+        anyhow::bail!("the sound was stopped while it was starting");
+    }
 
     let node_owned = node.to_string();
     let (pipeline, task, stop) =
         match start_aux_pipewire_capture(&node_owned, slot, source.clone(), &lease, move || {
             teardown_aux(slot)
-        }) {
+        }, move || !music_stopped_since(slot, gens, owned_by_screen)) {
             Ok(v) => v,
             Err(e) => {
                 eprintln!("[aux/{slot}] capture failed after publish — unpublishing");
@@ -6571,19 +6931,30 @@ async fn publish_aux_pipewire(kind: AuxKind, node: &str) -> Result<()> {
             }
         };
     // the commit point, atomic with a revoke: stored only while the lease (= its call session, no Watch press) holds
-    let handle = AuxAudioHandle { pipeline: pipeline.clone(), task, source, sid: sid.clone(), stop: stop.clone() };
+    let handle = AuxAudioHandle { pipeline: pipeline.clone(), task, source, sid: sid.clone(), stop: stop.clone(), owned_by_screen, source_id: node.to_string() };
     let mut handle = Some(handle);
-    if lease.commit_with(|| store_aux(slot, handle.take().expect("once"))).is_none() {
+    // 12.3.1 (share_sound): and only if no stop came while it started (the check and the store are one step under the
+    // slot lock, which every stop takes to mark itself)
+    let committed = lease.commit_with(|| store_aux(slot, handle.take().expect("once"), gens, owned_by_screen));
+    let (not_committed, stopped_meanwhile) = (committed.is_none(), matches!(committed, Some(Some(_))));
+    if let Some(Some(h)) = committed {
+        handle = Some(h);
+    }
+    if not_committed || stopped_meanwhile {
         if let Some(h) = handle {
             h.stop.store(true, std::sync::atomic::Ordering::Relaxed);
             h.task.abort();
         }
         set_state_bounded(pipeline.upcast_ref(), gst::State::Null, 1500, "share-audio capture");
         let _ = tokio::time::timeout(std::time::Duration::from_secs(3), participant.unpublish_track(&sid)).await;
+        if stopped_meanwhile {
+            eprintln!("[aux/{slot}] stopped while it was starting — not registered");
+            anyhow::bail!("the sound was stopped while it was starting");
+        }
         eprintln!("[aux/{slot}] the call ended / Watch began while it started — stopped, not registered");
         anyhow::bail!("the call changed while this was starting — not published");
     }
-    eprintln!("[aux/{slot}] published + capturing PipeWire source {node}");
+    eprintln!("[aux/{slot}] published + capturing PipeWire source {node}{}", if owned_by_screen { " (goes with the screen share)" } else { "" });
     clear_republished_sid(slot); // fresh publish: the cached sid is current again
     Ok(())
 }
@@ -6595,7 +6966,7 @@ async fn publish_aux_pipewire(kind: AuxKind, node: &str) -> Result<()> {
 /// live source node (e.g. a sink `.monitor`) instead of `uridecodebin`. Returns the
 /// pipeline + its named `appsink`.
 fn build_aux_pipewire_desc(node: &str) -> String {
-    let src = audio_src_fragment(Some(node));
+    let src = share_sound_head(node);
     format!(
         "{src} ! audioconvert ! audioresample ! \
          audio/x-raw,format=S16LE,rate=48000,channels=2,layout=interleaved ! \
@@ -6626,6 +6997,7 @@ fn start_aux_pipewire_capture(
     source: NativeAudioSource,
     lease: &crate::capture_lease::Lease,
     on_done: impl Fn() + Send + 'static,
+    still_wanted: impl Fn() -> bool + Send + 'static,
 ) -> Result<(gst::Pipeline, tokio::task::JoinHandle<()>, Arc<std::sync::atomic::AtomicBool>)> {
     let (pipeline, appsink) = build_aux_pipewire_pipeline(node)?;
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<Vec<i16>>();
@@ -6648,6 +7020,11 @@ fn start_aux_pipewire_capture(
     let task = tokio::spawn(async move {
         while let Some(mut samples) = rx.recv().await {
             if samples.len() < 2 {
+                continue;
+            }
+            // 12.3.1 (share_sound): not one sample after a stop of this sound (or of its screen share, for the share's
+            // own): a stop that lands while the capture is starting, before the store turns the start down, sends nothing
+            if !still_wanted() {
                 continue;
             }
             if samples.len() % 2 != 0 {
@@ -8442,6 +8819,9 @@ impl CallSession {
 
     /// Stop sharing the screen (unpublish the track, stop capture, close the portal).
     pub async fn stop_screenshare(&mut self) {
+        // 12.3.1 (share_sound): the share's own sound first, before anything below can wait (every end path comes
+        // here: the call bar, the picker, the keyboard toggle, the capture-died and resize give-up hooks)
+        teardown_owned_aux();
         if let Some((pipeline, screencast, sid, bus_stop)) = self.screenshare.take() {
             bus_stop.store(true, std::sync::atomic::Ordering::Relaxed); // let the bus thread exit
             set_state_bounded(pipeline.upcast_ref(), gst::State::Null, 1500, "screen capture");
@@ -8512,6 +8892,11 @@ impl CallSession {
     /// unmute path must PUBLISH rather than re-publish).
     pub fn has_mic(&self) -> bool {
         self.mic.is_some()
+    }
+
+    /// 12.3.1: this call's capture session (its leases' identity): a pending share is bound to it.
+    pub fn capture_session(&self) -> u64 {
+        self.keyring_gen
     }
 
     /// Is a screen-share currently active in this call?
@@ -8592,6 +8977,7 @@ impl CallSession {
         // (revoked meanwhile, or barred from the start: the share ends here instead of coming back)
         let Some(lease) = lease.filter(|l| l.valid()) else {
             eprintln!("[call] screen-share restart: watching / the call changed — the share stays stopped");
+            teardown_owned_aux(); // 12.3.1: the share is over, so is its sound
             screencast.close().await;
             self.announce_recording_only().await;
             return Ok(());
@@ -8631,6 +9017,7 @@ impl CallSession {
         {
             Ok(p) => p,
             Err(e) => {
+                teardown_owned_aux(); // 12.3.1: the share is over (or waits for the rejoin, video only), so is its sound
                 // 5-6 (fix1216): the re-publish failed because the call dropped (it ends now and the auto-rejoin follows):
                 // the source waits for the rejoin (share_carry) instead of being closed — back on the same source, or
                 // "Share again"
@@ -8646,6 +9033,7 @@ impl CallSession {
         };
         if !lease.valid() {
             eprintln!("[call] screen-share restart: revoked while re-publishing — taken back, not restarted");
+            teardown_owned_aux(); // 12.3.1
             self.unpublish_orphaned_track(publication.sid(), "screen-share restart (revoked)").await;
             screencast.close().await;
             return Ok(());
@@ -8658,6 +9046,7 @@ impl CallSession {
                 p
             }
             Err(e) => {
+                teardown_owned_aux(); // 12.3.1: the share is over, so is its sound
                 self.unpublish_orphaned_track(publication.sid(), "screen-share restart").await;
                 // 12.1.15: the share is over, so is its portal session (the capture restarts on its own now, after a
                 // size change: a failed one must not leave the desktop's "being shared" sign up). Bounded: the
@@ -8691,6 +9080,7 @@ impl CallSession {
         clear_republished_sid("screen"); // fresh publish: the cached sid is current again
         if !lease.commit() {
             bus_stop.store(true, std::sync::atomic::Ordering::Relaxed);
+            teardown_owned_aux(); // 12.3.1: revoked at the commit (a Watch press, the call ending): the share is over, so is its sound
             self.unpublish_orphaned_track(publication.sid(), "screen-share restart (revoked)").await;
             screencast.close().await;
             return Ok(());
@@ -15569,7 +15959,12 @@ mod tests {
             .filter_map(|e| e.ok())
             .find(|e| e.factory().map(|f| f.name() == "pipewiresrc").unwrap_or(false))
             .expect("pipewiresrc must be present");
-        assert_eq!(src.property::<String>("target-object"), "alsa_output.test.monitor");
+        // 12.3.1 (share-sound fallback): an output pick targets the SINK as a sink capture, never "<sink>.monitor" (no
+        // PipeWire node has that name: WirePlumber linked such a capture to the default source, the microphone)
+        assert_eq!(src.property::<String>("target-object"), "alsa_output.test");
+        let props = src.property::<Option<gst::Structure>>("stream-properties").expect("stream properties");
+        assert_eq!(props.get::<bool>("stream.capture.sink"), Ok(true));
+        assert_eq!(props.get::<bool>("node.dont-fallback"), Ok(true));
         let _ = appsink;
         let _ = pipeline.set_state(gst::State::Null);
     }
@@ -16342,5 +16737,305 @@ mod round10_tap_tests {
         assert!(after <= 1, "the restarted reference is gated at its source at the press: {after} buffers after it");
         assert!(again.is_err(), "a reference restart after the press is refused");
         assert_ne!(cur, gst::State::Playing, "and the reference device is not re-opened");
+    }
+}
+
+/// 12.3.1 (testvectors/share-sound): every path that ends a screen share ends the share's own sound, through ONE
+/// teardown (`teardown_owned_aux`) that reads the owner flag on the live sound publish. Source checks on the code
+/// (the slices below come from the code, not from this module); the rule itself is unit-tested in share_sound.rs.
+#[cfg(test)]
+mod share_sound_source_tests {
+    #[test]
+    fn a_sound_gone_at_the_start_is_said_in_the_persons_words() {
+        use super::share_gone_words;
+        assert_eq!(share_gone_words("app:104"), "that app isn't running any more. Pick another sound.");
+        assert_eq!(share_gone_words("pid:4242"), "that app isn't running any more. Pick another sound.");
+        assert_eq!(share_gone_words("alsa_output.usb.monitor"), "that device isn't available any more. Pick another sound.");
+        assert_eq!(share_gone_words("alsa_input.usb"), "that device isn't available any more. Pick another sound.");
+        let src = include_str!("call.rs");
+        let body = &src[src.find("pub async fn start_music_source_since(").unwrap()..];
+        let body = &body[..body.find("\n}\n").unwrap()];
+        assert!(body.contains("anyhow::bail!(\"{}\", share_gone_words(&chosen));"), "the refusal shows share_gone_words");
+    }
+
+    #[test]
+    fn everything_is_the_default_output_not_the_first_listed() {
+        use super::default_output_first;
+        let l = |v: &[&str]| v.iter().map(|n| (n.to_string(), format!("{n} label"))).collect::<Vec<_>>();
+        let names = |v: Vec<(String, String)>| v.into_iter().map(|(n, _)| n).collect::<Vec<_>>();
+        assert_eq!(names(default_output_first(l(&["hdmi", "headset", "speakers"]), Some("speakers"))), ["speakers", "hdmi", "headset"]);
+        assert_eq!(names(default_output_first(l(&["hdmi", "headset"]), Some("hdmi"))), ["hdmi", "headset"]);
+        assert_eq!(names(default_output_first(l(&["hdmi", "headset"]), Some("gone"))), ["hdmi", "headset"]);
+        assert_eq!(names(default_output_first(l(&["hdmi", "headset"]), None)), ["hdmi", "headset"]);
+        // the share list really is built that way (a plant that lists sinks in enumeration order again fails here)
+        let src = include_str!("call.rs");
+        let body = &src[src.find("pub fn list_audio_sources()").unwrap()..];
+        let body = &body[..body.find("\n}\n").unwrap()];
+        assert!(body.contains("default_output_first(list_devices(\"Audio/Sink\"), default_audio_sink().as_deref())"));
+    }
+
+    /// 12.3.1 (share-sound fallback): every head of a SHARED sound on the native PipeWire head names its target and
+    /// refuses any other (node.dont-fallback); an output pick is a sink capture of the sink, never "<sink>.monitor";
+    /// the mic / meter heads (audio_src_fragment) are not touched by this change.
+    #[test]
+    fn a_shared_sound_is_its_target_or_nothing() {
+        if cfg!(windows) || super::pulse_head_wanted() {
+            return;
+        }
+        let app = super::share_sound_head("app:104");
+        assert_eq!(app, format!("pipewiresrc target-object=\"104\" stream-properties=\"props,{},{}\"", super::PW_NO_RESTORE, super::PW_NO_FALLBACK));
+        let out = super::share_sound_head("alsa_output.usb-x.analog-stereo.monitor");
+        assert!(out.starts_with("pipewiresrc target-object=\"alsa_output.usb-x.analog-stereo\" "), "{out}");
+        assert!(out.contains("stream.capture.sink=(boolean)true") && out.contains("node.dont-fallback=(boolean)true"), "{out}");
+        assert!(!out.contains(".monitor"), "no PipeWire node is named <sink>.monitor: {out}");
+        let dev = super::share_sound_head("alsa_input.usb-y.mono-fallback");
+        assert!(dev.contains("target-object=\"alsa_input.usb-y.mono-fallback\"") && dev.contains("node.dont-fallback=(boolean)true"), "{dev}");
+        assert!(!dev.contains("stream.capture.sink"), "an input is not a sink capture: {dev}");
+        assert!(super::build_aux_pipewire_desc("app:104").starts_with(&app), "the shared sound's pipeline uses this head");
+        // the microphone keeps its own head (listed, not changed here)
+        assert!(!super::audio_src_fragment(Some("alsa_input.usb-y.mono-fallback")).contains("dont-fallback"));
+    }
+
+    /// 12.3.1 (share-sound fallback): the start check asks PipeWire about an app id; 12.3.0 said yes to every app id, so
+    /// a program that had quit was "found" and its capture went to the default source.
+    #[test]
+    fn the_start_check_asks_pipewire_about_an_app_id() {
+        let src = include_str!("call.rs");
+        let at = src.find("fn audio_source_exists(node: &str) -> bool {").expect("the start check");
+        let body = &src[at..at + src[at..].find("\n}\n").expect("its end")];
+        assert!(body.contains("return app_stream_exists(serial).unwrap_or_else(|| {"), "an app id is checked against PipeWire's graph");
+        assert!(!body.contains("node.starts_with(\"app:\") || node.starts_with(\"pid:\")"), "not 12.3.0's 'every app id exists'");
+    }
+
+    /// 12.3.1 (share-sound fallback): an app id exists only while PipeWire has that stream; a restarted program (a new
+    /// serial), a sink, or another node with the serial in another key is not it.
+    #[test]
+    fn an_app_id_exists_only_while_its_stream_does() {
+        let dump: Vec<serde_json::Value> = serde_json::from_str(r#"[
+          {"id": 40, "type": "PipeWire:Interface:Node", "info": {"props": {"object.serial": 104, "media.class": "Stream/Output/Audio", "application.name": "pw-cat"}}},
+          {"id": 41, "type": "PipeWire:Interface:Node", "info": {"props": {"object.serial": "107", "media.class": "Stream/Output/Audio"}}},
+          {"id": 42, "type": "PipeWire:Interface:Node", "info": {"props": {"object.serial": 105, "media.class": "Audio/Sink"}}},
+          {"id": 43, "type": "PipeWire:Interface:Port", "info": {"props": {"object.serial": 106, "media.class": "Stream/Output/Audio"}}},
+          {"id": 44, "type": "PipeWire:Interface:Node", "info": {"props": {"media.class": "Stream/Output/Audio", "node.name": "108"}}}
+        ]"#).unwrap();
+        assert!(super::app_stream_in(&dump, "104"));
+        assert!(super::app_stream_in(&dump, "107"), "a serial written as a string counts");
+        assert!(!super::app_stream_in(&dump, "105"), "a sink is not an app");
+        assert!(!super::app_stream_in(&dump, "106"), "a port is not an app");
+        assert!(!super::app_stream_in(&dump, "108"), "a name is not a serial");
+        assert!(!super::app_stream_in(&dump, "109"), "an app that quit (or its restarted copy's old id) is gone");
+        assert!(!super::app_stream_in(&[], "104"));
+    }
+
+    const SRC: &str = include_str!("call.rs");
+
+    /// The body of the code function that starts at `sig` (up to its closing brace at the same indent).
+    fn body(sig: &str) -> &'static str {
+        let at = SRC.find(sig).unwrap_or_else(|| panic!("{sig} not found"));
+        let indent = &SRC[SRC[..at].rfind('\n').unwrap() + 1..at];
+        let close = format!("\n{indent}}}\n");
+        let end = SRC[at..].find(&close).unwrap_or_else(|| panic!("end of {sig}"));
+        &SRC[at..at + end]
+    }
+
+    /// From `marker` (inside `within`) to the first `return` after it: that branch's code.
+    fn branch<'a>(within: &'a str, marker: &str) -> &'a str {
+        let at = within.find(marker).unwrap_or_else(|| panic!("branch marker not found: {marker}"));
+        let rest = &within[at..];
+        &rest[..rest.find("return ").unwrap_or_else(|| panic!("no return after {marker}"))]
+    }
+
+    #[test]
+    fn stop_screenshare_ends_the_owned_sound_first() {
+        let b = body("pub async fn stop_screenshare(&mut self) {");
+        let td = b.find("teardown_owned_aux();").expect("call-bar stop ends the share's sound: stop_screenshare must call teardown_owned_aux");
+        let take = b.find("self.screenshare.take()").expect("the video");
+        let unpublish = b.find("unpublish_track(").expect("the video's unpublish");
+        assert!(td < take && td < unpublish, "the owned sound goes BEFORE the video (whose unpublish can wait unbounded)");
+    }
+
+    /// The capture-died hook and the resize give-up reach `stop_screenshare` through `stop_screenshare_if`.
+    #[test]
+    fn stop_screenshare_if_goes_through_stop_screenshare() {
+        let b = body("pub async fn stop_screenshare_if(&mut self, sid: &str) -> bool {");
+        assert!(b.contains("self.stop_screenshare().await;"), "window closed / give-up end the share's sound: stop_screenshare_if must stop through stop_screenshare");
+        assert!(!b.contains("self.screenshare.take()"), "no second way to stop the video that skips the owned sound");
+    }
+
+    /// Every branch of the restart where the share stays over ends its sound (a quality change that works keeps it).
+    #[test]
+    fn restart_branches_that_end_the_share_end_its_sound() {
+        let r = body("pub async fn restart_screenshare(&mut self) -> Result<()> {");
+        for (name, marker) in [
+            ("restart that stays stopped", "the share stays stopped"),
+            ("restart that fails (publish)", "\"screen-share restart\",\n            )\n            .await\n        {\n            Ok(p) => p,\n            Err(e) => {"),
+            ("restart revoked while re-publishing", "revoked while re-publishing"),
+            ("restart that fails (capture)", "start_share_capture(&screencast, q, tw, th, fps, source, &lease) {"),
+            ("restart revoked at its commit", "if !lease.commit() {\n            bus_stop.store(true, std::sync::atomic::Ordering::Relaxed);\n"),
+        ] {
+            let mut b = branch(r, marker);
+            if name == "restart that fails (capture)" {
+                b = &b[b.find("Err(e) => {").expect("the capture's Err arm")..];
+            }
+            assert!(b.contains("teardown_owned_aux();"), "{name}: the share is over, its sound must end (teardown_owned_aux)");
+        }
+        // a restart that works never touches the sound: the owner is on the sound's handle, not keyed to the video sid
+        let ok_tail = &r[r.rfind("start_share_capture(&screencast, q, tw, th, fps, source, &lease)").unwrap()..];
+        let ok_tail = &ok_tail[ok_tail.find("Ok(p) => {").unwrap()..];
+        let ok_tail = &ok_tail[..ok_tail.find("Err(e) => {").unwrap()];
+        assert!(!ok_tail.contains("teardown_owned_aux"), "quality change keeps the share's sound");
+    }
+
+    #[test]
+    fn the_owned_teardown_reads_the_owner_and_spares_the_persons_own_sound() {
+        let b = body("pub fn teardown_owned_aux() -> bool {");
+        assert!(b.contains("if h.owned_by_screen {"), "it reads the flag on the handle");
+        assert!(b.contains("match crate::share_sound::on_screen_end(owner) {"), "the shared rule decides");
+        assert!(b.contains("crate::share_sound::OnEnd::Stop => tracks.remove(slot),"));
+        assert!(b.contains("crate::share_sound::OnEnd::KeepAndSay | crate::share_sound::OnEnd::Nothing => None,"), "own sound survives");
+        assert!(b.contains("retire_aux(slot, h, true);"), "the existing teardown (capture NULLed first, bounded unpublish)");
+        // the owner rides the handle, set only through the owner-aware start
+        let pw = body("async fn publish_aux_pipewire(kind: AuxKind, node: &str, owned_by_screen: bool, gens: MusicGens, session: Option<u64>) -> Result<()> {");
+        assert!(pw.contains("stop: stop.clone(), owned_by_screen, source_id: node.to_string() };"));
+        // a stop that came while this started wins (the check and the store are one step under the slot lock)
+        assert!(!pw.contains("music_gens()") && pw.contains("store_aux(slot, handle.take().expect(\"once\"), gens, owned_by_screen)"));
+        // ... and a stop during the publish is seen before the capture opens (no sample of a stopped sound goes out)
+        // coordinator 12-17: the call ending (a Leave) is seen before the publish, without the call's lock
+        let ending = pw.find("if !lease.valid() {\n        eprintln!(\"[aux/{slot}] the call is ending — not published\");").expect("the call-ending check");
+        assert!(ending < pw.find(".publish_track(").unwrap());
+        let early = pw.find("if music_stopped_since(slot, gens, owned_by_screen) {").expect("the early stop check");
+        assert!(pw.find("let sid = publication.sid();").unwrap() < early && early < pw.find("start_aux_pipewire_capture(").unwrap());
+        // ... and `gens` is taken when the person picked, not after a wait for the call
+        let as_ = body("pub async fn start_music_source_as(node: Option<String>, owner: crate::share_sound::Owner) -> Result<()> {");
+        assert!(as_.contains("start_music_source_since(node, owner, music_stops_now()).await"));
+        let since = body("pub async fn start_music_source_since(node: Option<String>, owner: crate::share_sound::Owner, since: MusicSince) -> Result<()> {");
+        assert!(since.contains("publish_aux_pipewire(AuxKind::Music, &chosen, owner == crate::share_sound::Owner::Screen, since.0, since.1).await"));
+        // second-opinion round B: the start's lease is of the call it was picked in (never a call joined since), it
+        // replaces nothing once void, and no sample passes after a stop (also while its capture is still starting)
+        assert!(body("pub fn music_stops_now() -> MusicSince {").contains("MusicSince(music_gens(), crate::capture_lease::session())"));
+        assert!(pw.contains("let lease = session\n        .and_then(|kg| crate::capture_lease::take(crate::capture_lease::Kind::ShareAudio, Some(kg)))"));
+        let void = pw.find("if !lease.valid() || music_stopped_since(slot, gens, owned_by_screen) {").expect("void before replacing");
+        assert!(void < pw.find("teardown_aux(slot);").unwrap(), "a void start replaces nothing");
+        assert!(pw.contains("}, move || !music_stopped_since(slot, gens, owned_by_screen)) {"), "the frames follow the stops");
+        let cap = body("fn start_aux_pipewire_capture(");
+        let gate = cap.find("if !still_wanted() {\n                continue;").expect("the frame gate");
+        assert!(gate < cap.find("source.capture_frame(&frame)").unwrap());
+        let pa = body("async fn publish_aux(kind: AuxKind, url: &str) -> Result<()> {");
+        assert!(pa.contains("let gens = music_gens();") && pa.contains("if let Some(h) = store_aux(slot, h, gens, false) {"));
+        let st = body("fn store_aux(slot: &'static str, h: AuxAudioHandle, since: MusicGens, owned_by_screen: bool) -> Option<AuxAudioHandle> {");
+        let lock = st.find("let mut tracks = aux_tracks().lock().unwrap();").unwrap();
+        let cmp = st.find("if now.0 != since.0 || (owned_by_screen && now.1 != since.1) {").expect("the sound's stops void any start; a share's end voids only its own sound's");
+        let ins = st.find("tracks.insert(slot, h)").unwrap();
+        assert!(lock < cmp && cmp < ins);
+        let sm = body("pub fn stop_music() {");
+        assert!(sm.find("MUSIC_STOPS.fetch_add").unwrap() < sm.find("teardown_aux(").unwrap() && sm.contains("let _slots = aux_tracks().lock().unwrap();"));
+        let to = body("pub fn teardown_owned_aux() -> bool {");
+        assert!(to.find("let mut tracks = aux_tracks().lock().unwrap();").unwrap() < to.find("OWNED_STOPS.fetch_add").unwrap());
+        // release review i: a pick's click only marks (no teardown on the UI thread); its worker's teardown takes the
+        // slot only if no stop came since, decided under the slot lock
+        // (review D1) moved from: body("pub fn void_music_starts() {") (it did not take the click's snapshot)
+        let vm = body("pub fn void_music_starts_for_pick(clicked: &mut MusicSince) -> MusicSince {");
+        let vl = vm.find("let _slots = aux_tracks().lock().unwrap();").unwrap();
+        let vb = vm.find("let before = music_gens();").unwrap();
+        let vu = vm.find("MUSIC_STOPS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);").unwrap();
+        let vmv = vm.find("*clicked = past_own_stop(*clicked, before, after);").expect("only this stop forgiven");
+        assert!(vl < vb && vb < vu && vu < vmv, "read, stop and move in one step under the slot lock");
+        assert!(!vm.contains("teardown") && !vm.contains("retire_aux") && !vm.contains("set_state"), "the click never waits for a capture");
+        let tp = body("pub fn teardown_music_for_pick(since: &MusicSince) {");
+        let tl = tp.find("let mut tracks = aux_tracks().lock().unwrap();").unwrap();
+        let tc = tp.find("if music_gens().0 != since.0 .0 {").expect("a newer stop owns the slot");
+        assert!(tl < tc && tc < tp.find("tracks.remove(slot)").unwrap());
+        assert!(body("pub fn screen_stopped_since(&self) -> bool {").contains("music_gens().1 != self.0 .1"));
+        assert!(body("async fn publish_aux(kind: AuxKind, url: &str) -> Result<()> {").contains("owned_by_screen: false"), "a music link is never owned");
+        let s = body("pub async fn start_music_source(node: Option<String>) -> Result<()> {");
+        assert!(s.contains("start_music_source_as(node, crate::share_sound::Owner::Own)"), "the speaker button / menus / Settings start the person's own sound");
+    }
+
+    /// Review D1 (a barrier schedule, no sleeps, on the real stop counters): the person picks B while the share is live;
+    /// the share ends BY ITSELF (window closed, the system's stop) after the click's read and before the pick's stop is
+    /// marked. The click's snapshot still sees that screen stop: with no share live the pick starts nothing (not as the
+    /// person's own), and the old sound is still taken down (the token is this stop's). Asserted: the owner decision
+    /// and whether a start survives.
+    #[test]
+    fn a_share_ending_by_itself_between_the_click_and_its_stop_starts_nothing() {
+        use super::{music_gens, music_stops_now, teardown_owned_aux, void_music_starts_for_pick};
+        let mut since = music_stops_now(); // 1. the click: read BEFORE the state that authorises the replace
+        teardown_owned_aux(); // 2. the share ends by itself (any path bumps the screen stops)
+        let stop_mark = void_music_starts_for_pick(&mut since); // 3. the pick's own stop
+        assert!(since.screen_stopped_since(), "the screen stop after the click is seen");
+        assert_eq!(crate::share_sound::pick_starts(false, since.screen_stopped_since()), None, "no share live: nothing starts");
+        assert!(music_gens().0 >= stop_mark.0 .0 && stop_mark.0 .0 > since.0 .0, "the stop mark is past this stop; the pick's own start stays void");
+        // the order before D1 (the snapshot taken after the decision, i.e. after the share's end): a fresh snapshot
+        // sees no screen stop, and the same rule would start the sound as the person's own
+        assert_eq!(crate::share_sound::pick_starts(false, false), Some(crate::share_sound::Owner::Own));
+    }
+
+    /// Fail closed: the capture is NULLed before the bounded unpublish; a failed / timed-out / impossible unpublish of
+    /// the shared sound is counted for the app's words (vectors notConfirmed, unpublishWaitMs).
+    #[test]
+    fn a_stopped_sound_fails_closed_and_says_so() {
+        let v: serde_json::Value =
+            serde_json::from_str(include_str!("../../../testvectors/share-sound/vectors.json")).unwrap();
+        assert_eq!(super::AUX_UNPUBLISH_WAIT_MS, v["unpublishWaitMs"].as_u64().unwrap());
+        let b = body("fn retire_aux(slot: &'static str, h: AuxAudioHandle, current: bool) {");
+        let null = b.find("gst::State::Null").expect("the capture NULLed");
+        let unpub = b.find("p.unpublish_track(&sid)").expect("the unpublish");
+        assert!(null < unpub, "the capture stops locally before anything waits on the call");
+        assert!(b.contains("Ok(Err(e)) => aux_unconfirmed(slot,"), "an unpublish error is told");
+        assert!(b.contains("Err(_) => aux_unconfirmed(slot, \"unpublish timed out\"),"), "a timeout is told");
+        assert!(b.contains("aux_unconfirmed(slot, \"no runtime handle"), "no runtime is told");
+        let before = super::aux_unconfirmed_rev();
+        super::aux_unconfirmed("sound", "test");
+        assert_eq!(super::aux_unconfirmed_rev(), before, "the soundboard's one-shots are not counted");
+        super::aux_unconfirmed("music", "test");
+        assert_eq!(super::aux_unconfirmed_rev(), before + 1, "the shared sound is");
+    }
+
+    /// 12.3.1 (release review #10): a "starting" mark counts only in the call it was made in and until a stop voids its
+    /// start. A start voided by a Leave whose publish await still runs never shows "sharing sound" in the next call.
+    #[test]
+    fn a_starting_mark_belongs_to_its_call_and_its_stops() {
+        use super::{music_gens, starting_mark_counts, MusicGens, MusicSince, StartingMark};
+        let g = music_gens();
+        let mk = |gens: MusicGens, session: Option<u64>, owned: bool| StartingMark { id: 0, since: MusicSince(gens, session), owned };
+        assert!(starting_mark_counts(&mk(g, Some(5), false), Some(5)), "this call, no stop since: shown");
+        assert!(!starting_mark_counts(&mk(g, Some(5), false), Some(6)), "left and joined another call: not shown there");
+        assert!(!starting_mark_counts(&mk(g, Some(5), false), None), "left: not shown");
+        assert!(!starting_mark_counts(&mk(g, None, false), None), "picked with no call: never shown");
+        assert!(!starting_mark_counts(&mk(MusicGens(g.0.wrapping_add(1), g.1), Some(5), false), Some(5)), "a stop since the pick: not shown");
+        let owned_stopped = MusicGens(g.0, g.1.wrapping_add(1));
+        assert!(!starting_mark_counts(&mk(owned_stopped, Some(5), true), Some(5)), "the share's own sound after its screen stopped: not shown");
+        assert!(starting_mark_counts(&mk(owned_stopped, Some(5), false), Some(5)), "the person's own sound survives a screen stop");
+        // the marks are read from that rule, never a bare count
+        let src = include_str!("call.rs");
+        let b = |sig: &str| { let a = src.find(sig).unwrap(); &src[a..a + src[a..].find("\n}\n").unwrap()] };
+        assert!(b("pub fn is_music_starting() -> bool {").contains("starting_mark_counts(m, session_now)"));
+        assert!(b("pub fn is_music_starting_owned() -> bool {").contains("m.owned && starting_mark_counts(m, session_now)"));
+        assert!(b("impl Drop for MusicStarting {").contains("retain(|m| m.id != self.0)"));
+    }
+
+    /// 12.3.1 (release review, astra D): a "No audio" pick while a share starts stops the sound going out; only that
+    /// stop is not held against the share's start, never an earlier one, and the call stays the press's.
+    #[test]
+    fn a_no_audio_pick_forgives_only_its_own_stop() {
+        use super::{past_own_stop, MusicGens, MusicSince};
+        let since = MusicSince(MusicGens(7, 3), Some(5));
+        let after = MusicGens(8, 3);
+        let s = past_own_stop(since, MusicGens(7, 3), after);
+        assert!(s.0 .0 == 8 && s.0 .1 == 3 && s.1 == Some(5), "no stop since the press: moved past this one, same call");
+        let s = past_own_stop(since, MusicGens(8, 3), MusicGens(9, 3));
+        assert!(s.0 .0 == 7 && s.1 == Some(5), "a sound stop since the press: kept (the start stays void)");
+        let s = past_own_stop(since, MusicGens(7, 4), MusicGens(8, 4));
+        assert!(s.0 .0 == 7 && s.0 .1 == 3, "a screen stop since the press: kept (the start stays void)");
+        let src = include_str!("call.rs");
+        let a = src.find("pub fn mark_music_stop_for_pick(since: &mut MusicSince) {").unwrap();
+        let b = &src[a..a + src[a..].find("\n}\n").unwrap()];
+        let lock = b.find("let _slots = aux_tracks().lock().unwrap();").unwrap();
+        let before = b.find("let before = music_gens();").unwrap();
+        let bump = b.find("MUSIC_STOPS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);").unwrap();
+        let moved = b.find("*since = past_own_stop(*since, before, music_gens());").unwrap();
+        assert!(lock < before && before < bump && bump < moved, "read, stop and move in one step under the slot lock");
+        let t = src.find("pub fn teardown_music_after_pick() {").unwrap();
+        assert!(src[t..t + src[t..].find("\n}\n").unwrap()].contains("teardown_aux(AuxKind::Music.track_name());"), "and the sound is stopped");
     }
 }

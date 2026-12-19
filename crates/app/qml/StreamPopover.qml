@@ -110,8 +110,17 @@ ThPopup {
             for (var i = 0; i < sources.length; i++)
                 if (sources[i].kind === "monitor") { chosenKind = "monitor"; chosenHandle = String(sources[i].handle); break }
     }
+    // 12.3.1: the popover belongs to the call it was opened in: it closes when that call ends or changes, so no pick
+    // or chosen window of one call is ever carried into the next (opening it again starts from the app's state)
+    property string openedInCall: ""
+    onInCallChanged: if (visible && openedInCall.length > 0 && !inCall) close()
+    Connections {
+        target: pop.app
+        function onMCallRoomIdChanged() { if (pop.visible && pop.openedInCall.length > 0 && String(pop.app.mCallRoomId || "") !== pop.openedInCall) pop.close() }
+    }
     onOpened: {
         customOpen = false
+        openedInCall = app.mInCall ? String(app.mCallRoomId || "") : ""
         syncFromApp()
         ctl.refreshAudioSources()
         if (live && !previewPaused) ctl.pipStart("vid_selfshare")
@@ -141,8 +150,10 @@ ThPopup {
     function chooseAudio(id) {
         audioChoice = id
         if (!inCall) return
-        if (id.length === 0) { if (app.mMusicPlaying) ctl.stopMusic() }
-        else if (app.mMusicPlaying) ctl.startMusicSource(id)
+        // 12.3.1 (testvectors/share-sound, release review #6a): the popover only records the choice; the controller
+        // decides what the pick does from the real state (a share on its way, its sound starting, a sound going out and
+        // who owns it), never from this window's copy of it, which follows a moment later
+        ctl.chooseShareSound(id)
     }
     // A06.1: bring an item inside the scrolling middle into view (keyboard focus walking past the fold)
     function ensureVisible(item) {
@@ -152,15 +163,17 @@ ThPopup {
         else if (p.y + item.height > scroll.contentY + scroll.height)
             scroll.contentY = Math.min(Math.max(0, scroll.contentHeight - scroll.height), p.y + item.height - scroll.height + 6)
     }
+    // 12.3.1 (testvectors/share-sound): the picked sound goes with the screen share. It starts only once the share's
+    // video is out (the controller does both in one step: a share that fails or is cancelled sends no sound) and ends
+    // with it, whatever ends it. Sound already going out keeps going as it is.
     function startShare() {
         if (!inCall) return
+        var sound = audioPending ? audioChoice : ""
         if (!live) {
-            if (sources.length > 0 && chosenHandle.length > 0) ctl.shareScreenSource(chosenKind, chosenHandle)
+            if (sources.length > 0 && chosenHandle.length > 0) ctl.shareScreenSourceWithSound(chosenKind, chosenHandle, sound)
             else if (sources.length > 0) return   // Windows with nothing picked: never share the primary monitor blind
-            else ctl.shareScreen()
-        }
-        if (audioChoice.length > 0 && !(app.mMusicPlaying && app.mMusicSourceName === audioChoice))
-            ctl.startMusicSource(audioChoice)
+            else ctl.shareScreenWithSound(sound)
+        } else if (sound.length > 0) ctl.startShareSound(sound)
         // The portal picker (Linux) is a system dialog: get out of its way.
         if (!live && sources.length === 0) close()
     }
@@ -346,8 +359,9 @@ ThPopup {
                 // is where the screen is chosen; the audio pick is ours)
                 onClicked: {
                     var wasLive = pop.live
-                    ctl.shareScreen()
-                    if (pop.audioPending) ctl.startMusicSource(pop.audioChoice)
+                    // 12.3.1: a new share starts its sound after its video; on a live share the pick is the share's own
+                    if (wasLive) { ctl.shareScreen(); if (pop.audioPending) ctl.startShareSound(pop.audioChoice) }
+                    else ctl.shareScreenWithSound(pop.audioPending ? pop.audioChoice : "")
                     if (!wasLive) pop.close()
                 }
             }
@@ -485,7 +499,9 @@ ThPopup {
                     Layout.alignment: Qt.AlignRight
                     flat: true
                     text: "More settings…"
-                    onClicked: { pop.close(); app.openCallSettings() }
+                    // qualified: a bare `app` inside a ThButton is the button's own (null) icon-pack property
+                    // (docs/HOUSE-CONTROLS-SCOPE.md)
+                    onClicked: { pop.close(); pop.app.openCallSettings() }
                 }
             }
 
@@ -584,7 +600,10 @@ ThPopup {
                 visible: pop.anyLive
                 text: qsTr("Stop sharing")
                 icon.name: "media-playback-stop-symbolic"
-                onClicked: { if (pop.live) ctl.stopScreen(); if (app.mMusicPlaying) ctl.stopMusic(); pop.close() }
+                // 12.3.1 (testvectors/share-sound): ends the screen share and its own sound; sound started on its own keeps
+                // going (the app says so at once). With no screen share live it ends the sound. Names are qualified:
+                // a bare `app` here is the button's own (null) property.
+                onClicked: { if (pop.live) pop.ctl.stopScreen(); else if (pop.app.mMusicPlaying) pop.ctl.stopMusic(); pop.close() }
             }
             ThButton {
                 highlighted: true

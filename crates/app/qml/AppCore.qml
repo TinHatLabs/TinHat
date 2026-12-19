@@ -1414,6 +1414,8 @@ Item {
     GameArtController { id: gameArtWordsCtl }
     onMCallUnfocusedSaverChanged: { Qt.callLater(core.logWinState); core._applyVisibilityPause() }
     property bool mMusicPlaying: false  // #7 music 2nd-track live
+    property bool mMusicOwned: false    // 12.3.1: the shared sound goes with the screen share (testvectors/share-sound)
+    property int _soundNoticeRev: 0     // 12.3.1: callctl.soundNoticeRev last shown
     property bool mNcAvailable: true    // RNNoise element installed? false => the toggle can do nothing
     property bool mEcDegraded: false    // EC wanted but not running (peers hear your echo)
     property string mEcNote: ""        // 0.8.31: what the canceller is doing, measured
@@ -2436,6 +2438,13 @@ Item {
             mCameraOn = callctl.cameraOn
             callctl.refreshMusicState() // clear musicPlaying if a finite track hit EOS on its own
             mMusicPlaying = callctl.musicPlaying
+            mMusicOwned = callctl.musicOwned
+            // 12.3.1 (testvectors/share-sound stillShared): a screen share ended and the person's own sound keeps going:
+            // say so now, in words, with the one-press stop
+            if (callctl.soundNoticeRev !== _soundNoticeRev) {
+                _soundNoticeRev = callctl.soundNoticeRev
+                core.soundStillSharedNotice()
+            }
             if (callctl.cameras !== _camerasRaw) {
                 _camerasRaw = callctl.cameras
                 mCameras = _camerasRaw.length > 0 ? JSON.parse(_camerasRaw) : []
@@ -2877,6 +2886,12 @@ Item {
         var x = new Date(a), y = new Date(b)
         return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate()
     }
+    // 12.3.1 (testvectors/share-sound): the person's own sound outlived a screen share's stop
+    function soundStillSharedNotice() {
+        var label = (core.shell && core.shell.audioLabelFor) ? core.shell.audioLabelFor(mMusicSourceName) : String(mMusicSourceName || "")
+        core.notifyAction(I18n.fmt(qsTr("Screen share stopped. Your sound is still shared: %1"), [label]), 12000, qsTr("Stop sound"),
+                          function () { callctl.stopMusic() })
+    }
     // Screen-share lifecycle -> passive notifications.
     onMStreamStatusChanged: if (mStreamStatus.length > 0) core.notify(mStreamStatus, "short")
     // 12.1.15: a share that ended on its own (testvectors/share-stopped) is a notice with a way back, not a line that
@@ -2887,6 +2902,9 @@ Item {
         if (shown >= 0) { core._unmuteToastTexts = core._unmuteToastTexts.filter(function (x, j) { return j !== shown }); return }
         if (mCallStatus.indexOf("Your share stopped") === 0)
             core.notifyAction(mCallStatus, 12000, "Share again", function () { if (core.shell && core.shell.openStreamPopover) core.shell.openStreamPopover() })
+        // 12.3.1: a sound share that failed (the picked app or device is not there) stays readable and leads back to the picker
+        else if (mCallStatus.indexOf("Audio share failed") === 0)
+            core.notifyAction(mCallStatus, 12000, "Pick sound", function () { if (core.shell && core.shell.openStreamPopover) core.shell.openStreamPopover() })
         else core.notify(mCallStatus, "short")
     }
     // 10.1 (TH-SHELL-01): after sign-in, LoginController.status had no home on screen — a bad

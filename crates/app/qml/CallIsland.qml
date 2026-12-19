@@ -2415,6 +2415,60 @@ ColumnLayout {
         // two-pane band (docs/TWO-PANE.md §3): the bar's line takes the column's width and never more (the web's
         // CallBar wrapLine) — the bar sat in the column directly, and its natural width widened the whole call
         // column past the island's edge in a narrow window, so it never knew it did not fit
+        // 12.3.1 (testvectors/share-sound): whenever this computer's sound goes out without a screen share, the call
+        // says so in words, with its own one-press Stop (not only a lit speaker button, which can sit in More)
+        Item {
+            id: soundPillLine
+            objectName: "shareSoundPillLine"
+            Layout.fillWidth: true
+            Layout.topMargin: visible ? Kirigami.Units.smallSpacing : 0
+            visible: island.app.mInCall && island.app.mMusicPlaying && !island.app.mCallSharing
+            implicitHeight: visible ? soundPill.implicitHeight : 0
+            Rectangle {
+                id: soundPill
+                objectName: "shareSoundPill"
+                anchors.horizontalCenter: parent.horizontalCenter
+                readonly property string label: island.streamPopoverRef ? island.streamPopoverRef.audioLabelFor(island.app.mMusicSourceName)
+                                                                         : String(island.app.mMusicSourceName || "")
+                implicitHeight: soundPillRow.implicitHeight + Tokens.space3 * 2
+                implicitWidth: Math.min(soundPillLine.width, soundPillRow.implicitWidth + Tokens.space6 * 2)
+                radius: height / 2
+                color: Th.callbarPopoverBg
+                border.width: 1
+                border.color: Th.callbarPopoverBorder
+                RowLayout {
+                    id: soundPillRow
+                    anchors.centerIn: parent
+                    width: Math.min(implicitWidth, soundPill.width - Tokens.space6 * 2)
+                    spacing: Tokens.space4
+                    Kirigami.Icon {
+                        source: "audio-speakers-symbolic"
+                        isMask: true   // tools/icon-mask-sweep.py: tint outside KDE's platform theme too
+                        color: Th.callbarPopoverFg
+                        Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                        Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                    }
+                    Controls.Label {
+                        objectName: "shareSoundPillText"
+                        Layout.fillWidth: true
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        text: I18n.fmt(qsTr("Sharing sound: %1"), [soundPill.label])
+                        color: Th.callbarPopoverFg
+                        Accessible.role: Accessible.StaticText
+                        Accessible.name: text
+                    }
+                    ThButton {
+                        objectName: "shareSoundPillStop"
+                        app: island.app
+                        text: qsTr("Stop")
+                        icon.name: "media-playback-stop-symbolic"
+                        Accessible.name: I18n.fmt(qsTr("Stop sharing sound (%1)"), [soundPill.label])
+                        onClicked: island.app.callctl.stopMusic()
+                    }
+                }
+            }
+        }
         Item {
             id: callBarLine
             Layout.fillWidth: true
@@ -2725,8 +2779,10 @@ ColumnLayout {
                         checked: app.mCallSharing   // D05.5
                         menuOpen: island.streamPopoverRef.opened
                         onMenuClicked: island.streamPopoverRef.visible ? island.streamPopoverRef.close() : island.streamPopoverRef.open()
+                        // 12.3.1 (testvectors/share-sound): with the person's own sound going out, the stop leaves it running: say so
                         tip: app.mCallSharing
-                             ? "Stop sharing" + (app.mShareRecOnly ? " (recording only)" : "") + " — ▴ for preview & options"
+                             ? (app.mMusicPlaying && !app.mMusicOwned ? qsTr("Stop sharing screen (your sound keeps going)")
+                                : "Stop sharing" + (app.mShareRecOnly ? " (recording only)" : "") + " — ▴ for preview & options")
                              : "Share your screen…"
                         onClicked: {
                             if (app.mCallSharing) app.callctl.stopScreen()

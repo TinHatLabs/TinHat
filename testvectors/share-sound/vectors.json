@@ -1,0 +1,885 @@
+{
+  "about": "Sound shared together with a screen share ends with that screen share, on every path that ends it; sound the person started on its own (the speaker button, the menus, Settings, a music link, the picker with no screen share live) survives a screen share's stop and is announced in these words. Whenever sound goes out without a screen share the call bar shows a labelled pill with a one-press Stop. If the call does not confirm that a stopped sound was taken down, the sound is stopped on this computer anyway and notConfirmed says so. %1 = the sound's name as the picker shows it. Steps: shareWithSound:<pick> (the picker's Start sharing; empty pick = No audio), shareFails:<pick> / portalCancel:<pick> (the screen share does not start), soundAlone:<src> (started on its own), pickWhileLive:<pick> (the picker's sound while a screen share is live), speakerStop, callBarStop, commandToggle, popoverStop, windowClosed, captureDied, systemStop, resizeGiveUp, restartStaysStopped, restartFails, qualityChange, restartOk, sourceSwitch, leave, rejoin. expect: screen = a screen share is live; sound = off | owned (ends with the screen share) | own; notice = the word key shown at the last step, or null; pill and screenTipKeepsGoing as shown after the last step. Shared by Tin Hat desktop (crates/streamer share_sound.rs, crates/app call_ctl.rs + qml) and Tin Hat Web (src/features/calls/shareSound.ts); keep this file byte-identical in both repos.",
+  "words": {
+    "pill": "Sharing sound: %1",
+    "pillStop": "Stop",
+    "pillStopName": "Stop sharing sound (%1)",
+    "stillShared": "Screen share stopped. Your sound is still shared: %1",
+    "stillSharedAction": "Stop sound",
+    "screenTipKeepsGoing": "Stop sharing screen (your sound keeps going)",
+    "notConfirmed": "Your sound is off on this computer, but the call didn't confirm it. Leave the call if others still hear it.",
+    "shareCallChanged": "Screen share not started: the call changed while you were choosing what to share."
+  },
+  "noticeMs": 12000,
+  "unpublishWaitMs": 3000,
+  "cases": [
+    {
+      "name": "call-bar stop ends the share's sound",
+      "steps": [
+        "shareWithSound:A",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "keyboard or command toggle ends the share's sound",
+      "steps": [
+        "shareWithSound:A",
+        "commandToggle"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "popover stop ends the share's sound",
+      "steps": [
+        "shareWithSound:A",
+        "popoverStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "shared window closed ends the share's sound",
+      "steps": [
+        "shareWithSound:A",
+        "windowClosed"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "capture died ends the share's sound",
+      "steps": [
+        "shareWithSound:A",
+        "captureDied"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "the system's own stop ends the share's sound",
+      "steps": [
+        "shareWithSound:A",
+        "systemStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "window kept resizing, give-up ends the share's sound",
+      "steps": [
+        "shareWithSound:A",
+        "resizeGiveUp"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "restart that stays stopped ends the share's sound",
+      "steps": [
+        "shareWithSound:A",
+        "restartStaysStopped"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "restart that fails ends the share's sound",
+      "steps": [
+        "shareWithSound:A",
+        "restartFails"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "quality change keeps the share's sound, still owned",
+      "steps": [
+        "shareWithSound:A",
+        "qualityChange"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "owned",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "quality change then call-bar stop ends the sound",
+      "steps": [
+        "shareWithSound:A",
+        "qualityChange",
+        "restartOk",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "source switch then stop ends the sound",
+      "steps": [
+        "shareWithSound:A",
+        "sourceSwitch",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "share fails to start: no sound goes out",
+      "steps": [
+        "shareFails:A"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "portal cancelled: no sound goes out",
+      "steps": [
+        "portalCancel:A"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "popover stop after a failed start ends the sound",
+      "steps": [
+        "shareFails:A",
+        "popoverStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "share with no audio sends no sound",
+      "steps": [
+        "shareWithSound:",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "second share after a stop with no audio: no sound",
+      "steps": [
+        "shareWithSound:A",
+        "callBarStop",
+        "shareWithSound:"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "second share with sound after a stop, then stop",
+      "steps": [
+        "shareWithSound:A",
+        "callBarStop",
+        "shareWithSound:B",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "pick while live is owned, ends with the share",
+      "steps": [
+        "shareWithSound:",
+        "pickWhileLive:B",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "pick another while live: replaced, still owned",
+      "steps": [
+        "shareWithSound:A",
+        "pickWhileLive:B"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "owned",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "no audio while live stops the sound",
+      "steps": [
+        "shareWithSound:A",
+        "pickWhileLive:"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "own sound survives a call-bar stop and is announced",
+      "steps": [
+        "soundAlone:A",
+        "shareWithSound:",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "own",
+        "notice": "stillShared",
+        "pill": true,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "own sound survives a popover stop and is announced",
+      "steps": [
+        "soundAlone:A",
+        "shareWithSound:A",
+        "popoverStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "own",
+        "notice": "stillShared",
+        "pill": true,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "own sound survives the window closing and is announced",
+      "steps": [
+        "soundAlone:A",
+        "shareWithSound:",
+        "windowClosed"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "own",
+        "notice": "stillShared",
+        "pill": true,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "own sound while sharing: the screen tip says it keeps going",
+      "steps": [
+        "soundAlone:A",
+        "shareWithSound:A"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "own",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": true
+      }
+    },
+    {
+      "name": "own sound, share picks another: replaced and owned",
+      "steps": [
+        "soundAlone:A",
+        "shareWithSound:B",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "own sound alone shows the pill",
+      "steps": [
+        "soundAlone:A"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "own",
+        "notice": null,
+        "pill": true,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "popover stop with only own sound ends it",
+      "steps": [
+        "soundAlone:A",
+        "popoverStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "speaker button stops the own sound",
+      "steps": [
+        "soundAlone:A",
+        "shareWithSound:",
+        "callBarStop",
+        "speakerStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "one application's sound ends like everything",
+      "steps": [
+        "shareWithSound:app:42",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "leave ends everything",
+      "steps": [
+        "soundAlone:A",
+        "shareWithSound:B",
+        "leave"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "leave and rejoin: no sound comes back",
+      "steps": [
+        "shareWithSound:A",
+        "leave",
+        "rejoin"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "popover stop, share again with sound: shown and published, owned",
+      "steps": [
+        "shareWithSound:A",
+        "popoverStop",
+        "shareWithSound:A"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "owned",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "popover stop, share again with no audio: nothing published",
+      "steps": [
+        "shareWithSound:A",
+        "popoverStop",
+        "shareWithSound:"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "share, change the audio choice while live: one sound, owned",
+      "steps": [
+        "shareWithSound:A",
+        "pickWhileLive:B",
+        "pickWhileLive:A",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false
+      }
+    },
+    {
+      "name": "start with a sound, pick \"No audio\" while the share is starting: no sound goes out",
+      "steps": [
+        "sharePress:A",
+        "pickWhileStarting:",
+        "videoOut"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": []
+      }
+    },
+    {
+      "name": "start with a sound, pick another while the share is starting: only the other goes out",
+      "steps": [
+        "sharePress:A",
+        "pickWhileStarting:B",
+        "videoOut"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "owned",
+        "soundName": "B",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "B"
+        ]
+      }
+    },
+    {
+      "name": "start with a sound, pick \"No audio\" then the same sound again while starting: it goes out once",
+      "steps": [
+        "sharePress:A",
+        "pickWhileStarting:",
+        "pickWhileStarting:A",
+        "videoOut",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "A"
+        ]
+      }
+    },
+    {
+      "name": "a second Start press while the share starts: the newest choice goes out, once",
+      "steps": [
+        "sharePress:A",
+        "sharePress:B",
+        "videoOut"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "owned",
+        "soundName": "B",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "B"
+        ]
+      }
+    },
+    {
+      "name": "pick \"No audio\" while the share starts, then a second Start press: no sound goes out",
+      "steps": [
+        "sharePress:A",
+        "pickWhileStarting:",
+        "sharePress:",
+        "videoOut"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": []
+      }
+    },
+    {
+      "name": "leave while the share starts: nothing starts, not in the next call either",
+      "steps": [
+        "sharePress:A",
+        "pickWhileStarting:B",
+        "leave",
+        "rejoin",
+        "videoOut"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": []
+      }
+    },
+    {
+      "name": "the video fails while the share starts: the sound picked meanwhile does not go out",
+      "steps": [
+        "sharePress:A",
+        "pickWhileStarting:B",
+        "videoFails"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": []
+      }
+    },
+    {
+      "name": "No audio picked right after the share's sound went out, before the window shows it: the sound stops",
+      "steps": [
+        "tick",
+        "sharePress:A",
+        "videoOut",
+        "pick:"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "A"
+        ]
+      }
+    },
+    {
+      "name": "another sound picked right after the share's sound went out, before the window shows it: it replaces that sound",
+      "steps": [
+        "tick",
+        "sharePress:A",
+        "videoOut",
+        "pick:B"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "owned",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "A",
+          "B"
+        ],
+        "soundName": "B"
+      }
+    },
+    {
+      "name": "a sound picked while the person's own sound plays and the share has just gone live is the share's: it ends with the share",
+      "steps": [
+        "soundAlone:C",
+        "tick",
+        "shareWithSound:",
+        "pick:B",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "B"
+        ]
+      }
+    },
+    {
+      "name": "a sound picked with nothing going out is a choice only: nothing starts",
+      "steps": [
+        "shareWithSound:",
+        "tick",
+        "pick:B"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": []
+      }
+    },
+    {
+      "name": "a sound picked while the share and its sound are live, the share stopped before that sound starts: nothing starts",
+      "steps": [
+        "shareWithSound:A",
+        "tick",
+        "pickLate:B",
+        "callBarStop",
+        "startRuns"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "A"
+        ]
+      }
+    },
+    {
+      "name": "a sound picked while the share is live starts as the share's when its start runs, and ends with the share",
+      "steps": [
+        "shareWithSound:A",
+        "pickLate:B",
+        "startRuns",
+        "callBarStop"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "name": "a sound picked over the person's own sound with no share starts as the person's own when its start runs",
+      "steps": [
+        "soundAlone:A",
+        "pickLate:B",
+        "startRuns"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "own",
+        "notice": null,
+        "pill": true,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "B"
+        ],
+        "soundName": "B"
+      }
+    },
+    {
+      "name": "a sound picked while the share and its sound are live, the shared window closing by itself before that sound starts: nothing starts",
+      "steps": [
+        "shareWithSound:A",
+        "tick",
+        "pickLate:B",
+        "windowClosed",
+        "startRuns"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "A"
+        ]
+      }
+    },
+    {
+      "name": "a sound picked over the person's own sound while sharing, the shared window closing by itself between the click and its handling: the own sound ends and nothing starts",
+      "steps": [
+        "soundAlone:A",
+        "shareWithSound:",
+        "tick",
+        "pickClick:B",
+        "windowClosed",
+        "pickHandler",
+        "startRuns"
+      ],
+      "expect": {
+        "screen": false,
+        "sound": "off",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": []
+      }
+    },
+    {
+      "name": "a sound picked in the next call is not swallowed by a share picker left open in the last call",
+      "steps": [
+        "sharePress:A",
+        "leavePickerOpen",
+        "shareWithSound:A",
+        "pick:B"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "owned",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "A",
+          "B"
+        ],
+        "soundName": "B"
+      }
+    },
+    {
+      "name": "an old share picker that fails after the next call's Share press does not void that press's sound",
+      "steps": [
+        "sharePress:A",
+        "leavePickerOpen",
+        "sharePress:B",
+        "staleFails",
+        "videoOut"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "owned",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "B"
+        ],
+        "soundName": "B"
+      }
+    },
+    {
+      "name": "an old share picker answered after the next call started starts nothing there",
+      "steps": [
+        "sharePress:A",
+        "leavePickerOpen",
+        "shareWithSound:B",
+        "staleVideoOut"
+      ],
+      "expect": {
+        "screen": true,
+        "sound": "owned",
+        "notice": null,
+        "pill": false,
+        "screenTipKeepsGoing": false,
+        "published": [
+          "B"
+        ],
+        "soundName": "B"
+      }
+    }
+  ]
+}

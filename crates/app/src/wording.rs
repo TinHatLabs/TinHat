@@ -361,3 +361,57 @@ fn the_widgets_island_menu_offers_add_widget() {
     let item = &el[at..at + 260];
     assert!(item.contains(r#"visible: el.em.kindOf(islandMenu.ref) === "widgets""#) && item.contains("onTriggered: el.em.addWidget()"));
 }
+
+/// 12.3.1 (testvectors/share-sound, byte-identical in Tin Hat Web, whose wording.test.ts pins the same words): sound that
+/// goes out without a screen share is said in words with a one-press stop; a screen share's stop that leaves the
+/// person's own sound running says so at that moment; a stop the call did not confirm is told.
+#[test]
+fn share_sound_words_follow_the_shared_vectors() {
+    let v: serde_json::Value = serde_json::from_str(include_str!("../../../testvectors/share-sound/vectors.json")).expect("json");
+    let w = |k: &str| v["words"][k].as_str().unwrap_or_else(|| panic!("word {k}")).to_string();
+    let isl = include_str!("../qml/CallIsland.qml");
+    let pill = &isl[isl.find("id: soundPillLine").expect("the pill")..isl.find("id: callBarLine").expect("the bar")];
+    assert!(pill.contains("visible: island.app.mInCall && island.app.mMusicPlaying && !island.app.mCallSharing"), "whenever sound goes out without a screen share");
+    assert!(pill.contains(&format!("text: I18n.fmt(qsTr(\"{}\"), [soundPill.label])", w("pill"))));
+    assert!(pill.contains(&format!("text: qsTr(\"{}\")", w("pillStop"))));
+    assert!(pill.contains(&format!("Accessible.name: I18n.fmt(qsTr(\"{}\"), [soundPill.label])", w("pillStopName"))));
+    assert!(pill.contains("onClicked: island.app.callctl.stopMusic()"), "one press stops it");
+    assert!(isl.contains(&format!("app.mMusicPlaying && !app.mMusicOwned ? qsTr(\"{}\")", w("screenTipKeepsGoing"))));
+    let core = include_str!("../qml/AppCore.qml");
+    let n = &core[core.find("function soundStillSharedNotice() {").expect("the notice")..];
+    let n = &n[..n.find("\n    }\n").unwrap()];
+    assert!(n.contains(&format!("core.notifyAction(I18n.fmt(qsTr(\"{}\"), [label]), {}, qsTr(\"{}\")", w("stillShared"), v["noticeMs"], w("stillSharedAction"))));
+    assert!(n.contains("function () { callctl.stopMusic() }"), "its button stops the sound");
+    assert!(core.contains("if (callctl.soundNoticeRev !== _soundNoticeRev) {\n                _soundNoticeRev = callctl.soundNoticeRev\n                core.soundStillSharedNotice()"));
+    assert!(include_str!("../qml/Main.qml").contains("function audioLabelFor(id) { return streamPopover.audioLabelFor(id) }"));
+}
+
+/// The byte copy equals the web's (`TINHAT_WEB_DIR` = a tinhat-web tree, else `$HOME/tinhat-web`; skipped when neither has it).
+#[test]
+fn share_sound_vectors_are_the_webs() {
+    let dir = std::env::var_os("TINHAT_WEB_DIR")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join("tinhat-web")));
+    let Some(dir) = dir else { return };
+    let path = dir.join("testvectors/share-sound/vectors.json");
+    match std::fs::read_to_string(&path) {
+        Ok(theirs) => assert!(include_str!("../../../testvectors/share-sound/vectors.json") == theirs, "share-sound vectors differ from {}", path.display()),
+        Err(_) => eprintln!("SKIPPED: no web vectors at {}", path.display()),
+    }
+}
+
+/// 12.3.1: "Audio share failed" is a 12 s notice whose one button opens the share picker (like "Your share stopped"), and
+/// the refusal never shows the raw id or the microphone explanation (crates/streamer share_gone_words; the log keeps it).
+#[test]
+fn a_failed_sound_share_leads_back_to_the_picker() {
+    let core = include_str!("../qml/AppCore.qml");
+    let i = core.find("mCallStatus.indexOf(\"Audio share failed\") === 0").expect("the failed-share notice");
+    let next = &core[i..core[i..].find("else core.notify(").map(|j| i + j).expect("the plain toast after it")];
+    assert!(next.contains("core.notifyAction(mCallStatus, 12000, \"Pick sound\""), "12 s notice with Pick sound");
+    assert!(next.contains("openStreamPopover()"), "the button opens the share picker");
+    for (at, l) in code_lines() {
+        if l.contains("anyhow::bail!") || l.contains("set_status(") {
+            assert!(!l.contains("isn't available right now"), "{at}: the old refusal words are on screen again");
+        }
+    }
+}

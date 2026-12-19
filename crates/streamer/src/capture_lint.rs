@@ -34,19 +34,24 @@ pub enum Gate {
 use Gate::{Lease, NoCapture};
 
 /// the capture fragments / builders: a rule-B NoCapture function may call none of them
-const CAPTURE_FRAGMENTS: [&str; 10] = [
-    "audio_src_fragment(", "camera_src_chain(", "src_fragment(", "tap_head(", "monitor_head(", "build_mic_pipeline(",
+const CAPTURE_FRAGMENTS: [&str; 11] = [
+    "audio_src_fragment(", "share_sound_head(", "camera_src_chain(", "src_fragment(", "tap_head(", "monitor_head(", "build_mic_pipeline(",
     "build_camera_capture_pipeline(", "build_screenshare_pipeline", "pick_screencast(", "Screencast::new(",
 ];
 const LEASE_GATES: [&str; 4] = ["leased_play", "leased_play_element", "leased_start", "commit_opening"];
 
 /// Rule A allow-list: (file, function, its gate)
 pub const ALLOW_SOURCES: &[(&str, &str, Gate)] = &[
-    ("crates/app/src/call_ctl.rs", "share_screen", Lease("the portal start on the user's Share press (refused while watching); the cast's frames flow only through leased_play (publish_screenshare, probe_stream_size)")),
+    // 12.3.1 (share_sound): the portal start moved from share_screen (now a one-line call of this) into
+    // share_screen_with_sound, unchanged: same refusals before it, same publish after it; the picked sound starts only
+    // after the publish, through publish_aux_pipewire (its ShareAudio lease, leased_play, stored as the lease's commit)
+    ("crates/app/src/call_ctl.rs", "share_screen_with_sound", Lease("the portal start on the user's Share press (refused while watching); the cast's frames flow only through leased_play (publish_screenshare, probe_stream_size); the picked sound after it through leased_play (publish_aux_pipewire, under its ShareAudio lease)")),
     ("crates/app/src/stream.rs", "do_start_share", Lease("portal start of the StreamController share; its capture starts through leased_play (start_e2ee_screenshare)")),
     ("crates/streamer/src/bin/captest.rs", "main", Lease("dev binary captest: its capture pipeline starts through leased_start")),
     ("crates/streamer/src/bin/captest.rs", "portal_cast", Lease("dev binary captest: the cast feeds only main's pipeline, started through leased_start")),
     ("crates/streamer/src/call.rs", "audio_src_fragment", Lease("fragment: its pipelines start through leased_play (the mic, the mic meter, aux PipeWire, the speaker meter, the voice-note recorder) or leased_start (the CLI self-tests, the voice-note self-test)")),
+    ("crates/streamer/src/call.rs", "share_sound_head", Lease("fragment: the head of a SHARED sound (12.3.1, no fallback); its only pipeline is the aux capture, started through leased_play (publish_aux_pipewire, under its ShareAudio lease)")),
+    ("crates/streamer/src/call.rs", "a_shared_sound_is_its_target_or_nothing", NoCapture("unit test: launch-line strings compared, never built or started")),
     ("crates/streamer/src/call.rs", "build_mic_pipeline", Lease("builder: started only through leased_play (start_mic_capture) or leased_start (the CLI self-tests)")),
     ("crates/streamer/src/call.rs", "pipewiresrc_has_provide_clock", NoCapture("capability probe: element made in NULL to read a property, never started")),
     ("crates/streamer/src/call.rs", "wasapi2_process_loopback_fragment", NoCapture("capability probe: element made in NULL to read a property, never started")),

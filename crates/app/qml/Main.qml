@@ -551,6 +551,7 @@ Kirigami.ApplicationWindow {
     readonly property AmbienceController ambience: core.c_ambience
     property alias mCallUnfocusedSaver: core.mCallUnfocusedSaver   // 10.8.1: the unfocused master switch (AppearancePane)
     property alias mMusicPlaying: core.mMusicPlaying
+    property alias mMusicOwned: core.mMusicOwned       // 12.3.1 (testvectors/share-sound): the screen button's tip reads it
     property alias mNcAvailable: core.mNcAvailable
     property alias mEcDegraded: core.mEcDegraded
     property alias mEcNote: core.mEcNote
@@ -3073,6 +3074,7 @@ Kirigami.ApplicationWindow {
     Shortcut { sequences: actionsHost.keysFor("room.search"); enabled: root.keysHere && root.mLoggedIn === true && room.roomId.length > 0; onActivated: actionsHost.run("room.search", { source: "key" }) }
     function openCallSettings() { settingsWindow.openAt("calls") }
     function openStreamPopover() { streamPopover.open() }
+    function audioLabelFor(id) { return streamPopover.audioLabelFor(id) }   // 12.3.1: the sound's name (AppCore's notice)
     // The URL a sound is played/published from (the server's clip cache for myinstants).
     function soundboardClipUrl(u) { return soundboardCtl.clipUrl(u) }
     function soundboardRefresh() { if (room.roomId.length > 0) soundboardCtl.refresh(room.roomId) }

@@ -52,6 +52,8 @@ pub mod qobject {
         #[qproperty(QString, cam_quality)] // QML: camQuality — "W H FPS KBPS SIM01"
         #[qproperty(QString, recv_quality)] // QML: recvQuality — auto|high|medium|low
         #[qproperty(bool, music_playing)] // QML: musicPlaying — #7 music 2nd-track live
+        #[qproperty(bool, music_owned)] // QML: musicOwned — 12.3.1: the shared sound goes with the screen share (share_sound)
+        #[qproperty(i32, sound_notice_rev)] // QML: soundNoticeRev — 12.3.1: bumps when a screen share ended and the person's own sound keeps going
         #[qproperty(bool, mic_denoise)] // QML: micDenoise — #7 RNNoise mic noise-cancel (default OFF)
         #[qproperty(bool, mic_aec)] //     QML: micAec — acoustic echo cancellation (default ON)
         #[qproperty(bool, mic_agc)] // QML: micAgc — libwebrtc auto-gain-control (SEPARATE; default OFF)
@@ -151,6 +153,27 @@ pub mod qobject {
         fn share_screen_source(self: Pin<&mut CallController>, kind: &QString, handle: &QString);
         #[qinvokable]
         fn stop_screen(self: Pin<&mut CallController>);
+        /// 12.3.1 (share_sound): the share picker's Start sharing. The screen share starts first; the picked sound
+        /// (`audio`, "" = No audio) starts only once the video is published, in the same step with the call locked,
+        /// and is owned by the screen share (ends with it). Linux: the portal picks the screen.
+        #[qinvokable]
+        fn share_screen_with_sound(self: Pin<&mut CallController>, audio: &QString);
+        /// 12.3.1: the same from a shareSources() entry (Windows); no-op on Linux.
+        #[qinvokable]
+        fn share_screen_source_with_sound(self: Pin<&mut CallController>, kind: &QString, handle: &QString, audio: &QString);
+        /// 12.3.1: a sound picked in the share picker: owned by the screen share while one is live (decided with the
+        /// call locked), else the person's own (as startMusicSource).
+        #[qinvokable]
+        fn start_share_sound(self: Pin<&mut CallController>, node: &QString);
+        /// 12.3.1: a pick in the share popover while a share start is on its way (video not out yet, or its sound still
+        /// starting): it replaces the pressed one ("" = "No audio"). False = no such start (the popover's usual rules).
+        #[qinvokable]
+        fn pick_pending_share_sound(self: Pin<&mut CallController>, node: &QString) -> bool;
+        /// 12.3.1 (release review #6a): QML: callctl.chooseShareSound(id) — a pick in the share popover. The popover only
+        /// records the choice; what the pick does is decided here from the real state (share_sound::on_pick).
+        #[qinvokable]
+        #[cxx_name = "chooseShareSound"]
+        fn choose_share_sound(self: Pin<&mut CallController>, node: &QString);
         #[qinvokable]
         fn toggle_mic(self: Pin<&mut CallController>);
         /// QML: callctl.setPushToTalk(on) — persisted. When on, the mic stays muted
@@ -656,6 +679,9 @@ pub struct CallControllerRust {
     cam_quality: QString,  // "W H FPS KBPS SIM01" camera publish quality mirror
     recv_quality: QString, // "auto"|"high"|"medium"|"low" incoming-video cap mirror
     music_playing: bool,
+    music_owned: bool,        // 12.3.1 (share_sound)
+    sound_notice_rev: i32,    // 12.3.1 (share_sound): "your sound is still shared" notices
+    aux_unconfirmed_seen: u64, // 12.3.1 (fail closed): the streamer's aux_unconfirmed_rev last shown
     mic_denoise: bool,
     mic_aec: bool,
     mic_agc: bool,
@@ -2995,7 +3021,146 @@ fn share_line_may_replace(current: &str) -> bool {
 
 /// 12.1.13: the status line of a failed share ("Share failed: the call isn't connected" = call_health::SHARE_NOT_CONNECTED).
 fn share_failed_status(e: &str) -> String {
+    if e == SHARE_CALL_CHANGED_STATUS {
+        return e.to_string(); // (12.3.1: its own words)
+    }
     format!("Share failed: {e}")
+}
+
+/// 12.3.1 (testvectors/share-sound `shareCallChanged`, the same on web): the picker answered after the person left the
+/// call Share was pressed in (and maybe joined another): nothing was started.
+const SHARE_CALL_CHANGED_STATUS: &str = "Screen share not started: the call changed while you were choosing what to share.";
+
+/// 12.3.1 (testvectors/share-sound `notConfirmed`, the same on web): a stopped sound share whose unpublish the call
+/// did not confirm. Its capture is already off on this computer.
+const SOUND_NOT_CONFIRMED_STATUS: &str =
+    "Your sound is off on this computer, but the call didn't confirm it. Leave the call if others still hear it.";
+
+/// 12.3.1 (share_sound): what happened to the share picker's sound once the screen share's video was published.
+enum ShareSoundStart {
+    /// No sound picked, or the very sound already going out (it keeps its owner).
+    Left,
+    /// Started (or replaced) as the screen share's own.
+    Started(String),
+    /// The screen share is live without it (the person is told).
+    Failed(String),
+}
+
+/// 12.3.1 (share_sound): the screen share start on its way (Share pressed, its video not out yet) and the sound picked for
+/// it. A pick in the share popover meanwhile replaces the pressed one ("No audio" = none): the share starts the LAST
+/// pick, never a sound the person already deselected. ONE pick for every press still on its way (a second Start press
+/// is the newest choice; only one share goes live, the other starts nothing), kept until the last of them ends or the
+/// share that goes live takes it. The share takes the pick and marks its sound as starting in one step under this lock,
+/// so a pick is either still pending here or sees the start in flight (and replaces it). A pick never refreshes the
+/// press's stops or call: a stop since the press keeps the start void. `gen` = which presses share it (a press after
+/// the pick was taken starts a new one).
+struct PendingShareSound {
+    gen: u64,
+    presses: u32,
+    audio: String,
+    since: tinhat_streamer::MusicSince,
+}
+fn pending_share() -> &'static std::sync::Mutex<Option<PendingShareSound>> {
+    static P: std::sync::OnceLock<std::sync::Mutex<Option<PendingShareSound>>> = std::sync::OnceLock::new();
+    P.get_or_init(Default::default)
+}
+/// Ends this press's part in the pending pick whatever way its start ends (the pick stays while another press is on its way).
+struct PendingShareGuard(u64);
+impl Drop for PendingShareGuard {
+    fn drop(&mut self) {
+        let mut p = pending_share().lock().unwrap();
+        if let Some(x) = p.as_mut().filter(|x| x.gen == self.0) {
+            x.presses = x.presses.saturating_sub(1);
+            if x.presses == 0 {
+                *p = None;
+            }
+        }
+    }
+}
+fn pending_share_begin(audio: &str, since: tinhat_streamer::MusicSince) -> PendingShareGuard {
+    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let mut p = pending_share().lock().unwrap();
+    let (gen, presses) = match p.as_ref() {
+        // a second press while one is on its way: its choice is the newest (12.3.1 release review 6b: of the same call only)
+        Some(x) if since.session().is_some() && x.since.session() == since.session() => (x.gen, x.presses + 1),
+        // none on its way, or one of a call left since (its picker still open): a new pick (that press's guard ends only its own)
+        _ => (N.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1, 1),
+    };
+    *p = Some(PendingShareSound { gen, presses, audio: audio.to_string(), since });
+    PendingShareGuard(gen)
+}
+/// 12.3.1 (release review 6b): another press of this call is still on its way besides `g` (the same pick with more
+/// presses, or a newer pick).
+fn pending_share_others(g: &PendingShareGuard) -> bool {
+    let p = pending_share().lock().unwrap();
+    p.as_ref().is_some_and(|x| x.gen != g.0 || x.presses > 1)
+}
+/// The share's video is out: the last pick since the press(es) and its starting mark (none for "No audio"), in one step.
+/// Its pick gone (another press's share took it, went live and ended since): NO sound, never the pressed one.
+fn pending_share_take_and_mark(g: &PendingShareGuard, since: tinhat_streamer::MusicSince) -> (String, tinhat_streamer::MusicSince, Option<tinhat_streamer::MusicStarting>) {
+    let mut p = pending_share().lock().unwrap();
+    let (audio, since) = match p.take() {
+        Some(x) if x.gen == g.0 => (x.audio, x.since),
+        other => {
+            *p = other; // a newer press's pick: not this share's
+            (String::new(), since)
+        }
+    };
+    let starting = (!audio.is_empty()).then(|| tinhat_streamer::music_starting_owned(&since)); // (none for "No audio")
+    (audio, since, starting)
+}
+
+/// 12.3.1 (share_sound): start the share picker's sound AFTER the screen share's video was published, owned by that
+/// screen share. Called with the call NOT held (a Leave is never held up by a sound start): `since` = the stops at the
+/// Share press, so a stop of this share (or of the sound) from then on voids it, before its capture opens and again at
+/// the store under the slot lock; a Leave ends the call's leases at once, so it opens no capture and publishes nothing.
+async fn start_owned_share_sound(audio: &str, since: tinhat_streamer::MusicSince, starting: Option<tinhat_streamer::MusicStarting>) -> ShareSoundStart {
+    // the sound going out now, from its live publish (the saved choice changes before a start succeeds)
+    let live_src = tinhat_streamer::music_live_source().unwrap_or_default();
+    let live = tinhat_streamer::is_music_playing().then(|| {
+        let owner = if tinhat_streamer::is_music_owned() {
+            tinhat_streamer::share_sound::Owner::Screen
+        } else {
+            tinhat_streamer::share_sound::Owner::Own
+        };
+        (live_src.as_str(), owner)
+    });
+    match tinhat_streamer::share_sound::on_share_start(live, audio) {
+        tinhat_streamer::share_sound::OnStart::Leave => ShareSoundStart::Left,
+        tinhat_streamer::share_sound::OnStart::StartOwned => {
+            let _starting = starting; // (marked with the pick: pending_share_take_and_mark)
+            match tinhat_streamer::start_music_source_since(Some(audio.to_string()), tinhat_streamer::share_sound::Owner::Screen, since).await {
+                Ok(()) => ShareSoundStart::Started(audio.to_string()),
+                Err(e) => {
+                    eprintln!("[call] the share's sound did not start: {e:#}");
+                    ShareSoundStart::Failed(format!("{e:#}"))
+                }
+            }
+        }
+    }
+}
+
+/// 12.3.1 (share_sound): the start-failure branch of every screen-share start (portal cancelled, the window gone, the
+/// publish refused): no sound of that share may go out. Its sound starts only after the video, so normally there is
+/// none; this holds the rule even if one were left from before.
+async fn share_start_failed_sound<T>(result: &Result<T, String>, pressed: tinhat_streamer::MusicSince, attempt: &PendingShareGuard) {
+    if result.is_err() {
+        // 12.3.1 (release review 6b): only for its own call and attempt. A picker answering after a Leave (and a join)
+        // is not this call's: ending "an owned sound" here counts as a stop for the next call's press and voided its
+        // sound. And another press of this call still on its way keeps its sound.
+        if pressed.session().is_none() || pressed.session() != tinhat_streamer::music_stops_now().session() || pending_share_others(attempt) {
+            return;
+        }
+        // only with no screen share live: the slot carries no share identity, and an overlapping start that worked
+        // keeps its own sound (checked with the call locked)
+        let cell = current_call();
+        let guard = cell.lock().await;
+        let live = guard.as_ref().is_some_and(|c| c.is_sharing());
+        if !live && tinhat_streamer::teardown_owned_aux() {
+            eprintln!("[call] share did not start: an owned sound was stopped with it");
+        }
+        drop(guard);
+    }
 }
 
 fn unix_secs() -> u64 {
@@ -3212,6 +3377,7 @@ impl qobject::CallController {
                                     let _ = qt_hook.queue(|mut o| {
                                         o.as_mut().set_sharing(false);
                                         o.as_mut().set_status(QString::from(SHARE_SOURCE_GONE_STATUS));
+                                        o.as_mut().after_share_end(); // 12.3.1
                                     });
                                 }
                                 drop(guard);
@@ -3262,6 +3428,7 @@ impl qobject::CallController {
                                     let _ = qt_hook.queue(move |mut o| {
                                         o.as_mut().set_sharing(false);
                                         o.as_mut().set_status(QString::from(text));
+                                        o.as_mut().after_share_end(); // 12.3.1
                                     });
                                 }
                                 drop(guard);
@@ -4648,6 +4815,7 @@ impl qobject::CallController {
                     let _ = qt.queue(move |mut o| {
                         o.as_mut().set_sharing(false);
                         o.as_mut().set_status(QString::from(&format!("Share restart failed: {e}")));
+                        o.as_mut().after_share_end(); // 12.3.1
                     });
                 }
             }
@@ -4921,7 +5089,9 @@ impl qobject::CallController {
         self.as_mut().set_music_playing(true);
         self.as_mut().set_status(QString::from("Playing music…"));
         let qt = self.qt_thread();
+        let starting = tinhat_streamer::music_starting(&tinhat_streamer::music_stops_now()); // 12.3.1: shown as sharing until this start ends
         crate::bridge::runtime().spawn(async move {
+            let _starting = starting;
             if let Err(e) = tinhat_streamer::start_music(&url).await {
                 eprintln!("[call] start_music failed: {e}");
                 let _ = qt.queue(move |mut o| {
@@ -4950,13 +5120,260 @@ impl qobject::CallController {
     }
 
     pub fn refresh_music_state(mut self: Pin<&mut Self>) {
+        // 12.3.1 (share_sound): read from the real publish state on every tick, BOTH ways. 12.3.0 only cleared the flag
+        // when the slot was empty, and a replace empties it for a moment (old handle gone, new publish awaited): the
+        // flag went false and stayed false while the new sound went out ("no audio", a button offering to start it).
         let live = tinhat_streamer::is_music_playing();
-        if *self.music_playing() && !live {
-            self.as_mut().set_music_playing(false);
-            if *self.in_call() {
+        let shown = tinhat_streamer::share_sound::sound_shown(live, tinhat_streamer::is_music_starting());
+        if *self.music_playing() != shown {
+            self.as_mut().set_music_playing(shown);
+            if !shown && *self.in_call() {
                 self.as_mut().set_status(QString::from("In call"));
             }
         }
+        // 12.3.1: the sound's name follows what really goes out (a pick refused after it was saved leaves the old sound)
+        if live && !tinhat_streamer::is_music_starting() {
+            if let Some(src) = tinhat_streamer::music_live_source() {
+                if src != self.music_source_name().to_string() {
+                    self.as_mut().set_music_source_name(QString::from(&src));
+                }
+            }
+        }
+        // who the sound belongs to (the screen button's tip), from the live handle
+        // (an owned start in flight counts as owned: the tip never says "keeps going" for the sound that ends with the share)
+        let owned = tinhat_streamer::is_music_starting_owned() || (live && tinhat_streamer::is_music_owned());
+        if *self.music_owned() != owned {
+            self.as_mut().set_music_owned(owned);
+        }
+        // 12.3.1 (fail closed): a stopped sound share the call did not confirm: it is off here; say so
+        use cxx_qt::CxxQtType;
+        let rev = tinhat_streamer::aux_unconfirmed_rev();
+        if rev != self.as_ref().rust().aux_unconfirmed_seen {
+            self.as_mut().rust_mut().aux_unconfirmed_seen = rev;
+            self.as_mut().set_status(QString::from(SOUND_NOT_CONFIRMED_STATUS));
+        }
+    }
+
+    /// 12.3.1 (share_sound): a screen share ended (any path; before or after the streamer's teardown ran). Its own
+    /// sound is going away with it, so the UI stops showing it at once; the person's own sound keeps going, and
+    /// `soundNoticeRev` makes AppCore.qml say so in words with a "Stop sound" button.
+    pub fn after_share_end(mut self: Pin<&mut Self>) {
+        let live = tinhat_streamer::is_music_playing().then(|| {
+            if tinhat_streamer::is_music_owned() {
+                tinhat_streamer::share_sound::Owner::Screen
+            } else {
+                tinhat_streamer::share_sound::Owner::Own
+            }
+        });
+        match tinhat_streamer::share_sound::on_screen_end(live) {
+            tinhat_streamer::share_sound::OnEnd::Stop => {
+                self.as_mut().set_music_playing(false);
+                self.as_mut().set_music_owned(false);
+            }
+            tinhat_streamer::share_sound::OnEnd::KeepAndSay => {
+                self.as_mut().set_music_playing(true);
+                self.as_mut().set_music_owned(false);
+                let r = *self.sound_notice_rev();
+                self.as_mut().set_sound_notice_rev(r.wrapping_add(1));
+            }
+            tinhat_streamer::share_sound::OnEnd::Nothing => self.as_mut().set_music_owned(false),
+        }
+    }
+
+    /// 12.3.1 (share_sound): the UI after the screen share started with the picker's sound (see start_owned_share_sound).
+    fn after_share_sound_start(mut self: Pin<&mut Self>, sound: ShareSoundStart) {
+        match sound {
+            ShareSoundStart::Left => {}
+            ShareSoundStart::Started(node) => {
+                self.as_mut().set_music_source_name(QString::from(&node));
+                self.as_mut().set_music_playing(true);
+                self.as_mut().set_music_owned(true);
+            }
+            ShareSoundStart::Failed(e) => self.as_mut().set_status(QString::from(&format!("Audio share failed: {e}"))),
+        }
+    }
+
+    /// 12.3.1 (share_sound): a sound picked in the share picker. While a screen share is live it is the share's own
+    /// (decided with the call locked, so a stop can't slip in between); otherwise it is the person's (startMusicSource).
+    pub fn start_share_sound(mut self: Pin<&mut Self>, node: &QString) {
+        let clicked = tinhat_streamer::music_stops_now(); // (review D1) read before the share check that authorises it
+        let node = node.to_string();
+        if node.is_empty() {
+            return; // "No audio" is chooseAudio's stopMusic
+        }
+        if !*self.sharing() || !*self.in_call() {
+            // the picker's sound for a live share only: with the share gone (stopped, window closed) nothing starts
+            eprintln!("[call] start_share_sound: no screen share live — not started");
+            return;
+        }
+        if watch_refuses() {
+            self.as_mut().set_status(QString::from(WATCH_HINT));
+            return;
+        }
+        self.spawn_share_sound(node, clicked);
+    }
+
+    /// 12.3.1 (share_sound): a pick in the share popover while a screen share start is on its way. Before its video is
+    /// out the pick replaces the pending one (the share takes the LAST pick; "" = none). Once its sound is starting,
+    /// a stop voids that start (it opens no capture, publishes nothing that sounds) and the new pick, if any, starts
+    /// in its place: what goes out is what is picked now. Decided under the pending lock, which the share's take holds
+    /// too: a pick never falls between "pending" and "starting".
+    pub fn pick_pending_share_sound(mut self: Pin<&mut Self>, node: &QString) -> bool {
+        let clicked = tinhat_streamer::music_stops_now(); // (review D1) read before the state that authorises a start
+        let node = node.to_string();
+        let starting = {
+            let mut p = pending_share().lock().unwrap();
+            // 12.3.1 (release review 6b): only a share start of THIS call takes the pick: a press whose picker stayed
+            // open across a Leave (and a join) belongs to the call it was pressed in, and never swallows a pick made here
+            let here = tinhat_streamer::music_stops_now().session();
+            if let Some(x) = p.as_mut().filter(|x| here.is_some() && x.since.session() == here) {
+                x.audio = node.clone();
+                // "No audio" also stops the sound going out now (12.3.0's chooseAudio stopMusic); only that stop is not
+                // held against this start: the press's stops and call are kept, so any other stop keeps it void
+                // (a sound live or still starting: what 12.3.0 showed as playing; the marks read first: a start stores
+                // its handle before its mark drops, so one of the two reads sees it). Marked under the lock; the
+                // sound's teardown runs after it is let go (it can wait on the pipeline).
+                let stopped = node.is_empty() && (tinhat_streamer::is_music_starting() || tinhat_streamer::is_music_playing());
+                if stopped {
+                    tinhat_streamer::mark_music_stop_for_pick(&mut x.since);
+                }
+                drop(p);
+                eprintln!("[call] share: a pick while the share starts — it goes out instead ({})", if node.is_empty() { "no audio" } else { node.as_str() });
+                if stopped {
+                    tinhat_streamer::teardown_music_after_pick();
+                    self.as_mut().set_music_playing(false);
+                }
+                return true;
+            }
+            tinhat_streamer::is_music_starting_owned()
+        };
+        if !starting {
+            return false;
+        }
+        eprintln!("[call] share: a pick while the share's sound starts — that start is void, the pick replaces it");
+        // (review D1) moved from: self.as_mut().stop_music() + a snapshot after it in spawn_share_sound: the click's
+        // snapshot is moved past THIS stop only, so a share that ended since the click keeps the pick void
+        let mut since = clicked;
+        tinhat_streamer::mark_music_stop_for_pick(&mut since);
+        tinhat_streamer::teardown_music_after_pick();
+        self.as_mut().set_music_playing(false);
+        if !node.is_empty() {
+            self.spawn_share_sound(node, since);
+        }
+        true
+    }
+
+    /// 12.3.1 (release review #6a): a pick in the share popover. The popover only records the choice; what the pick does
+    /// is decided here from the REAL state at the click (share_sound::on_pick), never from the UI's copy of it, which
+    /// follows on the next UI tick: a share start of this call on its way or the share's own sound still starting
+    /// (both read under the pending lock: pick_pending_share_sound), else a sound starting or going out (the marks read
+    /// before the live slot: a start stores its handle before its mark drops). "No audio" stops it; another sound
+    /// replaces it, its owner decided with the call locked; with nothing going out a pick is a choice only.
+    pub fn choose_share_sound(mut self: Pin<&mut Self>, node: &QString) {
+        // (review D1) the stops at the click, read BEFORE the state that authorises a start: a share that ends by itself
+        // from here on counts against this pick
+        let clicked = tinhat_streamer::music_stops_now();
+        if !*self.in_call() {
+            return;
+        }
+        if self.as_mut().pick_pending_share_sound(node) {
+            return; // OnPick::Pending / OnPick::ReplaceStart, decided under the pending lock
+        }
+        let node = node.to_string();
+        let going_out = tinhat_streamer::is_music_starting() || tinhat_streamer::is_music_playing();
+        match tinhat_streamer::share_sound::on_pick(false, false, going_out, &node) {
+            tinhat_streamer::share_sound::OnPick::Stop => {
+                eprintln!("[call] share popover: No audio — the sound going out stops");
+                self.as_mut().stop_music();
+            }
+            tinhat_streamer::share_sound::OnPick::Replace => {
+                if watch_refuses() {
+                    self.as_mut().set_status(QString::from(WATCH_HINT));
+                    return;
+                }
+                eprintln!("[call] share popover: {node} replaces the sound going out");
+                self.spawn_pick_sound(node, clicked);
+            }
+            tinhat_streamer::share_sound::OnPick::ChoiceOnly
+            | tinhat_streamer::share_sound::OnPick::Pending
+            | tinhat_streamer::share_sound::OnPick::ReplaceStart => {}
+        }
+    }
+
+    /// 12.3.1 (release review #6a): a pick that replaces the sound starting or going out. Every start still on its way is
+    /// void and the sound going out ends first (one stop: no older start can store after it), then the pick starts. Its
+    /// owner is decided with the call locked: the screen share's while one is live, else the person's.
+    fn spawn_pick_sound(self: Pin<&mut Self>, node: String, clicked: tinhat_streamer::MusicSince) {
+        // (release review i) every older start is void from the click; the sound going out is torn down first thing in
+        // the worker below, so the UI thread never waits for a capture's stop. (Review D1) `since` = the click's
+        // snapshot moved past this stop only: a stop since the click (a share ending by itself) still counts.
+        let mut since = clicked;
+        let token = tinhat_streamer::void_music_starts_for_pick(&mut since);
+        let qt = self.qt_thread();
+        let starting = tinhat_streamer::music_starting(&since); // shown as sharing until this start ends (or is void)
+        crate::bridge::runtime().spawn(async move {
+            let _starting = starting;
+            let _ = tokio::task::spawn_blocking(move || tinhat_streamer::teardown_music_for_pick(&token)).await;
+            let cell = current_call();
+            let guard = cell.lock().await;
+            if guard.is_none() {
+                return; // left meanwhile: nothing starts
+            }
+            let live = guard.as_ref().is_some_and(|c| c.is_sharing());
+            // (release review i) the screen share it was picked for ended before this ran: nothing starts (not as the
+            // person's own sound, after the person stopped sharing)
+            let Some(owner) = tinhat_streamer::share_sound::pick_starts(live, since.screen_stopped_since()) else {
+                eprintln!("[call] share popover: the screen share ended before the picked sound started — not started");
+                return;
+            };
+            drop(guard); // the call is let go before the start (a Leave is never held up by it; `since` voids it)
+            let r = tinhat_streamer::start_music_source_since(Some(node.clone()), owner, since).await;
+            let _ = qt.queue(move |mut o| match r {
+                Ok(()) => {
+                    o.as_mut().set_music_source_name(QString::from(&node));
+                    o.as_mut().set_music_playing(true);
+                    o.as_mut().set_music_owned(owner == tinhat_streamer::share_sound::Owner::Screen);
+                }
+                Err(e) => {
+                    eprintln!("[call] share popover: the picked sound did not start: {e}");
+                    o.as_mut().set_status(QString::from(&format!("Audio share failed: {e}")));
+                }
+            });
+        });
+    }
+
+    /// 12.3.1: start_share_sound's start (the screen share's liveness decided with the call locked), also for a pick
+    /// that replaces a share's sound still starting ([`Self::pick_pending_share_sound`]).
+    fn spawn_share_sound(self: Pin<&mut Self>, node: String, since: tinhat_streamer::MusicSince) {
+        // `since` = the click's stops (review D1: read before the state that authorised it): a Stop (sound or screen)
+        // from the click on voids the pick
+        let qt = self.qt_thread();
+        let starting = tinhat_streamer::music_starting_owned(&since); // shown as sharing (owned) until this start ends (or is void)
+        crate::bridge::runtime().spawn(async move {
+            let _starting = starting;
+            let cell = current_call();
+            let guard = cell.lock().await;
+            let live = guard.as_ref().is_some_and(|c| c.is_sharing());
+            if !live {
+                // the share ended while this waited for the call: its sound doesn't start (not as the person's either)
+                eprintln!("[call] start_share_sound: the screen share ended meanwhile — not started");
+                return;
+            }
+            let owner = tinhat_streamer::share_sound::owner_for_pick(live);
+            drop(guard); // 12.3.1: the call is let go before the start (a Leave is never held up by it; `since` voids it)
+            let r = tinhat_streamer::start_music_source_since(Some(node.clone()), owner, since).await;
+            let _ = qt.queue(move |mut o| match r {
+                Ok(()) => {
+                    o.as_mut().set_music_source_name(QString::from(&node));
+                    o.as_mut().set_music_playing(true);
+                    o.as_mut().set_music_owned(owner == tinhat_streamer::share_sound::Owner::Screen);
+                }
+                Err(e) => {
+                    eprintln!("[call] start_share_sound failed: {e}");
+                    o.as_mut().set_status(QString::from(&format!("Audio share failed: {e}")));
+                }
+            });
+        });
     }
 
     /// #B: poll the streamer's live audio levels into `audioLevels` (JSON) + `micLevel`.
@@ -5483,6 +5900,7 @@ impl qobject::CallController {
                     let _ = qt.queue(move |mut o| {
                         o.as_mut().set_sharing(false);
                         o.as_mut().set_status(QString::from(&format!("Share restart failed: {e}")));
+                        o.as_mut().after_share_end(); // 12.3.1
                     });
                 }
             }
@@ -5696,8 +6114,11 @@ impl qobject::CallController {
         self.as_mut().set_status(QString::from("Sharing audio…"));
         let arg = if node.is_empty() { None } else { Some(node) };
         let qt = self.qt_thread();
+        let since = tinhat_streamer::music_stops_now(); // 12.3.1: a Stop from this click on voids the start
+        let starting = tinhat_streamer::music_starting(&since); // 12.3.1: shown as sharing until this start ends (or is void)
         crate::bridge::runtime().spawn(async move {
-            if let Err(e) = tinhat_streamer::start_music_source(arg).await {
+            let _starting = starting;
+            if let Err(e) = tinhat_streamer::start_music_source_since(arg, tinhat_streamer::share_sound::Owner::Own, since).await {
                 eprintln!("[call] start_music_source failed: {e}");
                 let _ = qt.queue(move |mut o| {
                     o.as_mut().set_music_playing(false);
@@ -5808,7 +6229,12 @@ impl qobject::CallController {
         });
     }
 
-    pub fn share_screen(mut self: Pin<&mut Self>) {
+    pub fn share_screen(self: Pin<&mut Self>) {
+        self.share_screen_with_sound(&QString::default());
+    }
+
+    pub fn share_screen_with_sound(mut self: Pin<&mut Self>, audio: &QString) {
+        let audio = audio.to_string();
         if !*self.in_call() || *self.sharing() {
             return;
         }
@@ -5823,6 +6249,9 @@ impl qobject::CallController {
             return;
         }
         self.as_mut().set_status(QString::from("Preparing screen share…"));
+        let since = tinhat_streamer::music_stops_now(); // 12.3.1: a stop from this press on voids this share's sound
+        let pending = pending_share_begin(&audio, since); // 12.3.1: a pick until the video is out replaces this one
+        let bound = since.session(); // 12.3.1: the call this share belongs to (release review 6b: the press's own snapshot)
         let qt = self.qt_thread();
         let qt_live = qt.clone();
         crate::bridge::runtime().spawn(async move {
@@ -5832,20 +6261,46 @@ impl qobject::CallController {
                     .map_err(|e| format!("portal: {e}"))?;
                 let cell = current_call();
                 let mut guard = cell.lock().await;
+                // 12.3.1: bound to the call Share was pressed in: a picker answered after a Leave (and maybe a join of
+                // another call) starts nothing here; its capture is closed and the person is told
+                let call_now = guard.as_ref().map(|c| c.capture_session());
+                if !tinhat_streamer::share_sound::share_still_bound(bound, call_now, tinhat_streamer::capture_lease::session()) {
+                    drop(guard);
+                    let _ = tokio::time::timeout(std::time::Duration::from_secs(3), screencast.close()).await;
+                    eprintln!("[call] share: the call changed while the picker was open — not started");
+                    return Err(SHARE_CALL_CHANGED_STATUS.to_string());
+                }
                 let call = guard.as_mut().ok_or_else(|| "not in a call".to_string())?;
+                if call.is_sharing() {
+                    // 12.3.1: a second press that waited while another share started: it starts nothing, neither a
+                    // video nor its sound (the live share keeps the sound picked with it)
+                    drop(guard);
+                    let _ = tokio::time::timeout(std::time::Duration::from_secs(3), screencast.close()).await;
+                    eprintln!("[call] share: another share went live meanwhile — this one not started");
+                    return Ok(());
+                }
                 call.publish_screenshare(screencast)
                     .await
                     .map_err(|e| tinhat_streamer::call_health::share_error_text(&e))?;
                 // 12.1.15: "sharing" is queued with the call still locked. A share that stops on its own is reported
                 // by a task that needs this lock, so its "stopped" always reaches the UI after this, never before.
+                // (12.3.1: queued before the sound starts, so a slow sound start never hides the live share's Stop)
                 let status = sharing_status_line();
                 let _ = qt_live.queue(move |mut o| {
                     o.as_mut().set_sharing(true);
                     o.as_mut().set_status(QString::from(&status));
                 });
+                // 12.3.1 (share_sound): the picked sound only now, the video being out, and the call let go first: a Leave
+                // is never held up by a sound start (see start_owned_share_sound). The pick is taken while the call is
+                // still held: no Stop and no later press falls between the video and the take.
+                let (audio, since, starting) = pending_share_take_and_mark(&pending, since); // the last pick
+                drop(guard);
+                let sound = start_owned_share_sound(&audio, since, starting).await;
+                let _ = qt_live.queue(move |mut o| o.as_mut().after_share_sound_start(sound));
                 Ok::<(), String>(())
             }
             .await;
+            share_start_failed_sound(&result, since, &pending).await; // 12.3.1: the start-failure branch
             settle_after_not_connected(&result).await;
             let _ = qt.queue(move |mut o| match result {
                 Ok(()) => {} // (shown already, with the call locked)
@@ -5884,10 +6339,14 @@ impl qobject::CallController {
     /// Start sharing the picker-chosen source. Same publish flow as share_screen,
     /// with the portal pick replaced by ScreenCast::from_parts (which re-validates
     /// the handle — the window may have closed since the list was built).
-    pub fn share_screen_source(mut self: Pin<&mut Self>, kind: &QString, handle: &QString) {
+    pub fn share_screen_source(self: Pin<&mut Self>, kind: &QString, handle: &QString) {
+        self.share_screen_source_with_sound(kind, handle, &QString::default());
+    }
+
+    pub fn share_screen_source_with_sound(mut self: Pin<&mut Self>, kind: &QString, handle: &QString, audio: &QString) {
         #[cfg(not(windows))]
         {
-            let _ = (kind, handle);
+            let _ = (kind, handle, audio);
         }
         #[cfg(windows)]
         {
@@ -5904,7 +6363,11 @@ impl qobject::CallController {
             }
             let kind = kind.to_string();
             let handle: u64 = handle.to_string().parse().unwrap_or(0);
+            let audio = audio.to_string();
             self.as_mut().set_status(QString::from("Preparing screen share…"));
+            let since = tinhat_streamer::music_stops_now(); // 12.3.1: a stop from this press on voids this share's sound
+            let pending = pending_share_begin(&audio, since); // 12.3.1: a pick until the video is out replaces this one
+            let bound = since.session(); // 12.3.1: the call this share belongs to (release review 6b: the press's own snapshot)
             let qt = self.qt_thread();
             let qt_live = qt.clone();
             crate::bridge::runtime().spawn(async move {
@@ -5913,19 +6376,45 @@ impl qobject::CallController {
                         .map_err(|e| format!("capture: {e}"))?;
                     let cell = current_call();
                     let mut guard = cell.lock().await;
+                    // 12.3.1: bound to the call Share was pressed in: a picker answered after a Leave (and maybe a join of
+                    // another call) starts nothing here; its capture is closed and the person is told
+                    let call_now = guard.as_ref().map(|c| c.capture_session());
+                    if !tinhat_streamer::share_sound::share_still_bound(bound, call_now, tinhat_streamer::capture_lease::session()) {
+                        drop(guard);
+                        let _ = tokio::time::timeout(std::time::Duration::from_secs(3), screencast.close()).await;
+                        eprintln!("[call] share: the call changed while the picker was open — not started");
+                        return Err(SHARE_CALL_CHANGED_STATUS.to_string());
+                    }
                     let call = guard.as_mut().ok_or_else(|| "not in a call".to_string())?;
+                    if call.is_sharing() {
+                        // 12.3.1: a second press that waited while another share started: it starts nothing, neither a
+                        // video nor its sound (the live share keeps the sound picked with it)
+                        drop(guard);
+                        let _ = tokio::time::timeout(std::time::Duration::from_secs(3), screencast.close()).await;
+                        eprintln!("[call] share: another share went live meanwhile — this one not started");
+                        return Ok(());
+                    }
                     call.publish_screenshare(screencast)
                         .await
                         .map_err(|e| tinhat_streamer::call_health::share_error_text(&e))?;
                     // 12.1.15: "sharing" is queued with the call still locked. A share that stops on its own is reported
                     // by a task that needs this lock, so its "stopped" always reaches the UI after this, never before.
-                    let _ = qt_live.queue(|mut o| {
+                    // (12.3.1: queued before the sound starts, so a slow sound start never hides the live share's Stop)
+                    let _ = qt_live.queue(move |mut o| {
                         o.as_mut().set_sharing(true);
                         o.as_mut().set_status(QString::from("Sharing screen"));
                     });
+                    // 12.3.1 (share_sound): the picked sound only now, the video being out, and the call let go first: a
+                    // Leave is never held up by a sound start (see start_owned_share_sound). The pick is taken while the
+                    // call is still held: no Stop and no later press falls between the video and the take.
+                    let (audio, since, starting) = pending_share_take_and_mark(&pending, since); // the last pick
+                    drop(guard);
+                    let sound = start_owned_share_sound(&audio, since, starting).await;
+                    let _ = qt_live.queue(move |mut o| o.as_mut().after_share_sound_start(sound));
                     Ok::<(), String>(())
                 }
                 .await;
+                share_start_failed_sound(&result, since, &pending).await; // 12.3.1: the start-failure branch
                 settle_after_not_connected(&result).await;
                 let _ = qt.queue(move |mut o| match result {
                     Ok(()) => {} // (shown already, with the call locked)
@@ -6066,7 +6555,13 @@ impl qobject::CallController {
     pub fn stop_screen(mut self: Pin<&mut Self>) {
         self.as_mut().set_sharing(false);
         self.as_mut().set_status(QString::from("In call"));
+        // 12.3.1 (share_sound): the share's own sound ends with it (stop_screenshare tears it down first); the
+        // person's own sound keeps going and is announced, now
+        self.as_mut().after_share_end();
         crate::bridge::runtime().spawn(async move {
+            // 12.3.1: the share's own sound is silenced now, before waiting for the call (a start holding it can take
+            // a while); stop_screenshare below tears down anything that start still stores
+            tinhat_streamer::teardown_owned_aux();
             let cell = current_call();
             let mut guard = cell.lock().await;
             if let Some(call) = guard.as_mut() {
@@ -8157,7 +8652,7 @@ mod watch_publish_tests {
     #[test]
     fn every_publish_entry_refuses_while_watching() {
         let ctl = include_str!("call_ctl.rs");
-        for sig in ["pub fn share_screen(", "pub fn share_screen_source(", "pub fn toggle_camera(", "pub fn start_music(", "pub fn start_music_source("] {
+        for sig in ["pub fn share_screen_with_sound(", "pub fn share_screen_source_with_sound(", "pub fn start_share_sound(", "pub fn toggle_camera(", "pub fn start_music(", "pub fn start_music_source("] {
             let b = body_of(ctl, sig);
             let guard = b.find("watch_refuses()").unwrap_or_else(|| panic!("{sig}: no watch guard"));
             let spawn = b.find("runtime().spawn").unwrap_or(usize::MAX);
@@ -8654,5 +9149,358 @@ mod share_capture_status_tests {
         // AppCore.qml shows a status starting with "Your share stopped" as a notice with a Share again button: this
         // is a running share, so it must never look like one
         assert!(!s.starts_with("Your share stopped"));
+    }
+}
+
+/// 12.3.1 (testvectors/share-sound): the controller's half of "the share's sound ends with the share". Source checks on
+/// the code (sliced from before the first test module, so these needles can't satisfy themselves).
+#[cfg(test)]
+mod share_sound_tests {
+    fn code() -> &'static str {
+        let all = include_str!("call_ctl.rs");
+        &all[..all.find("\n#[cfg(test)]").expect("the tests")]
+    }
+    fn body(sig: &str) -> &'static str {
+        let c = code();
+        let at = c.find(sig).unwrap_or_else(|| panic!("{sig} not found"));
+        let rest = &c[at..];
+        &rest[..rest.find("\n    }\n").unwrap_or_else(|| panic!("end of {sig}"))]
+    }
+
+    /// The share picker's sound starts only once the video is published, with the call still locked, and a failed
+    /// start leaves no owned sound (vectors: "share fails to start", "portal cancelled").
+    #[test]
+    fn the_pickers_sound_starts_after_the_video_in_one_locked_step() {
+        for sig in ["pub fn share_screen_with_sound(", "pub fn share_screen_source_with_sound("] {
+            let b = body(sig);
+            let lock = b.find("cell.lock().await").unwrap_or_else(|| panic!("{sig}: the call lock"));
+            let publish = b.find("call.publish_screenshare(screencast)").unwrap_or_else(|| panic!("{sig}: the publish"));
+            let sound = b.find("let sound = start_owned_share_sound(&audio, since, starting).await;").unwrap_or_else(|| panic!("{sig}: the sound"));
+            let shown = b.find("o.as_mut().after_share_sound_start(sound)").unwrap_or_else(|| panic!("{sig}: the UI"));
+            let sharing = b.find("o.as_mut().set_sharing(true);").unwrap_or_else(|| panic!("{sig}: sharing shown"));
+            assert!(lock < publish && publish < sharing && sharing < sound && sound < shown, "{sig}: lock → video → sharing shown → sound → its UI");
+            // coordinator 12-17: a Leave is never held up by a sound start: the call is let go before it; the stops are
+            // read at the press (before the spawn), so a stop of this share from then on voids its sound
+            let let_go = sharing + b[sharing..].find("drop(guard);").unwrap_or_else(|| panic!("{sig}: the call is let go before the sound"));
+            assert!(sharing < let_go && let_go < sound, "{sig}: let go after the video, before the sound");
+            assert!(b.find("let since = tinhat_streamer::music_stops_now();").unwrap() < b.find("crate::bridge::runtime().spawn(").unwrap(), "{sig}: stops read at the press");
+            assert!(!b.contains("start_music_source"), "{sig}: no sound started any other way");
+            let result_at = b.find("Ok::<(), String>(())\n").expect("the result");
+            // (release review 6b) moved from: "share_start_failed_sound(&result).await;"
+            let failed = b.find("share_start_failed_sound(&result, since, &pending).await;").unwrap_or_else(|| panic!("{sig}: share fails to start: the start-failure branch must end any owned sound"));
+            assert!(failed > result_at, "{sig}: on the result of the whole start (portal, capture, publish)");
+        }
+        let f = body("async fn share_start_failed_sound<T>(result: &Result<T, String>, pressed: tinhat_streamer::MusicSince, attempt: &PendingShareGuard) {");
+        // (release review 6b) its own call and attempt only, checked before anything is ended
+        let scope = f.find("if pressed.session().is_none() || pressed.session() != tinhat_streamer::music_stops_now().session() || pending_share_others(attempt) {").expect("scoped to its call and attempt");
+        assert!(scope < f.find("let guard = cell.lock().await;").unwrap(), "scoped first");
+        assert!(body("fn pending_share_others(g: &PendingShareGuard) -> bool {").contains("p.as_ref().is_some_and(|x| x.gen != g.0 || x.presses > 1)"), "another press of this call on its way");
+        assert!(f.contains("let live = guard.as_ref().is_some_and(|c| c.is_sharing());") && f.contains("if !live && tinhat_streamer::teardown_owned_aux() {"), "only with no share live");
+        let s = body("async fn start_owned_share_sound(audio: &str, since: tinhat_streamer::MusicSince, starting: Option<tinhat_streamer::MusicStarting>) -> ShareSoundStart {");
+        assert!(s.contains("let _starting = starting; // (marked with the pick: pending_share_take_and_mark)"), "shown as owned while it starts");
+        assert!(s.contains("let live_src = tinhat_streamer::music_live_source().unwrap_or_default();"), "the same sound: from the live publish");
+        assert!(s.contains("match tinhat_streamer::share_sound::on_share_start(live, audio) {"), "the shared rule decides");
+        assert!(s.contains("start_music_source_since(Some(audio.to_string()), tinhat_streamer::share_sound::Owner::Screen, since)"), "started as owned, void after a stop since the press");
+        // the old wrappers carry no sound
+        assert!(body("pub fn share_screen(self: Pin<&mut Self>) {").contains("self.share_screen_with_sound(&QString::default());"));
+    }
+
+    /// A pick while the screen share is live is owned, decided with the call locked; otherwise it is the person's.
+    #[test]
+    fn a_pick_while_live_is_the_shares_own() {
+        let b = body("pub fn start_share_sound(mut self: Pin<&mut Self>, node: &QString) {");
+        // (12.3.1 release review #6: the start moved into spawn_share_sound, shared with a pick that replaces a share's
+        // sound still starting; the same checks hold there, and start_share_sound reaches it only through them)
+        // (review D1) moved from: b.contains("self.spawn_share_sound(node);") and the snapshot inside spawn_share_sound
+        assert!(b.contains("self.spawn_share_sound(node, clicked);"));
+        let ck = b.find("let clicked = tinhat_streamer::music_stops_now();").expect("the stops read at the click");
+        assert!(ck < b.find("if !*self.sharing() || !*self.in_call() {").unwrap(), "read before the share check that authorises the start");
+        let sp = body("fn spawn_share_sound(self: Pin<&mut Self>, node: String, since: tinhat_streamer::MusicSince) {");
+        assert!(!sp.contains("music_stops_now()"), "never a snapshot after the decision");
+        let lock = sp.find("let guard = cell.lock().await;").expect("the lock");
+        let live = sp.find("let live = guard.as_ref().is_some_and(|c| c.is_sharing());").expect("live under the lock");
+        let gone = sp.find("if !live {").expect("the share ended meanwhile: nothing starts");
+        let start = sp.find("start_music_source_since(Some(node.clone()), owner, since).await").expect("the start");
+        // the stops are read at the click, before the spawn: a Stop while this waits for the call voids it (and a
+        // share that ended meanwhile can't hand its pick to the next share)
+        // (review D1) moved from: sp.find("let since = tinhat_streamer::music_stops_now();") before the spawn (now the click's)
+        let let_go = sp.find("drop(guard);").expect("the call is let go before the start (a Leave is never held up by it)");
+        assert!(lock < live && live < gone && gone < let_go && let_go < start && !sp[start..].contains("drop(guard);"), "decided under the lock, started after it");
+        assert!(sp.contains("let owner = tinhat_streamer::share_sound::owner_for_pick(live);"));
+        assert!(b.contains("if !*self.sharing() || !*self.in_call() {") && !b.contains("self.start_music_source(") && !sp.contains("self.start_music_source("), "no screen share: nothing starts (never as the person's)");
+    }
+
+    /// Every controller path that ends a screen share updates the sound's state and announces the person's own sound
+    /// (vectors: notice stillShared), and the call-bar stop reaches the streamer's stop_screenshare.
+    #[test]
+    fn every_end_path_says_what_happened_to_the_sound() {
+        let st = body("pub fn stop_screen(mut self: Pin<&mut Self>) {");
+        assert!(st.contains("self.as_mut().after_share_end();"), "call-bar stop / command toggle / popover stop: the UI follows");
+        let pre = st.find("tinhat_streamer::teardown_owned_aux();").expect("silenced before waiting for the call");
+        assert!(pre < st.find("cell.lock().await").unwrap(), "before the call lock");
+        assert!(st.contains("call.stop_screenshare().await;"), "call-bar stop ends the share's sound: through stop_screenshare");
+        let c = code();
+        // the capture-died hook and the resize hook (its give-up branch too) end through stop_screenshare_if
+        let dead = &c[c.find("// Auto-end screen shares whose capture dies on its own").unwrap()..c.find("call.set_share_dead_hook(hook);").unwrap()];
+        assert!(dead.contains("if call.stop_screenshare_if(&sid).await {") && dead.contains("o.as_mut().after_share_end(); // 12.3.1"), "shared window closed");
+        let resized = &c[c.find("call.set_share_dead_hook(hook);").unwrap()..c.find("call.set_share_resized_hook(hook);").unwrap()];
+        let give_up = &resized[resized.find("None => {").expect("the give-up branch")..];
+        assert!(give_up[..give_up.find("};").unwrap()].contains("call.stop_screenshare_if(&sid).await;"), "window kept resizing, give-up ends the share's sound: through stop_screenshare_if");
+        assert!(resized.contains("o.as_mut().after_share_end(); // 12.3.1"));
+        assert_eq!(c.matches("o.as_mut().set_status(QString::from(&format!(\"Share restart failed: {e}\")));\n                        o.as_mut().after_share_end(); // 12.3.1").count(), 2, "both restart failures");
+        let a = body("pub fn after_share_end(mut self: Pin<&mut Self>) {");
+        assert!(a.contains("match tinhat_streamer::share_sound::on_screen_end(live) {"));
+        let say = &a[a.find("OnEnd::KeepAndSay => {").unwrap()..];
+        assert!(say[..say.find("}\n").unwrap()].contains("set_sound_notice_rev(r.wrapping_add(1))"), "own sound survives and is announced");
+    }
+
+    /// The UI's sound state (the speaker button's label and lit state, the pill, the popover's audio line) is read from
+    /// the real publish state on every tick, both ways, and every start holds the "starting" mark across its replace.
+    #[test]
+    fn the_sound_state_is_read_from_the_publish_state() {
+        let r = body("pub fn refresh_music_state(mut self: Pin<&mut Self>) {");
+        assert!(r.contains("let shown = tinhat_streamer::share_sound::sound_shown(live, tinhat_streamer::is_music_starting());"));
+        assert!(r.contains("if *self.music_playing() != shown {\n            self.as_mut().set_music_playing(shown);"), "both ways, not clear-only");
+        assert!(r.contains("let owned = tinhat_streamer::is_music_starting_owned() || (live && tinhat_streamer::is_music_owned());"));
+        // the call bar reads the mirror through Main.qml (`app` = Main's root), which re-exposes AppCore by aliases: without
+        // the alias `app.mMusicOwned` is undefined and the tip said "your sound keeps going" for every sound (12.3.1)
+        let main = include_str!("../qml/Main.qml");
+        assert!(main.contains("property alias mMusicOwned: core.mMusicOwned"), "Main.qml exposes the owner flag");
+        let isl = include_str!("../qml/CallIsland.qml");
+        for name in ["mMusicOwned", "mMusicPlaying", "mCallSharing", "mInCall"] {
+            if isl.contains(&format!("app.{name}")) {
+                assert!(main.contains(&format!("property alias {name}: core.{name}")) || main.contains(&format!("property bool {name}"))
+                        || main.contains(&format!("readonly property bool {name}")), "CallIsland reads app.{name}: Main.qml must expose it");
+            }
+        }
+        assert!(body("pub fn start_share_sound(mut self: Pin<&mut Self>, node: &QString) {").contains("self.spawn_share_sound(node, clicked);"));
+        for sig in ["pub fn start_music(mut self: Pin<&mut Self>, url: &QString) {", "pub fn start_music_source(mut self: Pin<&mut Self>, node: &QString) {",
+                    "fn spawn_share_sound(self: Pin<&mut Self>, node: String, since: tinhat_streamer::MusicSince) {"] {
+            let b = body(sig);
+            let mark = b.find("let starting = tinhat_streamer::music_starting").unwrap_or_else(|| panic!("{sig}: no starting mark"));
+            let spawn = b.find("runtime().spawn(async move {").unwrap();
+            assert!(mark < spawn && b[spawn..].contains("let _starting = starting;"), "{sig}: taken before the spawn, held by the task");
+        }
+        let o = body("async fn start_owned_share_sound(audio: &str, since: tinhat_streamer::MusicSince, starting: Option<tinhat_streamer::MusicStarting>) -> ShareSoundStart {");
+        assert!(o.contains("let _starting = starting;"));
+        // AppCore reads it on every tick
+        let core = include_str!("../qml/AppCore.qml");
+        assert!(core.contains("callctl.refreshMusicState()") && core.contains("mMusicPlaying = callctl.musicPlaying\n            mMusicOwned = callctl.musicOwned"));
+    }
+
+    /// 12.3.1 (release review #6): "No audio" or another sound picked while a share start is on its way. 12.3.0
+    /// started the sound at the press, so "No audio" stopped it; the fix starts it after the video, and the popover's
+    /// pick (gated on a playing sound) did nothing: the deselected sound went out with the video. Now the share takes
+    /// the LAST pick, and a pick while its sound starts voids that start and replaces it.
+    #[test]
+    fn a_pick_while_the_share_starts_is_what_goes_out() {
+        for sig in ["pub fn share_screen_with_sound(", "pub fn share_screen_source_with_sound("] {
+            let b = body(sig);
+            let since = b.find("let since = tinhat_streamer::music_stops_now();").unwrap();
+            let begin = b.find("let pending = pending_share_begin(&audio, since);").unwrap_or_else(|| panic!("{sig}: the pending pick at the press"));
+            let spawn = b.find("crate::bridge::runtime().spawn(").unwrap();
+            assert!(since < begin && begin < spawn, "{sig}: registered at the press");
+            let take = b.find("let (audio, since, starting) = pending_share_take_and_mark(&pending, since);").unwrap_or_else(|| panic!("{sig}: the take"));
+            let let_go = take + b[take..].find("drop(guard);").unwrap();
+            assert!(let_go < b.find("let sound = start_owned_share_sound(").unwrap() && !b[b.find("o.as_mut().set_sharing(true);").unwrap()..take].contains("drop(guard);"),
+                "{sig}: the pick taken while the call is still held, the call let go before the sound starts");
+            let sound = b.find("let sound = start_owned_share_sound(&audio, since, starting).await;").unwrap();
+            let sharing = b.find("o.as_mut().set_sharing(true);").unwrap();
+            assert!(sharing < take && take < sound, "{sig}: the pick is read only once the video is out, right before its start");
+        }
+        // the take and the mark in one step under the pending lock; a pick checks both under the same lock
+        let t = body("fn pending_share_take_and_mark(");
+        let lock = t.find("let mut p = pending_share().lock().unwrap();").unwrap();
+        // (astra D) a mark only for a sound: "No audio" is never shown as sharing
+        let mark = t.find("let starting = (!audio.is_empty()).then(|| tinhat_streamer::music_starting_owned(&since));").unwrap();
+        assert!(lock < mark && !t[lock..mark].contains("drop(p)"), "marked under the lock");
+        // (astra D) the one pick of every press on its way: a second Start press can't bring back the pressed sound
+        assert!(t.contains("Some(x) if x.gen == g.0 => (x.audio, x.since),"), "the last pick of the presses on their way together");
+        assert!(t.contains("(String::new(), since)"), "its pick taken by another press's share: no sound, never the pressed one");
+        let bg = body("fn pending_share_begin(");
+        // (release review 6b) moved from: "Some(x) => (x.gen, x.presses + 1)," / "None => (N.fetch_add(…) + 1, 1),"
+        assert!(bg.contains("Some(x) if since.session().is_some() && x.since.session() == since.session() => (x.gen, x.presses + 1),"), "a second press of the same call joins the pick (newest choice)");
+        assert!(bg.contains("_ => (N.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1, 1),"), "a press after the pick was taken, or after a call left with its picker open: a new one");
+        let pp = body("pub fn pick_pending_share_sound(mut self: Pin<&mut Self>, node: &QString) -> bool {");
+        assert!(pp.contains("let here = tinhat_streamer::music_stops_now().session();") && pp.contains("if let Some(x) = p.as_mut().filter(|x| here.is_some() && x.since.session() == here) {"), "(6b) a pick goes only to a share start of this call");
+        let p = body("pub fn pick_pending_share_sound(mut self: Pin<&mut Self>, node: &QString) -> bool {");
+        let plock = p.find("let mut p = pending_share().lock().unwrap();").unwrap();
+        let upd = p.find("x.audio = node.clone();").unwrap();
+        // (astra D) never a fresh `since` (it forgave a stop since the press, and moved the start to the call now)
+        assert!(!p.contains("x.since = tinhat_streamer::music_stops_now();"), "the press's stops and call are kept");
+        let own = p.find("let stopped = node.is_empty() && (tinhat_streamer::is_music_starting() || tinhat_streamer::is_music_playing());").expect("No audio stops the sound starting or going out (12.3.0), the marks read first");
+        let fwd = p.find("tinhat_streamer::mark_music_stop_for_pick(&mut x.since);").expect("only that stop forgiven");
+        let unlock = p.find("drop(p);").unwrap();
+        let down = p.find("tinhat_streamer::teardown_music_after_pick();").expect("the sound taken down");
+        assert!(fwd < unlock && unlock < down, "marked under the lock, taken down after it (it can wait on the pipeline)");
+        let inflight = p.find("tinhat_streamer::is_music_starting_owned()").unwrap();
+        let closes = p.find("};
+        if !starting {").unwrap();
+        assert!(plock < upd && upd < own && own < fwd && fwd < inflight && inflight < closes, "pending or starting: both read under the lock");
+        // (review D1) moved from: p.find("self.as_mut().stop_music();") and p.find("self.spawn_share_sound(node);")
+        let ck = p.find("let clicked = tinhat_streamer::music_stops_now();").expect("the stops read at the click");
+        assert!(ck < plock, "read before the state that authorises a start");
+        let stop = p.find("let mut since = clicked;\n        tinhat_streamer::mark_music_stop_for_pick(&mut since);").expect("only this stop forgiven");
+        let start = p.find("self.spawn_share_sound(node, since);").unwrap();
+        assert!(closes < stop && stop < start && p.contains("if !node.is_empty() {"), "the start in flight is voided first, then the new pick (none for No audio)");
+        // the guard ends the pending pick whatever way the start ends, and only its own
+        let g = body("fn drop(&mut self) {\n        let mut p = pending_share().lock().unwrap();");
+        assert!(g.contains("x.presses = x.presses.saturating_sub(1);") && g.contains("if x.presses == 0 {"), "kept while another press is on its way");
+        assert!(g.contains("if let Some(x) = p.as_mut().filter(|x| x.gen == self.0) {"), "an older press's end never counts down a newer pick");
+        // (release review #6a) the popover hands every pick to the controller, which asks the pending pick first and
+        // then decides from the real state (moved from: the popover asked pickPendingShareSound first, then decided from
+        // app.mMusicPlaying / live itself)
+        let pop = include_str!("../qml/StreamPopover.qml");
+        let f = pop.find("function chooseAudio(id) {").unwrap();
+        let fb = &pop[f..f + pop[f..].find("\n    }\n").unwrap()];
+        assert!(fb.contains("ctl.chooseShareSound(id)"), "the popover hands the pick over");
+        for copy in ["app.mMusicPlaying", "app.mCallSharing", "if (live)", "pickPendingShareSound", "stopMusic", "startShareSound", "startMusicSource"] {
+            assert!(!fb.contains(copy), "chooseAudio decides from the UI's copy again: {copy}");
+        }
+        let ch = body("pub fn choose_share_sound(mut self: Pin<&mut Self>, node: &QString) {");
+        let ask = ch.find("if self.as_mut().pick_pending_share_sound(node) {").expect("the pending pick first");
+        // (review D1) the stops at the click, read before any state that authorises a start
+        let clicked = ch.find("let clicked = tinhat_streamer::music_stops_now();").expect("the click's snapshot");
+        assert!(clicked < ask, "the snapshot before the decision");
+        let real = ch.find("let going_out = tinhat_streamer::is_music_starting() || tinhat_streamer::is_music_playing();").expect("the real state, the marks first");
+        let rule = ch.find("tinhat_streamer::share_sound::on_pick(false, false, going_out, &node)").expect("the shared rule decides");
+        assert!(ask < real && real < rule, "pending first, then the real state, then the rule");
+        assert!(!ch.contains("self.music_playing()") && !ch.contains("self.sharing()"), "never the UI's copy");
+        assert!(ch.contains("OnPick::Stop => {") && ch[ch.find("OnPick::Stop => {").unwrap()..].contains("self.as_mut().stop_music();"), "No audio stops");
+        // (review D1) moved from: ch.contains("self.spawn_pick_sound(node);")
+        assert!(ch.contains("self.spawn_pick_sound(node, clicked);"), "another sound replaces, with the click's snapshot");
+        // (release review i) moved from: body("fn spawn_pick_sound(mut self: Pin<&mut Self>, node: String) {") and
+        // sp.find("self.as_mut().stop_music();") first (the old sound's teardown on the UI thread, up to 1.5 s)
+        let sp = body("fn spawn_pick_sound(self: Pin<&mut Self>, node: String, clicked: tinhat_streamer::MusicSince) {");
+        let spawn = sp.find("crate::bridge::runtime().spawn(async move {").unwrap();
+        let click = &sp[..spawn];
+        // (review D1) moved from: click.find("tinhat_streamer::void_music_starts();") then a fresh
+        // click.find("let since = tinhat_streamer::music_stops_now();") (a snapshot after the decision)
+        let since = click.find("let mut since = clicked;").expect("the click's snapshot");
+        let mark = click.find("let token = tinhat_streamer::void_music_starts_for_pick(&mut since);").expect("every older start void at the click, only this stop forgiven");
+        assert!(!sp.contains("music_stops_now()"), "never a snapshot after the decision");
+        // the pick handler does not block: no teardown, no stop and no call lock on the UI thread
+        assert!(!click.contains("stop_music") && !click.contains("teardown") && !click.contains(".lock()"), "the click only marks");
+        let down = sp.find("tokio::task::spawn_blocking(move || tinhat_streamer::teardown_music_for_pick(&token)).await;").expect("the old sound torn down in the worker");
+        let lock = sp.find("let guard = cell.lock().await;").unwrap();
+        let live = sp.find("let live = guard.as_ref().is_some_and(|c| c.is_sharing());").expect("the owner from the real share, under the lock");
+        // (release review i) moved from: sp.find("let owner = tinhat_streamer::share_sound::owner_for_pick(live);")
+        let owner = sp.find("let Some(owner) = tinhat_streamer::share_sound::pick_starts(live, since.screen_stopped_since()) else {").expect("a share ended since the click: nothing starts");
+        let let_go = sp.find("drop(guard);").unwrap();
+        let start = sp.find("start_music_source_since(Some(node.clone()), owner, since).await").unwrap();
+        assert!(since < mark && mark < spawn && spawn < down && down < lock && lock < live && live < owner && owner < let_go && let_go < start,
+            "mark, stops read, then in the worker: teardown, owner under the lock, start after it");
+        assert!(!sp.contains("self.sharing()"), "the owner never from the UI's copy");
+    }
+
+    /// 12.3.1 (release review #8): the sound's name follows the live publish, not a saved pick that was refused.
+    #[test]
+    fn the_sounds_name_is_the_one_going_out() {
+        let r = body("pub fn refresh_music_state(mut self: Pin<&mut Self>) {");
+        let at = r.find("if live && !tinhat_streamer::is_music_starting() {").expect("the live name");
+        assert!(r[at..].contains("if let Some(src) = tinhat_streamer::music_live_source() {") && r[at..].contains("self.as_mut().set_music_source_name(QString::from(&src));"));
+    }
+
+    /// One start = one sound publish (measured on 12.3.0: two within a second, the second from a "pending" pick the
+    /// stale flag produced). Each start path calls the sound start exactly once, and the popover sends one call.
+    #[test]
+    fn one_start_publishes_the_sound_once() {
+        for sig in ["pub fn share_screen_with_sound(", "pub fn share_screen_source_with_sound("] {
+            let b = body(sig);
+            assert_eq!(b.matches("start_owned_share_sound(&audio, since, starting)").count(), 1, "{sig}");
+            assert_eq!(b.matches("start_music_source").count(), 0, "{sig}");
+        }
+        let o = body("async fn start_owned_share_sound(audio: &str, since: tinhat_streamer::MusicSince, starting: Option<tinhat_streamer::MusicStarting>) -> ShareSoundStart {");
+        assert_eq!(o.matches("start_music_source_since(").count(), 1);
+        let pop = include_str!("../qml/StreamPopover.qml");
+        let ss = &pop[pop.find("function startShare() {").unwrap()..];
+        let ss = &ss[..ss.find("\n    }\n").unwrap()];
+        assert!(!ss.contains("startMusicSource"), "the popover never starts the sound beside the screen share");
+        assert_eq!(ss.matches("ctl.").count(), 3, "one call per branch: list, portal, live pick");
+    }
+
+    /// 12.3.1: a share is bound to the call Share was pressed in: read at the press, checked with the call locked before
+    /// the publish; a mismatch closes the capture and says so (vectors word shareCallChanged).
+    #[test]
+    fn a_share_confirmed_after_the_call_changed_starts_nothing() {
+        let v: serde_json::Value = serde_json::from_str(include_str!("../../../testvectors/share-sound/vectors.json")).unwrap();
+        assert_eq!(super::SHARE_CALL_CHANGED_STATUS, v["words"]["shareCallChanged"].as_str().unwrap());
+        assert_eq!(super::share_failed_status(super::SHARE_CALL_CHANGED_STATUS), super::SHARE_CALL_CHANGED_STATUS, "its own words, not 'Share failed: …'");
+        for sig in ["pub fn share_screen_with_sound(", "pub fn share_screen_source_with_sound("] {
+            let b = body(sig);
+            // (release review 6b) moved from: "let bound = tinhat_streamer::capture_lease::session();" (now the press's own snapshot)
+            let bound = b.find("let bound = since.session();").unwrap_or_else(|| panic!("{sig}: bound at the press"));
+            assert!(bound < b.find("crate::bridge::runtime().spawn(").unwrap(), "{sig}: read at the press, not when the picker answers");
+            let lock = b.find("let mut guard = cell.lock().await;").unwrap();
+            let check = b.find("if !tinhat_streamer::share_sound::share_still_bound(bound, call_now, tinhat_streamer::capture_lease::session()) {").unwrap_or_else(|| panic!("{sig}: the binding check"));
+            let publish = b.find("call.publish_screenshare(screencast)").unwrap();
+            assert!(lock < check && check < publish, "{sig}: checked with the call locked, before the publish");
+            let branch = &b[check..publish];
+            assert!(branch.contains("let call_now = guard.as_ref().map(|c| c.capture_session());") || b[lock..check].contains("let call_now = guard.as_ref().map(|c| c.capture_session());"));
+            assert!(branch.contains("screencast.close()") && branch.contains("return Err(SHARE_CALL_CHANGED_STATUS.to_string());"), "{sig}: the capture closed, the person told");
+            // a second press that waited while another share went live starts nothing: no video, no sound
+            let second = b.find("if call.is_sharing() {").unwrap_or_else(|| panic!("{sig}: the second-press check"));
+            assert!(check < second && second < publish, "{sig}: checked with the call locked, before the publish");
+            let sb = &b[second..publish];
+            assert!(sb.contains("screencast.close()") && sb.contains("return Ok(());"), "{sig}: its capture closed, nothing started (its sound neither)");
+        }
+    }
+
+    /// Fail closed: the streamer's count of unconfirmed stops becomes the vectors' notConfirmed words.
+    #[test]
+    fn an_unconfirmed_stop_is_told_in_the_shared_words() {
+        let v: serde_json::Value = serde_json::from_str(include_str!("../../../testvectors/share-sound/vectors.json")).unwrap();
+        assert_eq!(super::SOUND_NOT_CONFIRMED_STATUS, v["words"]["notConfirmed"].as_str().unwrap());
+        let r = body("pub fn refresh_music_state(mut self: Pin<&mut Self>) {");
+        assert!(r.contains("let rev = tinhat_streamer::aux_unconfirmed_rev();"));
+        assert!(r.contains("self.as_mut().set_status(QString::from(SOUND_NOT_CONFIRMED_STATUS));"));
+    }
+
+    /// The vectors' stop matrix, case by case, tied to the code path each step takes (a case fails by name when its path
+    /// lost the coupling; the rule itself is unit-tested in the streamer's share_sound.rs).
+    #[test]
+    fn each_vector_case_has_its_code_path() {
+        let v: serde_json::Value = serde_json::from_str(include_str!("../../../testvectors/share-sound/vectors.json")).unwrap();
+        let c = code();
+        let st = include_str!("../../streamer/src/call.rs");
+        let stop_body = {
+            let at = st.find("pub async fn stop_screenshare(&mut self) {").unwrap();
+            &st[at..at + st[at..].find("\n    }\n").unwrap()]
+        };
+        let stop_ends_sound = stop_body.find("teardown_owned_aux();").is_some_and(|t| t < stop_body.find("self.screenshare.take()").unwrap_or(0));
+        let isl = include_str!("../qml/CallIsland.qml");
+        let pop = include_str!("../qml/StreamPopover.qml");
+        let acts = include_str!("../qml/ActionsHost.qml");
+        for case in v["cases"].as_array().unwrap() {
+            let name = case["name"].as_str().unwrap();
+            for step in case["steps"].as_array().unwrap() {
+                let step = step.as_str().unwrap();
+                let op = step.split(':').next().unwrap();
+                let ok = match op {
+                    "callBarStop" => isl.contains("if (app.mCallSharing) app.callctl.stopScreen()") && stop_ends_sound,
+                    "commandToggle" => acts.contains("case \"call.screenShare.toggle\": if (app.mCallSharing) app.callctl.stopScreen();") && stop_ends_sound,
+                    "popoverStop" => pop.contains("onClicked: { if (pop.live) pop.ctl.stopScreen(); else if (pop.app.mMusicPlaying) pop.ctl.stopMusic(); pop.close() }") && stop_ends_sound,
+                    "windowClosed" | "captureDied" | "systemStop" | "resizeGiveUp" => c.matches("call.stop_screenshare_if(&sid).await").count() >= 2 && stop_ends_sound,
+                    "shareWithSound" | "shareFails" | "portalCancel" => c.matches("share_start_failed_sound(&result, since, &pending).await;").count() == 2 && pop.contains("ctl.shareScreenWithSound(sound)"),
+                    // (release review #6a) moved from: pop.contains("if (live) ctl.startShareSound(id); else ctl.startMusicSource(id)")
+                    "pickWhileLive" | "pick" => pop.contains("ctl.chooseShareSound(id)") && c.contains("tinhat_streamer::share_sound::on_pick(") && c.contains("fn spawn_pick_sound("),
+                    // (release review i) the pick's start, run late: the share it was picked for ended since the click ⇒ nothing
+                    "pickLate" | "startRuns" => c.contains("fn spawn_pick_sound(") && c.contains("pick_starts(live, since.screen_stopped_since())"),
+                    // (review D1/E4) the click's stops read before the handler's decision, passed to the start
+                    "pickClick" | "pickHandler" => c.contains("let clicked = tinhat_streamer::music_stops_now();") && c.contains("self.spawn_pick_sound(node, clicked);"),
+                    "sharePress" => pop.contains("ctl.shareScreenWithSound(sound)") && c.matches("let pending = pending_share_begin(&audio, since);").count() == 2,
+                    // (release review #6a) moved from: pop.contains("if (ctl.pickPendingShareSound(id)) return")
+                    "pickWhileStarting" => pop.contains("ctl.chooseShareSound(id)") && c.contains("if self.as_mut().pick_pending_share_sound(node) {"),
+                    "videoOut" => c.matches("pending_share_take_and_mark(&pending, since)").count() == 2,
+                    // the start-failure branch ends the pending pick with its guard (no sound) and any owned sound
+                    "videoFails" => c.matches("share_start_failed_sound(&result, since, &pending).await;").count() == 2 && c.contains("impl Drop for PendingShareGuard {"),
+                    // (release review 6b) a press whose picker stayed open across a Leave: neither its pick nor its failure reaches the next call
+                    "leavePickerOpen" | "staleFails" | "staleVideoOut" => c.contains("if let Some(x) = p.as_mut().filter(|x| here.is_some() && x.since.session() == here) {")
+                        && c.contains("|| pending_share_others(attempt) {") && c.matches("let bound = since.session();").count() == 2,
+                    _ => true, // restart branches: share_sound_source_tests in call.rs; leave: close drains every slot
+                };
+                assert!(ok, "vector case \"{name}\": step {step} lost its code path");
+            }
+        }
     }
 }

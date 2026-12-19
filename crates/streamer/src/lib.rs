@@ -54,6 +54,7 @@ pub mod sameroom; // 11.3: "same room" — link up, room-mic election, in-room p
 pub mod callstats; // widgets (modular UI step 2): receive stats per remote track, ConnectionQuality, `tinhat.rxq`
 pub mod call_health; // 12.1.13 reconnect-wedge: a call that isn't really connected ends visibly (shared rule with web)
 pub mod share_carry; // 12.1.16 (D02.2): a screen share survives an auto-rejoin (same source, no picker)
+pub mod share_sound; // 12.3.1: sound picked with a screen share ends with it (shared rule with web, testvectors/share-sound)
 pub use share_carry::{arm_share_carry, cancel_resume, drop_carried_share, has_orphan as share_orphan_waiting, resume_epoch, resume_still_wanted, take_carried_share, Resume};
 pub use call::CallSession;
 // Per-track playback gain (Phase 3): the app's AudioPrefsController drives these to
@@ -62,10 +63,11 @@ pub use call::{set_track_gain, set_track_muted, prefer_pulse_mic, in_flatpak_san
 pub use call::{prefer_native_audio, pulse_head_wanted, pw_snapshot};
 // Phase-3 opt-in 2nd audio track: soundboard one-shots + #7 music stream. NO-OP when not
 // in a call; never touches the mic track. Created only when a sound/music is played.
-pub use call::{is_music_playing, is_sound_playing, play_url_in_call, start_music, stop_music, stop_url_in_call};
-// #1 Music = a SELECTABLE + REMEMBERED PipeWire SOURCE (sink monitor / input) instead of a
-// URL. Enumerate sources, persist the chosen node, start the music 2nd-track from it.
-pub use call::{list_audio_sources, music_source, set_music_source, start_music_source};
+pub use call::{is_music_playing, is_sound_playing, play_url_in_call, start_music, stop_music, mark_music_stop_for_pick, teardown_music_after_pick, stop_url_in_call};
+#[cfg(any(windows, test))] mod win_share_outputs; // 12.3.1: Windows lists ONE output, "Everything" (a saved named output counts as it); its wrappers stand in for these six
+#[cfg(windows)] pub use win_share_outputs::{list_audio_sources, music_source, set_music_source, start_music_source, start_music_source_as, start_music_source_since};
+#[cfg(not(windows))] pub use call::{list_audio_sources, music_source, set_music_source, start_music_source, start_music_source_as, start_music_source_since}; // #1 Music = a SELECTABLE + REMEMBERED PipeWire SOURCE (sink monitor / input) instead of a URL. Enumerate sources, persist the chosen node, start the music 2nd-track from it.
+pub use call::{aux_unconfirmed_rev, is_music_owned, is_music_starting, is_music_starting_owned, music_live_source, music_starting, music_starting_owned, music_stops_now, teardown_music_for_pick, teardown_owned_aux, void_music_starts_for_pick, MusicSince, MusicStarting}; // 12.3.1 (share_sound)
 // 0.8.23: share audio only while watched + game chat.
 pub use call::{game_chat_json, game_chat_peer, local_game_chat, set_local_game_chat, set_tile_watched, watched_tiles_json};
 // 9.4 corners ("pull aside"): receiver-side gain policy + the announcements the app publishes.
