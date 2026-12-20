@@ -16,6 +16,7 @@
 
 #include "livekit/frame_cryptor.h"
 
+#include <map>
 #include <memory>
 
 #include "absl/types/optional.h"
@@ -76,6 +77,279 @@ class ChainedFrameTransformer : public webrtc::FrameTransformerInterface,
   webrtc::scoped_refptr<webrtc::FrameTransformerInterface> first_;
   webrtc::scoped_refptr<webrtc::FrameTransformerInterface> second_;
 };
+
+// PATCH (Tin Hat, desk-leaks): severable sink callbacks for our FrameCryptorTransformers.
+//
+// libwebrtc's video receive delegate (RtpVideoStreamReceiverFrameTransformerDelegate) and the
+// transformer hold strong references to each other: the delegate owns the transformer, the
+// transformer keeps the delegate as its per-SSRC sink callback. Only the delegate's Reset()
+// breaks that, and RtpVideoStreamReceiver2::SetDepacketizerToDecoderFrameTransformer replaces
+// its delegate WITHOUT calling Reset() on the old one (video/rtp_video_stream_receiver2.cc;
+// audio's ChannelReceive does reset it). An orphaned delegate and its transformer then keep each
+// other alive for the life of the process, and with them the transformer's
+// "FrameCryptorTransformer" OS thread: measured, one thread per remote video track, never freed,
+// not even when the call ends.
+//
+// Our transformers wrap every sink callback libwebrtc registers in a SeverableSink and keep a
+// handle on it. When the FrameCryptor that owns the transformer is destroyed, it severs them:
+// the transformer no longer references any delegate, so an orphaned delegate is freed and the
+// transformer (and its thread) goes with the last real reference.
+// One per RECEIVER transformer, shared by all of its sink wrappers: once `closed` is set (under
+// `mutex`), no wrapper of that transformer forwards again, including a wrapper that a concurrent
+// re-registration has already retired, and a delivery in flight has finished. Receive delegates
+// (video and audio) only post a task from OnTransformedFrame, so forwarding under the lock never
+// blocks on, or calls back into, this code.
+struct SinkGate {
+  webrtc::Mutex mutex;
+  bool closed = false;
+};
+
+class SeverableSink : public webrtc::TransformedFrameCallback {
+ public:
+  // `gate`: the receiver transformer's gate; null for a sender transformer (forwarding stays
+  // unsynchronised there: the video sender delegate takes its own lock in OnTransformedFrame).
+  SeverableSink(webrtc::scoped_refptr<webrtc::TransformedFrameCallback> inner,
+                std::shared_ptr<SinkGate> gate)
+      : gate_(std::move(gate)), inner_(std::move(inner)) {}
+
+  void OnTransformedFrame(
+      std::unique_ptr<webrtc::TransformableFrameInterface> frame) override {
+    if (gate_) {
+      webrtc::MutexLock lock(&gate_->mutex);
+      if (!gate_->closed && inner_) {
+        inner_->OnTransformedFrame(std::move(frame));
+      }
+      return;
+    }
+    auto inner = get();
+    if (inner) {
+      inner->OnTransformedFrame(std::move(frame));
+    }
+  }
+
+  void StartShortCircuiting() override {
+    if (gate_) {
+      webrtc::MutexLock lock(&gate_->mutex);
+      if (!gate_->closed && inner_) {
+        inner_->StartShortCircuiting();
+      }
+      return;
+    }
+    auto inner = get();
+    if (inner) {
+      inner->StartShortCircuiting();
+    }
+  }
+
+  // Drop the delegate reference. For a receiver wrapper this also waits for a delivery in flight.
+  void Sever() {
+    webrtc::scoped_refptr<webrtc::TransformedFrameCallback> gone;
+    {
+      webrtc::MutexLock lock(gate_ ? &gate_->mutex : &mutex_);
+      gone = std::move(inner_);
+      inner_ = nullptr;
+    }
+    // `gone` (possibly the last reference to a delegate) is released here, outside the lock
+  }
+
+ private:
+  webrtc::scoped_refptr<webrtc::TransformedFrameCallback> get() {
+    webrtc::MutexLock lock(&mutex_);
+    return inner_;
+  }
+  const std::shared_ptr<SinkGate> gate_;
+  webrtc::Mutex mutex_;  // guards inner_ when there is no gate
+  webrtc::scoped_refptr<webrtc::TransformedFrameCallback> inner_;
+};
+
+class TinHatFrameCryptorTransformer : public webrtc::FrameCryptorTransformer {
+ public:
+  TinHatFrameCryptorTransformer(webrtc::Thread* signaling_thread,
+                                const std::string participant_id,
+                                MediaType type,
+                                Algorithm algorithm,
+                                webrtc::scoped_refptr<webrtc::KeyProvider> key_provider,
+                                bool receiver)
+      : webrtc::FrameCryptorTransformer(signaling_thread, participant_id, type,
+                                        algorithm, key_provider),
+        gate_(receiver ? std::make_shared<SinkGate>() : nullptr) {}
+
+  // Drop every sink reference this transformer holds (see SeverableSink). Receivers: when this
+  // returns, nothing is forwarded any more and no delivery is in flight. Idempotent; a sink
+  // registered afterwards never holds its delegate.
+  void SeverSinks() {
+    webrtc::scoped_refptr<SeverableSink> single;
+    std::map<uint32_t, webrtc::scoped_refptr<SeverableSink>> per_ssrc;
+    {
+      webrtc::MutexLock lock(&sinks_mutex_);
+      severed_ = true;
+      single = std::move(single_);
+      single_ = nullptr;
+      per_ssrc.swap(per_ssrc_);
+    }
+    if (gate_) {
+      webrtc::MutexLock lock(&gate_->mutex);
+      gate_->closed = true;
+    }
+    if (single) {
+      single->Sever();
+    }
+    for (auto& [ssrc, sink] : per_ssrc) {
+      sink->Sever();
+    }
+  }
+
+ protected:
+  void RegisterTransformedFrameCallback(
+      webrtc::scoped_refptr<webrtc::TransformedFrameCallback> callback) override {
+    webrtc::scoped_refptr<SeverableSink> sink;
+    webrtc::scoped_refptr<SeverableSink> old;
+    {
+      webrtc::MutexLock lock(&sinks_mutex_);
+      // after SeverSinks(): registered, but empty from the start (never holds the delegate)
+      sink = webrtc::make_ref_counted<SeverableSink>(
+          severed_ ? nullptr : std::move(callback), gate_);
+      if (!severed_) {
+        old = std::move(single_);
+        single_ = sink;
+      }
+    }
+    webrtc::FrameCryptorTransformer::RegisterTransformedFrameCallback(sink);
+    if (old) {
+      old->Sever();
+    }
+  }
+
+  void UnregisterTransformedFrameCallback() override {
+    webrtc::FrameCryptorTransformer::UnregisterTransformedFrameCallback();
+    webrtc::scoped_refptr<SeverableSink> old;
+    {
+      webrtc::MutexLock lock(&sinks_mutex_);
+      old = std::move(single_);
+      single_ = nullptr;
+    }
+    if (old) {
+      old->Sever();
+    }
+  }
+
+  void RegisterTransformedFrameSinkCallback(
+      webrtc::scoped_refptr<webrtc::TransformedFrameCallback> callback,
+      uint32_t ssrc) override {
+    webrtc::scoped_refptr<SeverableSink> sink;
+    webrtc::scoped_refptr<SeverableSink> old;
+    {
+      webrtc::MutexLock lock(&sinks_mutex_);
+      sink = webrtc::make_ref_counted<SeverableSink>(
+          severed_ ? nullptr : std::move(callback), gate_);
+      if (!severed_) {
+        auto& slot = per_ssrc_[ssrc];
+        old = std::move(slot);
+        slot = sink;
+      }
+    }
+    webrtc::FrameCryptorTransformer::RegisterTransformedFrameSinkCallback(sink, ssrc);
+    if (old) {
+      old->Sever();
+    }
+  }
+
+  void UnregisterTransformedFrameSinkCallback(uint32_t ssrc) override {
+    webrtc::FrameCryptorTransformer::UnregisterTransformedFrameSinkCallback(ssrc);
+    webrtc::scoped_refptr<SeverableSink> old;
+    {
+      webrtc::MutexLock lock(&sinks_mutex_);
+      auto it = per_ssrc_.find(ssrc);
+      if (it != per_ssrc_.end()) {
+        old = std::move(it->second);
+        per_ssrc_.erase(it);
+      }
+    }
+    if (old) {
+      old->Sever();
+    }
+  }
+
+ private:
+  const std::shared_ptr<SinkGate> gate_;  // receivers only
+  webrtc::Mutex sinks_mutex_;
+  bool severed_ = false;
+  webrtc::scoped_refptr<SeverableSink> single_;
+  std::map<uint32_t, webrtc::scoped_refptr<SeverableSink>> per_ssrc_;
+};
+
+// PATCH (Tin Hat, desk-leaks): what a receiver gets when its cryptor goes away. A null
+// transformer can't be set on this libwebrtc's video receiver (see ~FrameCryptor), and the
+// receiver (VideoRtpReceiver::frame_transformer_ and its stream's delegate) otherwise keeps the
+// cryptor's transformer — and its OS thread — for as long as the receiver lives: in unified plan
+// that is until the PeerConnection closes, so every remote video track a long call ever had
+// kept a thread. This one has no thread and holds nothing; frames that still reach it (a track
+// whose cryptor is gone has ended) are dropped, never passed on undecrypted.
+class DroppingFrameTransformer : public webrtc::FrameTransformerInterface {
+ public:
+  void Transform(std::unique_ptr<webrtc::TransformableFrameInterface>) override {}
+  void RegisterTransformedFrameCallback(
+      webrtc::scoped_refptr<webrtc::TransformedFrameCallback>) override {}
+  void RegisterTransformedFrameSinkCallback(
+      webrtc::scoped_refptr<webrtc::TransformedFrameCallback>, uint32_t) override {}
+  void UnregisterTransformedFrameCallback() override {}
+  void UnregisterTransformedFrameSinkCallback(uint32_t) override {}
+};
+
+// Which transformer each receiver has from us right now (receivers only). A cryptor whose
+// receiver has since been given a newer transformer (a receiver reused for another track) must not
+// touch it. The check, the native setter and the record are made under ONE lock, for every attach
+// and detach: an old cryptor's detach can never land after a new cryptor's attach. The setter is a
+// blocking call to libwebrtc's worker thread (RtpReceiver proxy: SetFrameTransformer is a
+// secondary-thread method); the worker never makes or drops a FrameCryptor, so it never waits for
+// this lock. While a cryptor's receiver holds a reference, the receiver's address can't be reused.
+//
+// Replacing another cryptor's transformer (a receiver reused, or rebuilt for another identity): that
+// transformer is severed FIRST, under the same lock. In this libwebrtc the receiver replaces its
+// delegate without resetting it, so a delivery of the old transformer could otherwise still post
+// work for the old delegate after the switch, and run after the receive stream is gone. The entry's
+// raw pointers are valid while the entry exists: the receiver keeps the attached transformer (and, in
+// a chain, the e2ee transformer inside it) until this lock replaces it, and an entry is erased by the
+// cryptor that owns it (detach_rx_if_ours) or replaced here, so it never outlives its receiver.
+struct RxAttached {
+  const webrtc::FrameTransformerInterface* attached;
+  TinHatFrameCryptorTransformer* e2ee;
+};
+static webrtc::Mutex g_rx_attached_mutex;
+static std::map<const void*, RxAttached> g_rx_attached;
+
+//
+// `update_only` (a later change by the SAME cryptor, e.g. the packet-trailer chain): only when this
+// cryptor is still the receiver's current one. A stale cryptor whose receiver now serves a newer
+// track changes nothing and severs nobody.
+static void attach_rx(const webrtc::scoped_refptr<webrtc::RtpReceiverInterface>& rx,
+                      const webrtc::scoped_refptr<webrtc::FrameTransformerInterface>& t,
+                      TinHatFrameCryptorTransformer* e2ee,
+                      bool update_only = false) {
+  webrtc::MutexLock lock(&g_rx_attached_mutex);
+  auto it = g_rx_attached.find(rx.get());
+  if (update_only && (it == g_rx_attached.end() || it->second.e2ee != e2ee)) {
+    return;
+  }
+  if (it != g_rx_attached.end() && it->second.e2ee != e2ee) {
+    it->second.e2ee->SeverSinks();
+  }
+  rx->SetDepacketizerToDecoderFrameTransformer(t);
+  g_rx_attached[rx.get()] = RxAttached{t.get(), e2ee};
+}
+
+// When `t` is still what we attached to `rx`: give `rx` a DroppingFrameTransformer and forget it.
+static void detach_rx_if_ours(const webrtc::scoped_refptr<webrtc::RtpReceiverInterface>& rx,
+                              const webrtc::FrameTransformerInterface* t) {
+  webrtc::MutexLock lock(&g_rx_attached_mutex);
+  auto it = g_rx_attached.find(rx.get());
+  if (it == g_rx_attached.end() || it->second.attached != t) {
+    return;
+  }
+  rx->SetDepacketizerToDecoderFrameTransformer(
+      webrtc::make_ref_counted<DroppingFrameTransformer>());
+  g_rx_attached.erase(it);
+}
 
 webrtc::FrameCryptorTransformer::Algorithm AlgorithmToFrameCryptorAlgorithm(
     Algorithm algorithm) {
@@ -146,9 +420,9 @@ FrameCryptor::FrameCryptor(
           ? webrtc::FrameCryptorTransformer::MediaType::kAudioFrame
           : webrtc::FrameCryptorTransformer::MediaType::kVideoFrame;
   e2ee_transformer_ = webrtc::scoped_refptr<webrtc::FrameCryptorTransformer>(
-      new webrtc::FrameCryptorTransformer(rtc_runtime->signaling_thread(),
-                                          participant_id, mediaType, algorithm,
-                                          key_provider_));
+      new TinHatFrameCryptorTransformer(rtc_runtime->signaling_thread(),
+                                        participant_id, mediaType, algorithm,
+                                        key_provider_, /*receiver=*/false));
   sender->SetEncoderToPacketizerFrameTransformer(e2ee_transformer_);
   e2ee_transformer_->SetEnabled(false);
 }
@@ -168,10 +442,11 @@ FrameCryptor::FrameCryptor(
           ? webrtc::FrameCryptorTransformer::MediaType::kAudioFrame
           : webrtc::FrameCryptorTransformer::MediaType::kVideoFrame;
   e2ee_transformer_ = webrtc::scoped_refptr<webrtc::FrameCryptorTransformer>(
-      new webrtc::FrameCryptorTransformer(rtc_runtime->signaling_thread(),
-                                          participant_id, mediaType, algorithm,
-                                          key_provider_));
-  receiver->SetDepacketizerToDecoderFrameTransformer(e2ee_transformer_);
+      new TinHatFrameCryptorTransformer(rtc_runtime->signaling_thread(),
+                                        participant_id, mediaType, algorithm,
+                                        key_provider_, /*receiver=*/true));
+  attach_rx(receiver, e2ee_transformer_,
+            static_cast<TinHatFrameCryptorTransformer*>(e2ee_transformer_.get()));
   e2ee_transformer_->SetEnabled(false);
 }
 
@@ -200,15 +475,40 @@ FrameCryptor::~FrameCryptor() {
   if (sender_) {
     sender_->SetEncoderToPacketizerFrameTransformer(nullptr);
   }
-  // NOTE: the RECEIVER is deliberately NOT detached. This libwebrtc build's
+  // NOTE: the RECEIVER cannot be detached with nullptr. This libwebrtc build's
   // RtpVideoStreamReceiver2::SetDepacketizerToDecoderFrameTransformer(nullptr) does not
   // null-check — it builds a delegate and calls Init() on the null transformer, which
   // SEGVs on the worker thread (backtrace captured under gdb via the headless gates:
-  // RtpVideoStreamReceiverFrameTransformerDelegate::Init). So a null detach is simply not
-  // a supported operation there. We take the half we can have safely: local tracks
-  // (mic/camera/screen-share) no longer leak their cryptor thread per call. Remote-track
-  // cryptors still hold theirs until the receiver itself is torn down — an upstream
-  // limitation, and the smaller of the two leaks for a long-lived client.
+  // RtpVideoStreamReceiverFrameTransformerDelegate::Init).
+  //
+  // PATCH (Tin Hat, desk-leaks): remote-track cryptors kept their thread for the rest of the
+  // process (measured: one per remote video track, still there after the call ended; 34 in a
+  // 9-hour session). Two references kept the transformer alive, and both must go (lab: either
+  // half alone still leaked one thread per remote video track):
+  //  1. the video receive delegate <-> transformer cycle (see SeverableSink): this transformer's
+  //     sink callbacks are severed FIRST. For a receiver, SeverSinks() closes the transformer's
+  //     gate and waits for a delivery in flight, so afterwards nothing can post work for the old
+  //     delegate; the receiver's
+  //     SetDepacketizerToDecoderFrameTransformer below (which, in this libwebrtc, replaces the
+  //     delegate without resetting it) runs on the worker thread after any work already posted
+  //     there, while the receive stream still exists. No task can then reach a stream that is gone.
+  //  2. the receiver keeps the transformer it was given last (VideoRtpReceiver /
+  //     AudioRtpReceiver::frame_transformer_, re-applied to every new media channel). When that is
+  //     still ours, it gets a thread-less DroppingFrameTransformer instead (a receiver reused for
+  //     a newer track already has that track's transformer and is left alone; see attach_rx).
+  // Same thread rules as the sender detach above. Both our constructors make a
+  // TinHatFrameCryptorTransformer. Keys are not touched: they live in the key provider.
+  // Known limit: a receiver with a packet-trailer chain (set_packet_trailer_handler) keeps a
+  // chain <-> trailer-transformer cycle of its own; the Rust manager never chains a receiver in
+  // an encrypted room, so the app does not reach it.
+  static_cast<TinHatFrameCryptorTransformer*>(e2ee_transformer_.get())->SeverSinks();
+  if (receiver_) {
+    const webrtc::FrameTransformerInterface* ours =
+        chained_transformer_
+            ? chained_transformer_.get()
+            : static_cast<webrtc::FrameTransformerInterface*>(e2ee_transformer_.get());
+    detach_rx_if_ours(receiver_, ours);
+  }
 }
 
 void FrameCryptor::register_observer(
@@ -255,7 +555,9 @@ void FrameCryptor::set_packet_trailer_handler(
     sender_->SetEncoderToPacketizerFrameTransformer(chained_transformer_);
   }
   if (receiver_) {
-    receiver_->SetDepacketizerToDecoderFrameTransformer(chained_transformer_);
+    attach_rx(receiver_, chained_transformer_,
+              static_cast<TinHatFrameCryptorTransformer*>(e2ee_transformer_.get()),
+              /*update_only=*/true);
   }
 }
 

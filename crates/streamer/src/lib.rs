@@ -28,6 +28,8 @@ pub use capture::{pick_screencast, ScreenCast};
 pub use capture::{list_share_sources, ShareSource};
 
 pub mod lk_publish;
+pub mod dav1d_cap; // desk-leaks step 4: dav1d threads per AV1 stream capped
+pub mod glib_log_limit; // desk-leaks (claim C): GLib CRITICAL/WARNING lines rate-limited
 // 12.2.3 (item G): Settings → Calls → Screen capture / Capture method on Windows (pure mapping, tested everywhere)
 pub mod share_choice;
 pub use lk_publish::{
@@ -336,6 +338,7 @@ pub fn ensure_init() -> Result<()> {
     static INIT_OK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     let ok = INIT_OK.get_or_init(|| match gst::init() {
         Ok(()) => {
+            glib_log_limit::install();
             force_hardware_h264();
             derank_offsystem_video_decoders();
             true

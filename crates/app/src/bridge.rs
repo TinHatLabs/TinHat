@@ -549,15 +549,40 @@ pub fn runtime() -> &'static Runtime {
         // 10.8 (the CPU/leak track, notes/cpu-idle.md §3): the blocking pool is capped too. Uncapped (tokio: 512), the
         // restore burst — the store's SQLite reads, all at once — started ~70 threads 1 s after launch, and they never
         // went away: tokio wakes an idle blocking thread FIFO, so the steady trickle of store reads (tens a second in a
-        // call) reaches every one of them inside its 10 s keep-alive. 32 still runs the burst ~32-wide; the work is
-        // short SQLite / file / DNS jobs (none waits on another blocking job).
+        // call) reaches every one of them inside its 10 s keep-alive. The work is short SQLite / file / DNS jobs (none
+        // waits on another blocking job). desk-leaks (12-13): 32 → 8. Measured on lab B with a 50-room account and a
+        // 250-message sync storm before each start (scripts/leak-soak.sh, 4 call cycles each): the first sync pass took
+        // 1.67-1.69 s with 32, 8 and 4 alike (36 / 12 / 8 tokio threads; only the cold first run took 2.19 s), calls
+        // clean in all. 8 keeps headroom; a full pool only queues a job, nothing here waits on another one.
+        let (cap, keep) = blocking_pool();
         tokio::runtime::Builder::new_multi_thread()
             .worker_threads(4)
-            .max_blocking_threads(32)
+            .max_blocking_threads(cap)
+            .thread_keep_alive(keep)
             .enable_all()
             .build()
             .expect("failed to start tokio runtime")
     })
+}
+
+/// The blocking pool's cap and idle keep-alive (tokio's default keep-alive: 10 s).
+const BLOCKING_THREADS: usize = 8;
+const BLOCKING_KEEP_ALIVE: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// desk-leaks step 4 (measurement only): dev builds can try other values; release builds always use the constants.
+fn blocking_pool() -> (usize, std::time::Duration) {
+    #[cfg(tinhat_env_selftests)]
+    {
+        let num = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<u64>().ok());
+        let cap = num("TINHAT_TEST_BLOCKING_THREADS").filter(|n| (1..=512).contains(n)).map(|n| n as usize);
+        let keep = num("TINHAT_TEST_BLOCKING_KEEPALIVE_MS").filter(|n| (100..=600_000).contains(n)).map(std::time::Duration::from_millis);
+        if cap.is_some() || keep.is_some() {
+            let v = (cap.unwrap_or(BLOCKING_THREADS), keep.unwrap_or(BLOCKING_KEEP_ALIVE));
+            eprintln!("[runtime] blocking pool {} threads, keep-alive {} ms (test override)", v.0, v.1.as_millis());
+            return v;
+        }
+    }
+    (BLOCKING_THREADS, BLOCKING_KEEP_ALIVE)
 }
 
 /// Per-session room recency: room_id -> the sync sequence in which it last had an
@@ -570,13 +595,51 @@ fn room_activity() -> &'static Mutex<HashMap<String, u64>> {
 }
 static SYNC_SEQ: AtomicU64 = AtomicU64::new(1);
 
-/// Negative cache for avatar mxc that failed to fetch (404/gone/transient). Without it,
-/// `resolve_avatar` re-hits the network for a broken avatar on every load_members call
-/// (which runs each RoomUpdate). Entries expire after a TTL so a transiently-unavailable
-/// avatar is retried later, not suppressed forever.
-fn failed_avatars() -> &'static Mutex<HashMap<String, std::time::Instant>> {
-    static F: OnceLock<Mutex<HashMap<String, std::time::Instant>>> = OnceLock::new();
+/// Avatar mxc whose fetch failed: (when, failures so far, kind). Without it `resolve_avatar` re-hits the network for a
+/// broken avatar on every load_members call (each RoomUpdate). tile-avatars (2026-12-17): a failure is NOT "no picture"
+/// for an hour any more (a transient failure at start-up hid that picture for 1 h): it is tried again after the persona
+/// retry delay (persona.rs: 2, 4, 8 … 60 s transient, 600 s permanent), and the callers that draw it ask again then.
+fn failed_avatars() -> &'static Mutex<HashMap<String, (std::time::Instant, u32, crate::persona::FailKind)>> {
+    static F: OnceLock<Mutex<HashMap<String, (std::time::Instant, u32, crate::persona::FailKind)>>> = OnceLock::new();
     F.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// Seconds until a failed `mxc` may be fetched again (0 = now / never failed).
+pub(crate) fn avatar_retry_in(mxc: &str) -> u64 {
+    let Ok(map) = failed_avatars().lock() else { return 0 };
+    match map.get(mxc) {
+        Some((at, n, kind)) => crate::persona::retry_delay_seconds(*kind, *n).saturating_sub(at.elapsed().as_secs()),
+        None => 0,
+    }
+}
+
+/// The most failure records kept (review r2: a hard bound, oldest dropped first).
+const AVATAR_FAILURES_MAX: usize = 1024;
+
+pub(crate) fn note_avatar_failure(mxc: &str, status: i32) {
+    if let Ok(mut map) = failed_avatars().lock() {
+        // bounded (review r1): records past twice the longest retry delay are of pictures nobody asks for any more
+        if map.len() > 256 {
+            let keep = 2 * crate::persona::retry_delay_seconds(crate::persona::FailKind::Permanent, 1);
+            map.retain(|_, e| e.0.elapsed().as_secs() < keep);
+        }
+        // review r2: a hard bound too (a burst of distinct failing pictures inside the keep window): drop the oldest,
+        // only to make room for a NEW key (review r3: updating a record must not reset it or drop another)
+        while !map.contains_key(mxc) && map.len() >= AVATAR_FAILURES_MAX {
+            let Some(oldest) = map.iter().min_by_key(|(_, e)| e.0).map(|(k, _)| k.clone()) else { break };
+            map.remove(&oldest);
+        }
+        let n = map.get(mxc).map(|e| e.1).unwrap_or(0) + 1;
+        map.insert(mxc.to_string(), (std::time::Instant::now(), n, crate::persona::classify_failure(status)));
+    }
+}
+
+/// The HTTP status of a failed media request (0 = no answer: network / timeout).
+pub(crate) fn media_error_status(e: &matrix_sdk::Error) -> i32 {
+    match e {
+        matrix_sdk::Error::Http(h) => h.as_client_api_error().map(|c| c.status_code.as_u16() as i32).unwrap_or(0),
+        _ => 0,
+    }
 }
 
 /// What we persist to disk to sign back in without a password.
@@ -1915,6 +1978,7 @@ impl qobject::LoginController {
                         }
                         crate::widgets_ctl::note_sync(&response); // widgets: call history + Up next follow the sync
                         crate::call_ctl::rotation_on_sync(&response); // calls round M2: a member / device change wakes the key rotation
+                        crate::settings::my_persona_on_sync(&client, &response); // tile-avatars: my picture / name set elsewhere
                         crate::note_ctl::on_sync(&response); // widgets W1: a shown space's Sticky note follows the sync
                         crate::memories_photos::on_sync(&response); // Memories photos (2-3): list changes + redactions refresh an open window
                         crate::guests_ctl::on_sync(&client, &response); // selfhost: the Guests room's on/off + who waits (docs/GUESTS.md)
@@ -2116,6 +2180,9 @@ impl qobject::LoginController {
                             // busy/status clear here wiped verify()'s in-flight "Verifying…"
                             // and re-armed its busy re-entrancy guard mid-recover.
                             if o.rust().initial_load {
+                                // desk-leaks step 4: the end of the restore's sync storm, on the boot clock (the blocking
+                                // pool measurement reads it; one line per sign-in)
+                                eprintln!("[boot] +{} ms first sync pass done", crate::boot::elapsed_ms());
                                 o.as_mut().rust_mut().initial_load = false;
                                 o.as_mut().set_busy(false);
                                 o.as_mut().set_status(QString::default());
@@ -2282,42 +2349,64 @@ pub(crate) async fn resolve_avatar(
         crate::room::touch_mtime(&path); // keep viewed avatars warm for the cache sweep
         return Some(crate::platform::file_url(&path));
     }
-    // Skip mxc we recently failed to fetch (negative cache, TTL 1h) so a broken avatar
-    // doesn't re-hit the network on every load_members tick.
+    // Skip an mxc that failed until its retry time (persona retry rule), so a broken avatar doesn't re-hit the network on
+    // every load_members tick, and a transient failure is tried again soon (not in an hour).
     let key = mxc.as_str().to_string();
-    const MISS_TTL: std::time::Duration = std::time::Duration::from_secs(3600);
-    if let Ok(mut map) = failed_avatars().lock() {
-        // Prune expired entries while we hold the lock (the map only ever grew before);
-        // whatever remains is younger than MISS_TTL.
-        map.retain(|_, t| t.elapsed() < MISS_TTL);
-        if map.contains_key(&key) {
-            return None;
-        }
+    if avatar_retry_in(&key) > 0 {
+        return None;
     }
     let req = MediaRequestParameters {
         source: MediaSource::Plain(mxc.to_owned()),
         format: MediaFormat::File,
     };
-    let bytes = match client.media().get_media_content(&req, true).await {
-        Ok(b) => b,
+    // bounded (review r1): one stalled download must not hold a call's refresh (and every later one) indefinitely
+    let bytes = match tokio::time::timeout(AVATAR_FETCH_TIMEOUT, client.media().get_media_content(&req, true)).await {
+        Ok(Ok(b)) => b,
+        Ok(Err(e)) => {
+            note_avatar_failure(&key, media_error_status(&e));
+            return None;
+        }
         Err(_) => {
-            if let Ok(mut map) = failed_avatars().lock() {
-                map.insert(key, std::time::Instant::now());
-            }
+            note_avatar_failure(&key, 0); // no answer in time: transient
             return None;
         }
     };
     let Some(path) = crate::viewer::image_path_for(&dir, &id, &bytes) else {
-        // not a picture we draw: no avatar (initials), and not fetched again for a while
-        if let Ok(mut map) = failed_avatars().lock() {
-            map.insert(key, std::time::Instant::now());
-        }
+        // not a picture we draw: no avatar (initials), and not fetched again for a while (persona: permanent)
+        note_avatar_failure(&key, -1);
         return None;
     };
-    tokio::fs::create_dir_all(&dir).await.ok()?;
-    tokio::fs::write(&path, &bytes).await.ok()?;
+    // written to a private temp name and renamed (review r1): two people with the same picture may fetch it at once,
+    // and Qt must never open a half-written file; a storage failure is transient (retried after its delay, not every
+    // second), and the failure record goes only once the picture is really there
+    // review r2: one blocking step (create, write, rename, clean up) that runs to completion once started, even if this
+    // future is dropped (a call switch drops the other downloads): no `.part` file left behind; the pid keeps two
+    // processes sharing the cache apart
+    let tmp = path.with_extension(format!("part-{}-{}", std::process::id(), AVATAR_TMP_SEQ.fetch_add(1, Ordering::Relaxed)));
+    let (dir_w, path_w) = (dir.clone(), path.clone());
+    let stored = tokio::task::spawn_blocking(move || {
+        let r = std::fs::create_dir_all(&dir_w).and_then(|_| std::fs::write(&tmp, &bytes)).and_then(|_| std::fs::rename(&tmp, &path_w));
+        if r.is_err() {
+            let _ = std::fs::remove_file(&tmp);
+        }
+        r
+    })
+    .await
+    .map_err(|_| std::io::Error::other("store task"))
+    .and_then(|r| r);
+    if stored.is_err() {
+        note_avatar_failure(&key, 0);
+        return None;
+    }
+    if let Ok(mut map) = failed_avatars().lock() {
+        map.remove(&key);
+    }
     Some(crate::platform::file_url(&path))
 }
+
+/// The longest one avatar download may take before it counts as a (transient) failure.
+pub(crate) const AVATAR_FETCH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+static AVATAR_TMP_SEQ: AtomicU64 = AtomicU64::new(1);
 
 /// Serialize the joined rooms as a JSON array of {id, name, call}, sorted by
 /// **recency** (most recently active first). Uses the SDK's computed

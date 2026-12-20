@@ -117,7 +117,9 @@ Item {
         Controls.Label {
             textFormat: Text.PlainText   // security review 2026-10-26 (M7): never markup
             anchors.centerIn: parent
-            visible: avatar.imageSource.length === 0 || photo.status === Image.Error   // 10.1 (TH-MSG-26): a dead photo shows the letter, not an empty disc
+            // 10.1 (TH-MSG-26): a dead photo shows the letter, not an empty disc. tile-avatars (2026-12-17): ALSO while the
+            // photo loads (it was a bare coloured disc until the picture decoded) — the letter until the picture is there
+            visible: photo.status !== Image.Ready
             text: avatar.initial
             color: Th.avatarFallbackFg
             font.bold: true

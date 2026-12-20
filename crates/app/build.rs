@@ -421,6 +421,7 @@ fn main() {
                 "qml/CallButton.qml", // islands C3: the call bar's round button (was Main.qml's inline component)
                 "qml/HearPill.qml", // islands C3: the "can they hear me?" pill (was Main.qml's inline component)
                 "qml/CallIsland.qml", // islands C3: the in-call panel + the call/chat seam
+                "qml/TileTapReveal.qml", // asm-1232: a tap on a touch screen shows a picture tile's buttons
                 "qml/Island.qml", // islands C4: an island's frame in the dock host
                 "qml/DockHost.qml", // islands C4: the flat dock host (solve + one imperative apply; episodes; focus recovery)
                 "qml/HostTest.qml", // islands C4: the host's offscreen test (TINHAT_HOST_TEST)
@@ -440,6 +441,7 @@ fn main() {
             .qml_file(QmlFile::from("qml/Tokens.qml").singleton(true))
             // selfhost/firstrun §6: one colour per person (the web's avatarSeed.ts)
             .qml_file(QmlFile::from("qml/Seeds.qml").singleton(true))
+            .qml_file(QmlFile::from("qml/TilePicture.qml").singleton(true)) // tile-avatars: the camera-off picture size
             // selfhost/firstrun §4: an invite link pasted into the sign-in screen (the web's invite.ts)
             .qml_file(QmlFile::from("qml/InviteLink.qml").singleton(true))
             // security review 2026-10-26: the one door every link / attachment the app hands to the OS goes through

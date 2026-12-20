@@ -297,7 +297,8 @@ pub fn mark_start() {
     let _ = started();
 }
 
-fn elapsed_ms() -> u128 {
+/// Milliseconds since the process started (the clock of the `[boot] +N ms` lines).
+pub(crate) fn elapsed_ms() -> u128 {
     started().elapsed().as_millis()
 }
 

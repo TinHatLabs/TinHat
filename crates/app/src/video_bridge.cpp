@@ -750,8 +750,22 @@ static void applyVideoGeometry(QQuickItem *video, QQuickItem *container) {
     if (!video || !container)
         return;
     const double cw = container->width(), ch = container->height();
-    if (cw <= 0 || ch <= 0)
+    // desk-leaks (claim C): a tile with no area — a hidden or AFK-cut tile gets a zero slot
+    // (CallIsland weightedLayout), and a video item created inside one stayed 0x0 — must not
+    // paint: qml6glsink's item centres every frame into its own size, and a zero height failed
+    // gst_video_center_rect's 'dst->h != 0' assertion once PER FRAME (~235,000 log lines in a
+    // 9-hour session). Hide the item until the tile has an area again; never size it below 1 px.
+    // A hidden item can still be asked to update its paint node (a frame marks it dirty), so it is
+    // also given a 1x1 size: its geometry is never zero, visible or not.
+    if (!(cw >= 1.0) || !(ch >= 1.0)) {
+        video->setVisible(false);
+        video->setX(0);
+        video->setY(0);
+        video->setWidth(1.0);
+        video->setHeight(1.0);
         return;
+    }
+    video->setVisible(true);
     const double vw = container->property("thVidW").toDouble();
     const double vh = container->property("thVidH").toDouble();
     double zoom = container->property("thZoom").toDouble();
@@ -777,7 +791,7 @@ static void applyVideoGeometry(QQuickItem *video, QQuickItem *container) {
     if (zoom < minZoom)
         zoom = minZoom;
     const double s = base * zoom;
-    const double iw = std::round(vw * s), ih = std::round(vh * s);
+    const double iw = std::max(1.0, std::round(vw * s)), ih = std::max(1.0, std::round(vh * s));
     const double ox = std::max(0.0, (iw - cw) / 2.0), oy = std::max(0.0, (ih - ch) / 2.0);
     panX = std::clamp(panX, -1.0, 1.0);
     panY = std::clamp(panY, -1.0, 1.0);

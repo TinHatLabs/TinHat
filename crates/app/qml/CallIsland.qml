@@ -1147,6 +1147,16 @@ ColumnLayout {
                 delegate: Item {
                     id: tile
                     required property var modelData
+                    // tile-avatars: a tile showing a picture keeps its buttons for its own hover (at half strength they sat
+                    // on the face whenever the call's controls showed; the picture now nearly fills every tile size); as
+                    // the web. Review r2: a muted camera draws the picture too (as the web's !hasFrame), and a hidden
+                    // button takes no clicks
+                    readonly property bool quietButtons: modelData.kind === "avatar" || (modelData.cameraMuted === true && modelData.screenshare !== true)
+                    // asm-1232 (12.3.2): a touch screen has no hover: a tap on the tile shows ITS buttons for a while
+                    // (TileTapReveal, also while the call's controls are hidden); mouse and touchpad keep the hover
+                    readonly property bool chromeOn: island.app.callChromeShown || tapReveal.shown
+                    readonly property bool revealed: tileHover.hovered || tapReveal.shown
+                    function btnLive(on) { return chromeOn && (!quietButtons || revealed || on === true) }
                     // C++ (tinhat_video_attach) finds this container by objectName.
                     objectName: modelData.id
                     readonly property bool isSelf: modelData.id === "vid_selfview"
@@ -1337,12 +1347,14 @@ ColumnLayout {
                             Controls.Label { Layout.alignment: Qt.AlignHCenter; text: qsTr("Waiting for the first frame…"); color: Th.tileWaitingFg; font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale }
                         }
                         Avatar {
+                            id: tilePic
                             app: island.app
-                            anchors.centerIn: parent
                             visible: tile.modelData.screenshare !== true
-                            // Profile pictures were tiny (150 px cap, 56–67 px in the
-                            // strip). Scale with the tile, cap high, never wider than fits.
-                            size: Math.max(56, Math.min(320, Math.round(Math.min(tile.height * 0.55, tile.width * 0.42))))
+                            // tile-avatars (2026-12-17): the picture almost fills the tile (about 80 % of its shorter
+                            // side, above the name row, never cropped). One rule shared with the web: TilePicture.
+                            size: TilePicture.diameter(tile.width, tile.height)
+                            x: Math.round((tile.width - size) / 2)
+                            y: TilePicture.centreY(tile.width, tile.height) - Math.round(size / 2)
                             // The participant's real profile picture, resolved by
                             // call_ctl::refresh_call_names. Empty => the generated fox
                             // below, which used to be EVERYONE (QOL Phase 1.5.0).
@@ -1358,6 +1370,19 @@ ColumnLayout {
                             seed: Seeds.avatarSeed(tile.modelData.participant === "You" ? island.app.mUserId
                                                    : tile.modelData.participant)
                         }
+                        // tile-avatars: the speaking ring also circles the picture (the frame ring alone sat far from the
+                        // face once the picture grew). Same lit state, colour and width as the tile frame.
+                        Rectangle {
+                            visible: tilePic.visible && tilePic.size > 0 && tileFrame.lit
+                            x: tilePic.x - Tokens.space1 - 3
+                            y: tilePic.y - Tokens.space1 - 3
+                            width: tilePic.size + 2 * (Tokens.space1 + 3)
+                            height: width
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: 3
+                            border.color: Th.tileRingSpeaking
+                        }
                     }
 
                     // 12.1.3: a remote camera that is MUTED keeps its tile (and its bound video surface, z 0) and is
@@ -1371,12 +1396,27 @@ ColumnLayout {
                         clip: true
                         visible: tile.modelData.cameraMuted === true && tile.modelData.screenshare !== true
                         Avatar {
+                            id: tilePicMuted
                             app: island.app
-                            anchors.centerIn: parent
-                            size: Math.max(56, Math.min(320, Math.round(Math.min(tile.height * 0.55, tile.width * 0.42))))
+                            size: TilePicture.diameter(tile.width, tile.height)
+                            x: Math.round((tile.width - size) / 2)
+                            y: TilePicture.centreY(tile.width, tile.height) - Math.round(size / 2)
                             imageSource: tile.modelData.avatar || ""
                             name: (tile.modelData.name && tile.modelData.name.length > 0) ? tile.modelData.name : tile.modelData.participant
                             seed: Seeds.avatarSeed(tile.modelData.participant)
+                        }
+                        // tile-avatars: the speaking ring also circles the picture (the frame ring alone sat far from the
+                        // face once the picture grew). Same lit state, colour and width as the tile frame.
+                        Rectangle {
+                            visible: tilePicMuted.visible && tilePicMuted.size > 0 && tileFrame.lit
+                            x: tilePicMuted.x - Tokens.space1 - 3
+                            y: tilePicMuted.y - Tokens.space1 - 3
+                            width: tilePicMuted.size + 2 * (Tokens.space1 + 3)
+                            height: width
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: 3
+                            border.color: Th.tileRingSpeaking
                         }
                     }
 
@@ -1650,7 +1690,27 @@ ColumnLayout {
                                 font.pointSize: Kirigami.Theme.smallFont.pointSize * Th.textScale
                                 // 10.1 (TH-CALL-10): long names elide instead of running off the tile
                                 // and shoving the level bars away (room for the glyphs + the zoom pill).
-                                width: Math.min(implicitWidth, Math.max(40, tile.width - 8 - 60 - (waveRow.visible ? 43 + 6 : 0) - 70))
+                                // tile-avatars (2026-12-17): room for the marks that are SHOWN and the zoom pill while it
+                                // is shown — it reserved 60 + 70 px always, so a 172 px strip tile read "Te…" (the web
+                                // shows "Test Cal" there).
+                                id: tileNameLabel
+                                // the row's own spacing token (its `spacing` read through `parent` came back undefined
+                                // on the first pass, the sum went NaN, Qt ignored the NaN width and the label stayed 0 wide)
+                                readonly property real marksWidth: {
+                                    var w = 0, row = tileNameLabel.parent
+                                    for (var i = 0; row && i < row.children.length; i++) {
+                                        var c = row.children[i]
+                                        if (c === tileNameLabel || !c.visible) continue
+                                        var cw = Number(c.width)
+                                        if (isFinite(cw)) w += cw + Tokens.space3
+                                    }
+                                    return w
+                                }
+                                width: {
+                                    var room = tile.width - 2 * Tokens.space4 - marksWidth - (zoomPill.visible ? zoomPill.width + Tokens.space4 : 0)
+                                    if (!isFinite(room)) room = tile.width - 8 - 60 - 70   // never NaN (Qt keeps the old width)
+                                    return Math.min(implicitWidth, Math.max(40, room))
+                                }
                                 elide: Text.ElideRight
                             }
                             // PAD-PHONE Step A: my mic live on another of my devices; a moderator's mute on some of their devices; their
@@ -1847,6 +1907,8 @@ ColumnLayout {
                                 else if (a === "reset") tile.resetView()
                             }
                         }
+                        // asm-1232: a tap on a touch screen shows this tile's buttons (they wait for hover on a picture)
+                        TileTapReveal { id: tapReveal; anchors.fill: parent }
                         // 0.8.31: right-click (or long-press) → this person's volumes.
                         TapHandler {
                             acceptedButtons: Qt.RightButton
@@ -1918,8 +1980,8 @@ ColumnLayout {
                         anchors.right: parent.right
                         anchors.margins: Tokens.space3
                         z: 5
-                        opacity: app.callChromeShown ? ((tileHover.hovered || hovered) ? 1.0 : 0.5) : 0.0
-                        enabled: app.callChromeShown
+                        opacity: tile.chromeOn ? ((tile.revealed || hovered) ? 1.0 : (tile.quietButtons ? 0.0 : 0.5)) : 0.0
+                        enabled: tile.btnLive()
                         Behavior on opacity { NumberAnimation { duration: island.app.dur } }
                         implicitWidth: 28
                         implicitHeight: 28
@@ -1940,8 +2002,8 @@ ColumnLayout {
                         anchors.margins: Tokens.space3
                         z: 5
                         visible: !tile.isSelf && !app.fakeCall && tile.width > 80 && tile.height > 60 && tile.modelData.cameraMuted !== true
-                        opacity: app.callChromeShown ? ((tileHover.hovered || hovered) ? 1.0 : 0.5) : 0.0
-                        enabled: app.callChromeShown
+                        opacity: tile.chromeOn ? ((tile.revealed || hovered) ? 1.0 : (tile.quietButtons ? 0.0 : 0.5)) : 0.0
+                        enabled: tile.btnLive()
                         Behavior on opacity { NumberAnimation { duration: island.app.dur } }
                         implicitWidth: 28
                         implicitHeight: 28
@@ -1965,8 +2027,8 @@ ColumnLayout {
                         anchors.rightMargin: 210
                         z: 5
                         visible: !tile.isSelf && !app.fakeCall && tile.modelData.screenshare === true && tile.width > 370 && tile.height > 60
-                        opacity: app.callChromeShown ? ((tileHover.hovered || hovered) ? 1.0 : 0.5) : 0.0
-                        enabled: app.callChromeShown
+                        opacity: tile.chromeOn ? ((tile.revealed || hovered) ? 1.0 : (tile.quietButtons ? 0.0 : 0.5)) : 0.0
+                        enabled: tile.btnLive()
                         Behavior on opacity { NumberAnimation { duration: island.app.dur } }
                         implicitWidth: 28
                         implicitHeight: 28
@@ -1991,8 +2053,8 @@ ColumnLayout {
                         anchors.rightMargin: 176
                         z: 5
                         visible: !tile.isSelf && tile.width > 330 && tile.height > 60
-                        opacity: app.callChromeShown ? ((tileHover.hovered || hovered) ? 1.0 : 0.5) : 0.0
-                        enabled: app.callChromeShown
+                        opacity: tile.chromeOn ? ((tile.revealed || hovered) ? 1.0 : (tile.quietButtons ? 0.0 : 0.5)) : 0.0
+                        enabled: tile.btnLive()
                         Behavior on opacity { NumberAnimation { duration: island.app.dur } }
                         implicitWidth: 28
                         implicitHeight: 28
@@ -2024,8 +2086,8 @@ ColumnLayout {
                         // only way to drive the grid in automated UI verification, and a
                         // control that cannot be exercised there cannot be gate-tested.
                         visible: !tile.isSelf && tile.width > 80 && tile.height > 60
-                        opacity: app.callChromeShown ? ((tileHover.hovered || hovered) ? 1.0 : 0.5) : 0.0
-                        enabled: app.callChromeShown
+                        opacity: tile.chromeOn ? ((tile.revealed || hovered) ? 1.0 : (tile.quietButtons ? 0.0 : 0.5)) : 0.0
+                        enabled: tile.btnLive()
                         Behavior on opacity { NumberAnimation { duration: island.app.dur } }
                         app: island.app
                         iconName: "layer-visible-off-symbolic"
@@ -2056,8 +2118,8 @@ ColumnLayout {
                         anchors.topMargin: Tokens.space3
                         z: 5
                         visible: !tile.isSelf && app.isShareTile(tile.modelData) && tile.width > 200 && tile.height > 60
-                        opacity: app.callChromeShown ? ((tileHover.hovered || hovered || app.isWatched(tile.modelData.id)) ? 1.0 : 0.5) : 0.0
-                        enabled: app.callChromeShown
+                        opacity: tile.chromeOn ? ((tile.revealed || hovered || app.isWatched(tile.modelData.id)) ? 1.0 : (tile.quietButtons ? 0.0 : 0.5)) : 0.0
+                        enabled: tile.btnLive(app.isWatched(tile.modelData.id))
                         Behavior on opacity { NumberAnimation { duration: island.app.dur } }
                         implicitWidth: 28
                         implicitHeight: 28
@@ -2120,8 +2182,8 @@ ColumnLayout {
                         anchors.topMargin: Tokens.space3
                         z: 5
                         visible: !tile.isSelf && tile.width > 160 && tile.height > 60
-                        opacity: app.callChromeShown ? ((tileHover.hovered || hovered || app.pinnedTile === tile.modelData.id) ? 1.0 : 0.5) : 0.0
-                        enabled: app.callChromeShown
+                        opacity: tile.chromeOn ? ((tile.revealed || hovered || app.pinnedTile === tile.modelData.id) ? 1.0 : (tile.quietButtons ? 0.0 : 0.5)) : 0.0
+                        enabled: tile.btnLive(app.pinnedTile === tile.modelData.id)
                         Behavior on opacity { NumberAnimation { duration: island.app.dur } }
                         implicitWidth: 28
                         implicitHeight: 28
@@ -2157,8 +2219,8 @@ ColumnLayout {
                         // Visible in fakeCall for the same reason as the hide button:
                         // the automated GUI gate can only drive what it can see.
                         visible: !tile.isSelf && tile.width > 120 && tile.height > 60
-                        opacity: app.callChromeShown ? ((tileHover.hovered || hovered || qualityMenu.visible) ? 1.0 : 0.5) : 0.0
-                        enabled: app.callChromeShown
+                        opacity: tile.chromeOn ? ((tile.revealed || hovered || qualityMenu.visible) ? 1.0 : (tile.quietButtons ? 0.0 : 0.5)) : 0.0
+                        enabled: tile.btnLive(qualityMenu.visible)
                         Behavior on opacity { NumberAnimation { duration: island.app.dur } }
                         implicitWidth: 28
                         implicitHeight: 28

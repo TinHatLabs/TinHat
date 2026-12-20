@@ -605,7 +605,14 @@ Item {
         if (!core.mInCall) return []
         var out = [], seen = {}
         var meId = core.mUserId
-        if (meId.length > 0) { seen[meId] = true; out.push({ mxid: meId, name: core.localpart(meId), avatar: core.mMyAvatar || "" }) }
+        // my picture as the call room has it (the self tile's: my member event THERE, per-room pictures included), else
+        // my profile's (review r1)
+        var mine = core.mMyAvatar || ""
+        for (var k = 0; k < core.mVideoTiles.length; k++) {
+            var st = core.mVideoTiles[k]
+            if (st && st.participant === "You" && st.screenshare !== true && st.avatar) { mine = st.avatar; break }
+        }
+        if (meId.length > 0) { seen[meId] = true; out.push({ mxid: meId, name: core.mMyName.length > 0 ? core.mMyName : core.localpart(meId), avatar: mine }) }
         for (var i = 0; i < core.mVideoTiles.length; i++) {
             var t = core.mVideoTiles[i]
             if (!t || !t.participant || t.id === "vid_selfview" || t.id === "vid_selfshare") continue
@@ -734,6 +741,18 @@ Item {
                                           participant: participant, name: name || "", isShare: isShare === true,
                                           volMxid: core.tileMxid(participant), roomId: String(core.mCallRoomId || "") })
         if (!w) { console.warn("[pip] createObject failed"); return }
+        // tile-avatars: the pop-out follows the person's live name + picture (their camera tile in the raw tile list)
+        if (isShare !== true) {
+            w.avatar = Qt.binding(function () {
+                var t = core.mVideoTiles.find(function (x) { return x && x.participant === participant && x.screenshare !== true })
+                return t ? String(t.avatar || "") : ""
+            })
+        }
+        // a share's caption follows its owner's name too (review r1; the window adds " — stream")
+        w.name = Qt.binding(function () {
+            var t = core.mVideoTiles.find(function (x) { return x && x.participant === participant && x.screenshare !== true })
+            return (t && t.name && t.name.length > 0) ? t.name : (name || "")
+        })
         _pips[tileId] = w
         core._pipsRev++
         // 10.1 (TH-POP-09): the pop-out comes back the size you left it (and where, off Wayland).
@@ -1701,6 +1720,7 @@ Item {
     // My own photo, for the sidebar footer. Mirrored from settings so ThRoomList can
     // bind it — `settings` is an id in THIS document and is not visible inside that one.
     property string mMyAvatar: ""
+    property string mMyName: ""   // tile-avatars: my display name (settings.displayName, kept current by settings.rs)
     property bool _myAvatarAsked: false
     property string _navRoomsRaw: ""
     property string mNavActiveSpace: "home"
@@ -2284,6 +2304,7 @@ Item {
                 settings.startSafety()   // account safety: the ignored list (safety.rs)
             }
             if (settings.avatarHttp !== mMyAvatar) mMyAvatar = settings.avatarHttp
+            if (settings.displayName !== mMyName) mMyName = settings.displayName
             mNavActiveSpace = nav.activeSpace
             mNavActiveLabel = nav.activeLabel
             mNavBadge = nav.globalBadge

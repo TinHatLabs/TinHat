@@ -347,23 +347,11 @@ pub(crate) fn set_share_phase(phase: &'static str) {
 }
 
 /// Once per run: GStreamer's CRITICAL and WARNING messages (GLib log domain "GStreamer") go to the log as
-/// `[gst-critical] <message> (share step: <phase>)` instead of the bare GLib line.
+/// `[gst-critical] GStreamer: <message> (share step: <phase>)` instead of the bare GLib line, rate-limited with every
+/// other GStreamer/GLib domain by [`crate::glib_log_limit`] (desk-leaks: a per-frame assertion once wrote ~235,000 lines).
 pub(crate) fn install_gst_critical_tagger() {
-    static ONCE: std::sync::Once = std::sync::Once::new();
-    ONCE.call_once(|| {
-        use gstreamer::glib;
-        glib::log_set_handler(
-            Some("GStreamer"),
-            glib::LogLevels::LEVEL_CRITICAL | glib::LogLevels::LEVEL_WARNING,
-            false,
-            false,
-            |_domain, level, msg| {
-                let phase = *SHARE_PHASE.lock().unwrap_or_else(|e| e.into_inner());
-                let what = if matches!(level, glib::LogLevel::Critical) { "critical" } else { "warning" };
-                eprintln!("[gst-{what}] {msg} (share step: {phase})");
-            },
-        );
-    });
+    crate::glib_log_limit::set_tag(|| *SHARE_PHASE.lock().unwrap_or_else(|e| e.into_inner()));
+    crate::glib_log_limit::install();
 }
 
 /// Whether share capture heads carry the frame-rate cap: on unless TINHAT_SHARE_NO_RATE_CAP is set (to anything).

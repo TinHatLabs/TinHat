@@ -758,6 +758,8 @@ struct DesiredTiles {
     json: String,
     raw: Option<Vec<serde_json::Value>>,
     rev: u64,
+    /// tile-avatars: the [`PERSONA_REV`] the names + pictures in `raw` were taken at
+    persona: u64,
 }
 
 /// Publish tiles that weren't built by `build_tiles` ("[]" at a leave): nothing to fold again.
@@ -774,6 +776,7 @@ fn publish_desired(b: BuiltTiles) {
     d.json = b.json;
     d.raw = Some(b.raw);
     d.rev = b.rev;
+    d.persona = b.persona;
 }
 
 /// Screen share P3: the companion pairs of the call in `active_call_room()` (`rtc::call_companions`), as `(room id,
@@ -795,6 +798,7 @@ struct BuiltTiles {
     json: String,
     raw: Vec<serde_json::Value>,
     rev: u64,
+    persona: u64,
 }
 /// Re-read the room's companions (only kept while that room is still the call's).
 async fn refresh_call_companions(room: &matrix_sdk::Room) {
@@ -852,6 +856,15 @@ fn desired_tiles_for_poll() -> String {
     let mut d = desired_video_tiles().lock().unwrap();
     let (rev, pairs) = current_companion_pairs();
     let rev = fold_rev(rev);
+    // tile-avatars: names / pictures changed since these tiles were built → re-apply them and fold again
+    let persona = PERSONA_REV.load(std::sync::atomic::Ordering::SeqCst);
+    if d.persona != persona {
+        if let Some(raw) = d.raw.as_mut() {
+            apply_persona(raw);
+        }
+        d.persona = persona;
+        d.rev = rev.wrapping_add(1); // force the refold below
+    }
     if d.rev != rev {
         if let Some(raw) = d.raw.clone() {
             let folded = fold_all(raw, &pairs);
@@ -1585,42 +1598,268 @@ pub(crate) fn avatar_for(identity: &str) -> String {
         .unwrap_or_default()
 }
 
-/// Resolve display names for the room's members into [`call_names`] (off the Qt thread).
+/// tile-avatars (2026-12-17): bumped whenever [`call_names`] / [`call_avatars`] change. The 120 ms poll
+/// ([`desired_tiles_for_poll`]) re-applies names + pictures to the published tiles when it moved, so a refresh that
+/// finishes after the tiles were built (the join: tiles are built at once, the pictures arrive later), a picture or name
+/// changed mid-call, or a retried fetch reach every tile, the call strip under the room (liveCallParts) and the chips —
+/// without waiting for an unrelated call event (it used to: initials until someone muted or joined).
+static PERSONA_REV: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+/// One refresh at a time per process; a request while one runs is remembered (the LATEST room wins) and runs right after
+/// it. Review r1: one mutex holds "running" + "pending", so the worker's "nothing left → idle" and a requester's "one
+/// runs → leave it a note" can't interleave (two atomics lost the last request), and a coalesced request keeps its room.
+#[derive(Default)]
+struct PersonaQueue {
+    running: bool,
+    pending: Option<String>,
+}
+impl PersonaQueue {
+    /// A request: remembered as the latest; true = nobody runs, the caller starts the worker.
+    fn push(&mut self, room_id: &str) -> bool {
+        self.pending = Some(room_id.to_string());
+        !std::mem::replace(&mut self.running, true)
+    }
+    /// The worker's next room, or None = it goes idle in the same step (under the same lock).
+    fn next(&mut self) -> Option<String> {
+        let r = self.pending.take();
+        if r.is_none() {
+            self.running = false;
+        }
+        r
+    }
+}
+fn persona_queue() -> &'static std::sync::Mutex<PersonaQueue> {
+    static Q: OnceLock<std::sync::Mutex<PersonaQueue>> = OnceLock::new();
+    Q.get_or_init(|| std::sync::Mutex::new(PersonaQueue::default()))
+}
+/// The one scheduled retry of the call's pictures (its deadline); an earlier one replaces it, a later one waits for it.
+fn persona_retry_at() -> &'static std::sync::Mutex<Option<(std::time::Instant, String)>> {
+    static R: OnceLock<std::sync::Mutex<Option<(std::time::Instant, String)>>> = OnceLock::new();
+    R.get_or_init(|| std::sync::Mutex::new(None))
+}
+
+/// Re-apply the current names + pictures to built tiles (the self tile keeps "You"; its picture is ours).
+fn apply_persona(raw: &mut [serde_json::Value]) {
+    for t in raw.iter_mut() {
+        let Some(id) = t.get("participant").and_then(|v| v.as_str()).map(|s| s.to_string()) else { continue };
+        if id == "You" {
+            t["avatar"] = serde_json::Value::String(avatar_for("You"));
+            continue;
+        }
+        t["name"] = serde_json::Value::String(name_for(&id));
+        t["avatar"] = serde_json::Value::String(avatar_for(&id));
+    }
+}
+
+/// Ask for a refresh of the call room's names + pictures (coalesced; off the Qt thread). Used at the join, for every
+/// participant who joins, and (tile-avatars) whenever the sync shows an m.room.member change in the call room.
+pub(crate) fn request_persona_refresh(room_id: &str) {
+    if !persona_queue().lock().unwrap().push(room_id) {
+        return;
+    }
+    crate::bridge::runtime().spawn(async move {
+        loop {
+            let Some(rid) = persona_queue().lock().unwrap().next() else { return };
+            refresh_call_names(&rid).await;
+        }
+    });
+}
+
+/// Is a refresh for `room_id` still the one wanted? Not when the user is in another call now, or a request for another
+/// room is waiting (review r1: room B's join must never get room A's per-room pictures published after it). An early
+/// way out only: what is published goes through [`persona_commit`].
+fn persona_still_for(room_id: &str) -> bool {
+    if persona_queue().lock().unwrap().pending.as_deref().is_some_and(|p| p != room_id) {
+        return false;
+    }
+    !active_call_room().lock().unwrap().as_deref().is_some_and(|r| r != room_id)
+}
+
+/// Publish `write` (names / pictures + PERSONA_REV) for `room_id` only while no OTHER call is active, checked and written
+/// under the active-call lock so a call switch can't slip in between (review r2). Between calls (None) is allowed: the
+/// next call's own join refresh rewrites every one of its people. Lock order: active call → the name/picture maps.
+fn persona_commit(room_id: &str, gen: u64, write: impl FnOnce()) -> bool {
+    let active = active_call_room().lock().unwrap();
+    if CALL_GEN.load(std::sync::atomic::Ordering::SeqCst) != gen || active.as_deref().is_some_and(|r| r != room_id) {
+        return false;
+    }
+    write();
+    true
+}
+
+/// A refresh that found itself stale: make sure the call that IS active gets one (review r2: a stale timer or a late
+/// request for the old call could take the new call's place in the queue).
+fn persona_heal(room_id: &str, gen: u64) {
+    let now = active_call_room().lock().unwrap().clone();
+    if let Some(r) = now.filter(|r| r != room_id || CALL_GEN.load(std::sync::atomic::Ordering::SeqCst) != gen) {
+        request_persona_refresh(&r);
+    }
+}
+
+/// Ask for the call's pictures again in `secs` (one timer: an earlier deadline replaces a later one, another room's
+/// replaces it whatever its time; review r1/r2).
+fn schedule_persona_retry(room_id: &str, secs: u64) {
+    let at = std::time::Instant::now() + std::time::Duration::from_secs(secs.max(1));
+    {
+        let mut slot = persona_retry_at().lock().unwrap();
+        // an earlier deadline for the same room stays, even one already due whose task hasn't claimed it yet (review r3:
+        // replacing it there left the room with no retry); every slot has a live task until it is claimed or replaced
+        if slot.as_ref().is_some_and(|(cur, r)| r == room_id && *cur <= at) {
+            return;
+        }
+        *slot = Some((at, room_id.to_string()));
+    }
+    let rid = room_id.to_string();
+    crate::bridge::runtime().spawn(async move {
+        tokio::time::sleep_until(tokio::time::Instant::from_std(at)).await;
+        {
+            let mut slot = persona_retry_at().lock().unwrap();
+            if slot.as_ref() != Some(&(at, rid.clone())) {
+                return; // replaced
+            }
+            *slot = None;
+        }
+        if active_call_room().lock().unwrap().as_deref() == Some(rid.as_str()) {
+            request_persona_refresh(&rid);
+        } else {
+            persona_heal(&rid, CALL_GEN.load(std::sync::atomic::Ordering::SeqCst));
+        }
+    });
+}
+
+/// Resolve the call room's people (names + pictures, the persona rule: their member event in this room) into
+/// [`call_names`] / [`call_avatars`] (off the Qt thread). tile-avatars: names are published first, pictures as each one
+/// arrives (up to 6 fetches at once; they came one after another and nothing showed until the last); a picture that is
+/// gone or changed REPLACES the old entry (they were only ever inserted, so a removed picture stayed for the session);
+/// a failed fetch shows initials and is retried after the persona delay (bridge::avatar_retry_in).
 async fn refresh_call_names(room_id: &str) {
+    use futures_util::StreamExt;
+    // the call this refresh belongs to (review r3): its writes are refused once the call is left, even if rejoined
+    let gen = CALL_GEN.load(std::sync::atomic::Ordering::SeqCst);
     let Some(client) = crate::session::client() else { return };
     let Ok(rid) = matrix_sdk::ruma::RoomId::parse(room_id) else { return };
     let Some(room) = client.get_room(&rid) else { return };
     refresh_call_companions(&room).await;
-    if let Ok(members) = room.members_no_sync(matrix_sdk::RoomMemberships::ACTIVE).await {
-        // Resolve avatars BEFORE taking the names lock: resolve_avatar awaits (cache
-        // miss = a media fetch), and holding a std::sync Mutex across an await would
-        // both deadlock-risk and stall every synchronous tile rebuild behind the network.
-        let mut avatars: Vec<(String, String)> = Vec::new();
-        for m in &members {
-            if let Some(mxc) = m.avatar_url() {
-                if let Some(url) = crate::bridge::resolve_avatar(&client, mxc).await {
-                    avatars.push((m.user_id().to_string(), url));
-                }
+    // the full member list once (lazy members: someone in the call may not be in the store yet), else the store
+    // a failed full fetch is tried again (review r1: a lazy-loaded caller missing from the store had no retry at all)
+    let members = match room.members(matrix_sdk::RoomMemberships::ACTIVE).await {
+        Ok(m) => m,
+        Err(_) => {
+            schedule_persona_retry(room_id, crate::persona::retry_delay_seconds(crate::persona::FailKind::Transient, 2));
+            match room.members_no_sync(matrix_sdk::RoomMemberships::ACTIVE).await {
+                Ok(m) => m,
+                Err(_) => return,
             }
         }
-        {
-            let mut amap = call_avatars().lock().unwrap();
-            for (mxid, url) in avatars {
-                // The self-view tile identifies as "You" rather than an mxid, so mirror
-                // our own photo under that key — otherwise the one tile you always see
-                // is the only one still showing a placeholder.
-                if client.user_id().map(|u| u.as_str()) == Some(mxid.as_str()) {
-                    amap.insert("You".to_string(), url.clone());
-                }
-                amap.insert(mxid, url);
-            }
-        }
+    };
+    if !persona_still_for(room_id) {
+        persona_heal(room_id, gen);
+        return;
+    }
+    let me = client.user_id().map(|u| u.to_string()).unwrap_or_default();
+    let people: Vec<(String, crate::persona::PersonState)> = members
+        .iter()
+        .map(|m| {
+            let st = crate::persona::PersonState {
+                avatar_url: m.avatar_url().map(|u| u.to_string()),
+                displayname: m.display_name().map(|n| n.to_string()),
+            };
+            (m.user_id().to_string(), st)
+        })
+        .collect();
+    let named = persona_commit(room_id, gen, || {
         let mut map = call_names().lock().unwrap();
-        for m in members {
-            if let Some(name) = m.display_name() {
-                map.insert(m.user_id().to_string(), name.to_string());
+        let mut changed = false;
+        for (uid, st) in &people {
+            let n = crate::persona::name_for(uid, Some(st), None);
+            if map.get(uid) != Some(&n) {
+                map.insert(uid.clone(), n);
+                changed = true;
             }
         }
+        if changed {
+            PERSONA_REV.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        }
+    });
+    if !named {
+        persona_heal(room_id, gen);
+        return;
+    }
+    // pictures: drop the ones that are gone at once (removed → initials now), then fetch the rest concurrently
+    let mut wanted: Vec<(String, matrix_sdk::ruma::OwnedMxcUri)> = Vec::new();
+    let dropped = persona_commit(room_id, gen, || {
+        let mut amap = call_avatars().lock().unwrap();
+        let mut changed = false;
+        for (uid, st) in &people {
+            let pic = crate::persona::picture_for(Some(st), None);
+            if pic.is_empty() {
+                changed |= amap.remove(uid).is_some();
+                if *uid == me {
+                    changed |= amap.remove("You").is_some();
+                }
+            } else {
+                // picture_for only returns a valid mxc (persona::valid_picture)
+                let mxc: &matrix_sdk::ruma::MxcUri = pic.as_str().into();
+                wanted.push((uid.clone(), mxc.to_owned()));
+            }
+        }
+        if changed {
+            PERSONA_REV.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        }
+    });
+    if !dropped {
+        persona_heal(room_id, gen);
+        return;
+    }
+    let mut retry_in: u64 = 0;
+    let mut fetches = futures_util::stream::iter(wanted.into_iter().map(|(uid, mxc)| {
+        let client = client.clone();
+        async move {
+            let url = crate::bridge::resolve_avatar(&client, &mxc).await;
+            (uid, mxc, url)
+        }
+    }))
+    .buffer_unordered(6);
+    while let Some((uid, mxc, url)) = fetches.next().await {
+        if !persona_still_for(room_id) {
+            persona_heal(room_id, gen);
+            return; // another call / room now: its own refresh publishes
+        }
+        let mut wait_for: u64 = 0;
+        let published = persona_commit(room_id, gen, || {
+        let mut amap = call_avatars().lock().unwrap();
+        let changed = match url {
+            Some(u) => {
+                let c = amap.get(&uid) != Some(&u);
+                if uid == me {
+                    amap.insert("You".to_string(), u.clone());
+                }
+                amap.insert(uid, u);
+                c
+            }
+            None => {
+                // failed (or waiting for its retry time): initials, never the previous person's old picture
+                wait_for = crate::bridge::avatar_retry_in(mxc.as_str()).max(1);
+                let c = amap.remove(&uid).is_some();
+                if uid == me {
+                    amap.remove("You");
+                }
+                c
+            }
+        };
+        if changed {
+            PERSONA_REV.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        }
+        });
+        if !published {
+            persona_heal(room_id, gen);
+            return;
+        }
+        if wait_for > 0 {
+            retry_in = if retry_in == 0 { wait_for } else { retry_in.min(wait_for) };
+        }
+    }
+    if retry_in > 0 {
+        schedule_persona_retry(room_id, retry_in);
     }
 }
 
@@ -1654,6 +1893,7 @@ fn build_tiles(
     muted: &std::collections::HashSet<String>,
 ) -> BuiltTiles {
     use std::sync::atomic::Ordering;
+    let persona_at_build = PERSONA_REV.load(Ordering::SeqCst);
     let mut arr: Vec<serde_json::Value> = Vec::new();
     if selfview_active().load(Ordering::Relaxed) {
         let (sm, sm_by) = server_mute_fields(&my_call_identity());
@@ -1706,7 +1946,8 @@ fn build_tiles(
     let rev = fold_rev(rev);
     let folded = fold_all(arr.clone(), &pairs);
     let json = serde_json::to_string(&folded).unwrap_or_else(|_| "[]".to_string());
-    BuiltTiles { json, raw: arr, rev }
+    // the PERSONA_REV read AFTER the names/pictures above were taken would hide a change made in between: read it first
+    BuiltTiles { json, raw: arr, rev, persona: persona_at_build }
 }
 
 /// Headless gate for QOL Phase 1.5.0 — proves a participant's real profile picture
@@ -1901,6 +2142,9 @@ pub(crate) fn rotation_on_sync(response: &matrix_sdk::sync::SyncResponse) {
         });
     if touched {
         rotation_poke(Some(&room));
+        // tile-avatars: someone's picture or name may have changed (a global profile change arrives as a new member
+        // event in every room): the tiles, the call strip and the chips follow without anyone leaving the call
+        request_persona_refresh(room.as_str());
     }
 }
 
@@ -2618,6 +2862,15 @@ fn active_call_room() -> &'static std::sync::Mutex<Option<String>> {
     R.get_or_init(|| std::sync::Mutex::new(None))
 }
 
+/// Bumped (under the active-call lock) every time the active call is set or cleared: a persona refresh started in one
+/// call never writes into the next, even when that is the SAME room left and joined again (review r3).
+static CALL_GEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+fn set_active_call(room: Option<String>) {
+    let mut a = active_call_room().lock().unwrap();
+    *a = room;
+    CALL_GEN.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+}
+
 /// The room a join attempt in progress is joining, with that attempt's generation. Owned by a
 /// [`JoiningMark`] that lives for the whole `do_join` (set by the newest attempt only, cleared when that
 /// attempt returns, success or failure), and it only counts while its generation is current.
@@ -2985,7 +3238,7 @@ async fn teardown_call_session(
         }
     };
     tokio::join!(close_fut, leave_fut);
-    *active_call_room().lock().unwrap() = None;
+    set_active_call(None);
     *call_keys().lock().unwrap() = None;
     video_registry().lock().unwrap().clear();
     eprintln!("[call] session torn down after disconnect");
@@ -3807,11 +4060,8 @@ impl qobject::CallController {
                         pc.0.clear();
                         pc.1 = vec![my_identity.clone()];
                     }
-                    // Resolve display names up front so tiles show real names, not raw mxids.
-                    crate::bridge::runtime().spawn({
-                        let rid = room_id.clone();
-                        async move { refresh_call_names(&rid).await; }
-                    });
+                    // Resolve names + pictures up front (tile-avatars: the poll re-applies them when they arrive).
+                    request_persona_refresh(&room_id);
                     while let Some(ev) = rx.recv().await {
                         match ev {
                             CallEvent::VideoAdded { id, participant, is_screenshare, track } => {
@@ -3948,7 +4198,7 @@ impl qobject::CallController {
                                     let rid = room_id.clone();
                                     let id = identity.clone();
                                     async move {
-                                        refresh_call_names(&rid).await;
+                                        request_persona_refresh(&rid);
                                         announce_key_to_peer(rid, id).await;
                                     }
                                 });
@@ -4570,7 +4820,7 @@ impl qobject::CallController {
             };
             tokio::join!(close_fut, leave_fut);
 
-            *active_call_room().lock().unwrap() = None;
+            set_active_call(None);
             *call_keys().lock().unwrap() = None;
             video_registry().lock().unwrap().clear();
             eprintln!("[call] hangup teardown complete — rejoin unblocked");
@@ -7718,7 +7968,7 @@ async fn do_join(
     // Our m.call.member is now (best-effort) PUBLISHED: record the room immediately so
     // leave_on_exit can withdraw it even if the app quits before this join finishes
     // (current_call is only set at the very end). Failure paths below clear it.
-    *active_call_room().lock().unwrap() = Some(room_id.to_string());
+    set_active_call(Some(room_id.to_string()));
     *active_focus_url().lock().unwrap() = Some(focus.service_url.clone()); // Pad: republish_membership()
 
     // Refresh our MatrixRTC membership before EC's 4h expiry lapses, so peers keep
@@ -7856,7 +8106,7 @@ async fn do_join(
             }
             tinhat_streamer::abandon_partial_connect();
             withdraw_own_membership(&room, my_gen).await;
-            *active_call_room().lock().unwrap() = None;
+            set_active_call(None);
             return Err(format!("connect: {e}"));
         }
         Err(_) => {
@@ -7866,7 +8116,7 @@ async fn do_join(
             }
             tinhat_streamer::abandon_partial_connect();
             withdraw_own_membership(&room, my_gen).await;
-            *active_call_room().lock().unwrap() = None;
+            set_active_call(None);
             return Err("the call didn't connect within 15 seconds — try again".to_string());
         }
     };
@@ -7916,7 +8166,7 @@ async fn do_join(
         // arms above). Closing OUR OWN session is always correct.
         if !join_gen_stale(my_gen) {
             withdraw_own_membership(&room, my_gen).await;
-            *active_call_room().lock().unwrap() = None;
+            set_active_call(None);
         }
         return Err(format!("mic: {e}"));
     }
@@ -7931,7 +8181,7 @@ async fn do_join(
     let cell = current_call();
     // (Any leftover session was already closed BEFORE connect — see above.)
     *cell.lock().await = Some(call);
-    *active_call_room().lock().unwrap() = Some(room_id.to_string()); // for leave-on-exit
+    set_active_call(Some(room_id.to_string())); // for leave-on-exit
     // M2: our SFU room is up — call-server departures count from here; the rotation driver runs for this call
     rotation_connected(room_id, true);
     crate::bridge::runtime().spawn(rotation_driver(room.clone(), my_gen));
@@ -9502,5 +9752,134 @@ mod share_sound_tests {
                 assert!(ok, "vector case \"{name}\": step {step} lost its code path");
             }
         }
+    }
+}
+
+/// tile-avatars (2026-12-17): the call tiles follow a picture / name change and the join's late pictures without anyone
+/// leaving (Tin Hat Web: src/features/calls/persona.wiring.test.ts, the same behaviour).
+#[cfg(test)]
+mod tile_avatars_tests {
+    // review r1: the coalescer never loses the last request and keeps the LATEST room (two atomics lost it; the room of
+    // a coalesced request was dropped, so room B's join could run room A's refresh again)
+    // review r2: what a refresh publishes is checked against the active call UNDER its lock: a refresh for call A writes
+    // nothing while call B is active (A's per-room pictures must never show in B's call); between calls it may write
+    #[test]
+    fn persona_commit_writes_only_for_the_active_call() {
+        let set = |r: Option<&str>| super::set_active_call(r.map(|x| x.to_string()));
+        let gen = || super::CALL_GEN.load(std::sync::atomic::Ordering::SeqCst);
+        let mut wrote = 0;
+        set(Some("!b:x"));
+        let in_b = gen();
+        assert!(!super::persona_commit("!a:x", in_b, || wrote += 1), "another call is active");
+        assert_eq!(wrote, 0);
+        assert!(super::persona_commit("!b:x", in_b, || wrote += 1));
+        // left and joined the SAME room again: the first call's refresh writes nothing (review r3)
+        set(None);
+        set(Some("!b:x"));
+        assert!(!super::persona_commit("!b:x", in_b, || wrote += 1), "a refresh of the call before");
+        assert!(super::persona_commit("!b:x", gen(), || wrote += 1));
+        set(None);
+        assert!(super::persona_commit("!a:x", gen(), || wrote += 1), "between calls");
+        assert_eq!(wrote, 3);
+    }
+
+    #[test]
+    fn persona_queue_keeps_the_latest_room_and_never_loses_a_request() {
+        let mut q = super::PersonaQueue::default();
+        assert!(q.push("!a:x"), "the first request starts the worker");
+        assert!(!q.push("!a:x"), "one runs: no second worker");
+        assert!(!q.push("!b:x"));
+        assert_eq!(q.next().as_deref(), Some("!b:x"), "the latest room wins");
+        assert_eq!(q.next(), None, "nothing left: idle in the same step");
+        assert!(q.push("!c:x"), "a request after idling starts the worker again (never left pending with nobody)");
+        assert_eq!(q.next().as_deref(), Some("!c:x"));
+        assert_eq!(q.next(), None);
+        assert!(!q.running && q.pending.is_none());
+    }
+    use super::*;
+
+    #[test]
+    fn built_tiles_take_the_current_name_and_picture() {
+        let who = "@tile-avatars-apply:example.org";
+        call_names().lock().unwrap().insert(who.into(), "Old Name".into());
+        call_avatars().lock().unwrap().insert(who.into(), "file:///old.png".into());
+        let mut raw = vec![serde_json::json!({"participant": format!("{who}:DEVICEA"), "name": "Old Name", "avatar": "file:///old.png"})];
+        // the picture is removed and the name changes after the tiles were built
+        call_names().lock().unwrap().insert(who.into(), "New Name".into());
+        call_avatars().lock().unwrap().remove(who);
+        apply_persona(&mut raw);
+        assert_eq!(raw[0]["name"], "New Name");
+        assert_eq!(raw[0]["avatar"], "", "a removed picture leaves the tile (initials), never the old one");
+        call_avatars().lock().unwrap().insert(who.into(), "file:///new.png".into());
+        apply_persona(&mut raw);
+        assert_eq!(raw[0]["avatar"], "file:///new.png");
+        // the self tile keeps its "You" label and takes our own picture
+        call_avatars().lock().unwrap().insert("You".into(), "file:///me.png".into());
+        let mut me = vec![serde_json::json!({"participant": "You", "name": "You", "avatar": ""})];
+        apply_persona(&mut me);
+        assert_eq!(me[0]["avatar"], "file:///me.png");
+        assert_eq!(me[0]["name"], "You");
+        call_names().lock().unwrap().remove(who);
+        call_avatars().lock().unwrap().remove(who);
+    }
+
+    #[test]
+    fn the_refresh_reaches_built_tiles_and_follows_the_sync() {
+        let all = include_str!("call_ctl.rs");
+        let ctl = &all[..all.find("\n#[cfg(test)]").expect("the tests")];
+        let body = |name: &str| {
+            let s = &ctl[ctl.find(name).unwrap_or_else(|| panic!("{name}"))..];
+            // up to the next top-level item
+            let end = ["\nfn ", "\npub(crate) fn ", "\nasync fn ", "\npub fn ", "\nstatic ", "\n/// "].iter().filter_map(|p| s[1..].find(p)).min().unwrap_or(s.len() - 1);
+            &s[..end + 1]
+        };
+        // the poll re-applies names + pictures when they moved (the join built tiles before the pictures arrived)
+        let poll = body("fn desired_tiles_for_poll()");
+        assert!(poll.contains("PERSONA_REV.load(") && poll.contains("apply_persona(raw)"), "the poll follows PERSONA_REV");
+        // a member change in the call room refreshes them (a global profile change is a new member event per room)
+        let sync = body("pub(crate) fn rotation_on_sync(");
+        assert!(sync.contains("request_persona_refresh(room.as_str())"));
+        // the refresh bumps the revision, removes a picture that is gone, fetches several at once and retries
+        let refresh = body("async fn refresh_call_names(");
+        assert!(refresh.matches("PERSONA_REV.fetch_add(").count() >= 3);
+        assert!(refresh.contains("amap.remove(uid)"), "a removed picture is dropped");
+        assert!(refresh.contains(".buffer_unordered(6)"));
+        assert!(refresh.contains("schedule_persona_retry(room_id, retry_in)"), "a failed fetch is tried again");
+        assert!(refresh.matches("persona_still_for(room_id)").count() >= 2, "nothing is published for a call left behind");
+        assert!(refresh.matches("persona_commit(room_id, gen, ||").count() >= 3, "every write is checked under the active-call lock");
+        assert!(refresh.matches("persona_heal(room_id, gen)").count() >= 3, "a stale refresh hands over to the active call");
+        assert!(refresh.contains("crate::persona::picture_for(") && refresh.contains("crate::persona::name_for("));
+        // the tiles are built with the revision read BEFORE the names + pictures
+        let build = body("fn build_tiles(");
+        assert!(build.find("let persona_at_build = PERSONA_REV.load(").unwrap() < build.find("name_for(").unwrap_or(usize::MAX).min(build.find("avatar_for(").unwrap_or(usize::MAX)));
+    }
+
+    #[test]
+    fn my_own_picture_follows_the_sync_and_retries() {
+        let br = include_str!("bridge.rs");
+        assert!(br.contains("crate::settings::my_persona_on_sync(&client, &response);"));
+        let st = include_str!("settings.rs");
+        let st = &st[..st.find("\n#[cfg(test)]").unwrap_or(st.len())];
+        assert!(st.contains("crate::persona::sync_touches_member(response, &me)"));
+        assert!(st.contains("crate::persona::retry_delay_seconds(kind, attempts)"));
+        // a failed fetch keeps what is shown (only a resolved picture or "none" is published)
+        assert!(st.contains("if let Some(h) = http {"));
+        // review r2/r3: never the old account's profile on a new one; a failed profile REQUEST has its own backoff and
+        // leaves a failing picture's deadline alone
+        assert!(st.contains("!= Some(who.as_str()) {\n                    return;"));
+        assert!(st.contains("profile_retry = Some(crate::persona::classify_failure("));
+        assert!(!st.contains("String::new()));\n                    (None, None)"), "a profile error must not reset the picture's backoff");
+    }
+
+    #[test]
+    fn a_failed_picture_is_tried_again_soon_not_after_an_hour() {
+        let m = "mxc://example.org/tile-avatars-transient";
+        crate::bridge::note_avatar_failure(m, 503);
+        let wait = crate::bridge::avatar_retry_in(m);
+        assert!((1..=2).contains(&wait), "transient: 2 s, got {wait}");
+        let p = "mxc://example.org/tile-avatars-permanent";
+        crate::bridge::note_avatar_failure(p, 404);
+        assert!(crate::bridge::avatar_retry_in(p) > 60);
+        assert_eq!(crate::bridge::avatar_retry_in("mxc://example.org/never-failed"), 0);
     }
 }

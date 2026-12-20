@@ -252,6 +252,14 @@ if [ $? -ne 0 ] || ! echo "$spt" | grep -q "VERDICT: PASS"; then
     fatal=$((fatal + 1))
 fi
 
+# asm-1232 (12.3.2): a tap on a touch screen shows a picture tile's buttons for the shared time, a mouse click never does,
+# a tap on a hidden button only shows them (TileTapReveal.qml loaded for real, offscreen, real touch + mouse events).
+ttr=$(bash "$HERE/tile-tap-reveal-test.sh" "$(pwd)" 2>&1)
+if [ $? -ne 0 ] || ! echo "$ttr" | grep -q "VERDICT: PASS"; then
+    echo "$ttr" | grep -E "FAIL|rror" | head -10 | sed "s/^/QMLLINT FAIL: tile-tap-reveal: /"
+    fatal=$((fatal + 1))
+fi
+
 # 12.3.1: the handlers fixed for the house-control scope rule (docs/HOUSE-CONTROLS-SCOPE.md) do what they say: the share
 # popover's Stop sharing stops the screen and the sound, More settings… opens the call settings, a Hold'em table's toast
 # shows in the game panel (real controls, real clicks, offscreen).

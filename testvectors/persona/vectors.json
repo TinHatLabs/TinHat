@@ -1,0 +1,817 @@
+{
+ "about": "tile-avatars (2026-12-17): who a person is on screen, and how big their picture is on a call tile. Byte-identical in both repos. Desktop: crates/app/src/persona.rs (picture/name/retry; cargo test persona) and crates/app/qml/TilePicture.qml (tile; tools/persona-test.mjs). Web: src/core/matrix/persona.ts (persona.test.ts).",
+ "rules": {
+  "picture": "The room's m.room.member event decides when the client has it: its avatar_url, or NO picture when that event has none (a removed picture never falls back to an older one). Only when the member event isn't known yet: the global profile's avatar_url. Only an mxc:// URI with a valid server and media id counts.",
+  "name": "The member event's displayname, else (member event not known) the profile's displayname, else the user id's localpart. A name is cleaned first (cleanName, as matrix-js-sdk's member names): the direction overrides U+202D and U+202E are removed anywhere; white space (ECMAScript's: U+0009-000D, U+0020, U+00A0, U+1680, U+2000-200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF) is trimmed from both ends; a name left with only hidden characters (that white space and U+2000-200F, U+202A-202F, U+0300-036F, U+061C, U+2800, U+2062-2063) is no name. A member event whose name is no name gives the localpart (not the profile's name). Other characters, joiners and marks inside a name stay as they are.",
+  "retry": "A picture fetch that failed is never remembered as 'no picture'. Transient (no answer, 408, 425, 429, 5xx): retried after 2, 4, 8, 16, 32 s, then every 60 s. Permanent (other 4xx, bytes that aren't a picture we draw): retried after 600 s. No session/token yet: not a failure; fetched as soon as the session is ready.",
+  "tile": "Camera off, the picture is about 80 % of the tile's shorter side, above the label row (strip: the name, the mute and other marks; see labelRow) with a margin m = 8 on every side, never covering the label. Where that leaves less than half the shorter side, the margins shrink to e = 2 so it can stay at half (never more than the room above the label). A tile too small for a 16 px picture above the label (room < 16) gets what fits above the label (d = room), and no picture at all below half of that (room < 8: the label only): the picture never covers the label. target = round(0.8*short); fit = min(w-2m, h-strip-2m); room = min(w-2e, h-strip-2e); d = max(min(round(0.5*short), room), min(target, fit)); cy = round((h-strip)/2); if room < 16: d = (2*room >= 16 ? room : 0), cy = round((h-strip)/2); round = half up; d >= 0.",
+  "buttons": "On a call tile that shows a picture (camera off or muted, not a share) the tile buttons are hidden and take no clicks until the tile is pointed at (mouse/touchpad hover; on the web also keyboard focus). A touch screen has no hover: a tap on the tile shows that tile's buttons for tapRevealMs (each tap restarts it), also while the call's controls are hidden; a tap on a hidden button only shows them (it never presses it). Mouse clicks do not reveal (hover does)."
+ },
+ "picture": [
+  {
+   "name": "member event with a picture",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "mxc://a.test/AAA",
+    "displayname": "Ana"
+   },
+   "profile": null,
+   "picture": "mxc://a.test/AAA",
+   "display": "Ana"
+  },
+  {
+   "name": "member event wins over the profile",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "mxc://a.test/ROOM",
+    "displayname": "Ana here"
+   },
+   "profile": {
+    "avatar_url": "mxc://a.test/GLOBAL",
+    "displayname": "Ana"
+   },
+   "picture": "mxc://a.test/ROOM",
+   "display": "Ana here"
+  },
+  {
+   "name": "member event without a picture = no picture (no fallback to the profile)",
+   "user": "@ana:a.test",
+   "member": {
+    "displayname": "Ana"
+   },
+   "profile": {
+    "avatar_url": "mxc://a.test/OLD",
+    "displayname": "Ana"
+   },
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "member event with an empty picture = removed",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "",
+    "displayname": "Ana"
+   },
+   "profile": {
+    "avatar_url": "mxc://a.test/OLD"
+   },
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "member event with a null picture = removed",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": null,
+    "displayname": "Ana"
+   },
+   "profile": {
+    "avatar_url": "mxc://a.test/OLD"
+   },
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "member event not known yet: the profile",
+   "user": "@ana:a.test",
+   "member": null,
+   "profile": {
+    "avatar_url": "mxc://b.test/PRO",
+    "displayname": "Ana P"
+   },
+   "picture": "mxc://b.test/PRO",
+   "display": "Ana P"
+  },
+  {
+   "name": "nothing known: initials from the localpart",
+   "user": "@ana.b:a.test",
+   "member": null,
+   "profile": null,
+   "picture": "",
+   "display": "ana.b"
+  },
+  {
+   "name": "an http URL is not a picture",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "https://evil.test/x.png",
+    "displayname": "Ana"
+   },
+   "profile": null,
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "an mxc without a media id is not a picture",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "mxc://a.test/",
+    "displayname": "Ana"
+   },
+   "profile": null,
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "an mxc with a bad media id is not a picture",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "mxc://a.test/../x",
+    "displayname": "Ana"
+   },
+   "profile": null,
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "an mxc with a query or fragment is not a picture",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "mxc://a.test/ABC?x=1",
+    "displayname": "Ana"
+   },
+   "profile": {
+    "avatar_url": "mxc://a.test/DEF#f"
+   },
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "an mxc whose server has a bad port is not a picture",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "mxc://a.test:abc/AAA",
+    "displayname": "Ana"
+   },
+   "profile": null,
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "a bracketed server that is not IPv6 is not a picture",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "mxc://[dead]/AAA",
+    "displayname": "Ana"
+   },
+   "profile": null,
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "a port above 65535 is not a picture",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "mxc://a.test:65536/AAA",
+    "displayname": "Ana"
+   },
+   "profile": null,
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "an IPv6 server with a port",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "mxc://[::1]:8448/AAA",
+    "displayname": "Ana"
+   },
+   "profile": null,
+   "picture": "mxc://[::1]:8448/AAA",
+   "display": "Ana"
+  },
+  {
+   "name": "a non-string picture is not a picture",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": 42,
+    "displayname": "Ana"
+   },
+   "profile": null,
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "a server with a port",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "mxc://a.test:8448/Ab-_9",
+    "displayname": "Ana"
+   },
+   "profile": null,
+   "picture": "mxc://a.test:8448/Ab-_9",
+   "display": "Ana"
+  },
+  {
+   "name": "blank member name: the localpart (not the profile's)",
+   "user": "@ana:a.test",
+   "member": {
+    "avatar_url": "mxc://a.test/AAA",
+    "displayname": "   "
+   },
+   "profile": {
+    "displayname": "Global Ana"
+   },
+   "picture": "mxc://a.test/AAA",
+   "display": "ana"
+  },
+  {
+   "name": "member name is trimmed",
+   "user": "@ana:a.test",
+   "member": {
+    "displayname": "  Ana  "
+   },
+   "profile": null,
+   "picture": "",
+   "display": "Ana"
+  },
+  {
+   "name": "non-string member name: the localpart",
+   "user": "@ana:a.test",
+   "member": {
+    "displayname": 7
+   },
+   "profile": null,
+   "picture": "",
+   "display": "ana"
+  },
+  {
+   "name": "a server with a port in the user id",
+   "user": "@ana:a.test:8448",
+   "member": null,
+   "profile": null,
+   "picture": "",
+   "display": "ana"
+  },
+  {
+   "name": "direction overrides are removed from a member name",
+   "user": "@ana:a.test",
+   "member": {
+    "displayname": "\u202eAna\u202d Bee"
+   },
+   "profile": null,
+   "picture": "",
+   "display": "Ana Bee"
+  },
+  {
+   "name": "a member name of only hidden characters: the localpart (not the profile's)",
+   "user": "@ana:a.test",
+   "member": {
+    "displayname": "\u200b\u202e\u2063\ufeff \u200f"
+   },
+   "profile": {
+    "displayname": "Global Ana"
+   },
+   "picture": "",
+   "display": "ana"
+  },
+  {
+   "name": "a member name of only direction overrides: the localpart",
+   "user": "@ana:a.test",
+   "member": {
+    "displayname": "\u202e\u202d"
+   },
+   "profile": null,
+   "picture": "",
+   "display": "ana"
+  },
+  {
+   "name": "a profile name is cleaned the same way",
+   "user": "@ana:a.test",
+   "member": null,
+   "profile": {
+    "displayname": " \u202eAna P\u00a0"
+   },
+   "picture": "",
+   "display": "Ana P"
+  },
+  {
+   "name": "a profile name of only hidden characters: the localpart",
+   "user": "@ana.b:a.test",
+   "member": null,
+   "profile": {
+    "displayname": "\u2800\u0301"
+   },
+   "picture": "",
+   "display": "ana.b"
+  },
+  {
+   "name": "a normal name is untouched (accents, joiners, right-to-left)",
+   "user": "@ana:a.test",
+   "member": {
+    "displayname": "Zo\u00eb \u05e9\u05dc\u05d5\u05dd \ud83d\udc69\u200d\ud83d\udcbb O'Brien-Smith"
+   },
+   "profile": null,
+   "picture": "",
+   "display": "Zo\u00eb \u05e9\u05dc\u05d5\u05dd \ud83d\udc69\u200d\ud83d\udcbb O'Brien-Smith"
+  }
+ ],
+ "retry": {
+  "classify": [
+   {
+    "status": 0,
+    "kind": "transient"
+   },
+   {
+    "status": 408,
+    "kind": "transient"
+   },
+   {
+    "status": 425,
+    "kind": "transient"
+   },
+   {
+    "status": 429,
+    "kind": "transient"
+   },
+   {
+    "status": 500,
+    "kind": "transient"
+   },
+   {
+    "status": 502,
+    "kind": "transient"
+   },
+   {
+    "status": 503,
+    "kind": "transient"
+   },
+   {
+    "status": 504,
+    "kind": "transient"
+   },
+   {
+    "status": 400,
+    "kind": "permanent"
+   },
+   {
+    "status": 401,
+    "kind": "transient"
+   },
+   {
+    "status": 403,
+    "kind": "permanent"
+   },
+   {
+    "status": 404,
+    "kind": "permanent"
+   },
+   {
+    "status": 415,
+    "kind": "permanent"
+   },
+   {
+    "status": -1,
+    "kind": "permanent",
+    "note": "-1 = the bytes are not a picture we draw"
+   }
+  ],
+  "delay": [
+   {
+    "kind": "transient",
+    "attempt": 1,
+    "seconds": 2
+   },
+   {
+    "kind": "transient",
+    "attempt": 2,
+    "seconds": 4
+   },
+   {
+    "kind": "transient",
+    "attempt": 3,
+    "seconds": 8
+   },
+   {
+    "kind": "transient",
+    "attempt": 4,
+    "seconds": 16
+   },
+   {
+    "kind": "transient",
+    "attempt": 5,
+    "seconds": 32
+   },
+   {
+    "kind": "transient",
+    "attempt": 6,
+    "seconds": 60
+   },
+   {
+    "kind": "transient",
+    "attempt": 7,
+    "seconds": 60
+   },
+   {
+    "kind": "transient",
+    "attempt": 30,
+    "seconds": 60
+   },
+   {
+    "kind": "permanent",
+    "attempt": 1,
+    "seconds": 600
+   },
+   {
+    "kind": "permanent",
+    "attempt": 5,
+    "seconds": 600
+   }
+  ]
+ },
+ "labelRow": [
+  {
+   "textScale": 0.9,
+   "strip": 22
+  },
+  {
+   "textScale": 1.0,
+   "strip": 22
+  },
+  {
+   "textScale": 1.1,
+   "strip": 24
+  },
+  {
+   "textScale": 1.25,
+   "strip": 28
+  },
+  {
+   "textScale": 1.5,
+   "strip": 33
+  }
+ ],
+ "tile": [
+  {
+   "name": "one person alone, wide stage",
+   "w": 1180,
+   "h": 520,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 416,
+   "cy": 249
+  },
+  {
+   "name": "2 people side by side",
+   "w": 584,
+   "h": 520,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 416,
+   "cy": 249
+  },
+  {
+   "name": "4 tiles 2x2",
+   "w": 584,
+   "h": 258,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 206,
+   "cy": 118
+  },
+  {
+   "name": "9 tiles 3x3",
+   "w": 388,
+   "h": 170,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 132,
+   "cy": 74
+  },
+  {
+   "name": "16 tiles 4x4",
+   "w": 290,
+   "h": 128,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 90,
+   "cy": 53
+  },
+  {
+   "name": "25 tiles 5x5",
+   "w": 232,
+   "h": 102,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 64,
+   "cy": 40
+  },
+  {
+   "name": "focus main tile",
+   "w": 1150,
+   "h": 370,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 296,
+   "cy": 174
+  },
+  {
+   "name": "strip tile (desktop minimum)",
+   "w": 120,
+   "h": 67,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 34,
+   "cy": 23
+  },
+  {
+   "name": "strip tile",
+   "w": 160,
+   "h": 90,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 52,
+   "cy": 34
+  },
+  {
+   "name": "voice-only strip tile",
+   "w": 213,
+   "h": 120,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 82,
+   "cy": 49
+  },
+  {
+   "name": "small call window tile",
+   "w": 300,
+   "h": 169,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 131,
+   "cy": 74
+  },
+  {
+   "name": "phone, one other person",
+   "w": 358,
+   "h": 520,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 286,
+   "cy": 249
+  },
+  {
+   "name": "phone flow tile",
+   "w": 358,
+   "h": 201,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 161,
+   "cy": 90
+  },
+  {
+   "name": "tall narrow tile",
+   "w": 140,
+   "h": 300,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 112,
+   "cy": 139
+  },
+  {
+   "name": "tiny tile",
+   "w": 64,
+   "h": 40,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 14,
+   "cy": 9
+  },
+  {
+   "name": "very wide short tile",
+   "w": 900,
+   "h": 96,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 58,
+   "cy": 37
+  },
+  {
+   "name": "square",
+   "w": 400,
+   "h": 400,
+   "strip": 22,
+   "margin": 8,
+   "edge": 2,
+   "d": 320,
+   "cy": 189
+  },
+  {
+   "name": "4 tiles 2x2, text size 125 %",
+   "w": 584,
+   "h": 258,
+   "strip": 28,
+   "margin": 8,
+   "edge": 2,
+   "d": 206,
+   "cy": 115
+  },
+  {
+   "name": "9 tiles 3x3, text size 125 %",
+   "w": 388,
+   "h": 170,
+   "strip": 28,
+   "margin": 8,
+   "edge": 2,
+   "d": 126,
+   "cy": 71
+  },
+  {
+   "name": "strip tile, text size 125 %",
+   "w": 160,
+   "h": 90,
+   "strip": 28,
+   "margin": 8,
+   "edge": 2,
+   "d": 46,
+   "cy": 31
+  },
+  {
+   "name": "focus strip tile, text size 125 %",
+   "w": 172,
+   "h": 97,
+   "strip": 28,
+   "margin": 8,
+   "edge": 2,
+   "d": 53,
+   "cy": 35
+  },
+  {
+   "name": "strip tile (desktop minimum), text size 125 %",
+   "w": 120,
+   "h": 67,
+   "strip": 28,
+   "margin": 8,
+   "edge": 2,
+   "d": 34,
+   "cy": 20
+  },
+  {
+   "name": "tiny tile, text size 125 %",
+   "w": 64,
+   "h": 40,
+   "strip": 28,
+   "margin": 8,
+   "edge": 2,
+   "d": 8,
+   "cy": 6
+  },
+  {
+   "name": "4 tiles 2x2, text size 150 %",
+   "w": 584,
+   "h": 258,
+   "strip": 33,
+   "margin": 8,
+   "edge": 2,
+   "d": 206,
+   "cy": 113
+  },
+  {
+   "name": "9 tiles 3x3, text size 150 %",
+   "w": 388,
+   "h": 170,
+   "strip": 33,
+   "margin": 8,
+   "edge": 2,
+   "d": 121,
+   "cy": 69
+  },
+  {
+   "name": "strip tile, text size 150 %",
+   "w": 160,
+   "h": 90,
+   "strip": 33,
+   "margin": 8,
+   "edge": 2,
+   "d": 45,
+   "cy": 29
+  },
+  {
+   "name": "focus strip tile, text size 150 %",
+   "w": 172,
+   "h": 97,
+   "strip": 33,
+   "margin": 8,
+   "edge": 2,
+   "d": 49,
+   "cy": 32
+  },
+  {
+   "name": "strip tile (desktop minimum), text size 150 %",
+   "w": 120,
+   "h": 67,
+   "strip": 33,
+   "margin": 8,
+   "edge": 2,
+   "d": 30,
+   "cy": 17
+  },
+  {
+   "name": "tiny tile, text size 150 %",
+   "w": 64,
+   "h": 40,
+   "strip": 33,
+   "margin": 8,
+   "edge": 2,
+   "d": 0,
+   "cy": 4
+  }
+ ],
+ "tileButtons": {
+  "tapRevealMs": 4000
+ },
+ "cleanName": [
+  {
+   "name": "normal name untouched",
+   "raw": "Ana",
+   "clean": "Ana"
+  },
+  {
+   "name": "U+202E (right-to-left override) removed",
+   "raw": "Ana\u202eeB",
+   "clean": "AnaeB"
+  },
+  {
+   "name": "U+202D (left-to-right override) removed",
+   "raw": "\u202dAna",
+   "clean": "Ana"
+  },
+  {
+   "name": "overrides removed, then the ends trimmed",
+   "raw": " \u202e Ana \u202d ",
+   "clean": "Ana"
+  },
+  {
+   "name": "other bidi marks inside a name stay (as the SDK)",
+   "raw": "Ana\u200f\u2067Bee\u2069",
+   "clean": "Ana\u200f\u2067Bee\u2069"
+  },
+  {
+   "name": "ECMAScript white space trimmed: NBSP, U+FEFF, U+3000, U+2028",
+   "raw": "\u00a0\ufeff\u3000Ana\u2028\u202f",
+   "clean": "Ana"
+  },
+  {
+   "name": "U+0085 is not ECMAScript white space: kept",
+   "raw": "Ana\u0085",
+   "clean": "Ana\u0085"
+  },
+  {
+   "name": "zero-width space inside stays",
+   "raw": "A\u200bna",
+   "clean": "A\u200bna"
+  },
+  {
+   "name": "all hidden: no name",
+   "raw": "\u200b\u200c\u200d\u200e\u200f\u2062\u2063\u061c\u2800",
+   "clean": null
+  },
+  {
+   "name": "only combining marks: no name",
+   "raw": "\u0301\u0308",
+   "clean": null
+  },
+  {
+   "name": "only overrides: no name",
+   "raw": "\u202e\u202d\u202e",
+   "clean": null
+  },
+  {
+   "name": "empty: no name",
+   "raw": "",
+   "clean": null
+  },
+  {
+   "name": "spaces only: no name",
+   "raw": " \t\n ",
+   "clean": null
+  },
+  {
+   "name": "emoji with joiners untouched",
+   "raw": "\ud83d\udc69\u200d\ud83d\udcbb",
+   "clean": "\ud83d\udc69\u200d\ud83d\udcbb"
+  },
+  {
+   "name": "a combining mark after a letter stays",
+   "raw": "Zoe\u0308",
+   "clean": "Zoe\u0308"
+  }
+ ]
+}

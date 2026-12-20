@@ -27,6 +27,9 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
     property string tileId: ""
     property string participant: ""     // full LiveKit identity (@user:server:DEVICE)
     property string name: ""            // resolved display name
+    // tile-avatars (2026-12-17): the person's live picture (bound by AppCore.openPip to their tile, so a picture change
+    // reaches an open pop-out too): shown while a camera pop-out has no video, as Tin Hat Web's pop-out does.
+    property string avatar: ""
     property bool isShare: false        // screen share (vs camera) — picks the gain category
     property string volMxid: ""         // BARE mxid — the audio-prefs key (Main.qml tileMxid)
     property string roomId: ""          // mini games v1: the call's room (whose server's prestige rank the caption shows)
@@ -91,7 +94,17 @@ ThWindow {   // P22: the person's text size reaches this window's controls (ThWi
         anchors.centerIn: parent
         visible: !surface.hasFrame
         spacing: Tokens.space3
-        ThIcon { anchors.horizontalCenter: parent.horizontalCenter; app: null; name: pip.isShare ? "monitor-symbolic" : "camera-video-symbolic"; width: 36; height: 36; color: Th.pipEmptyIcon; isMask: true }
+        ThIcon { visible: pip.isShare; anchors.horizontalCenter: parent.horizontalCenter; app: null; name: "monitor-symbolic"; width: 36; height: 36; color: Th.pipEmptyIcon; isMask: true }
+        Avatar {
+            visible: !pip.isShare
+            anchors.horizontalCenter: parent.horizontalCenter
+            app: null
+            // the shared tile rule on the window's size (review r1: a fixed 72 px stayed small in a large pop-out)
+            size: TilePicture.diameter(pip.width, pip.height)
+            name: pip.who
+            seed: Seeds.avatarSeed(pip.participant)
+            imageSource: pip.avatar
+        }
         Text { textFormat: Text.PlainText; anchors.horizontalCenter: parent.horizontalCenter; text: waitLong.running ? qsTr("Waiting for video…") : ("No video from " + pip.who + " right now"); color: Th.pipEmptyFg }
         Timer { id: waitLong; interval: 4000; running: true }
     }

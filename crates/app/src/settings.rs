@@ -705,27 +705,18 @@ impl qobject::SettingsController {
 
     /// Display name + avatar only. `refresh()` also lists every device, which is a
     /// slow call on a long-lived account and pointless when all we want is the photo.
+    /// tile-avatars (2026-12-17): asked once per session by AppCore, then again by the sync loop whenever my own member
+    /// event changes (a picture or name set on another device), and retried when a fetch fails for a transient reason
+    /// (persona::classify_failure) instead of leaving the old picture (or none) for the whole session.
     pub fn refresh_my_avatar(mut self: Pin<&mut Self>) {
         let Some(client) = crate::session::client() else { return };
         if let Some(uid) = client.user_id() {
             self.as_mut().set_user_id(QString::from(&uid.to_string()));
         }
-        let qt = self.qt_thread();
-        crate::bridge::runtime().spawn(async move {
-            let account = client.account();
-            let name = account.get_display_name().await.ok().flatten().unwrap_or_default();
-            let http = match account.get_avatar_url().await.ok().flatten() {
-                Some(mxc) => resolve_avatar(&client, &mxc).await.unwrap_or_default(),
-                None => String::new(),
-            };
-            eprintln!("[avatar] mine resolved to {:?}", http);
-            let _ = qt.queue(move |mut o| {
-                o.as_mut().set_display_name(QString::from(&name));
-                o.as_mut().set_avatar_http(QString::from(&http));
-            });
-        });
+        drop(client);
+        *my_persona_sink().lock().unwrap() = Some(self.qt_thread());
+        spawn_my_persona();
     }
-
     pub fn refresh(mut self: Pin<&mut Self>) {
         let Some(client) = crate::session::client() else {
             return;
@@ -1195,6 +1186,149 @@ async fn upload_and_set_avatar(client: &matrix_sdk::Client, path_or_url: &str) -
     Ok(())
 }
 
+// ---- tile-avatars: my own picture + name, kept current ----
+fn my_persona_sink() -> &'static std::sync::Mutex<Option<cxx_qt::CxxQtThread<qobject::SettingsController>>> {
+    static S: std::sync::OnceLock<std::sync::Mutex<Option<cxx_qt::CxxQtThread<qobject::SettingsController>>>> = std::sync::OnceLock::new();
+    S.get_or_init(|| std::sync::Mutex::new(None))
+}
+/// "running" + "pending" under one lock (review r1: two atomics could lose the last request).
+fn my_persona_queue() -> &'static std::sync::Mutex<(bool, bool)> {
+    static Q: std::sync::OnceLock<std::sync::Mutex<(bool, bool)>> = std::sync::OnceLock::new();
+    Q.get_or_init(|| std::sync::Mutex::new((false, false)))
+}
+
+/// Resolve my display name + picture and publish them (coalesced: a request while one runs runs right after it).
+/// Review r1: ONE profile request, so an absent field (a name or picture I removed, on any device) clears what is shown
+/// and a failed request keeps it and is tried again; the client and the controller are read fresh for every pass (an
+/// account switch); a failed picture is tried again after its persona delay (transient AND permanent), and a new member
+/// change of mine (maybe a new picture) ends the wait at once, without resetting the backoff of a picture still failing.
+fn spawn_my_persona() {
+    {
+        let mut q = my_persona_queue().lock().unwrap();
+        q.1 = true;
+        if q.0 {
+            return;
+        }
+        q.0 = true;
+    }
+    crate::bridge::runtime().spawn(async move {
+        // the backoff belongs to the picture that fails (review r2): (whose, which mxc, failures so far, not before)
+        let mut failing: Option<(String, String, u32, std::time::Instant)> = None;
+        // a failed profile REQUEST has its own count (review r3: it overwrote a failing picture's backoff)
+        let mut profile_fails: Option<(String, u32)> = None;
+        loop {
+            {
+                let mut q = my_persona_queue().lock().unwrap();
+                if !q.1 {
+                    q.0 = false;
+                    return;
+                }
+                q.1 = false;
+            }
+            // read fresh each pass (an account switch); nothing to do without both — the loop head then takes a request
+            // that came meanwhile or goes idle under the lock (review r2: clearing the queue here lost a login's request)
+            let (Some(client), Some(qt)) = (crate::session::client(), my_persona_sink().lock().unwrap().clone()) else {
+                continue;
+            };
+            let me = client.user_id().map(|u| u.to_string()).unwrap_or_default();
+            let mut retry: Option<(crate::persona::FailKind, String)> = None;
+            let mut profile_retry: Option<crate::persona::FailKind> = None;
+            let mut wait_more: Option<std::time::Instant> = None;
+            // Some("") = I have none (cleared); None = not known now (keep what is shown)
+            let (name, http) = match client.account().fetch_user_profile().await {
+                Ok(p) => {
+                    profile_fails = None;
+                    let name = p.get("displayname").and_then(|v| v.as_str()).and_then(crate::persona::clean_name).unwrap_or_default();
+                    let pic = crate::persona::valid_picture(p.get("avatar_url").and_then(|v| v.as_str()));
+                    let http = if pic.is_empty() {
+                        failing = None;
+                        Some(String::new())
+                    } else if let Some((_, _, _, until)) = failing.as_ref().filter(|f| f.0 == me && f.1 == pic && f.3 > std::time::Instant::now()) {
+                        // the same picture is still inside its retry time: keep what is shown, ask again then
+                        wait_more = Some(*until);
+                        None
+                    } else {
+                        let mxc: &matrix_sdk::ruma::MxcUri = pic.as_str().into();
+                        match resolve_avatar(&client, mxc).await {
+                            Ok(h) => {
+                                failing = None;
+                                Some(h)
+                            }
+                            Err(status) => {
+                                retry = Some((crate::persona::classify_failure(status), pic.clone()));
+                                None
+                            }
+                        }
+                    };
+                    (Some(name), http)
+                }
+                Err(e) => {
+                    profile_retry = Some(crate::persona::classify_failure(crate::bridge::media_error_status(&e)));
+                    (None, None)
+                }
+            };
+            eprintln!("[avatar] mine resolved to {:?} (retry {:?}, profile retry {:?})", http, retry.as_ref().map(|r| r.0), profile_retry);
+            let who = me.clone();
+            let _ = qt.queue(move |mut o| {
+                // still the same account on this controller (review r2: a fetch that finished after an account switch
+                // must not put the old account's name or picture on the new one)
+                if crate::session::client().and_then(|c| c.user_id().map(|u| u.to_string())).as_deref() != Some(who.as_str()) {
+                    return;
+                }
+                if let Some(n) = name {
+                    o.as_mut().set_display_name(QString::from(&n));
+                }
+                if let Some(h) = http {
+                    o.as_mut().set_avatar_http(QString::from(&h));
+                }
+            });
+            let deadline = if let Some((kind, pic)) = retry {
+                let attempts = failing.as_ref().filter(|f| f.0 == me && f.1 == pic).map(|f| f.2).unwrap_or(0) + 1;
+                let until = std::time::Instant::now() + std::time::Duration::from_secs(crate::persona::retry_delay_seconds(kind, attempts));
+                failing = Some((me.clone(), pic, attempts, until));
+                until
+            } else if let Some(kind) = profile_retry {
+                let attempts = profile_fails.as_ref().filter(|f| f.0 == me).map(|f| f.1).unwrap_or(0) + 1;
+                profile_fails = Some((me.clone(), attempts));
+                std::time::Instant::now() + std::time::Duration::from_secs(crate::persona::retry_delay_seconds(kind, attempts))
+            } else if let Some(until) = wait_more {
+                until
+            } else {
+                continue;
+            };
+            // wait for the retry time; a new member change of mine (maybe a new picture) looks at once (the same failing
+            // picture still waits for its time, above)
+            loop {
+                {
+                    let mut q = my_persona_queue().lock().unwrap();
+                    if q.1 {
+                        break;
+                    }
+                    if std::time::Instant::now() >= deadline {
+                        q.1 = true; // the retry
+                        break;
+                    }
+                }
+                tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+            }
+        }
+    });
+}
+
+/// The sync loop: did this response carry a new member event of MINE (in any joined room)? Then my picture or name may
+/// have changed on another device: resolve them again. (Called from the sync loop: add_event_handler doesn't dispatch
+/// under sync_once.)
+pub(crate) fn my_persona_on_sync(client: &matrix_sdk::Client, response: &matrix_sdk::sync::SyncResponse) {
+    let Some(me) = client.user_id().map(|u| u.to_string()) else { return };
+    if !crate::persona::sync_touches_member(response, &me) {
+        return;
+    }
+    if my_persona_sink().lock().unwrap().is_none() {
+        return;
+    }
+    spawn_my_persona();
+}
+
 fn avatar_mime(ext: &str) -> &'static str {
     match ext {
         "png" => "image/png",
@@ -1206,7 +1340,9 @@ fn avatar_mime(ext: &str) -> &'static str {
 }
 
 /// Resolve an avatar mxc to a cached local `file://` (best-effort, Path::exists short-circuit).
-async fn resolve_avatar(client: &matrix_sdk::Client, mxc: &matrix_sdk::ruma::MxcUri) -> Option<String> {
+/// tile-avatars: Err carries the failure's HTTP status (0 = network, -1 = not a picture / not storable) so the caller
+/// can tell a transient failure (try again) from a permanent one (persona::classify_failure).
+async fn resolve_avatar(client: &matrix_sdk::Client, mxc: &matrix_sdk::ruma::MxcUri) -> Result<String, i32> {
     use matrix_sdk::media::{MediaFormat, MediaRequestParameters};
     use matrix_sdk::ruma::events::room::MediaSource;
     let id: String = mxc
@@ -1220,17 +1356,25 @@ async fn resolve_avatar(client: &matrix_sdk::Client, mxc: &matrix_sdk::ruma::Mxc
     let dir = avatar_cache_dir();
     // security review 2026-10-26: only a raster image's bytes, cached as that format (viewer.rs) — never SVG
     if let Some(path) = crate::viewer::cached_image(&dir, &id) {
-        return Some(crate::platform::file_url(&path));
+        return Ok(crate::platform::file_url(&path));
     }
     let req = MediaRequestParameters {
         source: MediaSource::Plain(mxc.to_owned()),
         format: MediaFormat::File,
     };
-    let bytes = client.media().get_media_content(&req, true).await.ok()?;
-    let path = crate::viewer::image_path_for(&dir, &id, &bytes)?;
-    std::fs::create_dir_all(&dir).ok()?;
-    std::fs::write(&path, &bytes).ok()?;
-    Some(crate::platform::file_url(&path))
+    // bounded, and written under a temp name then renamed (review r1; as bridge::resolve_avatar)
+    let bytes = tokio::time::timeout(crate::bridge::AVATAR_FETCH_TIMEOUT, client.media().get_media_content(&req, true))
+        .await
+        .map_err(|_| 0)?
+        .map_err(|e| crate::bridge::media_error_status(&e))?;
+    let path = crate::viewer::image_path_for(&dir, &id, &bytes).ok_or(-1)?;
+    std::fs::create_dir_all(&dir).map_err(|_| 0)?;
+    let tmp = path.with_extension(format!("part-mine-{}", std::process::id()));
+    if std::fs::write(&tmp, &bytes).and_then(|_| std::fs::rename(&tmp, &path)).is_err() {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(0);
+    }
+    Ok(crate::platform::file_url(&path))
 }
 
 // ---------------------------------------------------------------------------

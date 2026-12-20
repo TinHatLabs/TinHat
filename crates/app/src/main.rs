@@ -79,11 +79,13 @@ pub mod search; // message search (docs/SEARCH.md): the shared rules (Tin Hat We
 pub mod search_ctl; // SearchController — message search in the open room: the server (unencrypted) or this device (encrypted)
 pub mod new_room; // 2026-10-23: what New room starts with — encrypted rooms, unencrypted spaces (shared vectors with the web)
 pub mod diagnostics; // opt-in, redacted, user-inspectable bug report (never auto-sent)
+mod malloc_cap; // 12.3.2: glibc malloc arena cap on Linux (Flatpak memory), first thing in main
 pub mod memlog; // 12.1.12: the [mem] line every 60 s (rss/pss/anon/heap, growth per minute and per fed video frame)
 pub mod logship; // opt-OUT scrubbed log upload + problem reports, to the user's OWN server (consent popup; Settings → Privacy)
 pub mod e2ee_keys; // Element Call media-key (E2EE) exchange over Matrix
 pub mod keyrules; // the media-key trust rules (pure; = the web's features/calls/keyrules.ts)
 pub mod left_words; // 12.1.1: the "already left" words of a kick / Disconnect / Mute (= the web's spaces/leftWords.ts)
+pub mod persona; // tile-avatars: which picture + name for a person, the picture-fetch retry rule (= web persona.ts, shared vectors)
 pub mod identity; // identity fix 12.1.8: LiveKit identity → user by the call memberships (= the web's features/calls/identity.ts)
 pub mod unmuteask; // 12.1.17 (D04.6): ask to be unmuted — the pure rules (= web unmuteask.ts, shared vectors)
 pub mod callannounce; // a11y round 2 (M3): what a screen reader hears about calls (= web callannounce.ts)
@@ -749,6 +751,7 @@ fn lab_gallery_qml() -> Option<&'static str> {
 }
 
 fn main() {
+    let malloc_capped = malloc_cap::start(); // 12.3.2: before any thread exists (malloc_cap.rs)
     boot::mark_start(); // anchors the [boot] +N ms timings
     // 12.1.14 (win-updater-safety): `tinhat.exe --update-probe` = the updater's check of a downloaded bundle, run from
     // staging before anything is switched (update_switch.rs). First of all: it reads no settings and writes nothing.
@@ -857,6 +860,9 @@ fn main() {
     for line in &private_dirs {
         eprintln!("[main] private folders: {line}");
     }
+    // desk-leaks step 4 (Linux, macOS): libwebrtc's dav1d gets at most 8 threads per remote AV1 stream (dav1d_cap.rs: no gain
+    // above that). Sets an environment variable, so it runs here, while the process still has one thread.
+    tinhat_streamer::dav1d_cap::apply();
     // TERM/INT/HUP: run the SAME clean-exit path as a window close, so a `kill`, a logout,
     // or a session teardown doesn't strand us in the call. Without this the app dies with its
     // MatrixRTC membership still published, and every peer's room keeps showing a phantom
@@ -869,6 +875,9 @@ fn main() {
 
     // 12.1.12: memory figures in every log (a "Tin Hat takes 8 GB" report carried none). After the signal setup above:
     // a thread started before it would take SIGTERM with the default action and skip the clean exit.
+    if let Some(c) = &malloc_capped {
+        eprintln!("{}", malloc_cap::boot_line(c));
+    }
     memlog::spawn();
 
     // Log panics (with a backtrace) to the diagnostics log instead of letting them vanish.
